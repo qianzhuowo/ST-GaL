@@ -8,6 +8,9 @@ import type { EntryActions } from '@/ui/wand-entry';
 import { parseCharacterCardPack } from '@/assets/card-pack';
 import { deletePack, listPacks, savePack } from '@/assets/store';
 import { syncPrompt } from '@/prompt/sync';
+import { normalizeSettings } from '@/host/settings';
+import { applyTheme } from '@/theme/theme';
+import { bindThemeControls, themeControlsHtml } from '@/ui/theme-panel';
 
 const PANEL_ID = 'stgal-settings-panel';
 
@@ -55,6 +58,8 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
                     <input type="number" class="text_pole" min="0" max="100" data-stgal="depth" value="${settings.prompt.depth}">
                 </div>
                 <hr>
+                <div data-stgal="theme">${themeControlsHtml(settings)}</div>
+                <hr>
                 <b>角色图包（igs-character-card）</b>
                 <div class="stgal-pack-list" data-stgal="packs"><small>读取中…</small></div>
                 <div class="stgal-settings-actions">
@@ -62,6 +67,12 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
                     <button type="button" class="menu_button" data-stgal="open">打开演出</button>
                 </div>
                 <input type="file" accept=".zip,application/zip" data-stgal="file" hidden>
+                <hr>
+                <div class="stgal-settings-actions">
+                    <button type="button" class="menu_button" data-stgal="export-settings">导出设置</button>
+                    <button type="button" class="menu_button" data-stgal="import-settings">导入设置</button>
+                </div>
+                <input type="file" accept=".json,application/json" data-stgal="settings-file" hidden>
                 <small class="stgal-settings-version">v${__ST_GAL_VERSION__} · ${host.kind === 'tauritavern' ? 'TauriTavern' : 'SillyTavern'}</small>
             </div>
         </div>
@@ -87,6 +98,34 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
         void syncPrompt(host, settings);
     });
     $<HTMLButtonElement>('open').addEventListener('click', () => actions.openReader());
+    bindThemeControls($<HTMLDivElement>('theme'), host, settings);
+
+    $<HTMLButtonElement>('export-settings').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ format: 'st-gal-settings', settings }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'st-gal-settings.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    const settingsFile = $<HTMLInputElement>('settings-file');
+    $<HTMLButtonElement>('import-settings').addEventListener('click', () => settingsFile.click());
+    settingsFile.addEventListener('change', async () => {
+        const file = settingsFile.files?.[0];
+        settingsFile.value = '';
+        if (!file) return;
+        try {
+            const data = JSON.parse(await file.text());
+            if (data?.format !== 'st-gal-settings') throw new Error('不是 ST-GaL 设置文件');
+            replaceSettings(host, settings, data.settings);
+            toast('success', '设置已导入。');
+            panel.remove();
+            mountSettingsPanel(host, settings, actions);
+            document.querySelector('#stgal-settings-panel .inline-drawer-toggle')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        } catch (error) {
+            toast('error', `导入失败：${(error as Error).message}`);
+        }
+    });
 
     const fileInput = $<HTMLInputElement>('file');
     $<HTMLButtonElement>('import').addEventListener('click', () => fileInput.click());
@@ -134,6 +173,15 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
 
     mount.appendChild(panel);
     void renderPacks();
+}
+
+/** 就地替换设置（保持引用稳定）并应用到各处 */
+export function replaceSettings(host: Host, settings: StGalSettings, raw: unknown): void {
+    Object.assign(settings, normalizeSettings(raw as Partial<StGalSettings>));
+    saveSettings(host);
+    applyTheme(settings.theme);
+    applyWandVisibility(settings);
+    void syncPrompt(host, settings);
 }
 
 /** 导入一个图包文件，返回角色卡名 */

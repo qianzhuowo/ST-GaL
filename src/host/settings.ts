@@ -1,6 +1,7 @@
 // 全局设置：存于 extension_settings.stgal，经 saveSettingsDebounced 持久化。
 // 仅存小体积配置；按聊天的演出状态在 state/（chat_metadata），大二进制在 assets/。
 import type { Host } from '@/host/context';
+import { defaultTheme, normalizeTheme, type ThemeSettings } from '@/theme/theme';
 
 export const SETTINGS_KEY = 'stgal';
 
@@ -21,6 +22,8 @@ export interface StGalSettings {
         /** 聊天内注入深度（0 = 最新一条之后） */
         depth: number;
     };
+    /** 主题与外观 */
+    theme: ThemeSettings;
 }
 
 export function defaultSettings(): StGalSettings {
@@ -30,6 +33,7 @@ export function defaultSettings(): StGalSettings {
         layout: 'adv',
         modules: {},
         prompt: { enabled: true, depth: 1 },
+        theme: defaultTheme(),
     };
 }
 
@@ -53,6 +57,7 @@ export function normalizeSettings(raw: Partial<StGalSettings> | null | undefined
         layout: raw.layout === 'nvl' || raw.layout === 'log' ? raw.layout : 'adv',
         modules: raw.modules && typeof raw.modules === 'object' ? { ...raw.modules } : {},
         prompt: normalizePrompt(raw.prompt),
+        theme: normalizeTheme(raw.theme),
     };
 }
 
