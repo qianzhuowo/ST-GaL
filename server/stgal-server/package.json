@@ -1,0 +1,12 @@
+{
+    "name": "stgal-server",
+    "version": "0.1.0",
+    "type": "commonjs",
+    "main": "index.js",
+    "description": "ST-GaL server plugin: allowlisted forwarding for image generation requests.",
+    "private": true,
+    "license": "AGPL-3.0",
+    "engines": {
+        "node": ">=18.0.0"
+    }
+}

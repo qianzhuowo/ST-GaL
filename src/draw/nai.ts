@@ -103,7 +103,14 @@ async function errorFrom(response: Response): Promise<DrawError> {
     return new DrawError(code, `NAI 出图失败（HTTP ${response.status}）${detail ? `：${detail}` : ''}`);
 }
 
-export function createNaiChannel(getSettings: () => NaiSettings, transport: NaiTransport = directTransport): DrawChannel {
+export function createNaiChannel(
+    getSettings: () => NaiSettings,
+    transport: NaiTransport = directTransport,
+    /** 额外前置检查（如转发白名单），返回不可用原因 */
+    preflight: (settings: NaiSettings) => string | null = () => null,
+    /** 连不上时的建议（随宿主与是否已装转发而不同） */
+    networkHint: () => string = () => '酒馆里可改用「小白X」通道。',
+): DrawChannel {
     return {
         id: 'nai',
         label: 'NovelAI 兼容端点',
@@ -111,7 +118,8 @@ export function createNaiChannel(getSettings: () => NaiSettings, transport: NaiT
             const s = getSettings();
             if (!s.endpoint) return { ok: false, reason: '未填写端点地址' };
             if (!s.key) return { ok: false, reason: '未填写密钥' };
-            return { ok: true };
+            const reason = preflight(s);
+            return reason ? { ok: false, reason } : { ok: true };
         },
         async generate(req) {
             const s = getSettings();
@@ -125,8 +133,8 @@ export function createNaiChannel(getSettings: () => NaiSettings, transport: NaiT
                 });
             } catch (error) {
                 if ((error as Error)?.name === 'AbortError') throw new DrawError('aborted', '已取消');
-                throw new DrawError('network', `无法连接 ${new URL(url).host}：浏览器直连需要该端点开放跨域（CORS）。`
-                    + '酒馆里可改用「小白X」通道。');
+                if (error instanceof DrawError) throw error; // 转发层已给出明确原因
+                throw new DrawError('network', `无法连接 ${new URL(url).host}：浏览器直连需要该端点开放跨域（CORS）。${networkHint()}`);
             }
             if (!response.ok) throw await errorFrom(response);
             const image = parseNaiImage(new Uint8Array(await response.arrayBuffer()));

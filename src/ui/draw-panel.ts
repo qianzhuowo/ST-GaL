@@ -1,7 +1,8 @@
 // 设置面板里的「出图」分区：通道选择、默认尺寸、NAI 兼容端点配置、测试出图。
 import type { Host } from '@/host/context';
 import { normalizeSettings, saveSettings, type StGalSettings } from '@/host/settings';
-import { drawChannels, generateAndStore } from '@/draw/runtime';
+import { drawChannels, generateAndStore, refreshServer, serverStatus } from '@/draw/runtime';
+import { putServerSites, siteAllowed } from '@/draw/server';
 import { deleteGenerated } from '@/assets/store';
 
 function esc(text: string): string {
@@ -67,8 +68,40 @@ export function bindDrawControls(root: HTMLElement, host: Host, settings: StGalS
             const s = await channel.status();
             parts.push(`${channel.label}：${s.ok ? '可用' : esc(s.reason ?? '不可用')}`);
         }
-        statusEl.innerHTML = `<small data-stgal-draw-status>${parts.join(' · ')}</small>`;
+        let forward = '';
+        if (host.kind === 'sillytavern') {
+            const server = serverStatus();
+            if (!server) {
+                forward = '<small data-stgal-draw-forward="absent">转发：未安装 stgal-server（NAI 兼容端点将直连，需端点开放 CORS）</small>';
+            } else {
+                const allowed = siteAllowed(server, settings.draw.nai.endpoint);
+                forward = `<small data-stgal-draw-forward="${allowed ? 'ready' : 'blocked'}">转发：stgal-server v${esc(server.version)} 可用 · 白名单 ${esc(server.sites.map((s) => s.host).join('、') || '（空）')}</small>`
+                    + (allowed ? '' : ' <button type="button" class="menu_button" data-stgal-draw="allow">加入转发白名单</button>');
+            }
+        }
+        statusEl.innerHTML = `<small data-stgal-draw-status>${parts.join(' · ')}</small>${forward ? `<br>${forward}` : ''}`;
     }
+
+    statusEl.addEventListener('click', async (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-stgal-draw="allow"]');
+        const server = serverStatus();
+        if (!button || !server) return;
+        let endpointHost = '';
+        try {
+            endpointHost = new URL(settings.draw.nai.endpoint).host.toLowerCase();
+        } catch {
+            return;
+        }
+        button.disabled = true;
+        try {
+            const sites = server.sites.filter((s) => s.host !== endpointHost);
+            await putServerSites(host, [...sites, { host: endpointHost, insecure: false, allowHttp: false }]);
+            await refreshServer(host);
+        } catch (error) {
+            resultEl.innerHTML = `<small data-stgal-draw-state="error">加入白名单失败：${esc((error as Error).message)}</small>`;
+        }
+        await renderStatus();
+    });
 
     const commit = () => {
         // 经 normalize 统一钳制，再写回同一对象（引用稳定）
@@ -120,7 +153,7 @@ export function bindDrawControls(root: HTMLElement, host: Host, settings: StGalS
         }
     });
 
-    void renderStatus();
+    void refreshServer(host).then(renderStatus);
 
     const cgInput = (key: string) => root.querySelector<HTMLInputElement>(`[data-stgal-cg="${key}"]`)!;
     const commitCg = () => {

@@ -33,7 +33,7 @@ async function initialize(): Promise<void> {
 
     const settings = ensureSettings(host);
     applyTheme(settings.theme);
-    initDraw(settings);
+    initDraw(host, settings);
 
     const entry = {
         openReader: () => openReader(host, settings),

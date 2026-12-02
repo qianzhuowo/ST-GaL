@@ -4,17 +4,47 @@ import type { Host } from '@/host/context';
 import type { StGalSettings } from '@/host/settings';
 import { createDrawService, type DrawService } from '@/draw/service';
 import { createXiaobaixChannel } from '@/draw/xiaobaix';
-import { createNaiChannel } from '@/draw/nai';
+import { createNaiChannel, directTransport, type NaiTransport } from '@/draw/nai';
+import { createServerTransport, probeServer, siteAllowed, type ServerStatus } from '@/draw/server';
 import type { DrawChannel, DrawRequest } from '@/draw/types';
 import { saveGenerated, type GeneratedImage } from '@/assets/store';
 
 let channels: DrawChannel[] = [];
 let service: DrawService | null = null;
+/** stgal-server 探测结果（null = 未安装/不可用，此时 NAI 直连） */
+let server: ServerStatus | null = null;
 
-export function initDraw(settings: StGalSettings): DrawService {
-    channels = [createXiaobaixChannel(), createNaiChannel(() => settings.draw.nai)];
+export function initDraw(host: Host, settings: StGalSettings): DrawService {
+    const forward = createServerTransport(host);
+    // 同一个 NAI 通道：装了转发就走转发，否则直连（每次请求时决定，探测完成前后都正确）
+    const transport: NaiTransport = (url, init) => (server ? forward : directTransport)(url, init);
+    const nai = createNaiChannel(
+        () => settings.draw.nai,
+        transport,
+        (s) => (server && !siteAllowed(server, s.endpoint) ? `${hostOf(s.endpoint)} 未加入 stgal-server 转发白名单` : null),
+        () => (host.kind === 'sillytavern' ? '可改用「小白X」通道，或安装 stgal-server 插件转发。' : '酒馆里可改用「小白X」通道。'),
+    );
+    channels = [createXiaobaixChannel(), nai];
     service = createDrawService(channels, () => settings.draw.channel);
+    void refreshServer(host);
     return service;
+}
+
+function hostOf(endpoint: string): string {
+    try {
+        return new URL(endpoint).host;
+    } catch {
+        return endpoint;
+    }
+}
+
+export async function refreshServer(host: Host): Promise<ServerStatus | null> {
+    server = await probeServer(host);
+    return server;
+}
+
+export function serverStatus(): ServerStatus | null {
+    return server;
 }
 
 export function drawChannels(): readonly DrawChannel[] {
