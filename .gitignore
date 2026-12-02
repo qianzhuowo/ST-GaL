@@ -1,0 +1,17 @@
+# 依赖
+node_modules/
+
+# 注意：dist/ 是发布产物，必须提交（tt 通过 git 浅克隆安装扩展，只认仓库内文件）
+
+# 编辑器与系统
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# 测试与临时
+coverage/
+*.log
+.tmp/
+
+scripts/.verify-*.png

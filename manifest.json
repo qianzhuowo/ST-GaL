@@ -1,0 +1,13 @@
+{
+    "display_name": "ST-GaL",
+    "loading_order": 100,
+    "requires": [],
+    "optional": [],
+    "js": "dist/st-gal.js",
+    "css": "dist/st-gal.css",
+    "author": "Qianzhuo",
+    "version": "0.1.0",
+    "homePage": "https://github.com/qianzhuowo/ST-GaL",
+    "auto_update": true,
+    "description": "SillyTavern / TauriTavern 通用的 Galgame 演出插件：ADV/NVL 舞台、图包立绘、可选实时生图。"
+}
