@@ -28,21 +28,26 @@ function requireService(): DrawService {
 
 export type DrawInput = Omit<DrawRequest, 'width' | 'height'> & Partial<Pick<DrawRequest, 'width' | 'height'>>;
 
-/** 出一张图并写入生成图库，返回记录 */
-export async function generateAndStore(host: Host, settings: StGalSettings, input: DrawInput, options: { chatScoped?: boolean } = {}): Promise<GeneratedImage> {
-    const request: DrawRequest = {
+/** 只出图不入库（立绘工坊等自行决定归宿的调用方） */
+export function drawImage(settings: StGalSettings, input: DrawInput) {
+    return requireService().generate({
         ...input,
         width: input.width ?? settings.draw.width,
         height: input.height ?? settings.draw.height,
-    };
-    const result = await requireService().generate(request);
+    });
+}
+
+/** 出一张图并写入生成图库，返回记录 */
+export async function generateAndStore(host: Host, settings: StGalSettings, input: DrawInput, options: { chatScoped?: boolean } = {}): Promise<GeneratedImage> {
+    const result = await drawImage(settings, input);
+    const request = { width: input.width ?? settings.draw.width, height: input.height ?? settings.draw.height };
     const ctx = host.ctx() as Record<string, any>;
     const chatId = options.chatScoped === false ? '' : String(ctx.getCurrentChatId?.() ?? ctx.chatId ?? '');
     const record: GeneratedImage = {
         id: `gen-${Date.now().toString(36)}-${result.seed.toString(36)}`,
         blob: result.blob,
-        prompt: request.prompt,
-        negativePrompt: request.negativePrompt ?? '',
+        prompt: input.prompt,
+        negativePrompt: input.negativePrompt ?? '',
         width: request.width,
         height: request.height,
         seed: result.seed,

@@ -4,6 +4,7 @@ import type { Host } from '@/host/context';
 import { defaultTheme, normalizeTheme, type ThemeSettings } from '@/theme/theme';
 import { defaultNaiSettings, type NaiSettings } from '@/draw/nai';
 import type { ChannelPreference } from '@/draw/service';
+import { DEFAULT_MOODS, MOOD_LABELS, normalizeDna, type SpriteDna } from '@/studio/dna';
 
 export const SETTINGS_KEY = 'stgal';
 
@@ -41,6 +42,13 @@ export interface StGalSettings {
         height: number;
         negativePrompt: string;
     };
+    /** 立绘工坊 */
+    studio: {
+        dna: SpriteDna[];
+        moods: string[];
+        cutout: boolean;
+        tolerance: number;
+    };
 }
 
 export function defaultSettings(): StGalSettings {
@@ -53,6 +61,7 @@ export function defaultSettings(): StGalSettings {
         theme: defaultTheme(),
         draw: { channel: 'auto', width: 832, height: 1216, nai: defaultNaiSettings() },
         cg: { auto: false, width: 1216, height: 832, negativePrompt: DEFAULT_CG_NEGATIVE },
+        studio: { dna: [], moods: [...DEFAULT_MOODS], cutout: true, tolerance: 40 },
     };
 }
 
@@ -79,6 +88,24 @@ export function normalizeSettings(raw: Partial<StGalSettings> | null | undefined
         theme: normalizeTheme(raw.theme),
         draw: normalizeDraw(raw.draw),
         cg: normalizeCg(raw.cg),
+        studio: normalizeStudio(raw.studio),
+    };
+}
+
+function normalizeStudio(raw: unknown): StGalSettings['studio'] {
+    const src = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+    const dna: SpriteDna[] = [];
+    for (const item of Array.isArray(src.dna) ? src.dna : []) {
+        const d = normalizeDna(item);
+        if (d && !dna.some((x) => x.name === d.name)) dna.push(d);
+    }
+    const moods = Array.isArray(src.moods) ? src.moods.filter((m): m is string => typeof m === 'string' && MOOD_LABELS.includes(m)) : [...DEFAULT_MOODS];
+    const tol = Math.round(Number(src.tolerance));
+    return {
+        dna,
+        moods: moods.length ? [...new Set(moods)] : [...DEFAULT_MOODS],
+        cutout: src.cutout !== false,
+        tolerance: Number.isFinite(tol) && tol >= 0 && tol <= 160 ? tol : 40,
     };
 }
 

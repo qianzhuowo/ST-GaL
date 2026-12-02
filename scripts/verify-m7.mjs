@@ -1,0 +1,184 @@
+// M7 真实运行验证：立绘工坊。
+//   ST：打开工坊 → 填 DNA → 试画底图（平和）→ 批量生成（喜悦）→ 抠图透明 → 写入当前角色卡图包
+//       → 阅读器里该角色「开心」显示工坊生成的喜悦立绘（情绪组匹配）。
+//   tt：无出图通道 → 格子显示失败原因，写入按钮不可用。
+// 结束时删除测试角色的图与 DNA，恢复原设置；测试楼层只在内存，不保存。
+// 用法：node scripts/verify-m7.mjs [--tt]
+import { openSession, createChecker, isTT } from './lib/session.mjs';
+
+const checker = createChecker();
+const { check } = checker;
+const session = await openSession();
+const { page } = session;
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e)));
+const NAME = 'STGAL测试角色';
+
+const click = (sel) => page.evaluate((s) => document.querySelector(s)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), sel);
+const setField = (key, value) => page.evaluate(([k, v]) => {
+    const el = document.querySelector(`[data-stgal-studio-field="${k}"]`);
+    el.value = v;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+}, [key, value]);
+const cellState = (mood, timeout) => page.waitForFunction((m) => {
+    const el = document.querySelector(`[data-stgal-studio-cell="${m}"]`);
+    const s = el?.getAttribute('data-stgal-studio-state');
+    return s === 'done' || s === 'error' ? { state: s, text: el.textContent.trim(), src: el.querySelector('img')?.getAttribute('src') ?? '' } : false;
+}, mood, { timeout }).then((h) => h.jsonValue()).catch(() => ({ state: 'timeout', text: '', src: '' }));
+
+let original = null;
+let cardName = '';
+let packExisted = false;
+let pushed = false;
+try {
+    await page.evaluate(async () => {
+        const ctx = globalThis.SillyTavern.getContext();
+        if (!ctx.getCurrentChatId?.() && ctx.characters?.length) await ctx.selectCharacterById(0);
+    });
+    await page.waitForFunction(() => Boolean(globalThis.SillyTavern.getContext().getCurrentChatId?.()), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    original = await page.evaluate(() => JSON.parse(JSON.stringify(globalThis.SillyTavern.getContext().extensionSettings.stgal)));
+    cardName = await page.evaluate(() => {
+        const ctx = globalThis.SillyTavern.getContext();
+        return ctx.characters?.[Number(ctx.characterId)]?.name ?? '';
+    });
+    check('已打开角色聊天', Boolean(cardName), cardName);
+    packExisted = await page.evaluate((card) => new Promise((resolve) => {
+        const req = indexedDB.open('stgal-assets');
+        req.onsuccess = () => {
+            const get = req.result.transaction('packs', 'readonly').objectStore('packs').get(card);
+            get.onsuccess = () => resolve(Boolean(get.result));
+            get.onerror = () => resolve(false);
+        };
+        req.onerror = () => resolve(false);
+    }), cardName);
+
+    await click('#stgal-settings-panel [data-stgal="studio"]');
+    await page.waitForSelector('[data-stgal-studio]', { timeout: 5000 });
+    check('立绘工坊打开', true);
+    await setField('name', NAME);
+    await setField('appearance', '1girl, silver hair, long hair, blue eyes, white sailor uniform, red ribbon');
+    await setField('seed', '20261203');
+    // 只保留 平和、喜悦 两个表情（控制测试耗时）
+    await page.evaluate(async () => {
+        for (const box of document.querySelectorAll('.stgal-studio-moods input[type="checkbox"]')) {
+            const want = box.value === '平和' || box.value === '喜悦';
+            if (box.checked !== want) {
+                box.click();
+                await new Promise((r) => setTimeout(r, 0)); // 等 Vue 更新 v-model 数组，模拟逐个点击
+            }
+        }
+    });
+    const cells = await page.evaluate(() => [...document.querySelectorAll('[data-stgal-studio-cell]')].map((e) => e.getAttribute('data-stgal-studio-cell')));
+    check('表情格子按勾选生成', JSON.stringify(cells) === JSON.stringify(['平和', '喜悦']), cells.join(','));
+
+    await click('[data-stgal-studio-action="base"]');
+    const base = await cellState('平和', 240000);
+    if (!isTT) {
+        check('试画底图（平和）成功', base.state === 'done' && base.src.startsWith('blob:'), base.state === 'done' ? '' : base.text);
+        const transparent = await page.evaluate(async () => {
+            const img = document.querySelector('[data-stgal-studio-cell="平和"] img');
+            await img.decode();
+            const c = document.createElement('canvas');
+            c.width = img.naturalWidth;
+            c.height = img.naturalHeight;
+            const g = c.getContext('2d');
+            g.drawImage(img, 0, 0);
+            const corner = g.getImageData(2, 2, 1, 1).data[3];
+            const center = g.getImageData(c.width >> 1, c.height >> 1, 1, 1).data[3];
+            return { corner, center, w: c.width, h: c.height };
+        });
+        check('抠图：角落透明、主体不透明', transparent.corner === 0 && transparent.center > 200, JSON.stringify(transparent));
+
+        await click('[data-stgal-studio-action="all"]');
+        const joy = await cellState('喜悦', 240000);
+        check('批量生成差分（喜悦）成功', joy.state === 'done', joy.state === 'done' ? '' : joy.text);
+        await page.screenshot({ path: 'scripts/.verify-m7.png' });
+
+        await click('[data-stgal-studio-action="commit"]');
+        const msg = await page.waitForFunction(() => document.querySelector('[data-stgal-studio-message]')?.textContent || false, null, { timeout: 10000 })
+            .then((h) => h.jsonValue()).catch(() => '');
+        check('写入图包', /已写入/.test(msg), msg);
+        const stored = await page.evaluate(([card, name]) => new Promise((resolve) => {
+            const req = indexedDB.open('stgal-assets');
+            req.onsuccess = () => {
+                const get = req.result.transaction('packs', 'readonly').objectStore('packs').get(card);
+                get.onsuccess = () => resolve(get.result?.library?.characters?.[name] ?? null);
+            };
+        }), [cardName, NAME]);
+        check('图包记录两个表情槽', Boolean(stored?.['平和']?.startsWith('igs-gen:studio-') && stored?.['喜悦']), JSON.stringify(stored));
+        const dnaSaved = await page.evaluate((name) => globalThis.SillyTavern.getContext().extensionSettings.stgal.studio.dna.some((d) => d.name === name && d.seed === 20261203), NAME);
+        check('DNA 保存到设置（含固定种子）', dnaSaved);
+        const listed = await page.evaluate((card) => document.querySelector('#stgal-settings-panel [data-stgal="packs"]')?.textContent.includes(card), cardName);
+        check('设置面板图包列表已刷新', listed);
+        await click('.stgal-studio-close');
+
+        // 演出层：「开心」→ 喜悦组 → 工坊图
+        await page.evaluate((name) => {
+            globalThis.SillyTavern.getContext().chat.push({ name: 'test', is_user: false, is_system: false, mes: `[igs-char:${name}|开心|测试台词]`, extra: { stgalTest: 'M7' } });
+        }, NAME);
+        pushed = true;
+        await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
+        await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 8000 });
+        await page.evaluate(() => document.querySelector('[data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+        const sprite = await page.waitForFunction((name) => document.querySelector(`#stgal-root .stgal-adv-sprite[data-stgal-actor="${name}"] img`)?.getAttribute('src') || false,
+            NAME, { timeout: 8000 }).then((h) => h.jsonValue()).catch(() => '');
+        check('阅读器显示工坊立绘（开心→喜悦）', String(sprite).startsWith('blob:'), String(sprite));
+        await page.screenshot({ path: 'scripts/.verify-m7-reader.png' });
+        await page.evaluate(() => document.querySelector('#stgal-root .stgal-stage-close')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    } else {
+        check('tt 无通道时格子显示失败原因', base.state === 'error' && base.text.length > 4, base.text);
+        const disabled = await page.evaluate(() => document.querySelector('[data-stgal-studio-action="commit"]')?.disabled);
+        check('无成品时写入按钮不可用', disabled === true);
+        await click('.stgal-studio-close');
+    }
+    const relevant = errors.filter((e) => /stgal|st-gal/i.test(e));
+    check('无 ST-GaL 页面错误', relevant.length === 0, relevant.join(' | '));
+} catch (error) {
+    check('验证执行', false, String(error?.message ?? error));
+} finally {
+    await page.evaluate(async ([card, name, existed, orig, hadPush]) => {
+        const ctx = globalThis.SillyTavern.getContext();
+        if (hadPush) {
+            const i = ctx.chat.findIndex((m) => m?.extra?.stgalTest === 'M7');
+            if (i >= 0) ctx.chat.splice(i, 1);
+        }
+        document.querySelector('.stgal-studio-close')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        // 删除测试角色的图包条目（原来没有图包则整包删除）
+        await new Promise((resolve) => {
+            const req = indexedDB.open('stgal-assets');
+            req.onsuccess = () => {
+                const db = req.result;
+                const tx = db.transaction(['packs', 'images'], 'readwrite');
+                const packs = tx.objectStore('packs');
+                const get = packs.get(card);
+                get.onsuccess = () => {
+                    const pack = get.result;
+                    if (!pack) return;
+                    const slots = pack.library.characters[name] ?? {};
+                    const ids = Object.values(slots).map((r) => String(r).replace('igs-gen:', '')).filter((id) => id.startsWith('studio-'));
+                    for (const id of ids) tx.objectStore('images').delete(`${card}\u0000${id}`);
+                    if (!existed) packs.delete(card);
+                    else {
+                        delete pack.library.characters[name];
+                        pack.imageIds = pack.imageIds.filter((id) => !ids.includes(id));
+                        packs.put(pack);
+                    }
+                };
+                tx.oncomplete = resolve;
+                tx.onerror = resolve;
+            };
+            req.onerror = resolve;
+        });
+        if (orig) {
+            ctx.extensionSettings.stgal = orig;
+            ctx.saveSettingsDebounced();
+        }
+        window.dispatchEvent(new CustomEvent('stgal:packs-changed'));
+    }, [cardName, NAME, packExisted, original, pushed]).catch((e) => console.log('清理失败', e));
+    await page.waitForTimeout(1500);
+    await session.close();
+}
+
+console.log(checker.ok ? `\n=== M7 ${isTT ? 'tt' : 'ST'} 验证全部通过 ===` : '\n=== 存在失败项 ===');
+process.exit(checker.ok ? 0 : 1);

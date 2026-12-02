@@ -12,6 +12,7 @@ import { normalizeSettings } from '@/host/settings';
 import { applyTheme } from '@/theme/theme';
 import { bindThemeControls, themeControlsHtml } from '@/ui/theme-panel';
 import { bindDrawControls, drawControlsHtml } from '@/ui/draw-panel';
+import { openStudio } from '@/ui/studio-root';
 
 const PANEL_ID = 'stgal-settings-panel';
 
@@ -67,6 +68,7 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
                 <div class="stgal-pack-list" data-stgal="packs"><small>读取中…</small></div>
                 <div class="stgal-settings-actions">
                     <button type="button" class="menu_button" data-stgal="import">导入图包 .zip</button>
+                    <button type="button" class="menu_button" data-stgal="studio">立绘工坊</button>
                     <button type="button" class="menu_button" data-stgal="open">打开演出</button>
                 </div>
                 <input type="file" accept=".zip,application/zip" data-stgal="file" hidden>
@@ -101,6 +103,7 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
         void syncPrompt(host, settings);
     });
     $<HTMLButtonElement>('open').addEventListener('click', () => actions.openReader());
+    $<HTMLButtonElement>('studio').addEventListener('click', () => openStudio(host, settings));
     bindThemeControls($<HTMLDivElement>('theme'), host, settings);
     bindDrawControls($<HTMLDivElement>('draw'), host, settings);
 
@@ -177,7 +180,17 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
 
     mount.appendChild(panel);
     void renderPacks();
+
+    // 立绘工坊等写入图包后：刷新列表与注入（面板重建时替换旧监听）
+    if (packsChangedHandler) window.removeEventListener('stgal:packs-changed', packsChangedHandler);
+    packsChangedHandler = () => {
+        void renderPacks();
+        void syncPrompt(host, settings);
+    };
+    window.addEventListener('stgal:packs-changed', packsChangedHandler);
 }
+
+let packsChangedHandler: (() => void) | null = null;
 
 /** 就地替换设置（保持引用稳定）并应用到各处 */
 export function replaceSettings(host: Host, settings: StGalSettings, raw: unknown): void {

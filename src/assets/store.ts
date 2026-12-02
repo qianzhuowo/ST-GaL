@@ -119,6 +119,60 @@ export async function getImage(characterName: string, id: string): Promise<Blob 
     return ((await request(tx.objectStore('images').get(imageKey(characterName, id)))) as Blob | undefined) ?? null;
 }
 
+/** 立绘工坊写入的图 id 前缀（只替换自己生成的图，不动作者图包里的原图） */
+export const STUDIO_ID_PREFIX = 'studio-';
+
+/**
+ * 把一组表情立绘合并进角色卡的图包（没有则新建）。
+ * 同槽已有工坊图→替换并删旧图；同槽是作者原图→仍替换引用，但原图像素保留（可删包重导恢复）。
+ * 单一事务，失败不留半包。
+ */
+export async function upsertPackSprites(
+    cardName: string,
+    character: string,
+    sprites: ReadonlyArray<{ mood: string; blob: Blob }>,
+): Promise<StoredPack> {
+    const db = await openDb();
+    const tx = db.transaction(['packs', 'images'], 'readwrite');
+    const packs = tx.objectStore('packs');
+    const images = tx.objectStore('images');
+    const existing = ((await request(packs.get(cardName))) as StoredPack | undefined) ?? null;
+    const pack: StoredPack = existing ?? {
+        characterName: cardName,
+        library: { characters: {}, characterAliases: {}, characterOutfits: {}, scenes: {} },
+        moodGroups: [],
+        timeGroups: [],
+        weatherGroups: [],
+        worldview: '',
+        imageIds: [],
+        bytes: 0,
+        importedAt: Date.now(),
+    };
+    const slots = { ...(pack.library.characters[character] ?? {}) };
+    const ids = new Set(pack.imageIds);
+    const stamp = Date.now().toString(36);
+    for (const [i, sprite] of sprites.entries()) {
+        const old = slots[sprite.mood];
+        const oldId = old?.startsWith('igs-gen:') ? old.slice('igs-gen:'.length) : null;
+        if (oldId?.startsWith(STUDIO_ID_PREFIX)) {
+            images.delete(imageKey(cardName, oldId));
+            ids.delete(oldId);
+        }
+        // 新 id 带时间戳：避免阅读器里按 id 缓存的旧 URL 继续显示旧图
+        const id = `${STUDIO_ID_PREFIX}${stamp}-${i}`;
+        images.put(sprite.blob, imageKey(cardName, id));
+        ids.add(id);
+        slots[sprite.mood] = `igs-gen:${id}`;
+        pack.bytes += sprite.blob.size;
+    }
+    pack.library = { ...pack.library, characters: { ...pack.library.characters, [character]: slots } };
+    pack.imageIds = [...ids];
+    pack.importedAt = Date.now();
+    packs.put(pack);
+    await done(tx);
+    return pack;
+}
+
 /** 生成图记录：像素 + 复现所需的全部参数（一致性重绘靠 prompt+seed+尺寸） */
 export interface GeneratedImage {
     id: string;
