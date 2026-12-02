@@ -9,6 +9,15 @@ import { buildScript, lastVisibleIndex, nextVisibleIndex, prevVisibleIndex, scen
 import { deriveStageSlots } from '@/stage/slots';
 import type { StageEvent } from '@/stage/events';
 import { activeCardNames, createAssetLibrary } from '@/assets/library';
+import { cgContextAt } from '@/cg/context';
+import { cgEntryOf, cgImageUrl, cgJobs, generateCg, jobKey, type CgJobState, type CgTarget } from '@/cg/service';
+
+export interface CgView {
+    target: CgTarget;
+    url: string | null;
+    prompt: string;
+    job: CgJobState | null;
+}
 
 export type LayoutKind = 'adv' | 'nvl' | 'log';
 
@@ -24,6 +33,10 @@ export function createReaderStore(host: Host, settings: StGalSettings) {
     /** 跟随模式：游标在末尾时，新内容到来自动跟进 */
     const follow = ref(true);
     const assets = createAssetLibrary();
+    /** 楼层 → 当前 swipe（CG 按 楼层:swipe 锚定） */
+    const swipes = shallowRef(new Map<number, number>());
+    /** 聊天状态变化时自增（chat_metadata 非响应式） */
+    const stateVersion = ref(0);
 
     const current = computed(() => (cursor.value >= 0 ? steps.value[cursor.value] ?? null : null));
     const scene = computed(() => sceneAt(steps.value, cursor.value));
@@ -67,6 +80,35 @@ export function createReaderStore(host: Host, settings: StGalSettings) {
 
     const backgroundUrl = computed(() => assets.background(scene.value).url);
 
+    function cgTargetOf(step: Step): CgTarget | null {
+        if (step.event.kind !== 'image') return null;
+        return { floor: step.floor, swipeId: swipes.value.get(step.floor) ?? 0, slot: step.event.ref };
+    }
+
+    /** 插图位的当前显示：已有图 / 进行中 / 失败 / 空 */
+    function cgView(step: Step): CgView | null {
+        const target = cgTargetOf(step);
+        if (!target) return null;
+        void stateVersion.value;
+        const entry = cgEntryOf(host, target);
+        return {
+            target,
+            url: entry ? cgImageUrl(entry.imageId) : null,
+            prompt: entry?.prompt ?? '',
+            job: cgJobs.get(jobKey(target)) ?? null,
+        };
+    }
+
+    async function generateCgAt(step: Step): Promise<void> {
+        const target = cgTargetOf(step);
+        if (!target) return;
+        try {
+            await generateCg(host, settings, target, cgContextAt(steps.value, step.index));
+        } finally {
+            stateVersion.value++;
+        }
+    }
+
     function next(): void {
         const target = nextVisibleIndex(steps.value, cursor.value);
         if (target >= 0) cursor.value = target;
@@ -94,6 +136,8 @@ export function createReaderStore(host: Host, settings: StGalSettings) {
     async function refresh(): Promise<void> {
         await assets.load(activeCardNames(host));
         const floors = await readFloors(host);
+        swipes.value = new Map(floors.map((f) => [f.index, f.swipeId]));
+        stateVersion.value++;
         const scripts = floors
             .filter((f) => !f.isSystem)
             .map((f) => parseFloor(f.index, f.name, f.isUser, f.text));
@@ -106,7 +150,7 @@ export function createReaderStore(host: Host, settings: StGalSettings) {
     return {
         steps, cursor, layout, follow,
         current, scene, slots, visibleHistory, atEnd, atStart,
-        assets, looks, spriteUrl, backgroundUrl,
+        assets, looks, spriteUrl, backgroundUrl, cgView, generateCgAt,
         next, prev, jumpToEnd, setLayout, refresh,
     };
 }

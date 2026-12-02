@@ -12,6 +12,7 @@ import { openReader, closeReader } from '@/ui/reader-root';
 import { watchPromptSync } from '@/prompt/sync';
 import { applyTheme } from '@/theme/theme';
 import { initDraw } from '@/draw/runtime';
+import { watchAutoCg } from '@/cg/auto';
 import '@/styles/main.css';
 
 declare global {
@@ -42,6 +43,7 @@ async function initialize(): Promise<void> {
     mountWandEntry(host, settings, entry);
     mountSettingsPanel(host, settings, entry);
     watchPromptSync(host, settings);
+    watchAutoCg(host, settings);
 
     registerBuiltinModules();
     await syncModules({ host, settings });

@@ -3,7 +3,8 @@
 // 用法：node scripts/verify-m4.mjs   或   node scripts/verify-m4.mjs --tt
 import { openSession, createChecker, isTT } from './lib/session.mjs';
 
-const { check, ...state } = createChecker();
+const checker = createChecker();
+const { check } = checker;
 const session = await openSession();
 const { page } = session;
 const errors = [];
@@ -117,5 +118,5 @@ try {
     await session.close();
 }
 
-console.log(state.ok ? `\n=== M4 ${isTT ? 'tt' : 'ST'} 验证全部通过 ===` : '\n=== 存在失败项 ===');
-process.exit(state.ok ? 0 : 1);
+console.log(checker.ok ? `\n=== M4 ${isTT ? 'tt' : 'ST'} 验证全部通过 ===` : '\n=== 存在失败项 ===');
+process.exit(checker.ok ? 0 : 1);

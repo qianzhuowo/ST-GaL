@@ -3,6 +3,7 @@
 // M2 阶段立绘为占位名牌（M3 接图包后换成真实立绘图）。
 import { computed } from 'vue';
 import type { ReaderStore } from '@/ui/reader-store';
+import CgSlot from '@/ui/CgSlot.vue';
 
 const props = defineProps<{ store: ReaderStore }>();
 
@@ -23,7 +24,7 @@ const bodyText = computed(() => {
     if (!step) return '';
     const event = step.event;
     if (event.kind === 'say' || event.kind === 'thought' || event.kind === 'narration') return event.text;
-    if (event.kind === 'image') return `【插图 ${event.ref}】`;
+        if (event.kind === 'image') return '';
     return '';
 });
 
@@ -70,7 +71,9 @@ function sceneLabel(): string {
             </template>
         </div>
 
-        <div class="stgal-adv-dialog" :class="{ 'stgal-adv-dialog-thought': isThought }">
+        <CgSlot v-if="current?.event.kind === 'image'" :store="store" :step="current" variant="stage" />
+
+        <div class="stgal-adv-dialog" v-if="current?.event.kind !== 'image'" :class="{ 'stgal-adv-dialog-thought': isThought }">
             <div v-if="speakerName" class="stgal-adv-name">{{ speakerName }}</div>
             <div class="stgal-adv-text">{{ bodyText }}</div>
             <div class="stgal-adv-hint" v-if="!store.atEnd.value">▼</div>

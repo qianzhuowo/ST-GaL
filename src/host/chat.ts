@@ -10,6 +10,8 @@ export interface Floor {
     isUser: boolean;
     isSystem: boolean;
     text: string;
+    /** 当前显示的 swipe（生成图等按 楼层:swipe 锚定，翻页后不串图） */
+    swipeId: number;
 }
 
 interface RawMessage {
@@ -17,15 +19,18 @@ interface RawMessage {
     is_user?: boolean;
     is_system?: boolean;
     mes?: string;
+    swipe_id?: number;
 }
 
 function toFloor(raw: RawMessage | null | undefined, index: number): Floor {
+    const swipe = Number(raw?.swipe_id);
     return {
         index,
         name: String(raw?.name ?? ''),
         isUser: Boolean(raw?.is_user),
         isSystem: Boolean(raw?.is_system),
         text: String(raw?.mes ?? ''),
+        swipeId: Number.isInteger(swipe) && swipe >= 0 ? swipe : 0,
     };
 }
 

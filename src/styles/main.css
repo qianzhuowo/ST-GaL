@@ -476,3 +476,17 @@
 .stgal-pack-meta { opacity: 0.65; font-size: 0.85em; }
 .stgal-settings-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
 .stgal-settings-row input[type="number"] { width: 64px; }
+
+/* ===== 实时 CG ===== */
+#stgal-root .stgal-cg { position: relative; display: flex; align-items: center; justify-content: center; }
+#stgal-root .stgal-cg-stage { position: absolute; inset: 0; z-index: 3; background: rgba(0, 0, 0, 0.55); }
+#stgal-root .stgal-cg-stage .stgal-cg-img { width: 100%; height: 100%; object-fit: contain; }
+#stgal-root .stgal-cg-inline { margin: 6px 0; min-height: 48px; border: 1px dashed var(--stgal-panel-border, rgba(255,255,255,.25)); border-radius: 8px; }
+#stgal-root .stgal-cg-inline[data-stgal-cg-state="done"] { border: none; }
+#stgal-root .stgal-cg-inline .stgal-cg-img { max-width: 100%; max-height: 360px; border-radius: 8px; }
+#stgal-root .stgal-cg-status { display: flex; align-items: center; gap: 10px; padding: 10px 14px; color: var(--stgal-text, #fff); font-size: 0.9em; }
+#stgal-root .stgal-cg-stage .stgal-cg-status { background: rgba(0, 0, 0, 0.6); border-radius: 10px; }
+#stgal-root .stgal-cg-generate,
+#stgal-root .stgal-cg-regenerate { cursor: pointer; border: none; border-radius: 6px; padding: 4px 12px; background: var(--stgal-accent); color: var(--stgal-accent-fg); }
+#stgal-root .stgal-cg-regenerate { position: absolute; right: 12px; bottom: 12px; opacity: 0.6; }
+#stgal-root .stgal-cg-regenerate:hover { opacity: 1; }

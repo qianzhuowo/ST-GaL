@@ -3,6 +3,7 @@
 // 与 ADV 共用同一游标与站位；发言者高亮。
 import { computed, nextTick, ref, watch } from 'vue';
 import type { ReaderStore } from '@/ui/reader-store';
+import CgSlot from '@/ui/CgSlot.vue';
 
 const props = defineProps<{ store: ReaderStore }>();
 
@@ -33,7 +34,7 @@ function label(step: (typeof history.value)[number]): string {
 function text(step: (typeof history.value)[number]): string {
     const event = step.event;
     if (event.kind === 'say' || event.kind === 'thought' || event.kind === 'narration') return event.text;
-    if (event.kind === 'image') return `【插图 ${event.ref}】`;
+    if (event.kind === 'image') return '';
     return '';
 }
 </script>
@@ -69,7 +70,8 @@ function text(step: (typeof history.value)[number]): string {
                 }"
             >
                 <span v-if="label(step)" class="stgal-nvl-name">{{ label(step) }}</span>
-                <span class="stgal-nvl-text">{{ text(step) }}</span>
+                <CgSlot v-if="step.event.kind === 'image'" :store="store" :step="step" variant="inline" />
+                <span v-else class="stgal-nvl-text">{{ text(step) }}</span>
             </div>
         </div>
 

@@ -2,6 +2,7 @@
 // 日志布局：纵向全量回看，可点击任意条目把游标跳到该步。
 import { computed } from 'vue';
 import type { ReaderStore } from '@/ui/reader-store';
+import CgSlot from '@/ui/CgSlot.vue';
 import { isVisibleStep } from '@/stage/script';
 
 const props = defineProps<{ store: ReaderStore }>();
@@ -17,7 +18,7 @@ function label(step: (typeof entries.value)[number]): string {
 function text(step: (typeof entries.value)[number]): string {
     const event = step.event;
     if (event.kind === 'say' || event.kind === 'thought' || event.kind === 'narration') return event.text;
-    if (event.kind === 'image') return `【插图 ${event.ref}】`;
+    if (event.kind === 'image') return '';
     return '';
 }
 
@@ -40,7 +41,8 @@ function jump(index: number): void {
             @click="jump(step.index)"
         >
             <span v-if="label(step)" class="stgal-log-name">{{ label(step) }}</span>
-            <span class="stgal-log-text">{{ text(step) }}</span>
+            <CgSlot v-if="step.event.kind === 'image'" :store="store" :step="step" variant="inline" />
+            <span v-else class="stgal-log-text">{{ text(step) }}</span>
         </div>
     </div>
 </template>

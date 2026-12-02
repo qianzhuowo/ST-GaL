@@ -41,6 +41,18 @@ export function drawControlsHtml(settings: StGalSettings): string {
             <button type="button" class="menu_button" data-stgal-draw="test">测试出图</button>
         </div>
         <div data-stgal-draw-out="result"></div>
+        <b>实时 CG</b>
+        <label class="checkbox_label"><input type="checkbox" data-stgal-cg="auto" ${settings.cg.auto ? 'checked' : ''}>
+            <span>新消息自动为 [igs-img:N] 出图（消耗 LLM 与绘图调用）</span></label>
+        <div class="stgal-settings-row">
+            <span>CG 尺寸</span>
+            <input type="number" class="text_pole" step="64" min="256" max="2048" data-stgal-cg="width" value="${settings.cg.width}">
+            <span>×</span>
+            <input type="number" class="text_pole" step="64" min="256" max="2048" data-stgal-cg="height" value="${settings.cg.height}">
+        </div>
+        <div class="stgal-settings-row"><span>负面词</span>
+            <input type="text" class="text_pole" data-stgal-cg="negativePrompt" value="${esc(settings.cg.negativePrompt)}"></div>
+        <small>插图提示词由当前连接的模型根据前后剧情写出；也可在阅读器插图位点「生成插图」。</small>
     `;
 }
 
@@ -109,4 +121,25 @@ export function bindDrawControls(root: HTMLElement, host: Host, settings: StGalS
     });
 
     void renderStatus();
+
+    const cgInput = (key: string) => root.querySelector<HTMLInputElement>(`[data-stgal-cg="${key}"]`)!;
+    const commitCg = () => {
+        settings.cg = normalizeSettings({ ...settings, cg: settings.cg }).cg;
+        saveSettings(host);
+    };
+    cgInput('auto').addEventListener('change', (e) => {
+        settings.cg.auto = (e.target as HTMLInputElement).checked;
+        commitCg();
+    });
+    for (const key of ['width', 'height'] as const) {
+        cgInput(key).addEventListener('change', (e) => {
+            settings.cg[key] = Number((e.target as HTMLInputElement).value);
+            commitCg();
+            (e.target as HTMLInputElement).value = String(settings.cg[key]);
+        });
+    }
+    cgInput('negativePrompt').addEventListener('change', (e) => {
+        settings.cg.negativePrompt = (e.target as HTMLInputElement).value;
+        commitCg();
+    });
 }

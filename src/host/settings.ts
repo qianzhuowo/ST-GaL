@@ -33,6 +33,14 @@ export interface StGalSettings {
         height: number;
         nai: NaiSettings;
     };
+    /** 实时 CG */
+    cg: {
+        /** 新消息到达时自动为 [igs-img:N] 出图（会消耗调用次数，默认关） */
+        auto: boolean;
+        width: number;
+        height: number;
+        negativePrompt: string;
+    };
 }
 
 export function defaultSettings(): StGalSettings {
@@ -44,6 +52,7 @@ export function defaultSettings(): StGalSettings {
         prompt: { enabled: true, depth: 1 },
         theme: defaultTheme(),
         draw: { channel: 'auto', width: 832, height: 1216, nai: defaultNaiSettings() },
+        cg: { auto: false, width: 1216, height: 832, negativePrompt: DEFAULT_CG_NEGATIVE },
     };
 }
 
@@ -69,6 +78,19 @@ export function normalizeSettings(raw: Partial<StGalSettings> | null | undefined
         prompt: normalizePrompt(raw.prompt),
         theme: normalizeTheme(raw.theme),
         draw: normalizeDraw(raw.draw),
+        cg: normalizeCg(raw.cg),
+    };
+}
+
+const DEFAULT_CG_NEGATIVE = 'lowres, bad anatomy, bad hands, text, watermark, signature';
+
+function normalizeCg(raw: unknown): StGalSettings['cg'] {
+    const src = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+    return {
+        auto: src.auto === true,
+        width: size(src.width, 1216),
+        height: size(src.height, 832),
+        negativePrompt: typeof src.negativePrompt === 'string' ? src.negativePrompt.slice(0, 2000) : DEFAULT_CG_NEGATIVE,
     };
 }
 
