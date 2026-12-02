@@ -17,8 +17,8 @@ export function openReader(host: Host, settings: StGalSettings): void {
     document.body.appendChild(root);
 
     app = createApp(ReaderShell, {
-        hostKind: host.kind,
-        layout: settings.layout,
+        host,
+        settings,
         onClose: () => closeReader(),
     });
     app.mount(root);

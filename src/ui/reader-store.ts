@@ -1,0 +1,82 @@
+// 阅读器状态（Vue 响应式）：一份脚本 + 一个游标驱动三种布局。
+// 布局切换不改游标与站位，保证"随时切换、站位一致"。
+import { computed, ref, shallowRef } from 'vue';
+import type { Host } from '@/host/context';
+import { saveSettings, type StGalSettings } from '@/host/settings';
+import { readFloors } from '@/host/chat';
+import { parseFloor } from '@/parse/directive-tags';
+import { buildScript, lastVisibleIndex, nextVisibleIndex, prevVisibleIndex, sceneAt, type Step } from '@/stage/script';
+import { deriveStageSlots } from '@/stage/slots';
+import type { StageEvent } from '@/stage/events';
+
+export type LayoutKind = 'adv' | 'nvl' | 'log';
+
+export function createReaderStore(host: Host, settings: StGalSettings) {
+    const steps = shallowRef<Step[]>([]);
+    const cursor = ref(-1);
+    const layout = ref<LayoutKind>(settings.layout);
+    /** 跟随模式：游标在末尾时，新内容到来自动跟进 */
+    const follow = ref(true);
+
+    const current = computed(() => (cursor.value >= 0 ? steps.value[cursor.value] ?? null : null));
+    const scene = computed(() => sceneAt(steps.value, cursor.value));
+    const atEnd = computed(() => nextVisibleIndex(steps.value, cursor.value) < 0);
+    const atStart = computed(() => prevVisibleIndex(steps.value, cursor.value) < 0);
+
+    /** 游标之前（含当前）的可见步，供 NVL 消息流与日志回看 */
+    const visibleHistory = computed(() =>
+        steps.value.slice(0, cursor.value + 1).filter((s) => s.event.kind !== 'scene'));
+
+    /** 站位：由游标之前的台词/独白事件推导，三布局共用 */
+    const slots = computed(() => {
+        const events: StageEvent[] = [];
+        for (let i = 0; i <= cursor.value && i < steps.value.length; i++) {
+            const event = steps.value[i]?.event;
+            if (event) events.push(event);
+        }
+        return deriveStageSlots(events).slots;
+    });
+
+    function next(): void {
+        const target = nextVisibleIndex(steps.value, cursor.value);
+        if (target >= 0) cursor.value = target;
+        follow.value = nextVisibleIndex(steps.value, cursor.value) < 0;
+    }
+
+    function prev(): void {
+        const target = prevVisibleIndex(steps.value, cursor.value);
+        if (target >= 0) cursor.value = target;
+        follow.value = false;
+    }
+
+    function jumpToEnd(): void {
+        cursor.value = lastVisibleIndex(steps.value);
+        follow.value = true;
+    }
+
+    function setLayout(kind: LayoutKind): void {
+        layout.value = kind;
+        settings.layout = kind;
+        saveSettings(host);
+    }
+
+    /** 重新读取楼层并重建脚本；跟随模式下游标自动到末尾 */
+    async function refresh(): Promise<void> {
+        const floors = await readFloors(host);
+        const scripts = floors
+            .filter((f) => !f.isSystem)
+            .map((f) => parseFloor(f.index, f.name, f.isUser, f.text));
+        steps.value = buildScript(scripts);
+        if (follow.value || cursor.value >= steps.value.length) {
+            cursor.value = lastVisibleIndex(steps.value);
+        }
+    }
+
+    return {
+        steps, cursor, layout, follow,
+        current, scene, slots, visibleHistory, atEnd, atStart,
+        next, prev, jumpToEnd, setLayout, refresh,
+    };
+}
+
+export type ReaderStore = ReturnType<typeof createReaderStore>;

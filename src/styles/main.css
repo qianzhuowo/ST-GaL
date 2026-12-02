@@ -13,7 +13,7 @@
     opacity: 0.6;
 }
 
-/* ===== 阅读器遮罩与占位壳 ===== */
+/* ===== 阅读器遮罩与舞台壳 ===== */
 #stgal-root .stgal-overlay {
     position: fixed;
     inset: 0;
@@ -33,8 +33,8 @@
 #stgal-root .stgal-stage {
     display: flex;
     flex-direction: column;
-    width: min(960px, 96vw);
-    height: min(600px, 92dvh);
+    width: min(1080px, 98vw);
+    height: min(680px, 96dvh);
     overflow: hidden;
     border-radius: 10px;
     background: #1c1c22;
@@ -42,21 +42,75 @@
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
 }
 
+/* 窄屏/竖屏：全屏铺满 */
+@media (max-width: 640px), (orientation: portrait) and (pointer: coarse) {
+    #stgal-root .stgal-stage {
+        width: 100%;
+        height: 100dvh;
+        border-radius: 0;
+    }
+}
+
 #stgal-root .stgal-stage-bar {
     display: flex;
     align-items: center;
+    gap: 10px;
     justify-content: space-between;
-    padding: 8px 12px;
+    padding: 6px 10px;
     background: #26262e;
+    flex: none;
 }
 
 #stgal-root .stgal-stage-title {
     font-weight: 600;
+    flex: none;
+}
+
+#stgal-root .stgal-layout-switch {
+    display: flex;
+    gap: 4px;
+}
+
+#stgal-root .stgal-layout-btn {
+    padding: 4px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-size: 0.85em;
+}
+
+#stgal-root .stgal-layout-btn-active {
+    background: #4a6cf7;
+    border-color: #4a6cf7;
+    color: #fff;
+}
+
+#stgal-root .stgal-stage-controls {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+#stgal-root .stgal-ctrl {
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+#stgal-root .stgal-ctrl:disabled {
+    opacity: 0.35;
+    cursor: default;
 }
 
 #stgal-root .stgal-stage-close {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     border: none;
     border-radius: 6px;
     background: transparent;
@@ -72,14 +126,271 @@
 
 #stgal-root .stgal-stage-body {
     flex: 1;
+    position: relative;
+    overflow: hidden;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
 }
 
-#stgal-root .stgal-stage-meta {
+#stgal-root .stgal-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     opacity: 0.55;
+    pointer-events: none;
+}
+
+/* ===== ADV 布局 ===== */
+#stgal-root .stgal-adv {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #2a2a35 0%, #1a1a21 100%);
+    cursor: pointer;
+    user-select: none;
+}
+
+#stgal-root .stgal-adv-scene {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.45);
+    font-size: 0.8em;
+    opacity: 0.9;
+}
+
+#stgal-root .stgal-adv-cast {
+    flex: 1;
+    position: relative;
+}
+
+#stgal-root .stgal-adv-sprite {
+    position: absolute;
+    bottom: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 32%;
+    height: 78%;
+    border-radius: 8px 8px 0 0;
+    background: rgba(255, 255, 255, 0.07);
+    font-size: 1.05em;
+    padding-bottom: 14px;
+    opacity: 0.55;
+    transition: opacity 0.25s, transform 0.25s;
+}
+
+#stgal-root .stgal-adv-sprite-left { left: 6%; }
+#stgal-root .stgal-adv-sprite-right { right: 6%; }
+
+#stgal-root .stgal-adv-sprite-active {
+    opacity: 1;
+    transform: translateY(-4px);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+#stgal-root .stgal-adv-dialog {
+    flex: none;
+    min-height: 118px;
+    margin: 0 12px 12px;
+    padding: 10px 14px 16px;
+    border-radius: 10px;
+    background: rgba(12, 12, 18, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    position: relative;
+}
+
+#stgal-root .stgal-adv-dialog-thought .stgal-adv-text {
+    font-style: italic;
+    opacity: 0.85;
+}
+
+#stgal-root .stgal-adv-name {
+    display: inline-block;
+    margin-bottom: 6px;
+    padding: 2px 10px;
+    border-radius: 6px;
+    background: #4a6cf7;
+    color: #fff;
     font-size: 0.85em;
+}
+
+#stgal-root .stgal-adv-text {
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+#stgal-root .stgal-adv-hint {
+    position: absolute;
+    right: 12px;
+    bottom: 6px;
+    font-size: 0.8em;
+    animation: stgal-bounce 1.2s infinite;
+    opacity: 0.7;
+}
+
+@keyframes stgal-bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(3px); }
+}
+
+/* ===== NVL 舞台布局 ===== */
+#stgal-root .stgal-nvl {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    background: linear-gradient(180deg, #23232c 0%, #17171d 100%);
+    user-select: none;
+}
+
+#stgal-root .stgal-nvl-side {
+    flex: none;
+    width: 22%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 10px;
+}
+
+#stgal-root .stgal-nvl-sprite {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 86%;
+    height: 86%;
+    border-radius: 8px 8px 0 0;
+    background: rgba(255, 255, 255, 0.07);
+    padding-bottom: 14px;
+    opacity: 0.55;
+    transition: opacity 0.25s, transform 0.25s;
+}
+
+#stgal-root .stgal-nvl-sprite-active {
+    opacity: 1;
+    transform: translateY(-4px);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+#stgal-root .stgal-nvl-stream {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    cursor: pointer;
+}
+
+#stgal-root .stgal-nvl-entry {
+    line-height: 1.7;
+    opacity: 0.8;
+}
+
+#stgal-root .stgal-nvl-entry-current {
+    opacity: 1;
+}
+
+#stgal-root .stgal-nvl-entry-narration {
+    opacity: 0.6;
+    font-size: 0.92em;
+}
+
+#stgal-root .stgal-nvl-entry-thought .stgal-nvl-text {
+    font-style: italic;
+}
+
+#stgal-root .stgal-nvl-name {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 1px 8px;
+    border-radius: 5px;
+    background: rgba(74, 108, 247, 0.65);
+    color: #fff;
+    font-size: 0.82em;
+}
+
+#stgal-root .stgal-nvl-text {
+    white-space: pre-wrap;
+}
+
+/* 竖屏：NVL 侧栏改为顶部小舞台 */
+@media (orientation: portrait) {
+    #stgal-root .stgal-nvl {
+        flex-direction: column;
+    }
+
+    #stgal-root .stgal-nvl-side {
+        width: 100%;
+        height: 90px;
+        padding: 6px 0;
+        align-items: center;
+    }
+
+    #stgal-root .stgal-nvl-side-left { order: 0; }
+    #stgal-root .stgal-nvl-stream { order: 2; }
+    #stgal-root .stgal-nvl-side-right { order: 1; }
+
+    #stgal-root .stgal-nvl-side:empty {
+        display: none;
+    }
+
+    #stgal-root .stgal-nvl-sprite {
+        width: 42%;
+        height: 100%;
+        border-radius: 8px;
+        padding-bottom: 0;
+        align-items: center;
+    }
+}
+
+/* ===== 日志布局 ===== */
+#stgal-root .stgal-log {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #17171d;
+}
+
+#stgal-root .stgal-log-entry {
+    line-height: 1.7;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    opacity: 0.85;
+}
+
+#stgal-root .stgal-log-entry:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+#stgal-root .stgal-log-entry-current {
+    background: rgba(74, 108, 247, 0.18);
+    opacity: 1;
+}
+
+#stgal-root .stgal-log-entry-narration {
+    opacity: 0.6;
+    font-size: 0.92em;
+}
+
+#stgal-root .stgal-log-name {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 1px 8px;
+    border-radius: 5px;
+    background: rgba(74, 108, 247, 0.65);
+    color: #fff;
+    font-size: 0.82em;
+}
+
+#stgal-root .stgal-log-text {
+    white-space: pre-wrap;
 }
