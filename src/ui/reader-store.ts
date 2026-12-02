@@ -8,8 +8,14 @@ import { parseFloor } from '@/parse/directive-tags';
 import { buildScript, lastVisibleIndex, nextVisibleIndex, prevVisibleIndex, sceneAt, type Step } from '@/stage/script';
 import { deriveStageSlots } from '@/stage/slots';
 import type { StageEvent } from '@/stage/events';
+import { activeCardNames, createAssetLibrary } from '@/assets/library';
 
 export type LayoutKind = 'adv' | 'nvl' | 'log';
+
+export interface CastLook {
+    mood: string;
+    outfit: string;
+}
 
 export function createReaderStore(host: Host, settings: StGalSettings) {
     const steps = shallowRef<Step[]>([]);
@@ -17,6 +23,7 @@ export function createReaderStore(host: Host, settings: StGalSettings) {
     const layout = ref<LayoutKind>(settings.layout);
     /** 跟随模式：游标在末尾时，新内容到来自动跟进 */
     const follow = ref(true);
+    const assets = createAssetLibrary();
 
     const current = computed(() => (cursor.value >= 0 ? steps.value[cursor.value] ?? null : null));
     const scene = computed(() => sceneAt(steps.value, cursor.value));
@@ -36,6 +43,29 @@ export function createReaderStore(host: Host, settings: StGalSettings) {
         }
         return deriveStageSlots(events).slots;
     });
+
+    /** 每个角色截至游标的最新表情/服装（服装沿用到下次改变） */
+    const looks = computed(() => {
+        const map = new Map<string, CastLook>();
+        for (let i = 0; i <= cursor.value && i < steps.value.length; i++) {
+            const event = steps.value[i]?.event;
+            if (event?.kind !== 'say' && event?.kind !== 'thought') continue;
+            const prev = map.get(event.character);
+            map.set(event.character, {
+                mood: event.mood || prev?.mood || '',
+                outfit: event.outfit || prev?.outfit || '',
+            });
+        }
+        return map;
+    });
+
+    function spriteUrl(character: string | null): string | null {
+        if (!character) return null;
+        const look = looks.value.get(character);
+        return assets.sprite(character, look?.mood ?? '', look?.outfit ?? '').url;
+    }
+
+    const backgroundUrl = computed(() => assets.background(scene.value).url);
 
     function next(): void {
         const target = nextVisibleIndex(steps.value, cursor.value);
@@ -62,6 +92,7 @@ export function createReaderStore(host: Host, settings: StGalSettings) {
 
     /** 重新读取楼层并重建脚本；跟随模式下游标自动到末尾 */
     async function refresh(): Promise<void> {
+        await assets.load(activeCardNames(host));
         const floors = await readFloors(host);
         const scripts = floors
             .filter((f) => !f.isSystem)
@@ -75,6 +106,7 @@ export function createReaderStore(host: Host, settings: StGalSettings) {
     return {
         steps, cursor, layout, follow,
         current, scene, slots, visibleHistory, atEnd, atStart,
+        assets, looks, spriteUrl, backgroundUrl,
         next, prev, jumpToEnd, setLayout, refresh,
     };
 }

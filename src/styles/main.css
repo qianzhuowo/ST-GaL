@@ -394,3 +394,57 @@
 #stgal-root .stgal-log-text {
     white-space: pre-wrap;
 }
+
+/* ===== M3 素材：背景与立绘图 ===== */
+#stgal-root .stgal-adv-bg,
+#stgal-root .stgal-nvl-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    pointer-events: none;
+    transition: background-image 0.4s;
+}
+
+#stgal-root .stgal-nvl { position: relative; }
+#stgal-root .stgal-nvl-bg { opacity: 0.35; }
+#stgal-root .stgal-nvl-side,
+#stgal-root .stgal-nvl-stream,
+#stgal-root .stgal-adv-cast,
+#stgal-root .stgal-adv-dialog,
+#stgal-root .stgal-adv-scene { position: relative; z-index: 1; }
+#stgal-root .stgal-adv-scene { position: absolute; z-index: 2; }
+
+#stgal-root .stgal-adv-sprite-has-img,
+#stgal-root .stgal-nvl-sprite-has-img {
+    background: transparent;
+    padding-bottom: 0;
+}
+
+#stgal-root .stgal-adv-sprite-has-img.stgal-adv-sprite-active,
+#stgal-root .stgal-nvl-sprite-has-img.stgal-nvl-sprite-active {
+    background: transparent;
+}
+
+#stgal-root .stgal-sprite-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* 未发言一侧压暗（有图时用滤镜代替透明度，避免看穿背景） */
+#stgal-root .stgal-adv-sprite-has-img:not(.stgal-adv-sprite-active),
+#stgal-root .stgal-nvl-sprite-has-img:not(.stgal-nvl-sprite-active) {
+    opacity: 1;
+    filter: brightness(0.6);
+}
+
+/* ===== 设置面板：图包列表 ===== */
+.stgal-pack-list { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+.stgal-pack-item { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.stgal-pack-meta { opacity: 0.65; font-size: 0.85em; }
+.stgal-settings-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.stgal-settings-row input[type="number"] { width: 64px; }

@@ -9,6 +9,7 @@ import { syncModules } from '@/modules/registry';
 import { mountWandEntry } from '@/ui/wand-entry';
 import { mountSettingsPanel } from '@/ui/settings-panel';
 import { openReader, closeReader } from '@/ui/reader-root';
+import { watchPromptSync } from '@/prompt/sync';
 import '@/styles/main.css';
 
 declare global {
@@ -36,6 +37,7 @@ async function initialize(): Promise<void> {
 
     mountWandEntry(host, settings, entry);
     mountSettingsPanel(host, settings, entry);
+    watchPromptSync(host, settings);
 
     registerBuiltinModules();
     await syncModules({ host, settings });

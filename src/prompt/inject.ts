@@ -1,0 +1,67 @@
+// 提示词注入：经 setExtensionPrompt 告诉模型 igs 标签格式与当前图包可用的角色/表情/服装/场景。
+// ST 与 tt 的 getContext 都导出 setExtensionPrompt（tt scripts/st-context.js:40）。
+// 同一个 key 反复 set 即覆盖；关闭时置空串。
+import type { Host } from '@/host/context';
+import type { StGalSettings } from '@/host/settings';
+import type { StoredPack } from '@/assets/store';
+
+export const PROMPT_KEY = 'ST-GaL';
+
+/** ST/tt: extension_prompt_types.IN_CHAT = 1；extension_prompt_roles.SYSTEM = 0 */
+const IN_CHAT = 1;
+const ROLE_SYSTEM = 0;
+const LIST_LIMIT = 40;
+
+const FORMAT_RULES = [
+    '【演出标签】正文中用以下标签标注演出，标签外的文字视为旁白：',
+    '- 场景切换：[igs-scene:地点|时间|天气]（地点变化或时间推移时写，放在该段开头）',
+    '- 角色台词：[igs-char:角色名|表情|台词]，换装时写 [igs-char:角色名|表情|服装|台词]',
+    '- 内心独白：[igs-thought:角色名|表情|内容]',
+    '每句台词单独一个标签；角色名保持一致；表情用一个简短情绪词。',
+].join('\n');
+
+function clip(list: string[]): string {
+    return list.length > LIST_LIMIT ? `${list.slice(0, LIST_LIMIT).join('、')}等` : list.join('、');
+}
+
+/** 纯函数：由图包生成可用素材清单 */
+export function buildAssetHint(packs: readonly StoredPack[]): string {
+    const lines: string[] = [];
+    for (const pack of packs) {
+        const lib = pack.library;
+        for (const [name, slots] of Object.entries(lib.characters)) {
+            const moods = Object.keys(slots);
+            const outfits = Object.keys(lib.characterOutfits[name] ?? {});
+            const aliases = lib.characterAliases[name] ?? [];
+            let line = `- ${name}`;
+            if (aliases.length) line += `（又称${clip(aliases)}）`;
+            if (moods.length) line += `：表情 ${clip(moods)}`;
+            if (outfits.length) line += `；服装 ${clip(outfits)}`;
+            lines.push(line);
+        }
+        for (const [name, outfits] of Object.entries(lib.characterOutfits)) {
+            if (lib.characters[name]) continue;
+            lines.push(`- ${name}：服装 ${clip(Object.keys(outfits))}`);
+        }
+    }
+    const scenes = [...new Set(packs.flatMap((p) => Object.keys(p.library.scenes)).filter((s) => s !== '默认'))];
+    const out: string[] = [];
+    if (lines.length) out.push('可用角色立绘（优先使用列出的名字与表情）：', ...lines);
+    if (scenes.length) out.push(`可用场景：${clip(scenes)}`);
+    return out.join('\n');
+}
+
+export function buildPrompt(packs: readonly StoredPack[]): string {
+    const hint = buildAssetHint(packs);
+    return hint ? `${FORMAT_RULES}\n${hint}` : FORMAT_RULES;
+}
+
+export function applyPrompt(host: Host, settings: StGalSettings, packs: readonly StoredPack[]): void {
+    const ctx = host.ctx() as Record<string, any>;
+    if (typeof ctx.setExtensionPrompt !== 'function') {
+        console.warn('[ST-GaL] 宿主不支持 setExtensionPrompt，跳过提示词注入。');
+        return;
+    }
+    const text = settings.prompt.enabled ? buildPrompt(packs) : '';
+    ctx.setExtensionPrompt(PROMPT_KEY, text, IN_CHAT, settings.prompt.depth, false, ROLE_SYSTEM);
+}

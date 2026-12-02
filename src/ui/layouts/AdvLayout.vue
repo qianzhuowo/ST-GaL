@@ -46,19 +46,28 @@ function sceneLabel(): string {
 
 <template>
     <div class="stgal-adv" @click="store.next()">
+        <div
+            v-if="store.backgroundUrl.value"
+            class="stgal-adv-bg"
+            :style="{ backgroundImage: `url(&quot;${store.backgroundUrl.value}&quot;)` }"
+        ></div>
         <div v-if="sceneLabel()" class="stgal-adv-scene">{{ sceneLabel() }}</div>
 
         <div class="stgal-adv-cast">
-            <div
-                v-if="slots.left"
-                class="stgal-adv-sprite stgal-adv-sprite-left"
-                :class="{ 'stgal-adv-sprite-active': activeSeat === 'left' }"
-            >{{ slots.left }}</div>
-            <div
-                v-if="slots.right"
-                class="stgal-adv-sprite stgal-adv-sprite-right"
-                :class="{ 'stgal-adv-sprite-active': activeSeat === 'right' }"
-            >{{ slots.right }}</div>
+            <template v-for="seat in (['left', 'right'] as const)" :key="seat">
+                <div
+                    v-if="slots[seat]"
+                    class="stgal-adv-sprite"
+                    :class="[`stgal-adv-sprite-${seat}`, {
+                        'stgal-adv-sprite-active': activeSeat === seat,
+                        'stgal-adv-sprite-has-img': !!store.spriteUrl(slots[seat]),
+                    }]"
+                    :data-stgal-actor="slots[seat]"
+                >
+                    <img v-if="store.spriteUrl(slots[seat])" class="stgal-sprite-img" :src="store.spriteUrl(slots[seat])!" :alt="slots[seat]!" draggable="false">
+                    <span v-else>{{ slots[seat] }}</span>
+                </div>
+            </template>
         </div>
 
         <div class="stgal-adv-dialog" :class="{ 'stgal-adv-dialog-thought': isThought }">

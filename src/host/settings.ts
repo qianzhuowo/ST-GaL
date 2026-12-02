@@ -15,6 +15,12 @@ export interface StGalSettings {
     layout: 'adv' | 'nvl' | 'log';
     /** 可选模块开关（M5+ 实装，开启才动态加载对应 chunk） */
     modules: Record<string, boolean>;
+    /** 演出标签提示词注入 */
+    prompt: {
+        enabled: boolean;
+        /** 聊天内注入深度（0 = 最新一条之后） */
+        depth: number;
+    };
 }
 
 export function defaultSettings(): StGalSettings {
@@ -23,6 +29,7 @@ export function defaultSettings(): StGalSettings {
         entry: { wand: true },
         layout: 'adv',
         modules: {},
+        prompt: { enabled: true, depth: 1 },
     };
 }
 
@@ -45,6 +52,16 @@ export function normalizeSettings(raw: Partial<StGalSettings> | null | undefined
         entry: { wand: (entry as { wand?: unknown }).wand !== false },
         layout: raw.layout === 'nvl' || raw.layout === 'log' ? raw.layout : 'adv',
         modules: raw.modules && typeof raw.modules === 'object' ? { ...raw.modules } : {},
+        prompt: normalizePrompt(raw.prompt),
+    };
+}
+
+function normalizePrompt(raw: unknown): StGalSettings['prompt'] {
+    const src = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+    const depth = Number(src.depth);
+    return {
+        enabled: src.enabled !== false,
+        depth: Number.isInteger(depth) && depth >= 0 && depth <= 100 ? depth : 1,
     };
 }
 

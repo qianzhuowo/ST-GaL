@@ -5,8 +5,25 @@ import type { Host } from '@/host/context';
 import { saveSettings, type StGalSettings } from '@/host/settings';
 import { applyWandVisibility } from '@/ui/wand-entry';
 import type { EntryActions } from '@/ui/wand-entry';
+import { parseCharacterCardPack } from '@/assets/card-pack';
+import { deletePack, listPacks, savePack } from '@/assets/store';
+import { syncPrompt } from '@/prompt/sync';
 
 const PANEL_ID = 'stgal-settings-panel';
+
+function escapeHtml(text: string): string {
+    return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
+function formatBytes(n: number): string {
+    return n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+}
+
+function toast(kind: 'success' | 'error' | 'info', text: string): void {
+    const t = (globalThis as any).toastr;
+    if (t?.[kind]) t[kind](text, 'ST-GaL');
+    else console.info(`[ST-GaL] ${text}`);
+}
 
 export function mountSettingsPanel(host: Host, settings: StGalSettings, actions: EntryActions): void {
     const mount = document.getElementById('extensions_settings2') ?? document.getElementById('extensions_settings');
@@ -29,20 +46,100 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
                     <input type="checkbox" data-stgal="wand" ${settings.entry.wand ? 'checked' : ''}>
                     <span>在魔法棒菜单显示入口</span>
                 </label>
+                <label class="checkbox_label">
+                    <input type="checkbox" data-stgal="prompt" ${settings.prompt.enabled ? 'checked' : ''}>
+                    <span>向模型注入演出标签说明与图包素材清单</span>
+                </label>
+                <div class="stgal-settings-row">
+                    <span>注入深度</span>
+                    <input type="number" class="text_pole" min="0" max="100" data-stgal="depth" value="${settings.prompt.depth}">
+                </div>
+                <hr>
+                <b>角色图包（igs-character-card）</b>
+                <div class="stgal-pack-list" data-stgal="packs"><small>读取中…</small></div>
                 <div class="stgal-settings-actions">
+                    <button type="button" class="menu_button" data-stgal="import">导入图包 .zip</button>
                     <button type="button" class="menu_button" data-stgal="open">打开演出</button>
                 </div>
+                <input type="file" accept=".zip,application/zip" data-stgal="file" hidden>
                 <small class="stgal-settings-version">v${__ST_GAL_VERSION__} · ${host.kind === 'tauritavern' ? 'TauriTavern' : 'SillyTavern'}</small>
             </div>
         </div>
     `;
 
-    panel.querySelector<HTMLInputElement>('[data-stgal="wand"]')?.addEventListener('change', (event) => {
+    const $ = <T extends HTMLElement>(key: string) => panel.querySelector<T>(`[data-stgal="${key}"]`)!;
+
+    $<HTMLInputElement>('wand').addEventListener('change', (event) => {
         settings.entry.wand = (event.target as HTMLInputElement).checked;
         applyWandVisibility(settings);
         saveSettings(host);
     });
-    panel.querySelector<HTMLButtonElement>('[data-stgal="open"]')?.addEventListener('click', () => actions.openReader());
+    $<HTMLInputElement>('prompt').addEventListener('change', (event) => {
+        settings.prompt.enabled = (event.target as HTMLInputElement).checked;
+        saveSettings(host);
+        void syncPrompt(host, settings);
+    });
+    $<HTMLInputElement>('depth').addEventListener('change', (event) => {
+        const value = Number((event.target as HTMLInputElement).value);
+        settings.prompt.depth = Number.isInteger(value) && value >= 0 && value <= 100 ? value : 1;
+        (event.target as HTMLInputElement).value = String(settings.prompt.depth);
+        saveSettings(host);
+        void syncPrompt(host, settings);
+    });
+    $<HTMLButtonElement>('open').addEventListener('click', () => actions.openReader());
+
+    const fileInput = $<HTMLInputElement>('file');
+    $<HTMLButtonElement>('import').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', async () => {
+        const file = fileInput.files?.[0];
+        fileInput.value = '';
+        if (!file) return;
+        try {
+            const name = await importPackFile(file);
+            toast('success', `已导入角色卡「${name}」的图包，打开同名角色卡即可使用。`);
+        } catch (error) {
+            toast('error', `导入失败：${(error as Error).message}`);
+        }
+        await renderPacks();
+        void syncPrompt(host, settings);
+    });
+
+    const listEl = $<HTMLDivElement>('packs');
+    listEl.addEventListener('click', async (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-stgal-delete]');
+        if (!button) return;
+        const name = button.dataset.stgalDelete ?? '';
+        if (!confirm(`删除角色卡「${name}」的图包？`)) return;
+        await deletePack(name);
+        await renderPacks();
+        void syncPrompt(host, settings);
+    });
+
+    async function renderPacks(): Promise<void> {
+        try {
+            const packs = await listPacks();
+            listEl.innerHTML = packs.length
+                ? packs.map((p) => `
+                    <div class="stgal-pack-item">
+                        <span>${escapeHtml(p.characterName)}
+                            <span class="stgal-pack-meta">${Object.keys(p.library.characters).length} 角色 · ${Object.keys(p.library.scenes).length} 场景 · ${p.imageIds.length} 图 · ${formatBytes(p.bytes)}</span>
+                        </span>
+                        <button type="button" class="menu_button" data-stgal-delete="${escapeHtml(p.characterName)}">删除</button>
+                    </div>`).join('')
+                : '<small>尚未导入图包。</small>';
+        } catch (error) {
+            listEl.innerHTML = `<small>素材库不可用：${escapeHtml(String((error as Error)?.message ?? error))}</small>`;
+        }
+    }
 
     mount.appendChild(panel);
+    void renderPacks();
+}
+
+/** 导入一个图包文件，返回角色卡名 */
+export async function importPackFile(file: Blob): Promise<string> {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const pack = parseCharacterCardPack(bytes);
+    await savePack(pack);
+    return pack.characterName;
 }

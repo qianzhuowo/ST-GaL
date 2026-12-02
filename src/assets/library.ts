@@ -1,0 +1,106 @@
+// 运行期素材库：按当前角色卡加载图包，提供立绘/背景解析与图片 URL。
+// 图片按需从 IndexedDB 读出并转 object URL（缓存），读完 bump 版本号驱动 Vue 重渲染。
+import { ref } from 'vue';
+import type { Host } from '@/host/context';
+import { packImageIdOf } from '@/assets/card-pack';
+import { mergeGroups, type LabelGroup } from '@/assets/mood-groups';
+import { resolveBackground, resolveSprite, type MatchGroups } from '@/assets/match';
+import { getImage, getPack, type StoredPack } from '@/assets/store';
+import type { SceneState } from '@/stage/script';
+
+/** 当前聊天关联的角色卡名：单聊取当前角色，群聊取全部成员 */
+export function activeCardNames(host: Host): string[] {
+    const ctx = host.ctx() as Record<string, any>;
+    const characters: Array<{ name?: string; avatar?: string }> = Array.isArray(ctx.characters) ? ctx.characters : [];
+    if (ctx.groupId != null && Array.isArray(ctx.groups)) {
+        const group = ctx.groups.find((g: { id?: unknown }) => g?.id === ctx.groupId);
+        const members: string[] = Array.isArray(group?.members) ? group.members : [];
+        return members
+            .map((avatar) => characters.find((c) => c.avatar === avatar)?.name ?? '')
+            .filter(Boolean);
+    }
+    const current = ctx.characterId != null ? characters[Number(ctx.characterId)] : undefined;
+    const name = current?.name ?? (typeof ctx.name2 === 'string' ? ctx.name2 : '');
+    return name ? [name] : [];
+}
+
+export interface ResolvedImage {
+    url: string | null;
+    /** 解析出了引用但图片仍在加载 */
+    pending: boolean;
+}
+
+export function createAssetLibrary() {
+    const packs = ref<StoredPack[]>([]);
+    /** 图片读取完成后自增，供 computed 依赖 */
+    const version = ref(0);
+    const urls = new Map<string, string>();
+    const loading = new Set<string>();
+
+    function groups(): MatchGroups {
+        let moodGroups: LabelGroup[] = [];
+        let timeGroups: LabelGroup[] = [];
+        let weatherGroups: LabelGroup[] = [];
+        for (const pack of packs.value) {
+            moodGroups = mergeGroups(moodGroups, pack.moodGroups);
+            timeGroups = mergeGroups(timeGroups, pack.timeGroups);
+            weatherGroups = mergeGroups(weatherGroups, pack.weatherGroups);
+        }
+        return { moodGroups, timeGroups, weatherGroups };
+    }
+
+    async function load(cardNames: readonly string[]): Promise<void> {
+        const loaded: StoredPack[] = [];
+        for (const name of cardNames) {
+            const pack = await getPack(name);
+            if (pack) loaded.push(pack);
+        }
+        packs.value = loaded;
+    }
+
+    function urlOf(pack: StoredPack, refValue: string): ResolvedImage {
+        void version.value; // 建立响应式依赖
+        const id = packImageIdOf(refValue);
+        if (!id) return { url: refValue, pending: false }; // data:/http(s):/站内路径直接用
+        const key = `${pack.characterName}\u0000${id}`;
+        const cached = urls.get(key);
+        if (cached) return { url: cached, pending: false };
+        if (!loading.has(key)) {
+            loading.add(key);
+            void getImage(pack.characterName, id).then((blob) => {
+                if (blob) urls.set(key, URL.createObjectURL(blob));
+                loading.delete(key);
+                version.value++;
+            });
+        }
+        return { url: null, pending: true };
+    }
+
+    function sprite(character: string, mood: string, outfit = ''): ResolvedImage {
+        const g = groups();
+        for (const pack of packs.value) {
+            const hit = resolveSprite(pack.library, g, character, mood, outfit);
+            if (hit.ref) return urlOf(pack, hit.ref);
+        }
+        return { url: null, pending: false };
+    }
+
+    function background(scene: SceneState): ResolvedImage {
+        if (!scene.location && !scene.time) return { url: null, pending: false };
+        const g = groups();
+        for (const pack of packs.value) {
+            const hit = resolveBackground(pack.library, g, scene);
+            if (hit.ref) return urlOf(pack, hit.ref);
+        }
+        return { url: null, pending: false };
+    }
+
+    function dispose(): void {
+        for (const url of urls.values()) URL.revokeObjectURL(url);
+        urls.clear();
+    }
+
+    return { packs, version, load, sprite, background, dispose };
+}
+
+export type AssetLibrary = ReturnType<typeof createAssetLibrary>;

@@ -40,12 +40,21 @@ function text(step: (typeof history.value)[number]): string {
 
 <template>
     <div class="stgal-nvl" @click="store.next()">
+        <div
+            v-if="store.backgroundUrl.value"
+            class="stgal-nvl-bg"
+            :style="{ backgroundImage: `url(&quot;${store.backgroundUrl.value}&quot;)` }"
+        ></div>
         <div class="stgal-nvl-side stgal-nvl-side-left">
             <div
                 v-if="slots.left"
                 class="stgal-nvl-sprite"
-                :class="{ 'stgal-nvl-sprite-active': activeActor === slots.left }"
-            >{{ slots.left }}</div>
+                :class="{ 'stgal-nvl-sprite-active': activeActor === slots.left, 'stgal-nvl-sprite-has-img': !!store.spriteUrl(slots.left) }"
+                :data-stgal-actor="slots.left"
+            >
+                <img v-if="store.spriteUrl(slots.left)" class="stgal-sprite-img" :src="store.spriteUrl(slots.left)!" :alt="slots.left" draggable="false">
+                <span v-else>{{ slots.left }}</span>
+            </div>
         </div>
 
         <div ref="streamRef" class="stgal-nvl-stream">
@@ -68,8 +77,12 @@ function text(step: (typeof history.value)[number]): string {
             <div
                 v-if="slots.right"
                 class="stgal-nvl-sprite"
-                :class="{ 'stgal-nvl-sprite-active': activeActor === slots.right }"
-            >{{ slots.right }}</div>
+                :class="{ 'stgal-nvl-sprite-active': activeActor === slots.right, 'stgal-nvl-sprite-has-img': !!store.spriteUrl(slots.right) }"
+                :data-stgal-actor="slots.right"
+            >
+                <img v-if="store.spriteUrl(slots.right)" class="stgal-sprite-img" :src="store.spriteUrl(slots.right)!" :alt="slots.right" draggable="false">
+                <span v-else>{{ slots.right }}</span>
+            </div>
         </div>
     </div>
 </template>
