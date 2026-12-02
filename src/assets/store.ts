@@ -6,7 +6,7 @@ import type { CharacterCardPack, PackLibrary } from '@/assets/card-pack';
 import type { LabelGroup } from '@/assets/mood-groups';
 
 const DB_NAME = 'stgal-assets';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 export interface StoredPack {
     characterName: string;
@@ -30,6 +30,11 @@ function openDb(): Promise<IDBDatabase> {
             const db = req.result;
             if (!db.objectStoreNames.contains('packs')) db.createObjectStore('packs', { keyPath: 'characterName' });
             if (!db.objectStoreNames.contains('images')) db.createObjectStore('images');
+            // v2：生成图（M5）
+            if (!db.objectStoreNames.contains('generated')) {
+                const store = db.createObjectStore('generated', { keyPath: 'id' });
+                store.createIndex('chatId', 'chatId');
+            }
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => {
@@ -112,4 +117,39 @@ export async function getImage(characterName: string, id: string): Promise<Blob 
     const db = await openDb();
     const tx = db.transaction('images', 'readonly');
     return ((await request(tx.objectStore('images').get(imageKey(characterName, id)))) as Blob | undefined) ?? null;
+}
+
+/** 生成图记录：像素 + 复现所需的全部参数（一致性重绘靠 prompt+seed+尺寸） */
+export interface GeneratedImage {
+    id: string;
+    blob: Blob;
+    prompt: string;
+    negativePrompt: string;
+    width: number;
+    height: number;
+    seed: number;
+    channel: string;
+    /** 所属聊天（空 = 不属于某个聊天，如设置页测试图） */
+    chatId: string;
+    createdAt: number;
+}
+
+export async function saveGenerated(record: GeneratedImage): Promise<void> {
+    const db = await openDb();
+    const tx = db.transaction('generated', 'readwrite');
+    tx.objectStore('generated').put(record);
+    await done(tx);
+}
+
+export async function getGenerated(id: string): Promise<GeneratedImage | null> {
+    const db = await openDb();
+    const tx = db.transaction('generated', 'readonly');
+    return ((await request(tx.objectStore('generated').get(id))) as GeneratedImage | undefined) ?? null;
+}
+
+export async function deleteGenerated(id: string): Promise<void> {
+    const db = await openDb();
+    const tx = db.transaction('generated', 'readwrite');
+    tx.objectStore('generated').delete(id);
+    await done(tx);
 }

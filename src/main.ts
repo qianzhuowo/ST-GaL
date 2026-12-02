@@ -11,6 +11,7 @@ import { mountSettingsPanel } from '@/ui/settings-panel';
 import { openReader, closeReader } from '@/ui/reader-root';
 import { watchPromptSync } from '@/prompt/sync';
 import { applyTheme } from '@/theme/theme';
+import { initDraw } from '@/draw/runtime';
 import '@/styles/main.css';
 
 declare global {
@@ -31,6 +32,7 @@ async function initialize(): Promise<void> {
 
     const settings = ensureSettings(host);
     applyTheme(settings.theme);
+    initDraw(settings);
 
     const entry = {
         openReader: () => openReader(host, settings),

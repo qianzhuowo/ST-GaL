@@ -11,6 +11,7 @@ import { syncPrompt } from '@/prompt/sync';
 import { normalizeSettings } from '@/host/settings';
 import { applyTheme } from '@/theme/theme';
 import { bindThemeControls, themeControlsHtml } from '@/ui/theme-panel';
+import { bindDrawControls, drawControlsHtml } from '@/ui/draw-panel';
 
 const PANEL_ID = 'stgal-settings-panel';
 
@@ -60,6 +61,8 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
                 <hr>
                 <div data-stgal="theme">${themeControlsHtml(settings)}</div>
                 <hr>
+                <div data-stgal="draw">${drawControlsHtml(settings)}</div>
+                <hr>
                 <b>角色图包（igs-character-card）</b>
                 <div class="stgal-pack-list" data-stgal="packs"><small>读取中…</small></div>
                 <div class="stgal-settings-actions">
@@ -99,6 +102,7 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
     });
     $<HTMLButtonElement>('open').addEventListener('click', () => actions.openReader());
     bindThemeControls($<HTMLDivElement>('theme'), host, settings);
+    bindDrawControls($<HTMLDivElement>('draw'), host, settings);
 
     $<HTMLButtonElement>('export-settings').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify({ format: 'st-gal-settings', settings }, null, 2)], { type: 'application/json' });

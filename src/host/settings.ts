@@ -2,6 +2,8 @@
 // 仅存小体积配置；按聊天的演出状态在 state/（chat_metadata），大二进制在 assets/。
 import type { Host } from '@/host/context';
 import { defaultTheme, normalizeTheme, type ThemeSettings } from '@/theme/theme';
+import { defaultNaiSettings, type NaiSettings } from '@/draw/nai';
+import type { ChannelPreference } from '@/draw/service';
 
 export const SETTINGS_KEY = 'stgal';
 
@@ -24,6 +26,13 @@ export interface StGalSettings {
     };
     /** 主题与外观 */
     theme: ThemeSettings;
+    /** 出图 */
+    draw: {
+        channel: ChannelPreference;
+        width: number;
+        height: number;
+        nai: NaiSettings;
+    };
 }
 
 export function defaultSettings(): StGalSettings {
@@ -34,6 +43,7 @@ export function defaultSettings(): StGalSettings {
         modules: {},
         prompt: { enabled: true, depth: 1 },
         theme: defaultTheme(),
+        draw: { channel: 'auto', width: 832, height: 1216, nai: defaultNaiSettings() },
     };
 }
 
@@ -58,6 +68,40 @@ export function normalizeSettings(raw: Partial<StGalSettings> | null | undefined
         modules: raw.modules && typeof raw.modules === 'object' ? { ...raw.modules } : {},
         prompt: normalizePrompt(raw.prompt),
         theme: normalizeTheme(raw.theme),
+        draw: normalizeDraw(raw.draw),
+    };
+}
+
+const CHANNELS: readonly ChannelPreference[] = ['auto', 'xiaobaix', 'nai'];
+
+/** NAI 尺寸须为 64 的倍数 */
+function size(v: unknown, fallback: number): number {
+    const n = Math.round(Number(v) / 64) * 64;
+    return Number.isFinite(n) && n >= 256 && n <= 2048 ? n : fallback;
+}
+
+function normalizeDraw(raw: unknown): StGalSettings['draw'] {
+    const src = raw && typeof raw === 'object' ? (raw as Record<string, any>) : {};
+    const nai = src.nai && typeof src.nai === 'object' ? src.nai : {};
+    const base = defaultNaiSettings();
+    const str = (v: unknown, d: string) => (typeof v === 'string' && v.trim() ? v.trim() : d);
+    const num = (v: unknown, d: number, min: number, max: number) => {
+        const n = Number(v);
+        return Number.isFinite(n) && n >= min && n <= max ? n : d;
+    };
+    return {
+        channel: CHANNELS.includes(src.channel) ? src.channel : 'auto',
+        width: size(src.width, 832),
+        height: size(src.height, 1216),
+        nai: {
+            endpoint: str(nai.endpoint, base.endpoint).replace(/\/+$/, ''),
+            key: typeof nai.key === 'string' ? nai.key.trim() : '',
+            model: str(nai.model, base.model),
+            steps: Math.round(num(nai.steps, base.steps, 1, 50)),
+            scale: num(nai.scale, base.scale, 0, 10),
+            sampler: str(nai.sampler, base.sampler),
+            noiseSchedule: str(nai.noiseSchedule, base.noiseSchedule),
+        },
     };
 }
 
