@@ -1,0 +1,95 @@
+// igs 行内指令解析。格式兼容 qzGaLSystem（IGS_GaLSystem，已获原作者授权）：
+//   [igs-scene:地点|时间|天气]
+//   [igs-char:名|表情|台词] 或 [igs-char:名|表情|服装|台词]
+//   [igs-thought:名|表情|(服装|)文本]
+//   [igs-img:编号]
+// 容错：全角括号［【 / 全角冒号：/ igs 后可带空格或连字符。
+// 指令名在 DIRECTIVE_NAMES 统一登记；可选模块经 registerDirective 扩展（M5+）。
+import type { FloorScript, SayEvent, StageEvent, ThoughtEvent } from '@/stage/events';
+
+export const DIRECTIVE_NAMES = ['scene', 'char', 'thought', 'img'] as const;
+export type DirectiveName = (typeof DIRECTIVE_NAMES)[number];
+
+/** 可选模块追加的"剥离型"指令（正文不显示，由模块自己消费） */
+const strippedDirectives = new Set<string>();
+
+export function registerStrippedDirective(name: string): void {
+    strippedDirectives.add(name.toLowerCase());
+}
+
+const OPEN = '[\\[［【]';
+const COLON = '[:：]';
+const PREFIX = `${OPEN}\\s*igs\\s*-?\\s*`;
+
+function directiveRe(names: string): RegExp {
+    return new RegExp(`${PREFIX}(${names})\\s*${COLON}([^\\]］】\\n]*)[\\]］】]?`, 'gi');
+}
+
+/** 把文本按 igs 指令切成事件序列；非指令文本成为旁白 */
+export function parseEvents(text: string): StageEvent[] {
+    const source = String(text ?? '');
+    const events: StageEvent[] = [];
+    const names = [...DIRECTIVE_NAMES, ...strippedDirectives].join('|');
+    const re = directiveRe(names);
+
+    let cursor = 0;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(source))) {
+        pushNarration(events, source.slice(cursor, match.index));
+        cursor = re.lastIndex;
+
+        const name = (match[1] ?? '').toLowerCase();
+        const body = (match[2] ?? '').trim();
+        if (strippedDirectives.has(name)) continue; // 模块指令：从正文剥离，不进演出序列
+
+        switch (name as DirectiveName) {
+            case 'scene': {
+                const [location = '', time = '', weather = ''] = splitFields(body);
+                events.push({ kind: 'scene', location, time, weather });
+                break;
+            }
+            case 'char':
+            case 'thought': {
+                const parsed = parseCharBody(body);
+                if (parsed) {
+                    events.push({ kind: name === 'char' ? 'say' : 'thought', ...parsed } as SayEvent | ThoughtEvent);
+                } else {
+                    pushNarration(events, body);
+                }
+                break;
+            }
+            case 'img':
+                if (body) events.push({ kind: 'image', ref: body });
+                break;
+        }
+    }
+    pushNarration(events, source.slice(cursor));
+    return events;
+}
+
+/** 解析一个楼层 */
+export function parseFloor(floor: number, name: string, isUser: boolean, text: string): FloorScript {
+    return { floor, speaker: String(name ?? ''), isUser: Boolean(isUser), events: parseEvents(text) };
+}
+
+function splitFields(body: string): string[] {
+    return body.split(/[|｜]/).map((field) => field.trim());
+}
+
+/** 三栏=名|表情|台词；四栏=名|表情|服装|台词；更多竖线并回台词 */
+function parseCharBody(body: string): Omit<SayEvent, 'kind'> | null {
+    const fields = splitFields(body);
+    if (fields.length < 3) return null;
+    const character = fields[0] ?? '';
+    const mood = fields[1] ?? '';
+    if (!character) return null;
+    if (fields.length === 3) {
+        return { character, mood, outfit: '', text: fields[2] ?? '' };
+    }
+    return { character, mood, outfit: fields[2] ?? '', text: fields.slice(3).join('｜') };
+}
+
+function pushNarration(events: StageEvent[], raw: string): void {
+    const text = raw.replace(/\s+/g, ' ').trim();
+    if (text) events.push({ kind: 'narration', text });
+}

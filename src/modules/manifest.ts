@@ -1,0 +1,7 @@
+// 模块清单：核心启动时登记全部可选模块的"名字 + 动态 import"，不触发加载。
+// import() 的路径必须是字面量，保证 Vite 打成 dist/modules/ 下的独立 chunk。
+import { defineModule } from '@/modules/registry';
+
+export function registerBuiltinModules(): void {
+    defineModule('hello', () => import('@/modules/hello/index'));
+}

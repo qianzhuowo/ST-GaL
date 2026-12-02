@@ -4,6 +4,8 @@
 // 两端统一：监听 APP_READY（ST 的 EventEmitter 对 APP_READY 有 auto-fire，晚订阅也会立即触发）。
 import { getHost } from '@/host/context';
 import { ensureSettings } from '@/host/settings';
+import { registerBuiltinModules } from '@/modules/manifest';
+import { syncModules } from '@/modules/registry';
 import { mountWandEntry } from '@/ui/wand-entry';
 import { mountSettingsPanel } from '@/ui/settings-panel';
 import { openReader, closeReader } from '@/ui/reader-root';
@@ -34,6 +36,9 @@ async function initialize(): Promise<void> {
 
     mountWandEntry(host, settings, entry);
     mountSettingsPanel(host, settings, entry);
+
+    registerBuiltinModules();
+    await syncModules({ host, settings });
 
     console.info(`[ST-GaL] v${__ST_GAL_VERSION__} 已加载（宿主：${host.kind}）`);
 }

@@ -1,0 +1,72 @@
+// 读取楼层：双端统一入口。
+// - ST：getContext().chat 即完整有序数组。
+// - tt：同样遵循完整历史契约（docs/API/Chat.md §1），chat 槽位可能为 null 时
+//   改用 __TAURITAVERN__.api.chat 的 history.* 有界分页读取。
+import type { Host } from '@/host/context';
+
+export interface Floor {
+    index: number;
+    name: string;
+    isUser: boolean;
+    isSystem: boolean;
+    text: string;
+}
+
+interface RawMessage {
+    name?: string;
+    is_user?: boolean;
+    is_system?: boolean;
+    mes?: string;
+}
+
+function toFloor(raw: RawMessage | null | undefined, index: number): Floor {
+    return {
+        index,
+        name: String(raw?.name ?? ''),
+        isUser: Boolean(raw?.is_user),
+        isSystem: Boolean(raw?.is_system),
+        text: String(raw?.mes ?? ''),
+    };
+}
+
+/** 读取全部楼层（含 null 槽位回退到 tt 分页 API） */
+export async function readFloors(host: Host): Promise<Floor[]> {
+    const chat = host.ctx().chat as (RawMessage | null)[];
+    const hasGap = host.kind === 'tauritavern' && chat.some((m) => m == null);
+    if (!hasGap) return chat.map((m, i) => toFloor(m, i));
+    return readFloorsViaTt(host, chat.length);
+}
+
+/** 读取最后一个非系统楼层 */
+export async function readLastFloor(host: Host): Promise<Floor | null> {
+    const floors = await readFloors(host);
+    for (let i = floors.length - 1; i >= 0; i--) {
+        const floor = floors[i];
+        if (floor && !floor.isSystem) return floor;
+    }
+    return null;
+}
+
+async function readFloorsViaTt(host: Host, expected: number): Promise<Floor[]> {
+    const api = host.tt?.api?.chat;
+    if (!api) {
+        // 没有增强 API 时按现有数组尽力而为
+        const chat = host.ctx().chat as (RawMessage | null)[];
+        return chat.map((m, i) => toFloor(m, i));
+    }
+    const handle = api.current.handle();
+    const result: Floor[] = new Array(expected);
+    let page = await handle.history.tail({ limit: 200 });
+    for (;;) {
+        (page.messages as RawMessage[]).forEach((message, i) => {
+            const abs = page.startIndex + i;
+            result[abs] = toFloor(message, abs);
+        });
+        if (!page.hasMoreBefore) break;
+        page = await handle.history.before(page, { limit: 200 });
+    }
+    for (let i = 0; i < result.length; i++) {
+        if (!result[i]) result[i] = toFloor(null, i);
+    }
+    return result;
+}

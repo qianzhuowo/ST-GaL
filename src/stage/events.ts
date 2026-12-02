@@ -1,0 +1,52 @@
+// 演出事件模型：解析层（parse/）把楼层文本转成这组纯数据结构，
+// 舞台模型（stage/）与各布局（ui/）只消费这些事件，不接触原始文本。
+
+/** 场景指令：[igs-scene:地点|时间|天气] */
+export interface SceneEvent {
+    kind: 'scene';
+    location: string;
+    time: string;
+    weather: string;
+}
+
+/** 角色台词：[igs-char:名|表情|服装|台词]（服装栏可缺省为三栏） */
+export interface SayEvent {
+    kind: 'say';
+    character: string;
+    mood: string;
+    outfit: string;
+    text: string;
+}
+
+/** 内心独白：[igs-thought:名|表情|服装|文本] */
+export interface ThoughtEvent {
+    kind: 'thought';
+    character: string;
+    mood: string;
+    outfit: string;
+    text: string;
+}
+
+/** 插图：[igs-img:N] 占位（M5 接生图/图库后解析为具体资源） */
+export interface ImageEvent {
+    kind: 'image';
+    ref: string;
+}
+
+/** 旁白：标签之外的普通文本 */
+export interface NarrationEvent {
+    kind: 'narration';
+    text: string;
+}
+
+export type StageEvent = SceneEvent | SayEvent | ThoughtEvent | ImageEvent | NarrationEvent;
+
+/** 一个楼层解析后的演出序列 */
+export interface FloorScript {
+    /** 楼层绝对索引 */
+    floor: number;
+    /** 发言者（楼层 name 字段） */
+    speaker: string;
+    isUser: boolean;
+    events: StageEvent[];
+}

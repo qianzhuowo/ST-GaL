@@ -85,6 +85,26 @@ try {
 
     const errors = consoleLines.filter((l) => l.includes('ST-GaL') && (l.startsWith('[error]') || l.startsWith('[pageerror]')));
     check('无 ST-GaL 相关报错', errors.length === 0, errors.join(' | '));
+
+    // 懒加载链路：开启 hello 模块 → 刷新 → chunk 经 tt 的 third-party 资源端点动态 import
+    await page.evaluate(() => {
+        const ctx = globalThis.SillyTavern.getContext();
+        ctx.extensionSettings.stgal.modules = { hello: true };
+        ctx.saveSettingsDebounced();
+    });
+    await page.waitForTimeout(2500);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const helloActive = await page
+        .waitForFunction(() => globalThis.__ST_GAL_HELLO__ === true, null, { timeout: 90000 })
+        .then(() => true)
+        .catch(() => false);
+    check('可选模块懒加载（hello chunk）', helloActive);
+    await page.evaluate(() => {
+        const ctx = globalThis.SillyTavern.getContext();
+        ctx.extensionSettings.stgal.modules = {};
+        ctx.saveSettingsDebounced();
+    });
+    await page.waitForTimeout(2500);
 } catch (error) {
     check('tt 验证执行', false, String(error?.message ?? error));
 } finally {

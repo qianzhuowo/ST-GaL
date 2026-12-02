@@ -54,6 +54,27 @@ try {
 
     const errors = consoleLines.filter((l) => l.startsWith('[pageerror]') || (l.startsWith('[error]') && l.includes('ST-GaL')));
     check('无 ST-GaL 相关报错', errors.length === 0, errors.join(' | '));
+
+    // 懒加载链路：开启 hello 模块 → 刷新 → chunk 被动态 import 并激活
+    await page.evaluate(() => {
+        const ctx = globalThis.SillyTavern.getContext();
+        ctx.extensionSettings.stgal.modules = { hello: true };
+        ctx.saveSettingsDebounced();
+    });
+    await page.waitForTimeout(2500); // 等 debounce 落盘
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const helloActive = await page
+        .waitForFunction(() => globalThis.__ST_GAL_HELLO__ === true, null, { timeout: 60000 })
+        .then(() => true)
+        .catch(() => false);
+    check('可选模块懒加载（hello chunk）', helloActive);
+    // 恢复设置
+    await page.evaluate(() => {
+        const ctx = globalThis.SillyTavern.getContext();
+        ctx.extensionSettings.stgal.modules = {};
+        ctx.saveSettingsDebounced();
+    });
+    await page.waitForTimeout(2500);
 } finally {
     await browser.close();
 }
