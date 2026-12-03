@@ -6,10 +6,11 @@ import { cpSync, mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createChecker } from './lib/session.mjs';
+import { local, need } from './lib/local-config.mjs';
 
 const KEY = process.env.STGAL_NAI_KEY ?? '';
-const ENDPOINT = process.env.STGAL_NAI_ENDPOINT ?? 'https://image.novelai.net';
-const ST_ROOT = (process.env.STGAL_ST_ROOT ?? '');
+const ENDPOINT = local.naiEndpoint;
+const ST_ROOT = need('stRoot', local.stRoot);
 const checker = createChecker();
 const { check } = checker;
 

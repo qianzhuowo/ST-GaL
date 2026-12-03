@@ -4,9 +4,10 @@
 // 结束时恢复原 ST-GaL 设置（不留测试密钥）；白名单保留该端点（这是用户自己的端点）。
 // 用法：$env:STGAL_NAI_KEY='...'; node scripts/verify-m8.mjs
 import { openSession, createChecker } from './lib/session.mjs';
+import { local } from './lib/local-config.mjs';
 
 const KEY = process.env.STGAL_NAI_KEY ?? '';
-const ENDPOINT = process.env.STGAL_NAI_ENDPOINT ?? 'https://image.novelai.net';
+const ENDPOINT = local.naiEndpoint;
 const checker = createChecker();
 const { check } = checker;
 const session = await openSession();

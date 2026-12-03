@@ -5,6 +5,7 @@
 // 结束时删除测试角色的图与 DNA，恢复原设置；测试楼层只在内存，不保存。
 // 用法：node scripts/verify-m7.mjs [--tt] [--nai]
 import { openSession, createChecker, isTT } from './lib/session.mjs';
+import { local } from './lib/local-config.mjs';
 
 const checker = createChecker();
 const { check } = checker;
@@ -16,7 +17,7 @@ const NAME = 'STGAL测试角色';
 // --nai：用 NAI 兼容端点验证图生图差分（密钥与端点读环境变量 STGAL_NAI_KEY / STGAL_NAI_ENDPOINT）
 const USE_NAI = process.argv.includes('--nai');
 const NAI_KEY = process.env.STGAL_NAI_KEY ?? '';
-const NAI_ENDPOINT = process.env.STGAL_NAI_ENDPOINT ?? 'https://image.novelai.net';
+const NAI_ENDPOINT = local.naiEndpoint;
 if (USE_NAI && !NAI_KEY) throw new Error('--nai 需要环境变量 STGAL_NAI_KEY');
 
 const click = (sel) => page.evaluate((s) => document.querySelector(s)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), sel);

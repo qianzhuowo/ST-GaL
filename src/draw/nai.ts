@@ -1,4 +1,4 @@
-// NovelAI 兼容端点通道（官方 image.novelai.net 或兼容代理，如 NAI 兼容代理）。
+// NovelAI 兼容端点通道（官方 image.novelai.net 或 NAI 兼容代理）。
 // POST {endpoint}/ai/generate-image，Bearer 鉴权；响应为 STORE zip（image_0.png），部分代理直接回 PNG。
 // 浏览器直连要求端点开放 CORS；不开放时 ST 走 stgal-server 插件转发（M8），tt 目前无转发路径。
 import { unzipStore, isZip } from '@/assets/zip';
@@ -117,7 +117,7 @@ async function errorFrom(response: Response): Promise<DrawError> {
     }
     detail = detail.replace(/\s+/g, ' ').slice(0, 200);
     const code = response.status === 401 || response.status === 403 ? 'auth' : response.status === 402 || response.status === 429 ? 'quota' : 'provider';
-    // 410：部分兼容端点（如 NAI 兼容代理）偶发「结果已失效」，重画一次通常就好；不自动重试，避免重复计费
+    // 410：部分兼容端点（某些 NAI 兼容代理）偶发「结果已失效」，重画一次通常就好；不自动重试，避免重复计费
     const hint = response.status === 410 ? '（端点临时没能返回结果，重画一次即可）' : '';
     return new DrawError(code, `NAI 出图失败（HTTP ${response.status}）${detail ? `：${detail}` : ''}${hint}`);
 }

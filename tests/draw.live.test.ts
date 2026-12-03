@@ -1,7 +1,7 @@
 // @vitest-environment node
 // 真实出图集成测试：仅在设置了 STGAL_NAI_KEY 时运行（Node 无 CORS 限制，直接验证请求体与响应解析）。
 // 注意：必须用 node 环境——happy-dom 的 fetch 会模拟浏览器 CORS。
-//   $env:STGAL_NAI_KEY='...'; $env:STGAL_NAI_ENDPOINT='https://image.novelai.net'; npx vitest run tests/draw.live.test.ts
+//   $env:STGAL_NAI_KEY='...'; $env:STGAL_NAI_ENDPOINT='<NAI 兼容端点>'; npx vitest run tests/draw.live.test.ts
 import { describe, expect, it } from 'vitest';
 import { createNaiChannel, defaultNaiSettings } from '@/draw/nai';
 

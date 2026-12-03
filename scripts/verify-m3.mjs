@@ -6,13 +6,13 @@
 // 用法：node scripts/verify-m3.mjs [baseUrl]   或   node scripts/verify-m3.mjs --tt
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
+import { local, need } from './lib/local-config.mjs';
 import { zipStore } from './lib/zip-store.mjs';
 
 const TT = process.argv.includes('--tt');
-const BASE_URL = process.argv.find((a, i) => i >= 2 && !a.startsWith('--')) ?? 'http://127.0.0.1:8000';
-const AUTH = { username: process.env.STGAL_ST_USER ?? '', password: process.env.STGAL_ST_PASS ?? '' };
-const TT_EXE = (process.env.STGAL_TT_EXE ?? '');
-const CDP_PORT = 9666;
+const BASE_URL = process.argv.find((a, i) => i >= 2 && !a.startsWith('--')) ?? local.stUrl;
+const AUTH = local.stAuth;
+const CDP_PORT = local.cdpPort;
 
 let ok = true;
 function check(name, pass, detail = '') {
@@ -53,7 +53,7 @@ async function openPage() {
         await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
         return { browser, page, close: () => browser.close() };
     }
-    const child = spawn(TT_EXE, [], {
+    const child = spawn(need('ttExe', local.ttExe), [], {
         detached: true,
         stdio: 'ignore',
         env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${CDP_PORT}` },

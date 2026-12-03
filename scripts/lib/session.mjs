@@ -1,14 +1,14 @@
 // 验证脚本公共：打开 ST（headless Edge + basicAuth）或 tt（启动 tauritavern.exe 后经 CDP 连接 WebView2）。
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
+import { local, need } from './local-config.mjs';
 
-const AUTH = { username: process.env.STGAL_ST_USER ?? '', password: process.env.STGAL_ST_PASS ?? '' };
-const TT_EXE = (process.env.STGAL_TT_EXE ?? '');
-const CDP_PORT = 9666;
+const AUTH = local.stAuth;
+const CDP_PORT = local.cdpPort;
 
 export const isTT = process.argv.includes('--tt');
 
-export async function openSession(baseUrl = 'http://127.0.0.1:8000') {
+export async function openSession(baseUrl = local.stUrl) {
     if (!isTT) {
         const browser = await chromium.launch({ channel: 'msedge', headless: true });
         const page = await browser.newPage({ httpCredentials: AUTH, viewport: { width: 1280, height: 800 } });
@@ -16,7 +16,7 @@ export async function openSession(baseUrl = 'http://127.0.0.1:8000') {
         await page.waitForFunction(() => globalThis.__ST_GAL_LOADED__ === true, null, { timeout: 60000 });
         return { page, close: () => browser.close() };
     }
-    const child = spawn(TT_EXE, [], {
+    const child = spawn(need('ttExe', local.ttExe), [], {
         detached: true,
         stdio: 'ignore',
         env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${CDP_PORT}` },

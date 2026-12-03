@@ -4,9 +4,10 @@
 //   tt：小白X 不存在时状态说明；NAI 直连同样给出 CORS 提示，而不是静默失败。
 // 用法：$env:STGAL_NAI_KEY='...'; node scripts/verify-m5.mjs [--tt]
 import { openSession, createChecker, isTT } from './lib/session.mjs';
+import { local } from './lib/local-config.mjs';
 
 const KEY = process.env.STGAL_NAI_KEY ?? '';
-const ENDPOINT = process.env.STGAL_NAI_ENDPOINT ?? 'https://image.novelai.net';
+const ENDPOINT = local.naiEndpoint;
 const checker = createChecker();
 const { check } = checker;
 const session = await openSession();

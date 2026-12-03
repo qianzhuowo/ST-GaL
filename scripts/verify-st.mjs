@@ -2,9 +2,10 @@
 // 检查 ST-GaL 扩展是否加载、魔法棒入口/设置面板是否挂载、阅读器能否打开关闭。
 // 用法：node scripts/verify-st.mjs [baseUrl]
 import { chromium } from 'playwright-core';
+import { local, need } from './lib/local-config.mjs';
 
-const BASE_URL = process.argv[2] ?? 'http://127.0.0.1:8000';
-const AUTH = { username: process.env.STGAL_ST_USER ?? '', password: process.env.STGAL_ST_PASS ?? '' };
+const BASE_URL = process.argv[2] ?? local.stUrl;
+const AUTH = local.stAuth;
 
 const result = { ok: true, checks: [] };
 function check(name, pass, detail = '') {

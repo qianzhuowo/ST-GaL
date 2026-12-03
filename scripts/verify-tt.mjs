@@ -3,9 +3,9 @@
 // 用法：node scripts/verify-tt.mjs
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
+import { local, need } from './lib/local-config.mjs';
 
-const TT_EXE = (process.env.STGAL_TT_EXE ?? '');
-const CDP_PORT = 9666;
+const CDP_PORT = local.cdpPort;
 
 const result = { ok: true };
 function check(name, pass, detail = '') {
@@ -14,7 +14,7 @@ function check(name, pass, detail = '') {
 }
 
 console.log('启动 tauritavern.exe …');
-const child = spawn(TT_EXE, [], {
+const child = spawn(need('ttExe', local.ttExe), [], {
     detached: true,
     stdio: 'ignore',
     env: {

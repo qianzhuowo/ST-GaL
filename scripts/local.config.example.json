@@ -1,0 +1,13 @@
+{
+    "stUrl": "http://127.0.0.1:8000",
+    "stUser": "",
+    "stPass": "",
+    "stRoot": "D:/SillyTavern",
+    "ttExe": "D:/TauriTavern/tauritavern.exe",
+    "cdpPort": 9222,
+    "deployTargets": [
+        "D:/SillyTavern/public/scripts/extensions/third-party/ST-GaL",
+        "D:/TauriTavern-data/extensions/third-party/ST-GaL"
+    ],
+    "naiEndpoint": "https://image.novelai.net"
+}

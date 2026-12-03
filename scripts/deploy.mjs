@@ -3,11 +3,9 @@
 // 用法：npm run build && node scripts/deploy.mjs
 import { cpSync, rmSync, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { local, need } from './lib/local-config.mjs';
 
-const TARGETS = [
-    (process.env.STGAL_ST_EXT ?? ''),
-    (process.env.STGAL_TT_EXT ?? ''),
-];
+const TARGETS = need('deployTargets', local.deployTargets);
 
 if (!existsSync('dist/st-gal.js')) throw new Error('缺少 dist/st-gal.js，请先 npm run build');
 for (const target of TARGETS) {

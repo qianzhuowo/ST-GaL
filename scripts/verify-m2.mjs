@@ -3,9 +3,10 @@
 // 结束后刷新页面即可还原。
 // 用法：node scripts/verify-m2.mjs [baseUrl]
 import { chromium } from 'playwright-core';
+import { local, need } from './lib/local-config.mjs';
 
-const BASE_URL = process.argv[2] ?? 'http://127.0.0.1:8000';
-const AUTH = { username: process.env.STGAL_ST_USER ?? '', password: process.env.STGAL_ST_PASS ?? '' };
+const BASE_URL = process.argv[2] ?? local.stUrl;
+const AUTH = local.stAuth;
 
 const result = { ok: true };
 function check(name, pass, detail = '') {

@@ -1,6 +1,6 @@
 // 立绘生产：DNA + 表情 → 出图 → 可选抠图。不入生成图库：成品直接写进图包。
 // 一致性：先用 DNA 种子画一张底图；其余表情在底图上图生图（只换表情词），脸、发型、服装、构图保持不变。
-// 通道不支持图生图时才退回「同种子只换词」，那种方式服装和构图会漂移（2026-12-02 NAI 兼容代理 实测）。
+// 通道不支持图生图时才退回「同种子只换词」，那种方式服装和构图会漂移（2026-12-02 NAI 兼容代理实测）。
 import type { StGalSettings } from '@/host/settings';
 import { drawImage } from '@/draw/runtime';
 import { buildSpritePrompt, variantSeed, type SpriteDna } from '@/studio/dna';
