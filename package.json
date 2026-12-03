@@ -22,6 +22,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "6.1.1",
+    "cn-font-split": "7.4.3",
     "happy-dom": "21.0.4",
     "playwright-core": "^1.65.2",
     "typescript": "6.0.3",

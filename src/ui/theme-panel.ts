@@ -1,12 +1,19 @@
-// 设置面板里的「外观」分区：对话框皮肤（名称 + 一句话描述）、皮肤缩放、渐变黑幕参数、文字大小、立绘高度、自定义 CSS。
+// 设置面板里的「外观」分区：对话框皮肤（名称 + 一句话描述）、皮肤缩放、渐变黑幕参数、字体（名牌 / 正文，跟随皮肤或指定）、文字大小、立绘高度、自定义 CSS。
 // 修改即时生效（受管 <style>，阅读器打开时也能实时预览）并保存设置。
 import type { Host } from '@/host/context';
 import { saveSettings, type StGalSettings } from '@/host/settings';
 import { SKINS, getSkin } from '@/skins/catalog';
-import { applyTheme, normalizeTheme, type ThemeSettings } from '@/theme/theme';
+import { BUNDLED_FONTS } from '@/fonts/catalog';
+import { FOLLOW_SKIN_FONT, applyTheme, normalizeTheme, type ThemeSettings } from '@/theme/theme';
 
 function esc(text: string): string {
     return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
+/** 字体下拉：跟随皮肤 + 随包字体（沿用旧版名牌 / 正文分开选、默认跟随皮肤的做法） */
+function fontOptions(current: string): string {
+    const opt = (value: string, label: string) => `<option value="${value}" ${value === current ? 'selected' : ''}>${esc(label)}</option>`;
+    return opt(FOLLOW_SKIN_FONT, '跟随皮肤') + BUNDLED_FONTS.map((f) => opt(f.key, f.label)).join('');
 }
 
 export function themeControlsHtml(settings: StGalSettings): string {
@@ -29,6 +36,14 @@ export function themeControlsHtml(settings: StGalSettings): string {
             <input type="color" data-stgal-theme="veilColor" value="${t.veil.color}" title="黑幕颜色">
             <input type="range" min="20" max="90" step="1" data-stgal-theme="veilHeight" value="${t.veil.height}" title="黑幕高度">
             <input type="range" min="0" max="1" step="0.05" data-stgal-theme="veilOpacity" value="${t.veil.opacity}" title="黑幕浓度">
+        </div>
+        <div class="stgal-settings-row">
+            <span>名牌字体</span>
+            <select class="text_pole" data-stgal-theme="nameFont">${fontOptions(t.nameFont)}</select>
+        </div>
+        <div class="stgal-settings-row">
+            <span>正文字体</span>
+            <select class="text_pole" data-stgal-theme="textFont" title="含心里话与旁白">${fontOptions(t.textFont)}</select>
         </div>
         <div class="stgal-settings-row">
             <span>文字大小</span>
@@ -73,6 +88,9 @@ export function bindThemeControls(root: HTMLElement, host: Host, settings: StGal
         out('skinDesc', getSkin(settings.theme.skin).desc);
         root.querySelector<HTMLElement>('[data-stgal-theme-veil]')!.hidden = settings.theme.skin !== 'gradient-veil';
     });
+    for (const key of ['nameFont', 'textFont'] as const) {
+        field<HTMLSelectElement>(key).addEventListener('change', (e) => commit({ [key]: (e.target as HTMLSelectElement).value }));
+    }
     range('skinScale', (t) => `${Math.round(t.skinScale * 100)}%`);
     range('fontScale', (t) => `${Math.round(t.fontScale * 100)}%`);
     range('spriteHeight', (t) => `${t.spriteHeight}%`);

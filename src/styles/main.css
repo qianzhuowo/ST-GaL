@@ -77,6 +77,8 @@
     background: var(--stgal-bg);
     color: var(--stgal-fg);
     box-shadow: 0 12px 40px var(--stgal-shadow);
+    /* 随包字体只有 400 一个字重：皮肤写的 500/700 由浏览器模拟加粗（宿主若关了 synthesis 这里重新打开） */
+    font-synthesis: weight style;
 }
 
 /* 窄屏/竖屏：全屏铺满 */

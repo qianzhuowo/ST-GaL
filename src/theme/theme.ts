@@ -1,10 +1,13 @@
-// 外观：皮肤（src/skins）+ 文字大小 / 立绘高度 / 渐变黑幕参数 + 自定义 CSS。
+// 外观：皮肤（src/skins）+ 字体（跟随皮肤 / 指定随包字体）+ 文字大小 / 立绘高度 / 渐变黑幕参数 + 自定义 CSS。
 // 三个受管 <style>，按顺序注入：
-//   #stgal-theme     #stgal-root 上的配色变量（来自皮肤 palette）
+//   #stgal-theme     #stgal-root 上的配色变量（来自皮肤 palette）+ 用户指定字体的覆盖规则
 //   #stgal-skin      皮肤骨架 + 当前皮肤规则（作用域 = 演出舞台 SKIN_SCOPE）
 //   #stgal-user-css  用户自定义 CSS（textContent 写入，不经 HTML 解析；始终在皮肤之后）
+// 字体文件不在这里：applyTheme 只挑出用到的随包字体族，交给 src/fonts/loader 按需挂 <link>。
 import { ref } from 'vue';
 import { DEFAULT_SKIN_ID, baseSkinCss, getSkin, isSkinId, skinCss } from '@/skins/catalog';
+import { bundledFontsIn, getBundledFont } from '@/fonts/catalog';
+import { ensureFonts } from '@/fonts/loader';
 
 export interface GradientVeilSettings {
     /** #rrggbb */
@@ -26,8 +29,14 @@ export interface ThemeSettings {
     fontScale: number;
     /** ADV 立绘高度（舞台高度百分比）50–95 */
     spriteHeight: number;
+    /** 名牌字体：'skin' 跟随皮肤，或随包字体 key（src/fonts/catalog.ts） */
+    nameFont: string;
+    /** 正文字体（含心里话、旁白）：同上 */
+    textFont: string;
     customCss: string;
 }
+
+export const FOLLOW_SKIN_FONT = 'skin';
 
 /** 皮肤规则的作用域：演出舞台节点（data-igs-dialog-skin 挂在它上面） */
 export const SKIN_SCOPE = '#stgal-root .stgal-stage';
@@ -47,6 +56,8 @@ export function defaultTheme(): ThemeSettings {
         veil: { color: '#000000', height: 60, opacity: 0.85 },
         fontScale: 1,
         spriteHeight: 78,
+        nameFont: FOLLOW_SKIN_FONT,
+        textFont: FOLLOW_SKIN_FONT,
         customCss: '',
     };
 }
@@ -83,6 +94,8 @@ export function normalizeTheme(raw: unknown): ThemeSettings {
         veil: normalizeVeil(src.veil),
         fontScale: clamp(src.fontScale, 0.8, 1.6, base.fontScale),
         spriteHeight: Math.round(clamp(src.spriteHeight, 50, 95, base.spriteHeight)),
+        nameFont: getBundledFont(src.nameFont)?.key ?? FOLLOW_SKIN_FONT,
+        textFont: getBundledFont(src.textFont)?.key ?? FOLLOW_SKIN_FONT,
         customCss: typeof src.customCss === 'string' ? src.customCss.slice(0, 50000) : '',
     };
 }
@@ -115,8 +128,8 @@ export function themeVariables(theme: ThemeSettings): Record<string, string> {
         '--stgal-accent-fg': p.accentFg,
         '--stgal-name-bg': p.nameBg,
         '--stgal-name-fg': p.nameFg,
-        '--stgal-name-font': skin.typography.nameFont,
-        '--stgal-text-font': skin.typography.textFont,
+        '--stgal-name-font': getBundledFont(theme.nameFont)?.stack ?? skin.typography.nameFont,
+        '--stgal-text-font': getBundledFont(theme.textFont)?.stack ?? skin.typography.textFont,
         '--stgal-current': `color-mix(in srgb, ${p.accent} 18%, transparent)`,
         '--stgal-font-scale': String(theme.fontScale),
         '--stgal-sprite-height': `${theme.spriteHeight}%`,
@@ -126,9 +139,20 @@ export function themeVariables(theme: ThemeSettings): Record<string, string> {
     };
 }
 
+/** 用户指定字体：盖过皮肤对名牌 / 正文（含心里话、旁白）的字体，皮肤里各种更具体的选择器也一并压住 */
+export function fontOverrideCss(theme: ThemeSettings, scope: string = SKIN_SCOPE): string {
+    const rules: string[] = [];
+    const name = getBundledFont(theme.nameFont);
+    const text = getBundledFont(theme.textFont);
+    if (name) rules.push(`${scope}{--igs-name-font:${name.stack}!important;}`, `${scope} .igs-dialog .igs-speaker{font-family:${name.stack}!important;}`);
+    if (text) rules.push(`${scope}{--igs-text-font:${text.stack}!important;}`, `${scope} .igs-dialog .igs-text{font-family:${text.stack}!important;}`);
+    return rules.join('\n');
+}
+
 export function themeCss(theme: ThemeSettings): string {
     const body = Object.entries(themeVariables(theme)).map(([k, v]) => `    ${k}: ${v};`).join('\n');
-    return `#stgal-root {\n${body}\n}`;
+    const fonts = fontOverrideCss(theme);
+    return `#stgal-root {\n${body}\n}${fonts ? `\n${fonts}` : ''}`;
 }
 
 /** 当前皮肤的完整样式（骨架 + 皮肤），scope 默认是演出舞台 */
@@ -154,7 +178,7 @@ let appliedSkin = '';
 
 export function applyTheme(theme: ThemeSettings): void {
     const skin = getSkin(theme.skin);
-    upsertStyle('stgal-theme', themeCss(theme));
+    const themeEl = upsertStyle('stgal-theme', themeCss(theme));
     // 皮肤 CSS 较大，只在换皮肤时重写
     const skinEl = appliedSkin === skin.id && document.getElementById('stgal-skin')
         ? (document.getElementById('stgal-skin') as HTMLStyleElement)
@@ -163,5 +187,7 @@ export function applyTheme(theme: ThemeSettings): void {
     const userEl = upsertStyle('stgal-user-css', theme.customCss);
     // 自定义 CSS 必须排在皮肤之后
     if (skinEl.compareDocumentPosition(userEl) & Node.DOCUMENT_POSITION_PRECEDING) document.head.appendChild(userEl);
+    // 字体：皮肤与用户指定用到的随包字体族补挂样式表（已挂的跳过；不等加载，回退字体先显示）
+    ensureFonts(bundledFontsIn(`${themeEl.textContent}\n${skinEl.textContent}`));
     activeSkinId.value = skin.id;
 }

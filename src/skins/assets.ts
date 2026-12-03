@@ -17,6 +17,11 @@ export function setExtensionRoot(url: string): void {
     extensionRoot = url.endsWith('/') ? url : `${url}/`;
 }
 
+/** 扩展根目录的绝对 URL（以 / 结尾）；皮肤素材与字体共用 */
+export function extensionRootUrl(): string {
+    return extensionRoot;
+}
+
 /** 皮肤 CSS 里的素材占位符 */
 export function skinAsset(skin: string, file: string): string {
     return `__IGS_ASSET__${skin}/${file}__`;
