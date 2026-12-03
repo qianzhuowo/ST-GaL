@@ -5123,7 +5123,20 @@ function Wf(e) {
 		btnOrder: r.concat(Nf.filter((e) => !r.includes(e)))
 	};
 }
-function Gf(e) {
+var Gf = "stgal.toolbar.collapsed";
+function Kf(e = globalThis.localStorage) {
+	try {
+		return e?.getItem(Gf) !== "0";
+	} catch {
+		return !0;
+	}
+}
+function qf(e, t = globalThis.localStorage) {
+	try {
+		t?.setItem(Gf, e ? "1" : "0");
+	} catch {}
+}
+function Jf(e) {
 	let t;
 	return e.map((e) => {
 		let n = Ff(e), r = t !== void 0 && n !== t;
@@ -5133,7 +5146,7 @@ function Gf(e) {
 		};
 	});
 }
-function Kf({ settings: e, available: t, dialogShown: n }) {
+function Yf({ settings: e, available: t, dialogShown: n }) {
 	let r = new Set(e.pinnedBtns), i = new Set(e.hiddenBtns), a = new Set(e.dialogBarBtns), o = e.split, s = (e) => n && e !== "settings" && !r.has(e) && (o === "dialog" || o === "split" && a.has(e)), c = [], l = [], u = [];
 	for (let n of e.btnOrder) {
 		if (!t(n) || i.has(n)) continue;
@@ -5143,19 +5156,19 @@ function Kf({ settings: e, available: t, dialogShown: n }) {
 		else r.has(n) || n === "settings" ? l.push(n) : c.push(n);
 	}
 	return {
-		top: Gf(c),
-		pinned: Gf(l),
-		dialog: Gf(u)
+		top: Jf(c),
+		pinned: Jf(l),
+		dialog: Jf(u)
 	};
 }
-function qf(e) {
+function Xf(e) {
 	return (String(e).match(/[\d.]+/g) ?? []).map(Number);
 }
-function Jf([e = 255, t = 255, n = 255]) {
+function Zf([e = 255, t = 255, n = 255]) {
 	return (e * 299 + t * 587 + n * 114) / 1e3;
 }
-function Yf(e, t, n) {
-	let r = qf(t), i = r[3] ?? +!!r.length, a = Jf(qf(e)) > 140, o = r.length >= 3 && Jf(r) > 140, s = i >= .15 && o !== a ? `rgb(${r.slice(0, 3).join(",")})` : a ? "rgb(18,18,20)" : "rgb(246,244,240)", c = Number((/blur\(([\d.]+)px\)/.exec(n) ?? [])[1]) || 0;
+function Qf(e, t, n) {
+	let r = Xf(t), i = r[3] ?? +!!r.length, a = Zf(Xf(e)) > 140, o = r.length >= 3 && Zf(r) > 140, s = i >= .15 && o !== a ? `rgb(${r.slice(0, 3).join(",")})` : a ? "rgb(18,18,20)" : "rgb(246,244,240)", c = Number((/blur\(([\d.]+)px\)/.exec(n) ?? [])[1]) || 0;
 	return {
 		ink: e || "rgb(255,255,255)",
 		plate: s,
@@ -5163,8 +5176,8 @@ function Yf(e, t, n) {
 	};
 }
 // src/host/settings.ts
-var Xf = "stgal";
-function Zf() {
+var $f = "stgal";
+function ep() {
 	return {
 		version: 1,
 		enabled: !0,
@@ -5190,7 +5203,7 @@ function Zf() {
 			auto: !1,
 			width: 1216,
 			height: 832,
-			negativePrompt: np
+			negativePrompt: ap
 		},
 		studio: {
 			dna: [],
@@ -5209,12 +5222,12 @@ function Zf() {
 		live2d: wf(null)
 	};
 }
-function Qf(e) {
-	let t = e.ctx().extensionSettings, n = $f(t.stgal ?? {});
-	return t[Xf] = n, n;
+function tp(e) {
+	let t = e.ctx().extensionSettings, n = np(t.stgal ?? {});
+	return t[$f] = n, n;
 }
-function $f(e) {
-	let t = Zf();
+function np(e) {
+	let t = ep();
 	if (!e || typeof e != "object") return t;
 	let n = e.entry && typeof e.entry == "object" ? e.entry : {};
 	return {
@@ -5226,19 +5239,19 @@ function $f(e) {
 		},
 		layout: e.layout === "nvl" || e.layout === "log" ? e.layout : "adv",
 		modules: e.modules && typeof e.modules == "object" ? { ...e.modules } : {},
-		prompt: sp(e.prompt),
+		prompt: up(e.prompt),
 		theme: od(e.theme),
 		toolbar: Wf(e.toolbar),
-		draw: op(e.draw),
-		cg: rp(e.cg),
-		studio: tp(e.studio),
-		bgm: ep(e.bgm),
+		draw: lp(e.draw),
+		cg: op(e.cg),
+		studio: ip(e.studio),
+		bgm: rp(e.bgm),
 		stats: ef(e.stats),
 		shop: Pd(e.shop),
 		live2d: wf(e.live2d)
 	};
 }
-function ep(e) {
+function rp(e) {
 	let t = e && typeof e == "object" ? e : {}, n = Math.round(Number(t.volume) * 100) / 100;
 	return {
 		volume: Number.isFinite(n) && n >= 0 && n <= 1 ? n : .6,
@@ -5246,7 +5259,7 @@ function ep(e) {
 		foregroundOnly: t.foregroundOnly !== !1
 	};
 }
-function tp(e) {
+function ip(e) {
 	let t = e && typeof e == "object" ? e : {}, n = [];
 	for (let e of Array.isArray(t.dna) ? t.dna : []) {
 		let t = Ad(e);
@@ -5261,34 +5274,34 @@ function tp(e) {
 		strength: Number.isFinite(a) && a >= .1 && a <= .9 ? a : .5
 	};
 }
-var np = "lowres, bad anatomy, bad hands, text, watermark, signature";
-function rp(e) {
+var ap = "lowres, bad anatomy, bad hands, text, watermark, signature";
+function op(e) {
 	let t = e && typeof e == "object" ? e : {};
 	return {
 		auto: t.auto === !0,
-		width: ap(t.width, 1216),
-		height: ap(t.height, 832),
-		negativePrompt: typeof t.negativePrompt == "string" ? t.negativePrompt.slice(0, 2e3) : np
+		width: cp(t.width, 1216),
+		height: cp(t.height, 832),
+		negativePrompt: typeof t.negativePrompt == "string" ? t.negativePrompt.slice(0, 2e3) : ap
 	};
 }
-var ip = [
+var sp = [
 	"auto",
 	"xiaobaix",
 	"nai"
 ];
-function ap(e, t) {
+function cp(e, t) {
 	let n = Math.round(Number(e) / 64) * 64;
 	return Number.isFinite(n) && n >= 256 && n <= 2048 ? n : t;
 }
-function op(e) {
+function lp(e) {
 	let n = e && typeof e == "object" ? e : {}, r = n.nai && typeof n.nai == "object" ? n.nai : {}, i = t(), a = (e, t) => typeof e == "string" && e.trim() ? e.trim() : t, o = (e, t, n, r) => {
 		let i = Number(e);
 		return Number.isFinite(i) && i >= n && i <= r ? i : t;
 	};
 	return {
-		channel: ip.includes(n.channel) ? n.channel : "auto",
-		width: ap(n.width, 832),
-		height: ap(n.height, 1216),
+		channel: sp.includes(n.channel) ? n.channel : "auto",
+		width: cp(n.width, 832),
+		height: cp(n.height, 1216),
 		nai: {
 			endpoint: a(r.endpoint, i.endpoint).replace(/\/+$/, ""),
 			key: typeof r.key == "string" ? r.key.trim() : "",
@@ -5300,14 +5313,14 @@ function op(e) {
 		}
 	};
 }
-function sp(e) {
+function up(e) {
 	let t = e && typeof e == "object" ? e : {}, n = Number(t.depth);
 	return {
 		enabled: t.enabled !== !1,
 		depth: Number.isInteger(n) && n >= 0 && n <= 100 ? n : 1
 	};
 }
-function cp(e) {
+function dp(e) {
 	e.ctx().saveSettingsDebounced();
 }
-export { Fd as A, yd as B, pf as C, Vd as D, df as E, Dd as F, md as G, vd as H, kd as I, Zu as J, od as K, Ad as L, Ud as M, Rd as N, Pd as O, Cd as P, Od as R, mf as S, tf as T, bd as U, xd as V, dd as W, ge as X, ue as Y, ff as _, Yf as a, _f as b, jf as c, Tf as d, Df as f, hf as g, Wd as h, Nf as i, zd as j, Id as k, Ef as l, Kd as m, $f as n, Kf as o, Gd as p, qu as q, cp as r, vf as s, Qf as t, wf as u, nf as v, uf as w, gf as x, lf as y, _d as z };
+export { Pd as A, Od as B, gf as C, tf as D, uf as E, Rd as F, bd as G, yd as H, Cd as I, od as J, dd as K, Dd as L, Fd as M, zd as N, df as O, Ud as P, ge as Q, kd as R, _f as S, pf as T, xd as U, _d as V, vd as W, Zu as X, qu as Y, ue as Z, Wd as _, Qf as a, nf as b, qf as c, Ef as d, wf as f, Kd as g, Gd as h, Nf as i, Id as j, Vd as k, vf as l, Df as m, np as n, Kf as o, Tf as p, md as q, dp as r, Yf as s, tp as t, jf as u, hf as v, mf as w, lf as x, ff as y, Ad as z };

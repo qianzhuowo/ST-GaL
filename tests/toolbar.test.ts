@@ -2,11 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { computed, createApp, h, nextTick, provide, ref, shallowRef } from 'vue';
 import {
     DEFAULT_DIALOG_BAR_BUTTONS,
+    TOOLBAR_COLLAPSED_KEY,
     TOOLBAR_IDS,
     barColors,
     defaultToolbarSettings,
+    loadToolbarCollapsed,
     normalizeToolbarSettings,
     placeButtons,
+    saveToolbarCollapsed,
     type ToolbarSettings,
 } from '@/ui/toolbar/model';
 import { TOOLBAR_BUTTONS, TOOLBAR_KEY, isButtonAvailable, type ToolbarContext } from '@/ui/toolbar/buttons';
@@ -53,6 +56,30 @@ describe('工具栏设置归一化', () => {
     it('进了全局设置', () => {
         expect(defaultSettings().toolbar).toEqual(defaultToolbarSettings());
         expect(normalizeSettings({ toolbar: { split: 'top' } } as never).toolbar.split).toBe('top');
+    });
+});
+
+describe('工具栏收起状态（存浏览器本地）', () => {
+    const memory = () => {
+        const map = new Map<string, string>();
+        return { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v), map };
+    };
+
+    it('没存过时默认收起，存什么读回什么', () => {
+        const s = memory();
+        expect(loadToolbarCollapsed(s)).toBe(true);
+        saveToolbarCollapsed(false, s);
+        expect(s.map.get(TOOLBAR_COLLAPSED_KEY)).toBe('0');
+        expect(loadToolbarCollapsed(s)).toBe(false);
+        saveToolbarCollapsed(true, s);
+        expect(loadToolbarCollapsed(s)).toBe(true);
+        expect(TOOLBAR_COLLAPSED_KEY.startsWith('stgal')).toBe(true);
+    });
+
+    it('存储不可用时按默认收起，写入失败不抛错', () => {
+        const broken = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('denied'); } };
+        expect(loadToolbarCollapsed(broken)).toBe(true);
+        expect(() => saveToolbarCollapsed(false, broken)).not.toThrow();
     });
 });
 

@@ -115,7 +115,7 @@ try {
     });
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
     await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 5000 });
-    await page.click('[data-stgal-layout="adv"]');
+    await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 
     const adv = await page.waitForFunction(() => {
         const img = document.querySelector('#stgal-root .stgal-adv-sprite[data-stgal-actor="小雪"] img');
@@ -144,7 +144,7 @@ try {
     check('游标回退时表情差分切换', changed);
 
     // NVL 同样出图
-    await page.click('[data-stgal-layout="nvl"]');
+    await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="nvl"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     const nvlImg = await page.evaluate(() =>
         document.querySelector('#stgal-root .stgal-nvl-sprite[data-stgal-actor="小雪"] img')?.getAttribute('src') ?? '');
     check('NVL 布局立绘', nvlImg.startsWith('blob:'), nvlImg);

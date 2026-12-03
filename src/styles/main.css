@@ -312,14 +312,14 @@
     background: transparent;
     box-shadow: none;
     color: inherit;
-    opacity: 0.4;
+    opacity: 0.7;
     cursor: pointer;
     transition: opacity 0.15s, background 0.15s;
 }
 
 #stgal-root #igs-dialog-bar .igs-icon-btn:hover,
 #stgal-root #igs-dialog-bar .igs-icon-btn:focus-visible {
-    opacity: 0.9;
+    opacity: 1;
     background: rgba(127, 127, 127, 0.12);
 }
 

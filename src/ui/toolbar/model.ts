@@ -123,6 +123,26 @@ export function normalizeToolbarSettings(raw: unknown): ToolbarSettings {
     };
 }
 
+// 工具栏收起 / 展开：只存这台浏览器（localStorage），不进 extensionSettings、不随账号同步。
+// 默认收起（同旧版），只有明确存过 '0' 才展开；存储不可用（隐私模式等）时按默认处理。
+export const TOOLBAR_COLLAPSED_KEY = 'stgal.toolbar.collapsed';
+
+export function loadToolbarCollapsed(storage: Pick<Storage, 'getItem'> | undefined = globalThis.localStorage): boolean {
+    try {
+        return storage?.getItem(TOOLBAR_COLLAPSED_KEY) !== '0';
+    } catch {
+        return true;
+    }
+}
+
+export function saveToolbarCollapsed(collapsed: boolean, storage: Pick<Storage, 'setItem'> | undefined = globalThis.localStorage): void {
+    try {
+        storage?.setItem(TOOLBAR_COLLAPSED_KEY, collapsed ? '1' : '0');
+    } catch {
+        // 写不进去只影响下次打开的初始状态
+    }
+}
+
 export interface PlacedButton {
     id: string;
     /** 与前一个可见按钮不同组：前面留组间隔 */

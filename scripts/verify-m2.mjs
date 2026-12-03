@@ -40,7 +40,7 @@ try {
     await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 5000 });
 
     // ADV：跳到最新后应显示最后一条台词与站位
-    await page.click('[data-stgal-layout="adv"]');
+    await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     const advState = await page.evaluate(() => ({
         dialog: document.querySelector('#stgal-root .stgal-adv-text')?.textContent ?? '',
         name: document.querySelector('#stgal-root .stgal-adv-name')?.textContent ?? '',
@@ -61,7 +61,7 @@ try {
     check('游标回退到独白', prevText.includes('等了很久'), prevText);
 
     // 切 NVL：站位一致、消息流存在、当前条高亮
-    await page.click('[data-stgal-layout="nvl"]');
+    await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="nvl"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     const nvlState = await page.evaluate(() => ({
         sprites: [...document.querySelectorAll('#stgal-root .stgal-nvl-sprite')].map((n) => n.textContent?.trim()),
         entries: document.querySelectorAll('#stgal-root .stgal-nvl-entry').length,
@@ -72,7 +72,7 @@ try {
     check('NVL 当前条与游标一致', nvlState.current.includes('等了很久'), nvlState.current);
 
     // 切日志：全量条目，点击跳转
-    await page.click('[data-stgal-layout="log"]');
+    await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="log"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     const logCount = await page.evaluate(() => document.querySelectorAll('#stgal-root .stgal-log-entry').length);
     check('日志全量渲染', logCount >= 6, String(logCount));
     await page.evaluate(() => {
@@ -85,12 +85,12 @@ try {
     // 切回 ADV 验证游标保持：ADV 正文应等于刚在日志里点中的那条文本
     const clickedText = await page.evaluate(() =>
         document.querySelector('#stgal-root .stgal-log-entry-current .stgal-log-text')?.textContent?.trim() ?? '');
-    await page.click('[data-stgal-layout="adv"]');
+    await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     const backText = await page.evaluate(() => document.querySelector('#stgal-root .stgal-adv-text')?.textContent?.trim() ?? '');
     check('切回 ADV 游标保持', clickedText !== '' && backText === clickedText, `log="${clickedText.slice(0, 30)}" adv="${backText.slice(0, 30)}"`);
 
     // 流式模拟：直接改最后一楼文本并触发事件 → 节流刷新后 NVL 出现新内容
-    await page.click('[data-stgal-layout="nvl"]');
+    await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="nvl"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await page.evaluate(async () => {
         const ctx = globalThis.SillyTavern.getContext();
         const last = ctx.chat[ctx.chat.length - 1];

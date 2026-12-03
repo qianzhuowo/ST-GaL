@@ -14,7 +14,7 @@ import { getSkin } from '@/skins/catalog';
 import { activeSkinId } from '@/theme/theme';
 import { watchSkinAssets } from '@/skins/assets';
 import { isButtonAvailable, TOOLBAR_KEY, type ToolbarContext } from '@/ui/toolbar/buttons';
-import { barColors, placeButtons } from '@/ui/toolbar/model';
+import { barColors, loadToolbarCollapsed, placeButtons, saveToolbarCollapsed } from '@/ui/toolbar/model';
 import { READER_ICONS } from '@/ui/toolbar/icons';
 import ToolbarItem from '@/ui/toolbar/ToolbarItem.vue';
 
@@ -46,8 +46,9 @@ watch([stageEl, () => skin.value.id], ([el], _old, onCleanup) => {
 }, { flush: 'post' });
 const dread = computed(() => (skin.value.dread === undefined ? undefined : String(skin.value.dread)));
 
-// 工具栏：收起只藏可收起区（固定区、收起钮、关闭钮常驻），本次阅读有效；隐藏对话框只作用于 ADV，换布局时复原
-const collapsed = ref(false);
+// 工具栏：收起只藏可收起区（固定区、收起钮、关闭钮常驻），默认收起，状态存这台浏览器；隐藏对话框只作用于 ADV，换布局时复原
+const collapsed = ref(loadToolbarCollapsed());
+watch(collapsed, (v) => saveToolbarCollapsed(v));
 const dialogHidden = ref(false);
 const hasDialog = computed(() => store.layout.value === 'adv');
 watch(() => store.layout.value, () => { dialogHidden.value = false; });

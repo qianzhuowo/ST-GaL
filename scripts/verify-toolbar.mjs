@@ -109,14 +109,29 @@ try {
     const openReader = async () => {
         await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
         await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 10000 });
-        await page.locator('#stgal-root [data-stgal-layout="adv"]').click();
+        // 工具栏可能是收起的（布局按钮不可见），直接派发点击
+        await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
         await sleep(500);
         await page.keyboard.press('End');
         await sleep(400);
     };
     const closeReader = async () => { await clickAct('close'); await sleep(500); };
 
+    // 收起状态存在浏览器本地：先清掉，确认默认收起；展开后关掉再开仍是展开
+    const stored = () => page.evaluate(() => localStorage.getItem('stgal.toolbar.collapsed'));
+    await page.evaluate(() => localStorage.removeItem('stgal.toolbar.collapsed'));
     await openReader();
+    const s0 = await state();
+    check('默认收起：可收起区隐藏，只剩展开钮与关闭钮', !s0.barBtnsVisible && JSON.stringify(s0.fixed) === '["toggle-bar","close"]'
+        && await page.locator('#stgal-root [data-act="toggle-bar"]').getAttribute('aria-expanded') === 'false', JSON.stringify(s0));
+    check('默认收起时对话框下快捷栏照常', JSON.stringify(s0.dialogBar) === '["prev","next"]', JSON.stringify(s0.dialogBar));
+    await shot('default-collapsed.png');
+    await clickAct('toggle-bar');
+    await sleep(300);
+    check('点展开：可收起区出现，本地存 "0"', (await state()).barBtnsVisible && await stored() === '0', String(await stored()));
+    await closeReader();
+    await openReader();
+    check('关掉再开：保持展开', (await state()).barBtnsVisible);
     await pick('gradient-veil');
     await sleep(600);
     let s = await state();
@@ -176,6 +191,10 @@ try {
     s = await state();
     check('收起工具栏：可收起区隐藏，收起钮与关闭钮还在', !s.barBtnsVisible && JSON.stringify(s.fixed) === '["toggle-bar","close"]', JSON.stringify(s));
     await shot('toolbar-collapsed.png');
+    check('收起后本地存 "1"', await stored() === '1', String(await stored()));
+    await closeReader();
+    await openReader();
+    check('关掉再开：保持收起', !(await state()).barBtnsVisible);
     await clickAct('toggle-bar');
     await sleep(300);
     check('再点展开', (await state()).barBtnsVisible);
