@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 阅读器主壳：工具栏（布局切换/步进/跳到最新/关闭）+ 当前布局。
 // 一份 store（脚本+游标+站位）驱动三种布局，切换互不丢状态。
-import { computed, onBeforeUnmount, onMounted } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted } from 'vue';
 import type { Host } from '@/host/context';
 import type { StGalSettings } from '@/host/settings';
 import { createReaderStore, type LayoutKind } from '@/ui/reader-store';
@@ -18,6 +18,11 @@ const props = defineProps<{
 const emit = defineEmits<{ close: [] }>();
 
 const store = createReaderStore(props.host, props.settings);
+
+// 可选模块 2：状态栏。开启时才加载组件（独立 chunk），设置在打开演出时读取
+const HudBar = defineAsyncComponent(() => import('@/modules/hud/HudBar.vue'));
+const showHud = props.settings.modules.hud === true;
+const cast = computed(() => [store.slots.value.left, store.slots.value.right]);
 
 const layouts: Array<{ kind: LayoutKind; label: string }> = [
     { kind: 'adv', label: 'ADV' },
@@ -86,6 +91,7 @@ onBeforeUnmount(() => {
                 </div>
             </header>
             <main class="stgal-stage-body">
+                <HudBar v-if="showHud" :scene="store.scene.value" :cast="cast" />
                 <component :is="layoutComponent" :store="store" />
                 <div v-if="!store.steps.value.length" class="stgal-empty">当前聊天没有可演出的内容。</div>
             </main>

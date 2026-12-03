@@ -519,3 +519,59 @@
 .stgal-studio-cell-bar { display: flex; align-items: center; gap: 6px; padding: 4px 6px; font-size: 0.85em; }
 .stgal-studio-cell-bar b { flex: 1; }
 .stgal-studio-cell-bar button { padding: 1px 8px; }
+
+/* ===== 可选模块：状态栏（modules/hud/HudBar.vue） ===== */
+#stgal-root .stgal-hud {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.45);
+    color: var(--stgal-fg);
+    font-size: 0.85em;
+    pointer-events: auto;
+    backdrop-filter: blur(4px);
+}
+
+#stgal-root .stgal-hud-collapsed {
+    right: auto;
+    padding: 2px 4px;
+}
+
+#stgal-root .stgal-hud-toggle {
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-size: 1em;
+    line-height: 1;
+    padding: 2px 4px;
+}
+
+#stgal-root .stgal-hud-person {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#stgal-root .stgal-hud-favor {
+    display: inline-block;
+    width: 64px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--stgal-line);
+    overflow: hidden;
+}
+
+#stgal-root .stgal-hud-favor-fill {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #6a8cff, #ff7aa8);
+}

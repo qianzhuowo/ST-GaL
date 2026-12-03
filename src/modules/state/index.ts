@@ -8,7 +8,7 @@ import type { Host } from '@/host/context';
 import { readFloors } from '@/host/chat';
 import { subscribeChatUpdates } from '@/host/events';
 import { readChatState, writeChatState } from '@/state/chat-state';
-import { setOutfitProvider } from '@/state/character-hook';
+import { setStateChars } from '@/state/character-hook';
 import { registerStrippedDirective, unregisterStrippedDirective } from '@/parse/directive-tags';
 import {
     addManualEdit,
@@ -95,6 +95,7 @@ async function refreshNow(): Promise<void> {
     if (!id) {
         chars = {};
         floorCount = 0;
+        setStateChars({});
         inject(host, '');
         render();
         return;
@@ -104,6 +105,7 @@ async function refreshNow(): Promise<void> {
     floorCount = floors.length;
     if (syncFloors(store, floors, floors.length)) persistSoon(host);
     chars = foldState(store);
+    setStateChars(chars);
     inject(host, buildStatePrompt(chars));
     render();
 }
@@ -187,7 +189,7 @@ const stateModule: StGalModule = {
         chatId = '';
         store = blankStore();
         registerStrippedDirective('state');
-        setOutfitProvider((name) => chars[name]?.outfit ?? '');
+        setStateChars({});
         unsubscribe = subscribeChatUpdates(context.host, () => void refresh(), 400);
         await refresh();
     },
@@ -201,7 +203,7 @@ const stateModule: StGalModule = {
         }
         if (ctx) inject(ctx.host, '');
         unregisterStrippedDirective('state');
-        setOutfitProvider(null);
+        setStateChars(null);
         ctx = null;
         chars = {};
         render();

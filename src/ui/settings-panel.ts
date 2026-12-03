@@ -80,6 +80,10 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
                     <span>角色状态：好感、服装、心情按聊天记录并注入给模型</span>
                 </label>
                 <div data-stgal="state-panel"></div>
+                <label class="checkbox_label">
+                    <input type="checkbox" data-stgal="mod-hud" ${settings.modules.hud === true ? 'checked' : ''}>
+                    <span>状态栏：演出上方显示地点、时间、天气；开启角色状态后再显示在场角色的好感与心情（重新打开演出后生效）</span>
+                </label>
                 <hr>
                 <div class="stgal-settings-actions">
                     <button type="button" class="menu_button" data-stgal="export-settings">导出设置</button>
@@ -111,6 +115,10 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
         void syncPrompt(host, settings);
     });
     $<HTMLButtonElement>('open').addEventListener('click', () => actions.openReader());
+    $<HTMLInputElement>('mod-hud').addEventListener('change', (event) => {
+        settings.modules.hud = (event.target as HTMLInputElement).checked;
+        saveSettings(host);
+    });
     $<HTMLInputElement>('mod-state').addEventListener('change', (event) => {
         settings.modules.state = (event.target as HTMLInputElement).checked;
         saveSettings(host);

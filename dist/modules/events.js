@@ -173,16 +173,8 @@ async function S(e, t, n) {
 	if (JSON.stringify(a) !== JSON.stringify(i)) throw Error("聊天状态保存后读回不一致");
 	return a;
 }
-// src/state/character-hook.ts
-var C = null;
-function w(e) {
-	C = e;
-}
-function T(e) {
-	return C?.(e) ?? "";
-}
 // src/host/events.ts
-var E = [
+var C = [
 	"MESSAGE_RECEIVED",
 	"MESSAGE_SENT",
 	"MESSAGE_EDITED",
@@ -193,13 +185,13 @@ var E = [
 	"GENERATION_ENDED",
 	"STREAM_TOKEN_RECEIVED"
 ];
-function D(e, t, n = 250) {
+function w(e, t, n = 250) {
 	let { eventSource: r, eventTypes: i } = e.ctx(), a = null, o = !1, s = () => {
 		a ? o = !0 : (t(), a = setTimeout(() => {
 			a = null, o && (o = !1, s());
 		}, n));
 	}, c = [];
-	for (let e of E) {
+	for (let e of C) {
 		let t = i[e];
 		if (!t) continue;
 		let n = () => s();
@@ -210,4 +202,4 @@ function D(e, t, n = 250) {
 		for (let [e, t] of c) r.removeListener?.(e, t);
 	};
 }
-export { y as a, f as c, t as d, g as i, a as l, w as n, x as o, T as r, S as s, D as t, o as u };
+export { S as a, o as c, x as i, t as l, g as n, f as o, y as r, a as s, w as t };

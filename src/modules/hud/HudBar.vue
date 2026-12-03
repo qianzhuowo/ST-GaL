@@ -1,0 +1,48 @@
+<script setup lang="ts">
+// 可选模块 2：状态栏。只读：场景来自 [igs-scene]，好感与心情来自「角色状态」模块（未开启时只显示场景）。
+// 由阅读器在设置开启时按需加载（独立 chunk）；样式在 styles/main.css 的 .stgal-hud 段。
+import { computed, ref } from 'vue';
+import type { SceneState } from '@/stage/script';
+import { stateChars } from '@/state/character-hook';
+import { favorLabel } from '@/modules/state/model';
+
+const props = defineProps<{
+    scene: SceneState;
+    /** 当前在场角色（左右两席） */
+    cast: Array<string | null>;
+}>();
+
+// 窄屏默认收起，只显示一个图标
+const collapsed = ref(typeof matchMedia === 'function' && matchMedia('(max-width: 600px)').matches);
+
+const sceneParts = computed(() => [props.scene.location, props.scene.time, props.scene.weather].filter(Boolean));
+const people = computed(() => {
+    const chars = stateChars.value;
+    if (!chars) return [];
+    return [...new Set(props.cast.filter((n): n is string => Boolean(n)))]
+        .filter((name) => chars[name])
+        .map((name) => {
+            const c = chars[name]!;
+            return { name, favor: c.favor, label: favorLabel(c.favor), mood: c.mood, width: `${(c.favor + 100) / 2}%` };
+        });
+});
+const empty = computed(() => !sceneParts.value.length && !people.value.length);
+</script>
+
+<template>
+    <div v-if="!empty" class="stgal-hud" :class="{ 'stgal-hud-collapsed': collapsed }" data-stgal-hud>
+        <button type="button" class="stgal-hud-toggle" :title="collapsed ? '展开状态栏' : '收起状态栏'" data-stgal-hud-toggle @click="collapsed = !collapsed">
+            {{ collapsed ? 'ⓘ' : '−' }}
+        </button>
+        <template v-if="!collapsed">
+            <span v-if="sceneParts.length" class="stgal-hud-scene" data-stgal-hud-scene>{{ sceneParts.join(' · ') }}</span>
+            <span v-for="p in people" :key="p.name" class="stgal-hud-person" :data-stgal-hud-person="p.name">
+                <b>{{ p.name }}</b>
+                <span class="stgal-hud-favor" :title="`好感 ${p.favor}（${p.label}）`">
+                    <span class="stgal-hud-favor-fill" :style="{ width: p.width }"></span>
+                </span>
+                <small>{{ p.favor }} {{ p.label }}<template v-if="p.mood"> · {{ p.mood }}</template></small>
+            </span>
+        </template>
+    </div>
+</template>
