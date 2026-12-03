@@ -17,6 +17,10 @@ export function registerStrippedDirective(name: string): void {
     strippedDirectives.add(name.toLowerCase());
 }
 
+export function unregisterStrippedDirective(name: string): void {
+    strippedDirectives.delete(name.toLowerCase());
+}
+
 const OPEN = '[\\[［【]';
 const COLON = '[:：]';
 const PREFIX = `${OPEN}\\s*igs\\s*-?\\s*`;

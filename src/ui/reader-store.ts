@@ -11,6 +11,7 @@ import type { StageEvent } from '@/stage/events';
 import { activeCardNames, createAssetLibrary } from '@/assets/library';
 import { cgContextAt } from '@/cg/context';
 import { cgEntryOf, cgImageUrl, cgJobs, generateCg, jobKey, type CgJobState, type CgTarget } from '@/cg/service';
+import { stateOutfit } from '@/state/character-hook';
 
 export interface CgView {
     target: CgTarget;
@@ -66,7 +67,7 @@ export function createReaderStore(host: Host, settings: StGalSettings) {
             const prev = map.get(event.character);
             map.set(event.character, {
                 mood: event.mood || prev?.mood || '',
-                outfit: event.outfit || prev?.outfit || '',
+                outfit: event.outfit || prev?.outfit || stateOutfit(event.character),
             });
         }
         return map;

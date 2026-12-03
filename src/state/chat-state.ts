@@ -19,18 +19,21 @@ export interface ChatState {
     version: 1;
     /** key = `${floor}:${swipeId}` → 插图位 → 条目 */
     cg: Record<string, Record<string, CgEntry>>;
+    /** 可选模块各自的按聊天数据（模块自己规范化，这里只原样保留） */
+    modules: Record<string, unknown>;
 }
 
 export const anchorKey = (floor: number, swipeId: number) => `${floor}:${swipeId}`;
 
 function blank(): ChatState {
-    return { version: 1, cg: {} };
+    return { version: 1, cg: {}, modules: {} };
 }
 
 /** 纯函数：把任意数据规范化为 ChatState */
 export function normalizeChatState(raw: unknown): ChatState {
     const state = blank();
     const src = raw && typeof raw === 'object' ? (raw as Record<string, any>) : {};
+    if (src.modules && typeof src.modules === 'object' && !Array.isArray(src.modules)) state.modules = JSON.parse(JSON.stringify(src.modules));
     const cg = src.cg && typeof src.cg === 'object' ? src.cg : {};
     for (const [key, slots] of Object.entries(cg)) {
         if (!/^\d+:\d+$/.test(key) || !slots || typeof slots !== 'object') continue;

@@ -12,7 +12,7 @@ describe('聊天状态', () => {
         const s = normalizeChatState({ cg: { '3:0': { 1: entry('a', 1), 2: { prompt: 'x' } }, bad: { 1: entry('b', 1) } } });
         expect(Object.keys(s.cg)).toEqual(['3:0']);
         expect(Object.keys(s.cg['3:0']!)).toEqual(['1']);
-        expect(normalizeChatState(null)).toEqual({ version: 1, cg: {} });
+        expect(normalizeChatState(null)).toEqual({ version: 1, cg: {}, modules: {} });
     });
 
     it('写入：替换同位旧图并返回其 id；超上限裁掉最旧', () => {

@@ -13,6 +13,7 @@ import { applyTheme } from '@/theme/theme';
 import { bindThemeControls, themeControlsHtml } from '@/ui/theme-panel';
 import { bindDrawControls, drawControlsHtml } from '@/ui/draw-panel';
 import { openStudio } from '@/ui/studio-root';
+import { syncModules } from '@/modules/registry';
 
 const PANEL_ID = 'stgal-settings-panel';
 
@@ -73,6 +74,13 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
                 </div>
                 <input type="file" accept=".zip,application/zip" data-stgal="file" hidden>
                 <hr>
+                <b>可选模块</b>
+                <label class="checkbox_label">
+                    <input type="checkbox" data-stgal="mod-state" ${settings.modules.state === true ? 'checked' : ''}>
+                    <span>角色状态：好感、服装、心情按聊天记录并注入给模型</span>
+                </label>
+                <div data-stgal="state-panel"></div>
+                <hr>
                 <div class="stgal-settings-actions">
                     <button type="button" class="menu_button" data-stgal="export-settings">导出设置</button>
                     <button type="button" class="menu_button" data-stgal="import-settings">导入设置</button>
@@ -103,6 +111,11 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
         void syncPrompt(host, settings);
     });
     $<HTMLButtonElement>('open').addEventListener('click', () => actions.openReader());
+    $<HTMLInputElement>('mod-state').addEventListener('change', (event) => {
+        settings.modules.state = (event.target as HTMLInputElement).checked;
+        saveSettings(host);
+        void syncModules({ host, settings });
+    });
     $<HTMLButtonElement>('studio').addEventListener('click', () => openStudio(host, settings));
     bindThemeControls($<HTMLDivElement>('theme'), host, settings);
     bindDrawControls($<HTMLDivElement>('draw'), host, settings);

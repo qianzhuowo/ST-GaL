@@ -4,4 +4,5 @@ import { defineModule } from '@/modules/registry';
 
 export function registerBuiltinModules(): void {
     defineModule('hello', () => import('@/modules/hello/index'));
+    defineModule('state', () => import('@/modules/state/index'));
 }

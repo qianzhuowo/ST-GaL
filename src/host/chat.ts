@@ -12,6 +12,8 @@ export interface Floor {
     text: string;
     /** 当前显示的 swipe（生成图等按 楼层:swipe 锚定，翻页后不串图） */
     swipeId: number;
+    /** tt 分页读取时没取到的占位楼层（正文为空，不代表楼层真的是空的） */
+    missing: boolean;
 }
 
 interface RawMessage {
@@ -31,6 +33,7 @@ function toFloor(raw: RawMessage | null | undefined, index: number): Floor {
         isSystem: Boolean(raw?.is_system),
         text: String(raw?.mes ?? ''),
         swipeId: Number.isInteger(swipe) && swipe >= 0 ? swipe : 0,
+        missing: !raw,
     };
 }
 
