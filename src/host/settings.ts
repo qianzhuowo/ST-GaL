@@ -5,6 +5,7 @@ import { defaultTheme, normalizeTheme, type ThemeSettings } from '@/theme/theme'
 import { defaultNaiSettings, type NaiSettings } from '@/draw/nai';
 import type { ChannelPreference } from '@/draw/service';
 import { DEFAULT_MOODS, MOOD_LABELS, normalizeDna, type SpriteDna } from '@/studio/dna';
+import { defaultStatsConfig, normalizeStatsConfig, type StatsConfig } from '@/modules/stats/model';
 
 export const SETTINGS_KEY = 'stgal';
 
@@ -59,6 +60,8 @@ export interface StGalSettings {
         /** 页面切到后台时暂停 */
         foregroundOnly: boolean;
     };
+    /** 可选模块「数值、货币与背包」的数值条与货币配置 */
+    stats: StatsConfig;
 }
 
 export function defaultSettings(): StGalSettings {
@@ -73,6 +76,7 @@ export function defaultSettings(): StGalSettings {
         cg: { auto: false, width: 1216, height: 832, negativePrompt: DEFAULT_CG_NEGATIVE },
         studio: { dna: [], moods: [...DEFAULT_MOODS], cutout: true, tolerance: 40, strength: 0.5 },
         bgm: { volume: 0.6, muted: false, foregroundOnly: true },
+        stats: defaultStatsConfig(),
     };
 }
 
@@ -101,6 +105,7 @@ export function normalizeSettings(raw: Partial<StGalSettings> | null | undefined
         cg: normalizeCg(raw.cg),
         studio: normalizeStudio(raw.studio),
         bgm: normalizeBgm(raw.bgm),
+        stats: normalizeStatsConfig(raw.stats),
     };
 }
 

@@ -5,6 +5,7 @@ import { computed, ref } from 'vue';
 import type { SceneState } from '@/stage/script';
 import { stateChars } from '@/state/character-hook';
 import { favorLabel } from '@/modules/state/model';
+import { statsView } from '@/state/stats-hook';
 
 const props = defineProps<{
     scene: SceneState;
@@ -26,7 +27,15 @@ const people = computed(() => {
             return { name, favor: c.favor, label: favorLabel(c.favor), mood: c.mood, width: `${(c.favor + 100) / 2}%` };
         });
 });
-const empty = computed(() => !sceneParts.value.length && !people.value.length);
+const stats = computed(() => {
+    const v = statsView.value;
+    if (!v) return null;
+    return {
+        bars: v.bars.map((b) => ({ ...b, width: `${Math.round((b.value / b.max) * 100)}%` })),
+        money: `${v.money}${v.currency}`,
+    };
+});
+const empty = computed(() => !sceneParts.value.length && !people.value.length && !stats.value);
 </script>
 
 <template>
@@ -43,6 +52,16 @@ const empty = computed(() => !sceneParts.value.length && !people.value.length);
                 </span>
                 <small>{{ p.favor }} {{ p.label }}<template v-if="p.mood"> · {{ p.mood }}</template></small>
             </span>
+            <template v-if="stats">
+                <span v-for="b in stats.bars" :key="b.name" class="stgal-hud-person" :data-stgal-hud-stat="b.name">
+                    <b>{{ b.name }}</b>
+                    <span class="stgal-hud-favor" :title="`${b.name} ${b.value}/${b.max}`">
+                        <span class="stgal-hud-favor-fill" :style="{ width: b.width }"></span>
+                    </span>
+                    <small>{{ b.value }}/{{ b.max }}</small>
+                </span>
+                <span class="stgal-hud-person" data-stgal-hud-money><b>金钱</b><small>{{ stats.money }}</small></span>
+            </template>
         </template>
     </div>
 </template>

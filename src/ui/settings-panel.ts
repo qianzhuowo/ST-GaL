@@ -104,6 +104,11 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
                     <span>资料页：日记（按场景时间汇总）、人物关系、去过的地点，只读</span>
                 </label>
                 <div data-stgal="profile-panel"></div>
+                <label class="checkbox_label">
+                    <input type="checkbox" data-stgal="mod-stats" ${settings.modules.stats === true ? 'checked' : ''}>
+                    <span>数值与背包：体力、压力等数值条和金钱由 [igs-stat] / [igs-money] 按档位结算，余额不够不扣；开启「物品」后可在背包里使用或丢弃物品</span>
+                </label>
+                <div data-stgal="stats-panel"></div>
                 <hr>
                 <div class="stgal-settings-actions">
                     <button type="button" class="menu_button" data-stgal="export-settings">导出设置</button>
@@ -138,6 +143,11 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
     $<HTMLInputElement>('mod-hud').addEventListener('change', (event) => {
         settings.modules.hud = (event.target as HTMLInputElement).checked;
         saveSettings(host);
+    });
+    $<HTMLInputElement>('mod-stats').addEventListener('change', (event) => {
+        settings.modules.stats = (event.target as HTMLInputElement).checked;
+        saveSettings(host);
+        void syncModules({ host, settings });
     });
     $<HTMLInputElement>('mod-profile').addEventListener('change', (event) => {
         settings.modules.profile = (event.target as HTMLInputElement).checked;

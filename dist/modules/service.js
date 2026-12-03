@@ -1,48 +1,49 @@
 import { m as e, p as t } from "./reactivity.esm-bundler.js";
-import { _ as n, g as r, i, m as a, t as o, u as s, v as c } from "./store.js";
+import { a as n, i as r, r as i, t as a } from "./nai.js";
+import { i as o, t as s, u as c } from "./store.js";
 import { n as l, r as u, s as d, t as f } from "./chat-state.js";
 // src/draw/service.ts
 async function p(e, t) {
 	if (t !== "auto") {
-		let r = e.find((e) => e.id === t);
-		if (!r) throw new n("unavailable", `未知的出图通道：${t}`);
-		let i = await r.status();
-		if (!i.ok) throw new n("unavailable", `${r.label}不可用：${i.reason ?? "未知原因"}`);
-		return r;
+		let n = e.find((e) => e.id === t);
+		if (!n) throw new r("unavailable", `未知的出图通道：${t}`);
+		let i = await n.status();
+		if (!i.ok) throw new r("unavailable", `${n.label}不可用：${i.reason ?? "未知原因"}`);
+		return n;
 	}
-	let r = [];
+	let n = [];
 	for (let t of e) {
 		let e = await t.status();
 		if (e.ok) return t;
-		r.push(`${t.label}：${e.reason ?? "不可用"}`);
+		n.push(`${t.label}：${e.reason ?? "不可用"}`);
 	}
-	throw new n("unavailable", `没有可用的出图通道（${r.join("；")}）`);
+	throw new r("unavailable", `没有可用的出图通道（${n.join("；")}）`);
 }
 function m(e, t) {
-	let r = Promise.resolve(), i = 0;
-	function a(a) {
-		i++;
-		let o = async () => {
-			if (a.signal?.aborted) throw new n("aborted", "已取消");
-			let r = await p(e, t());
-			if (a.baseImage && !r.img2img) throw new n("unavailable", `${r.label}不支持图生图`);
-			let i = a.seed ?? c();
+	let i = Promise.resolve(), a = 0;
+	function o(o) {
+		a++;
+		let s = async () => {
+			if (o.signal?.aborted) throw new r("aborted", "已取消");
+			let i = await p(e, t());
+			if (o.baseImage && !i.img2img) throw new r("unavailable", `${i.label}不支持图生图`);
+			let a = o.seed ?? n();
 			return {
-				blob: await r.generate({
-					...a,
-					seed: i
+				blob: await i.generate({
+					...o,
+					seed: a
 				}),
-				seed: i,
-				channel: r.id
+				seed: a,
+				channel: i.id
 			};
-		}, s = r.then(o, o);
-		return r = s.catch(() => void 0).finally(() => {
-			i--;
-		}), s;
+		}, c = i.then(s, s);
+		return i = c.catch(() => void 0).finally(() => {
+			a--;
+		}), c;
 	}
 	return {
-		generate: a,
-		pending: () => i
+		generate: o,
+		pending: () => a
 	};
 }
 // src/draw/xiaobaix.ts
@@ -79,8 +80,8 @@ function _() {
 		},
 		async generate(e) {
 			let t = h();
-			if (!t) throw new n("unavailable", "未安装或未启用小白X");
-			let r = {
+			if (!t) throw new r("unavailable", "未安装或未启用小白X");
+			let n = {
 				prompt: e.prompt,
 				params: {
 					width: e.width,
@@ -88,15 +89,15 @@ function _() {
 					seed: e.seed
 				}
 			};
-			e.negativePrompt !== void 0 && (r.negativePrompt = e.negativePrompt), e.characterPrompts?.length && (r.characterPrompts = e.characterPrompts), e.signal && (r.signal = e.signal);
+			e.negativePrompt !== void 0 && (n.negativePrompt = e.negativePrompt), e.characterPrompts?.length && (n.characterPrompts = e.characterPrompts), e.signal && (n.signal = e.signal);
 			try {
-				let { images: e } = await t.generate(r), i = e?.[0];
-				if (!(i instanceof Blob)) throw new n("invalid_result", "小白X 没有返回图片");
+				let { images: e } = await t.generate(n), i = e?.[0];
+				if (!(i instanceof Blob)) throw new r("invalid_result", "小白X 没有返回图片");
 				return i;
 			} catch (e) {
-				if (e instanceof n) throw e;
+				if (e instanceof r) throw e;
 				let t = e;
-				throw new n(g[t.code ?? ""] ?? "provider", `小白X：${t.message ?? String(e)}`);
+				throw new r(g[t.code ?? ""] ?? "provider", `小白X：${t.message ?? String(e)}`);
 			}
 		}
 	};
@@ -142,19 +143,19 @@ function S(e, t) {
 	return !!(r && (n.protocol === "https:" || n.protocol === "http:" && r.allowHttp));
 }
 function C(e) {
-	return async (t, r) => {
+	return async (t, n) => {
 		let i = await fetch(`${v}/forward`, {
 			method: "POST",
 			headers: y(e),
 			body: JSON.stringify({
 				url: t,
 				method: "POST",
-				headers: r.headers,
-				bodyText: r.body
+				headers: n.headers,
+				bodyText: n.body
 			}),
-			signal: r.signal
+			signal: n.signal
 		}), a = i.headers.get("x-stgal-error");
-		if (a) throw new n("network", `stgal-server：${decodeURIComponent(a)}`);
+		if (a) throw new r("network", `stgal-server：${decodeURIComponent(a)}`);
 		return i;
 	};
 }
@@ -170,8 +171,8 @@ async function w(e, t) {
 // src/draw/runtime.ts
 var T = [], E = null, D = null;
 function O(e, t) {
-	let n = C(e), i = a(() => t.draw.nai, (e, t) => (D ? n : r)(e, t), (e) => D && !S(D, e.endpoint) ? `${k(e.endpoint)} 未加入 stgal-server 转发白名单` : null, () => e.kind === "sillytavern" ? "可改用「小白X」通道，或安装 stgal-server 插件转发。" : "酒馆里可改用「小白X」通道。");
-	return T = [_(), i], E = m(T, () => t.draw.channel), A(e), E;
+	let n = C(e), r = a(() => t.draw.nai, (e, t) => (D ? n : i)(e, t), (e) => D && !S(D, e.endpoint) ? `${k(e.endpoint)} 未加入 stgal-server 转发白名单` : null, () => e.kind === "sillytavern" ? "可改用「小白X」通道，或安装 stgal-server 插件转发。" : "酒馆里可改用「小白X」通道。");
+	return T = [_(), r], E = m(T, () => t.draw.channel), A(e), E;
 }
 function k(e) {
 	try {
@@ -211,7 +212,7 @@ async function I(e, t, n, r = {}) {
 	let i = await F(t, n), a = {
 		width: n.width ?? t.draw.width,
 		height: n.height ?? t.draw.height
-	}, o = e.ctx(), c = r.chatScoped === !1 ? "" : String(o.getCurrentChatId?.() ?? o.chatId ?? ""), l = {
+	}, o = e.ctx(), s = r.chatScoped === !1 ? "" : String(o.getCurrentChatId?.() ?? o.chatId ?? ""), l = {
 		id: `gen-${Date.now().toString(36)}-${i.seed.toString(36)}`,
 		blob: i.blob,
 		prompt: n.prompt,
@@ -220,10 +221,10 @@ async function I(e, t, n, r = {}) {
 		height: a.height,
 		seed: i.seed,
 		channel: i.channel,
-		chatId: c,
+		chatId: s,
 		createdAt: Date.now()
 	};
-	return await s(l), l;
+	return await c(l), l;
 }
 // src/cg/prompt-writer.ts
 var L = "You write image-generation prompts for anime-style illustrations (NovelAI / Danbooru tags). Output ONE line of comma-separated English tags only: subject count (e.g. 1girl, 2girls), characters' appearance and expressions, action and pose, camera framing, location, time of day, lighting, weather. No sentences, no explanations, no quotes, no markdown. Do not invent characters not present. At most 60 tags.";
@@ -261,19 +262,19 @@ async function B(e, t) {
 // src/cg/service.ts
 var V = t(/* @__PURE__ */ new Map()), H = e(0), U = /* @__PURE__ */ new Map(), W = /* @__PURE__ */ new Set(), G = (e) => `${f(e.floor, e.swipeId)}#${e.slot}`;
 function K(e) {
-	return H.value, U.get(e) || (W.has(e) || (W.add(e), i(e).then((t) => {
+	return H.value, U.get(e) || (W.has(e) || (W.add(e), o(e).then((t) => {
 		t && U.set(e, URL.createObjectURL(t.blob)), W.delete(e), H.value++;
 	})), null);
 }
 async function q(e, t, n, r) {
 	let i = G(n), a = V.get(i);
 	if (a && a.state !== "error") return;
-	let s = e.ctx(), c = String(s.getCurrentChatId?.() ?? "");
+	let o = e.ctx(), c = String(o.getCurrentChatId?.() ?? "");
 	try {
 		V.set(i, { state: "writing" });
 		let a = await B(e, r);
 		V.set(i, { state: "drawing" });
-		let s = await I(e, t, {
+		let o = await I(e, t, {
 			prompt: a,
 			negativePrompt: t.cg.negativePrompt,
 			width: t.cg.width,
@@ -281,17 +282,17 @@ async function q(e, t, n, r) {
 		}), u = [];
 		await d(e, c, (e) => {
 			u = l(e, f(n.floor, n.swipeId), n.slot, {
-				imageId: s.id,
+				imageId: o.id,
 				prompt: a,
-				seed: s.seed,
-				width: s.width,
-				height: s.height,
-				createdAt: s.createdAt
+				seed: o.seed,
+				width: o.width,
+				height: o.height,
+				createdAt: o.createdAt
 			});
 		}).catch(async (e) => {
-			throw await o(s.id), e;
+			throw await s(o.id), e;
 		});
-		for (let e of u) o(e);
+		for (let e of u) s(e);
 		V.delete(i);
 	} catch (e) {
 		throw V.set(i, {

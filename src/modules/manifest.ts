@@ -9,4 +9,5 @@ export function registerBuiltinModules(): void {
     defineModule('items', () => import('@/modules/items/index'));
     defineModule('bgm', () => import('@/modules/bgm/index'));
     defineModule('profile', () => import('@/modules/profile/index'));
+    defineModule('stats', () => import('@/modules/stats/index'));
 }

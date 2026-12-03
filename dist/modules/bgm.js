@@ -1,5 +1,6 @@
-import { i as e, t } from "./bgm-hook.js";
-import { t as n } from "./directive-tags.js";
+import { r as e } from "./settings.js";
+import { t } from "./directive-tags.js";
+import { t as n } from "./bgm-hook.js";
 import { f as r, l as i, r as a } from "./store.js";
 // src/modules/bgm/player.ts
 var o = 800, s = class {
@@ -222,7 +223,7 @@ async function P(e) {
 var F = {
 	id: "bgm",
 	async activate(e) {
-		b = e, n("bgm", !0), x = new s(e.settings.bgm, O), t.value = {
+		b = e, t("bgm", !0), x = new s(e.settings.bgm, O), n.value = {
 			update(e, t) {
 				if (!x) return;
 				let n = h(e, t, S);
@@ -234,7 +235,7 @@ var F = {
 		}, await j();
 	},
 	deactivate() {
-		n("bgm", !1), t.value = null, x?.destroy(), x = null;
+		t("bgm", !1), n.value = null, x?.destroy(), x = null;
 		let e = b?.host;
 		b = null, e && E(e);
 		let r = w();

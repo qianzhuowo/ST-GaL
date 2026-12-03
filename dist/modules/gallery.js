@@ -4,7 +4,8 @@ import { T as f, et as ee, m as p, rt as m, v as te } from "./reactivity.esm-bun
 import { a as h, i as g, o as _, r as v, s as y } from "./chat-state.js";
 import { n as b } from "./service.js";
 import { t as x } from "./chat.js";
-import { b as S, i as C, s as w, t as T } from "./store.js";
+import { i as S, s as C, t as w } from "./store.js";
+import { s as T } from "./nai.js";
 var E = 864e5;
 function D(e) {
 	let t = [];
@@ -49,7 +50,7 @@ function A(e) {
 	return String(t.getCurrentChatId?.() ?? "");
 }
 async function j(e) {
-	for (let t of new Set(e)) await T(t);
+	for (let t of new Set(e)) await w(t);
 }
 async function ne(e, t, n) {
 	await y(e, A(e), (e) => {
@@ -67,7 +68,7 @@ async function ie(e) {
 	for (let r of e) {
 		let e = [r.entry, ...r.entry.history];
 		for (let i = 0; i < e.length; i++) {
-			let a = e[i], o = await C(a.imageId);
+			let a = e[i], o = await S(a.imageId);
 			if (!o) continue;
 			let s = k(r, i);
 			t.push({
@@ -92,7 +93,7 @@ async function ie(e) {
 		name: "index.json",
 		bytes: new TextEncoder().encode(JSON.stringify(n, null, 2))
 	});
-	let r = S(t);
+	let r = T(t);
 	return {
 		blob: new Blob([r], { type: "application/zip" }),
 		files: t.length - 1
@@ -101,7 +102,7 @@ async function ie(e) {
 async function M(e, t = Date.now()) {
 	let n = A(e);
 	if (!n) return 0;
-	let r = await x(e), i = await w(n), a = v(e), o = O(a, r.length, i, g(a), t), s = [];
+	let r = await x(e), i = await C(n), a = v(e), o = O(a, r.length, i, g(a), t), s = [];
 	return o.stale.length && await y(e, n, (e) => {
 		s = o.stale.flatMap((t) => h(e, t.key, t.slot));
 	}), await j([...s, ...o.orphans]), (/* @__PURE__ */ new Set([...s, ...o.orphans])).size;
@@ -109,7 +110,7 @@ async function M(e, t = Date.now()) {
 async function ae(e) {
 	let t = A(e);
 	if (!t) return 0;
-	let n = await w(t), r = [];
+	let n = await C(t), r = [];
 	await y(e, t, (e) => {
 		r = [...g(e)], e.cg = {};
 	});
