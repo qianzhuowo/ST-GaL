@@ -1,7 +1,8 @@
 // 移植自 qzGaLSystem（原作者授权）：dialog-theme-css-skins.js（优雅欧式段）；
 // 状态栏、物品卡、选项、排版、点击等待符号取自 dialog-theme-hud.js / dialog-theme-item-frames.js /
 // dialog-theme-choices.js / dialog-theme-typography.js / click-wait-mark.js 的同名条目。
-// 旧版黑纱用一张占位位图（dialog.png）拉满，这里换成旧版素材失败时的同色渐变，不引用任何图片。
+// 黑纱是一张纵向渐变的位图（assets/skins/elegant-european/dialog.png）拉满；素材失败时换同色渐变（回退色取自 dialog-skin-style.js）。
+import { fallbackCss, skinAsset } from '../assets';
 import { buildDialogFrameCss, hudFill as fillMix, hudPx as s, ring, stroke, svgUrl, NAME_TEXT, NO_CHROME } from '../frame';
 import { choiceRules } from '../parts/choices';
 import { FONT_GREAT_VIBES, FONT_SERIF } from '../parts/typography';
@@ -18,7 +19,7 @@ const BOTTOM_LINE = 168;
 // 上饰纹的线在 y=12、花纹朝上；下饰纹整体上下翻转，线在 y=6。
 const ORNAMENT = { width: 220, height: 18, topLine: 12, bottomLine: 6 };
 const LINE = 'rgba(255,255,255,.5)';
-const VEIL = 'linear-gradient(180deg,rgba(6,6,12,0),rgba(6,6,12,.72) 28%,rgba(6,6,12,.78))';
+const BAND = skinAsset('elegant-european', 'dialog.png');
 const SCROLL_HALF = [
     'M113.4 12H119C123 12 123.4 5 128 5C132 5 133.6 9.6 130.2 10.1C128.2 10.4 127.5 8.1 129.2 7.7',
     'M128 12H146',
@@ -49,7 +50,7 @@ const dialogCss = buildDialogFrameCss(ID, {
     text: { top: 88, speakerTop: 88, right: 72, bottom: 30, left: 72 },
     rise: 0,
     flush: true,
-    frameCss: `background-color:transparent;background-image:${ornament(false)},${ornament(true)},${TOP.image},${BOTTOM.image},${VEIL};background-position:center ${TOP_LINE - ORNAMENT.topLine}px,center ${BOTTOM_LINE - ORNAMENT.bottomLine}px,${TOP.position},${BOTTOM.position},0 0;background-size:${ORNAMENT_SIZE},${ORNAMENT_SIZE},${TOP.size},${BOTTOM.size},100% 100%;background-repeat:no-repeat;${NO_CHROME}`,
+    frameCss: `background-color:transparent;background-image:${ornament(false)},${ornament(true)},${TOP.image},${BOTTOM.image},url("${BAND}");background-position:center ${TOP_LINE - ORNAMENT.topLine}px,center ${BOTTOM_LINE - ORNAMENT.bottomLine}px,${TOP.position},${BOTTOM.position},0 0;background-size:${ORNAMENT_SIZE},${ORNAMENT_SIZE},${TOP.size},${BOTTOM.size},100% 100%;background-repeat:no-repeat;${NO_CHROME}`,
     // 黑纱上的字用 1px 实描边 + 1px 投影托住，不用模糊光晕（光晕会让字边发虚）。
     speakerCss: `left:56px;top:${TOP_LINE - 36}px;${NAME_TEXT}max-width:calc(100% - 112px);height:32px;line-height:32px;padding:0;background:none;border:0;font-size:22px;font-weight:400;letter-spacing:.06em;text-shadow:${stroke('rgba(0,0,0,.55)')},0 1px 0 rgba(0,0,0,.9);`,
     textCss: `letter-spacing:.06em;text-shadow:${stroke('rgba(0,0,0,.55)')},0 1px 0 rgba(0,0,0,.85);`,
@@ -95,4 +96,5 @@ export const elegantEuropean: SkinDef = {
         after: 'right:7px;top:3px;content:"\\2727";font-size:11px;line-height:1;color:#c4b0ff;',
         icon: 'background:radial-gradient(circle at 50% 30%,#3d3470,#0c0c16 80%);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(236,232,244,.4);color:#e4dfeb;',
     },
+    extraCss: fallbackCss('elegant-european', { veil: 'linear-gradient(180deg,rgba(6,6,12,0),rgba(6,6,12,.72) 28%,rgba(6,6,12,.78))' }),
 };

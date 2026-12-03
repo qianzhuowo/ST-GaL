@@ -1,7 +1,8 @@
-// P1 对话框皮肤视觉自查（ST）：打开演出 → 前进到一句有名牌的台词 → 依次切换 18 套皮肤，
-// 每套截一张 ADV 图与一张 390px 宽窄屏图到 scripts/.out/skins/；结束时恢复原皮肤。
+// 对话框皮肤视觉自查（ST / tt）：打开演出 → 前进到一句有名牌的台词 → 依次切换全部 24 套皮肤，
+// 每套截一张 ADV 图与一张 390px 宽窄屏图到 scripts/.out/skins/；切图皮肤检查引用的图片全部 200 且解码成功、
+// 舞台没有挂素材回退属性。结束时恢复原皮肤。
 // 用法：node scripts/verify-skins.mjs [--tt]
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { openSession, createChecker, isTT } from './lib/session.mjs';
 
 const OUT = new URL('./.out/skins/', import.meta.url);
@@ -13,6 +14,29 @@ const { page } = session;
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 const sleep = (ms) => page.waitForTimeout(ms);
+
+// 当前皮肤 CSS 引用的外部图片：逐张 fetch 取状态码，再用 Image 解码确认可用
+const assets = () => page.evaluate(async () => {
+    const css = document.getElementById('stgal-skin')?.textContent ?? '';
+    const urls = [...new Set([...css.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]).filter((u) => !u.startsWith('data:')))];
+    const decode = (u) => new Promise((done) => { const i = new Image(); i.onload = () => done(i.naturalWidth > 0); i.onerror = () => done(false); i.src = u; });
+    const results = await Promise.all(urls.map(async (u) => {
+        try { const r = await fetch(u, { cache: 'no-store' }); return { u, status: r.status, img: await decode(u) }; } catch { return { u, status: 0, img: false }; }
+    }));
+    return { results, fallback: document.querySelector('#stgal-root .stgal-stage')?.hasAttribute('data-igs-skin-fallback') ?? null };
+});
+// 宿主页面（用户主题）声明了远程 CJK 网络字体，个别字体（如水墨武侠用到的 LXGW Neo ZhiSong）可能一直下不完，
+// Playwright 的元素截图会无限等字体。这里最多等 15 秒，然后用 CDP 按舞台矩形直接截图，不再等字体。
+const fontsReady = () => page.evaluate(() => Promise.race([document.fonts.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), 15000))]));
+let cdp = null;
+const shot = async (name) => {
+    await fontsReady();
+    const box = await page.locator('#stgal-root .stgal-stage').boundingBox();
+    cdp ??= await page.context().newCDPSession(page);
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { ...box, scale: 1 } });
+    writeFileSync(new URL(name, OUT), Buffer.from(data, 'base64'));
+};
+const IMAGE_SKINS = new Set(['western-classic', 'retro-japanese', 'black-white-manga', 'adventure-journey', 'cute-pink', 'plant-coffee', 'elegant-european']);
 
 const state = () => page.evaluate(() => {
     const stage = document.querySelector('#stgal-root .stgal-stage');
@@ -75,7 +99,7 @@ try {
     }
     const s0 = await state();
     check('演出已打开且当前台词有名牌', s0.hasSpeaker, JSON.stringify(s0));
-    check('工具栏皮肤下拉列出 18 套', s0.skins.length === 18, s0.skins.join(','));
+    check('工具栏皮肤下拉列出 24 套', s0.skins.length === 24, s0.skins.join(','));
     check('三个受管 <style> 节点都在', s0.styleNodes.every(Boolean), JSON.stringify(s0.styleNodes));
 
     const pick = (id) => page.evaluate((v) => {
@@ -92,12 +116,22 @@ try {
         const st = await state();
         const saved = await page.evaluate(() => globalThis.SillyTavern.getContext().extensionSettings.stgal.theme.skin);
         check(`${id}：舞台挂上皮肤并保存`, st.stageSkin === id && saved === id, JSON.stringify({ stage: st.stageSkin, saved }));
-        await page.locator('#stgal-root .stgal-stage').screenshot({ path: new URL(`${id}.png`, OUT).pathname.replace(/^\/([A-Za-z]:)/, '$1') });
+        const a = await assets();
+        const bad = a.results.filter((r) => r.status !== 200 || !r.img);
+        if (IMAGE_SKINS.has(id)) {
+            await sleep(300);
+            const after = await assets();
+            check(`${id}：引用的 ${a.results.length} 张图片全部 200 且可解码，未挂回退`, a.results.length > 0 && bad.length === 0 && after.fallback === false,
+                JSON.stringify({ bad, fallback: after.fallback, n: a.results.length }));
+        } else {
+            check(`${id}：纯 CSS 皮肤不引用外部图片`, a.results.length === 0, JSON.stringify(a.results.map((r) => r.u)));
+        }
+        await shot(`${id}.png`);
         await page.setViewportSize({ width: 390, height: 844 });
         await sleep(400);
         const narrow = await state();
         check(`${id}：390px 窄屏对话框不溢出`, narrow.overflow === false, JSON.stringify(narrow));
-        await page.locator('#stgal-root .stgal-stage').screenshot({ path: new URL(`${id}-390.png`, OUT).pathname.replace(/^\/([A-Za-z]:)/, '$1') });
+        await shot(`${id}-390.png`);
     }
     await page.setViewportSize(wide);
     const relevant = errors.filter((e) => /stgal|st-gal/i.test(e));

@@ -12,6 +12,7 @@ import { mountSettingsPanel } from '@/ui/settings-panel';
 import { openReader, closeReader } from '@/ui/reader-root';
 import { watchPromptSync } from '@/prompt/sync';
 import { applyTheme } from '@/theme/theme';
+import { setExtensionRoot } from '@/skins/assets';
 import { initDraw } from '@/draw/runtime';
 import { watchAutoCg } from '@/cg/auto';
 import '@/styles/main.css';
@@ -33,6 +34,8 @@ async function initialize(): Promise<void> {
     }
 
     const settings = ensureSettings(host);
+    // 入口固定在 dist/st-gal.js（manifest.json），上一级即扩展根目录：切图皮肤素材在 assets/skins/
+    setExtensionRoot(new URL(/* @vite-ignore */ '../', import.meta.url).href);
     applyTheme(settings.theme);
     initDraw(host, settings);
 

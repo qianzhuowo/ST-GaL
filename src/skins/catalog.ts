@@ -1,5 +1,6 @@
 // 皮肤目录：统一清单、默认与回退、CSS 生成。
-// 新增皮肤 = 在 themes/ 加一个导出 SkinDef 的模块，再登记到 SKINS（切图皮肤以后授权确认后也走这里）。
+// 新增皮肤 = 在 themes/ 加一个导出 SkinDef 的模块，再登记到 SKINS；切图皮肤的位图放 assets/skins/<id>/，CSS 里写 skinAsset() 占位符。
+import { resolveSkinAssets } from './assets';
 import { withScope } from './frame';
 import { DIALOG_BASE_CSS } from './parts/base';
 import { CHOICE_BASE_CSS } from './parts/choices';
@@ -26,22 +27,34 @@ import { horrorGore } from './themes/horror-gore';
 import { horrorMonitor } from './themes/horror-monitor';
 import { horrorWard } from './themes/horror-ward';
 import { horrorPsych } from './themes/horror-psych';
+import { westernClassic } from './themes/western-classic';
+import { retroJapanese } from './themes/retro-japanese';
+import { adventureJourney } from './themes/adventure-journey';
+import { plantCoffee } from './themes/plant-coffee';
+import { blackWhiteManga } from './themes/black-white-manga';
+import { cutePink } from './themes/cute-pink';
 
 export type { SkinDef } from './types';
 
-/** 顺序即设置面板与工具栏列表的顺序（沿用旧版 DIALOG_SKIN_CHOICES，去掉切图皮肤） */
+/** 顺序即设置面板与工具栏列表的顺序（沿用旧版 DIALOG_SKIN_CHOICES） */
 export const SKINS: readonly SkinDef[] = Object.freeze([
     gradientVeil,
     frostedGlass,
+    westernClassic,
     elegantEuropean,
     magicAcademy,
     mermaidDeepSkin,
+    retroJapanese,
     qinglvShanshui,
     xianxiaInkSkin,
     wuxiaInkSkin,
+    adventureJourney,
+    plantCoffee,
     warmPicturebook,
     fairyTale,
     dayMinimal,
+    blackWhiteManga,
+    cutePink,
     yumeKawaii,
     scifiHoloSkin,
     wastelandRustSkin,
@@ -69,9 +82,9 @@ export function baseSkinCss(scope: string): string {
     return withScope([DIALOG_BASE_CSS, WAIT_MARK_BASE_CSS, TYPESETTING_CSS, CHOICE_BASE_CSS].join('\n'), scope);
 }
 
-/** 单套皮肤的全部规则（对话框、排版、等待符号、选项、状态栏、物品卡、特例），作用域替换成 scope */
+/** 单套皮肤的全部规则（对话框、排版、等待符号、选项、状态栏、物品卡、特例），作用域替换成 scope，素材占位符换成 URL */
 export function skinCss(skin: SkinDef, scope: string): string {
-    return withScope([
+    return resolveSkinAssets(withScope([
         skin.dialogCss,
         typographyCss(skin.id, skin.typography),
         waitMarkCss(skin.id, skin.waitMark),
@@ -79,5 +92,5 @@ export function skinCss(skin: SkinDef, scope: string): string {
         hudCss(skin.id, skin.hud),
         itemFrameCss(skin.id, skin.item),
         skin.extraCss ?? '',
-    ].join('\n'), scope);
+    ].join('\n'), scope));
 }

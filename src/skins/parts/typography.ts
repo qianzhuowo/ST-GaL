@@ -21,6 +21,8 @@ export const FONT_MAOKEN_ZHUYUAN = '"MaokenZhuyuanTi","ChillRoundF",' + FONT_ROU
 export const FONT_YOZAI = '"Yozai",' + FONT_WENKAI;
 export const FONT_CORMORANT = '"Cormorant Garamond","LXGW Neo ZhiSong",' + FONT_SERIF;
 export const FONT_GREAT_VIBES = '"Great Vibes","Pinyon Script",' + FONT_SERIF;
+export const FONT_CINZEL = '"Cinzel","LXGW Neo ZhiSong",' + FONT_SERIF;
+export const FONT_QUICKSAND = '"Quicksand","Caveat","Tsanger YuYang",' + FONT_SANS;
 export const FONT_MASHANZHENG = '"IGS-MaShanZheng","LXGW WenKai","KaiTi","STKaiti",serif';
 
 /** 皮肤排版规则：名牌与正文按讲话类型（data-igs-kind = say / thought / narration）换字体与颜色 */

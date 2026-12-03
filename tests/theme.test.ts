@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { LEGACY_PRESET_SKIN, defaultTheme, normalizeTheme, skinStyleText, themeCss, themeVariables } from '@/theme/theme';
 import { normalizeSettings } from '@/host/settings';
+import { existsSync, statSync } from 'node:fs';
 import { DEFAULT_SKIN_ID, SKINS, getSkin, isSkinId } from '@/skins/catalog';
+import { listSkinAssetUrls, setExtensionRoot } from '@/skins/assets';
+
+const SLICED = ['western-classic', 'retro-japanese', 'black-white-manga', 'adventure-journey', 'cute-pink', 'plant-coffee'];
+const ROOT_URL = 'https://host.test/scripts/extensions/third-party/ST-GaL/';
 
 describe('外观设置', () => {
     it('规范化：越界值钳制、非法皮肤回落默认', () => {
@@ -52,31 +57,44 @@ describe('外观设置', () => {
 });
 
 describe('皮肤目录', () => {
-    it('18 套、id 唯一、默认渐变黑幕', () => {
-        expect(SKINS).toHaveLength(18);
-        expect(new Set(SKINS.map((s) => s.id)).size).toBe(18);
+    it('24 套、id 唯一、默认渐变黑幕', () => {
+        expect(SKINS).toHaveLength(24);
+        expect(new Set(SKINS.map((s) => s.id)).size).toBe(24);
         expect(DEFAULT_SKIN_ID).toBe('gradient-veil');
         expect(SKINS[0]!.id).toBe(DEFAULT_SKIN_ID);
     });
 
-    it('不含未授权的切图皮肤', () => {
-        for (const id of ['western-classic', 'retro-japanese', 'black-white-manga', 'adventure-journey', 'cute-pink', 'plant-coffee']) {
-            expect(isSkinId(id)).toBe(false);
+    it('切图皮肤都在目录里', () => {
+        for (const id of SLICED) expect(isSkinId(id)).toBe(true);
+    });
+
+    it('素材占位符全部解析为扩展根目录下的 assets/skins/<id>/，且文件存在', () => {
+        setExtensionRoot(ROOT_URL);
+        const used = new Set<string>();
+        for (const skin of SKINS) {
+            const css = skinStyleText(skin.id, '#r');
+            expect(css).not.toContain('__IGS_ASSET__');
+            for (const url of listSkinAssetUrls(css)) {
+                expect(url.startsWith(`${ROOT_URL}assets/skins/${skin.id}/`), url).toBe(true);
+                used.add(url.slice(ROOT_URL.length));
+            }
         }
+        for (const id of SLICED) expect([...used].some((f) => f.startsWith(`assets/skins/${id}/`)), id).toBe(true);
+        for (const file of used) expect(existsSync(file) && statSync(file).size > 0, file).toBe(true);
     });
 
     it('未知皮肤回退默认', () => {
-        expect(getSkin('cute-pink').id).toBe(DEFAULT_SKIN_ID);
+        expect(getSkin('no-such-skin').id).toBe(DEFAULT_SKIN_ID);
         expect(getSkin(undefined).id).toBe(DEFAULT_SKIN_ID);
     });
 
-    it('每套都有名称、描述与等待符号，CSS 不引用位图素材', () => {
+    it('每套都有名称、描述与等待符号，纯 CSS 皮肤不引用位图', () => {
         for (const skin of SKINS) {
             expect(skin.name).toBeTruthy();
             expect(skin.desc).toBeTruthy();
             expect(skin.waitMark.shape).toBeTruthy();
             const css = skinStyleText(skin.id, '#r');
-            expect(css).not.toMatch(/__IGS_ASSET__|\.png|\.webp|\.jpe?g/i);
+            if (!SLICED.includes(skin.id) && skin.id !== 'elegant-european') expect(css).not.toMatch(/\.png|\.webp|\.jpe?g/i);
             expect(css).not.toContain('#igs-overlay');
             expect(css).toContain(`[data-igs-dialog-skin="${skin.id}"]`);
         }

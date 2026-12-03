@@ -1,7 +1,7 @@
 // 移植自 qzGaLSystem（原作者授权）：app/src/visual/igs-ui/dialog-skin-frame.js
 // 对话框骨架与几何工具。皮肤 CSS 里的演出根节点一律写成 ROOT 占位符，
 // 由 skinCss(skin, scope) 在注入时统一换成真实作用域（见 catalog.ts）。
-// 只保留纯 CSS / SVG 皮肤用得到的部分；切图皮肤的三片 / 九宫格拼接未移植。
+// 纯 CSS 皮肤用 buildDialogFrameCss；切图皮肤用 buildSlicedDialogSkinCss（三片 / 九宫格拼接）。
 
 /** 演出根节点占位符：生成的皮肤 CSS 在注入时把它替换为作用域选择器 */
 export const ROOT = '__ROOT__';
@@ -112,4 +112,70 @@ export function buildDialogFrameCss(skin: string, opts: FrameOptions): string {
         ...(mobilePlate !== 1 ? [`@media (max-width:640px){${scope} .igs-speaker{zoom:${mobilePlate};}}`] : []),
         ...(flush ? [`${scope}{left:0;right:0;bottom:0;width:auto;margin:0;transform:none;}`] : []),
     ].join('\n');
+}
+
+// 三片素材预先横向拼成一张图，用 border-image 一次绘制：分三层背景时各层独立取整，缩放后接缝会漏缝或叠出亮线。
+// slice 是素材原始像素中的两端宽度，left/right 是渲染宽度；高度随框拉伸。border 简写会重置 border-image，其后不得再写 border。
+// factor：两端宽度再乘的系数。对话框本体传 var(--igs-slice-k,1)，框高偏离设计高时两端随实际高度等比缩放（见 slice-scale.ts）。
+export function threeSliceCss(image: string, [sliceLeft, sliceRight]: readonly [number, number], left: number, right: number, factor = ''): string {
+    const w = (value: number) => (factor ? `calc(${value}px * ${factor})` : `${value}px`);
+    return `background:none;border:0 solid transparent;border-image:url("${image}") 0 ${sliceRight} 0 ${sliceLeft} fill / 0 ${w(right)} 0 ${w(left)} / 0 stretch;`;
+}
+
+export interface NineSlice {
+    /** 用哪张素材（SlicedAssets 的键） */
+    asset: string;
+    /** 素材像素切线（上右下左） */
+    slice: readonly number[];
+    /** 渲染宽度（上右下左） */
+    width: readonly number[];
+    /** 探出边框的距离（上右下左） */
+    outset: readonly number[];
+}
+
+// 九宫格素材：花纹整块落在四角切片内，框拉高拉宽时只伸缩直边与纸面。都写成 px 交给 scalePx 统一缩放。
+export function nineSliceCss(image: string, { slice, width, outset }: NineSlice): string {
+    const list = (values: readonly number[]) => values.map((v) => `${v}px`).join(' ');
+    return `background:none;border:0 solid transparent;border-image:url("${image}") ${slice.join(' ')} fill / ${list(width)} / ${list(outset)} stretch;`;
+}
+
+/** 切图皮肤的素材：值是 skinAsset() 生成的占位符 */
+export interface SlicedAssets {
+    dialog: string;
+    name: string;
+    [key: string]: string;
+}
+
+/** 切图皮肤几何：全部来自素材实测 */
+export interface SlicedSpec {
+    /** height 为原始高度，left/right 为两端渲染宽，slice 为两端素材像素；写 nine 时改用九宫格 */
+    dialog: { height: number; left?: number; right?: number; slice?: readonly [number, number]; nine?: NineSlice };
+    text: FrameTextInset;
+    /** 名牌缩放后的高度与两端宽（保持素材宽高比）；rise 是名牌高出对话框顶边的距离 */
+    plate: { height: number; left: number; right: number; slice: readonly [number, number]; x: number; rise: number; lineHeight: number; padding: string; minWidth: number };
+    nameCss?: string;
+    textCss?: string;
+}
+
+// 两端系数相关变量：三片素材写设计高与两端宽之和；九宫格写 0，slice-scale.ts 据此恒取 1。
+function slicedFrameCss(dialog: SlicedSpec['dialog'], assets: SlicedAssets): string {
+    if (dialog.nine) return `--igs-slice-h:0;--igs-slice-w:0;${nineSliceCss(assets[dialog.nine.asset]!, dialog.nine)}`;
+    const left = dialog.left ?? 0;
+    const right = dialog.right ?? 0;
+    return `--igs-slice-h:${dialog.height};--igs-slice-w:${left + right};${threeSliceCss(assets.dialog, dialog.slice ?? [left, right], left, right, 'var(--igs-slice-k,1)')}`;
+}
+
+export function buildSlicedDialogSkinCss(skin: string, spec: SlicedSpec, assets: SlicedAssets, { mobilePlate }: { mobilePlate?: number } = {}): string {
+    const { dialog, text, plate } = spec;
+    const px = (value: number) => `${value}px`;
+    return buildDialogFrameCss(skin, {
+        height: dialog.height,
+        text,
+        rise: Math.max(plate.rise, dialog.nine ? dialog.nine.outset[0]! : 0),
+        frameCss: `${slicedFrameCss(dialog, assets)}border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;`,
+        speakerCss: `left:${px(plate.x)};top:${px(-plate.rise)};width:max-content;min-width:${px(plate.minWidth)};max-width:calc(100% - ${px(plate.x * 2)});height:${px(plate.height)};line-height:${px(plate.lineHeight)};margin:0;padding:${plate.padding};${threeSliceCss(assets.name, plate.slice, plate.left, plate.right)}white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${spec.nameCss ?? ''}`,
+        textCss: spec.textCss ?? '',
+        autoHeight: true,
+        ...(mobilePlate === undefined ? {} : { mobilePlate }),
+    });
 }

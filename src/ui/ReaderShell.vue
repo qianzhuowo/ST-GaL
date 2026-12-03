@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 阅读器主壳：工具栏（布局切换/步进/跳到最新/关闭）+ 当前布局。
 // 一份 store（脚本+游标+站位）驱动三种布局，切换互不丢状态。
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, watch } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { Host } from '@/host/context';
 import type { StGalSettings } from '@/host/settings';
 import { createReaderStore, type LayoutKind } from '@/ui/reader-store';
@@ -13,6 +13,7 @@ import LogLayout from '@/ui/layouts/LogLayout.vue';
 import { SKINS, getSkin } from '@/skins/catalog';
 import { activeSkinId } from '@/theme/theme';
 import { commitTheme } from '@/ui/theme-panel';
+import { watchSkinAssets } from '@/skins/assets';
 
 const props = defineProps<{
     host: Host;
@@ -34,6 +35,12 @@ watch([store.steps, store.cursor, bgmController], () => bgmController.value?.upd
 // 皮肤：舞台节点挂 data-igs-dialog-skin（皮肤 CSS 的作用域）；恐怖皮肤再挂恐惧档位。
 // 新项目暂无恐惧值来源，用皮肤默认档；以后有来源时只需换掉 dread 这一处。
 const skin = computed(() => getSkin(activeSkinId.value));
+// 切图皮肤：预取素材，失败或超时就在舞台上挂回退属性（对话框改用纯色底），避免空白框
+const stageEl = ref<HTMLElement | null>(null);
+watch([stageEl, () => skin.value.id], ([el], _old, onCleanup) => {
+    if (!el) return;
+    onCleanup(watchSkinAssets(el, document.getElementById('stgal-skin')?.textContent ?? ''));
+}, { flush: 'post' });
 const dread = computed(() => (skin.value.dread === undefined ? undefined : String(skin.value.dread)));
 function onSkinChange(event: Event): void {
     commitTheme(props.host, props.settings, { skin: (event.target as HTMLSelectElement).value });
@@ -85,7 +92,7 @@ onBeforeUnmount(() => {
 
 <template>
     <div class="stgal-overlay" role="dialog" aria-label="ST-GaL">
-        <div class="stgal-stage" :data-igs-dialog-skin="skin.id" :data-igs-dread="dread">
+        <div ref="stageEl" class="stgal-stage" :data-igs-dialog-skin="skin.id" :data-igs-dread="dread">
             <header class="stgal-stage-bar">
                 <span class="stgal-stage-title">ST-GaL</span>
                 <nav class="stgal-layout-switch">

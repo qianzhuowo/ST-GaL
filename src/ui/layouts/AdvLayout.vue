@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // ADV 布局：背景场景条 + 两侧立绘席位 + 底部对话框。
 // M2 阶段立绘为占位名牌（M3 接图包后换成真实立绘图）。
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import type { ReaderStore } from '@/ui/reader-store';
 import CgSlot from '@/ui/CgSlot.vue';
 import ItemCard from '@/ui/ItemCard.vue';
@@ -10,6 +10,7 @@ import MahjongCard from '@/ui/MahjongCard.vue';
 import Live2dStage from '@/ui/Live2dStage.vue';
 import { live2dProvider } from '@/state/live2d-hook';
 import { activeSkinId } from '@/theme/theme';
+import { watchSliceScale } from '@/skins/slice-scale';
 
 const props = defineProps<{ store: ReaderStore }>();
 
@@ -35,6 +36,13 @@ const bodyText = computed(() => {
 });
 
 const skinId = computed(() => activeSkinId.value);
+// 切图皮肤的两端系数：对话框出现、换皮肤时重新观察（纯 CSS 皮肤恒为 1，不写变量）
+const dialogEl = ref<HTMLElement | null>(null);
+watch([dialogEl, skinId], ([el], _old, onCleanup) => {
+    if (!el) return;
+    const watcher = watchSliceScale(el);
+    onCleanup(watcher.stop);
+}, { flush: 'post' });
 const activeSeat = computed(() => {
     const step = current.value;
     if (!step) return null;
@@ -114,6 +122,7 @@ function onLive2dFail(character: string, message: string): void {
         <div class="igs-dialog-layer" v-if="current?.event.kind !== 'image' && current?.event.kind !== 'item' && current?.event.kind !== 'challenge' && current?.event.kind !== 'mahjong'">
             <div class="igs-dialog-gradient-veil"></div>
             <div
+                ref="dialogEl"
                 class="igs-dialog"
                 :data-igs-dialog-skin="skinId"
                 :data-igs-has-speaker="speakerName ? '1' : undefined"
