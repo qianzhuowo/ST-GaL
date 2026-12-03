@@ -94,6 +94,11 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
                     <span>物品：[igs-item:名称|数量|说明] 在演出里显示获得卡片，记录本聊天获得的物品；卡片上可画物品图（重新打开演出后生效）</span>
                 </label>
                 <div data-stgal="items-panel"></div>
+                <label class="checkbox_label">
+                    <input type="checkbox" data-stgal="mod-bgm" ${settings.modules.bgm === true ? 'checked' : ''}>
+                    <span>场景 BGM：导入自己的曲目，演出时按场景自动选曲，正文 [igs-bgm:曲名] 可指定（重新打开演出后生效）</span>
+                </label>
+                <div data-stgal="bgm-panel"></div>
                 <hr>
                 <div class="stgal-settings-actions">
                     <button type="button" class="menu_button" data-stgal="export-settings">导出设置</button>
@@ -128,6 +133,11 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
     $<HTMLInputElement>('mod-hud').addEventListener('change', (event) => {
         settings.modules.hud = (event.target as HTMLInputElement).checked;
         saveSettings(host);
+    });
+    $<HTMLInputElement>('mod-bgm').addEventListener('change', (event) => {
+        settings.modules.bgm = (event.target as HTMLInputElement).checked;
+        saveSettings(host);
+        void syncModules({ host, settings });
     });
     $<HTMLInputElement>('mod-items').addEventListener('change', (event) => {
         settings.modules.items = (event.target as HTMLInputElement).checked;

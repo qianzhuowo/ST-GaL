@@ -47,7 +47,13 @@ export interface ItemEvent {
     note: string;
 }
 
-export type StageEvent = SceneEvent | SayEvent | ThoughtEvent | ImageEvent | NarrationEvent | ItemEvent;
+/** 指定 BGM：[igs-bgm:曲名]（可选模块「场景 BGM」开启时才解析；曲名写「停」则停止播放） */
+export interface BgmEvent {
+    kind: 'bgm';
+    track: string;
+}
+
+export type StageEvent = SceneEvent | SayEvent | ThoughtEvent | ImageEvent | NarrationEvent | ItemEvent | BgmEvent;
 
 /** 一个楼层解析后的演出序列 */
 export interface FloorScript {

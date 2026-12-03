@@ -795,3 +795,20 @@
 #stgal-settings-panel .stgal-items-table td {
     padding: 2px 4px;
 }
+
+/* ===== 设置面板：场景 BGM（modules/bgm/index.ts） ===== */
+#stgal-settings-panel .stgal-bgm-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+#stgal-settings-panel .stgal-bgm-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#stgal-settings-panel .stgal-bgm-table td {
+    padding: 2px 4px;
+}

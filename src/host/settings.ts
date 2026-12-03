@@ -51,6 +51,14 @@ export interface StGalSettings {
         /** 差分图生图强度：越大表情变化越明显，但越容易偏离底图 */
         strength: number;
     };
+    /** 可选模块「场景 BGM」的播放选项 */
+    bgm: {
+        /** 0–1 */
+        volume: number;
+        muted: boolean;
+        /** 页面切到后台时暂停 */
+        foregroundOnly: boolean;
+    };
 }
 
 export function defaultSettings(): StGalSettings {
@@ -64,6 +72,7 @@ export function defaultSettings(): StGalSettings {
         draw: { channel: 'auto', width: 832, height: 1216, nai: defaultNaiSettings() },
         cg: { auto: false, width: 1216, height: 832, negativePrompt: DEFAULT_CG_NEGATIVE },
         studio: { dna: [], moods: [...DEFAULT_MOODS], cutout: true, tolerance: 40, strength: 0.5 },
+        bgm: { volume: 0.6, muted: false, foregroundOnly: true },
     };
 }
 
@@ -91,6 +100,17 @@ export function normalizeSettings(raw: Partial<StGalSettings> | null | undefined
         draw: normalizeDraw(raw.draw),
         cg: normalizeCg(raw.cg),
         studio: normalizeStudio(raw.studio),
+        bgm: normalizeBgm(raw.bgm),
+    };
+}
+
+function normalizeBgm(raw: unknown): StGalSettings['bgm'] {
+    const src = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+    const volume = Math.round(Number(src.volume) * 100) / 100;
+    return {
+        volume: Number.isFinite(volume) && volume >= 0 && volume <= 1 ? volume : 0.6,
+        muted: src.muted === true,
+        foregroundOnly: src.foregroundOnly !== false,
     };
 }
 

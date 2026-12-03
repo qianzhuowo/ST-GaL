@@ -2,7 +2,8 @@ import { i as e, t } from "./runtime-dom.esm-bundler.js";
 import { d as n, g as r, h as i, i as a, l as o, m as s, o as c, r as l, s as u, t as d } from "./runtime-core.esm-bundler.js";
 import { T as f, et as ee, m as p, rt as m, v as te } from "./reactivity.esm-bundler.js";
 import { a as h, c as g, i as _, o as v, r as y, s as b } from "./chat-state.js";
-import { D as x, g as S, n as C, v as w, x as T } from "./service.js";
+import { n as x } from "./service.js";
+import { b as S, i as C, s as w, t as T } from "./store.js";
 var E = 864e5;
 function D(e) {
 	let t = [];
@@ -47,7 +48,7 @@ function A(e) {
 	return String(t.getCurrentChatId?.() ?? "");
 }
 async function j(e) {
-	for (let t of new Set(e)) await S(t);
+	for (let t of new Set(e)) await T(t);
 }
 async function ne(e, t, n) {
 	await b(e, A(e), (e) => {
@@ -65,7 +66,7 @@ async function ie(e) {
 	for (let r of e) {
 		let e = [r.entry, ...r.entry.history];
 		for (let i = 0; i < e.length; i++) {
-			let a = e[i], o = await w(a.imageId);
+			let a = e[i], o = await C(a.imageId);
 			if (!o) continue;
 			let s = k(r, i);
 			t.push({
@@ -90,7 +91,7 @@ async function ie(e) {
 		name: "index.json",
 		bytes: new TextEncoder().encode(JSON.stringify(n, null, 2))
 	});
-	let r = x(t);
+	let r = S(t);
 	return {
 		blob: new Blob([r], { type: "application/zip" }),
 		files: t.length - 1
@@ -99,7 +100,7 @@ async function ie(e) {
 async function M(e, t = Date.now()) {
 	let n = A(e);
 	if (!n) return 0;
-	let r = await g(e), i = await T(n), a = y(e), o = O(a, r.length, i, _(a), t), s = [];
+	let r = await g(e), i = await w(n), a = y(e), o = O(a, r.length, i, _(a), t), s = [];
 	return o.stale.length && await b(e, n, (e) => {
 		s = o.stale.flatMap((t) => h(e, t.key, t.slot));
 	}), await j([...s, ...o.orphans]), (/* @__PURE__ */ new Set([...s, ...o.orphans])).size;
@@ -107,7 +108,7 @@ async function M(e, t = Date.now()) {
 async function ae(e) {
 	let t = A(e);
 	if (!t) return 0;
-	let n = await T(t), r = [];
+	let n = await w(t), r = [];
 	await b(e, t, (e) => {
 		r = [..._(e)], e.cg = {};
 	});
@@ -144,18 +145,18 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 	props: { host: {} },
 	emits: ["close"],
 	setup(t, { emit: n }) {
-		let h = t, g = n, _ = te(y(h.host)), v = l(() => D(_.value)), b = l(() => v.value.reduce((e, t) => e + t.items.length, 0)), x = p(/* @__PURE__ */ new Set()), S = p(null), w = p(!1), T = p(""), E = (e) => `${e.key}#${e.slot}`, O = l(() => v.value.flatMap((e) => e.items)), k = l(() => O.value.find((e) => E(e) === S.value) ?? null), A = l(() => O.value.filter((e) => x.value.has(E(e))));
+		let h = t, g = n, _ = te(y(h.host)), v = l(() => D(_.value)), b = l(() => v.value.reduce((e, t) => e + t.items.length, 0)), S = p(/* @__PURE__ */ new Set()), C = p(null), w = p(!1), T = p(""), E = (e) => `${e.key}#${e.slot}`, O = l(() => v.value.flatMap((e) => e.items)), k = l(() => O.value.find((e) => E(e) === C.value) ?? null), A = l(() => O.value.filter((e) => S.value.has(E(e))));
 		function j() {
 			_.value = y(h.host);
 			let e = new Set(O.value.map(E));
-			x.value = new Set([...x.value].filter((t) => e.has(t))), S.value && !e.has(S.value) && (S.value = null);
+			S.value = new Set([...S.value].filter((t) => e.has(t))), C.value && !e.has(C.value) && (C.value = null);
 		}
 		function K(e) {
-			let t = new Set(x.value);
-			t.has(E(e)) ? t.delete(E(e)) : t.add(E(e)), x.value = t;
+			let t = new Set(S.value);
+			t.has(E(e)) ? t.delete(E(e)) : t.add(E(e)), S.value = t;
 		}
 		function q() {
-			x.value = x.value.size === b.value ? /* @__PURE__ */ new Set() : new Set(O.value.map(E));
+			S.value = S.value.size === b.value ? /* @__PURE__ */ new Set() : new Set(O.value.map(E));
 		}
 		async function J(e) {
 			if (!w.value) {
@@ -198,18 +199,18 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 					disabled: !b.value,
 					"data-stgal-gallery-act": "select-all",
 					onClick: q
-				}, m(x.value.size === b.value && b.value ? "取消全选" : "全选"), 9, N),
+				}, m(S.value.size === b.value && b.value ? "取消全选" : "全选"), 9, N),
 				a("button", {
 					type: "button",
 					class: "menu_button",
-					disabled: w.value || !x.value.size,
+					disabled: w.value || !S.value.size,
 					"data-stgal-gallery-act": "export",
 					onClick: Z
 				}, "导出所选 ZIP", 8, P),
 				a("button", {
 					type: "button",
 					class: "menu_button",
-					disabled: w.value || !x.value.size,
+					disabled: w.value || !S.value.size,
 					"data-stgal-gallery-act": "remove",
 					onClick: n[0] ||= (e) => X(A.value)
 				}, "删除所选", 8, F),
@@ -241,7 +242,7 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 					a("button", {
 						type: "button",
 						class: "menu_button",
-						onClick: n[2] ||= (e) => S.value = null
+						onClick: n[2] ||= (e) => C.value = null
 					}, "← 返回"),
 					a("span", null, "第 " + m(k.value.floor + 1) + " 楼 · 回复 " + m(k.value.swipeId + 1) + " · 插图 " + m(k.value.slot), 1),
 					a("button", {
@@ -251,10 +252,10 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 						onClick: n[3] ||= (e) => X([k.value])
 					}, "删除此插图位", 8, me)
 				]),
-				f(C)(k.value.entry.imageId) ? (i(), u("img", {
+				f(x)(k.value.entry.imageId) ? (i(), u("img", {
 					key: 0,
 					class: "stgal-gallery-large",
-					src: f(C)(k.value.entry.imageId),
+					src: f(x)(k.value.entry.imageId),
 					alt: ""
 				}, null, 8, he)) : c("", !0),
 				a("p", ge, [
@@ -267,9 +268,9 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 					key: e.imageId,
 					class: "stgal-gallery-card",
 					"data-stgal-gallery-version": e.imageId
-				}, [f(C)(e.imageId) ? (i(), u("img", {
+				}, [f(x)(e.imageId) ? (i(), u("img", {
 					key: 0,
-					src: f(C)(e.imageId),
+					src: f(x)(e.imageId),
 					alt: "",
 					loading: "lazy"
 				}, null, 8, ye)) : (i(), u("div", G, "图片不在本地")), a("figcaption", null, [a("small", null, m($(e.createdAt)), 1), a("button", {
@@ -284,21 +285,21 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 				class: "stgal-gallery-group"
 			}, [a("h4", null, "第 " + m(e.floor + 1) + " 楼", 1), a("div", V, [(i(!0), u(d, null, r(e.items, (e) => (i(), u("figure", {
 				key: E(e),
-				class: ee(["stgal-gallery-card", { "stgal-gallery-card-selected": x.value.has(E(e)) }]),
+				class: ee(["stgal-gallery-card", { "stgal-gallery-card-selected": S.value.has(E(e)) }]),
 				"data-stgal-gallery-item": E(e)
-			}, [f(C)(e.entry.imageId) ? (i(), u("img", {
+			}, [f(x)(e.entry.imageId) ? (i(), u("img", {
 				key: 0,
-				src: f(C)(e.entry.imageId),
+				src: f(x)(e.entry.imageId),
 				alt: "",
 				loading: "lazy",
-				onClick: (t) => S.value = E(e)
+				onClick: (t) => C.value = E(e)
 			}, null, 8, U)) : (i(), u("div", {
 				key: 1,
 				class: "stgal-gallery-missing",
-				onClick: (t) => S.value = E(e)
+				onClick: (t) => C.value = E(e)
 			}, "图片不在本地", 8, W)), a("figcaption", null, [a("label", null, [a("input", {
 				type: "checkbox",
-				checked: x.value.has(E(e)),
+				checked: S.value.has(E(e)),
 				onChange: (t) => K(e)
 			}, null, 40, ue), o(" 回复 " + m(e.swipeId + 1) + " · 插图 " + m(e.slot), 1)]), e.entry.history.length ? (i(), u("small", de, m(e.entry.history.length + 1) + " 个版本", 1)) : c("", !0)])], 10, H))), 128))])]))), 128))]))
 		])], 32));

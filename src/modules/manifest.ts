@@ -7,4 +7,5 @@ export function registerBuiltinModules(): void {
     defineModule('state', () => import('@/modules/state/index'));
     defineModule('gallery', () => import('@/modules/gallery/index'));
     defineModule('items', () => import('@/modules/items/index'));
+    defineModule('bgm', () => import('@/modules/bgm/index'));
 }

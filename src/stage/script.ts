@@ -1,5 +1,5 @@
 // 演出脚本：把全部楼层的事件摊平成"步"序列，供游标推进。
-// 游标只停在可见步（台词/独白/旁白/插图）；场景步是状态更新，推进时自动跳过并折叠进场景状态。
+// 游标只停在可见步（台词/独白/旁白/插图/物品）；场景步与 BGM 步是状态更新，推进时自动跳过。
 import type { FloorScript, SceneEvent, StageEvent } from '@/stage/events';
 
 export interface Step {
@@ -36,7 +36,7 @@ export function buildScript(floors: readonly FloorScript[]): Step[] {
 }
 
 export function isVisibleStep(step: Step): boolean {
-    return step.event.kind !== 'scene';
+    return step.event.kind !== 'scene' && step.event.kind !== 'bgm';
 }
 
 /** 折叠 [0, index] 内的场景事件得到当前场景状态（空字段继承前值） */

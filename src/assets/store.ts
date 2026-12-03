@@ -6,7 +6,7 @@ import type { CharacterCardPack, PackLibrary } from '@/assets/card-pack';
 import type { LabelGroup } from '@/assets/mood-groups';
 
 const DB_NAME = 'stgal-assets';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 export interface StoredPack {
     characterName: string;
@@ -35,6 +35,8 @@ function openDb(): Promise<IDBDatabase> {
                 const store = db.createObjectStore('generated', { keyPath: 'id' });
                 store.createIndex('chatId', 'chatId');
             }
+            // v3：场景 BGM 曲目（可选模块 3）
+            if (!db.objectStoreNames.contains('audio')) db.createObjectStore('audio', { keyPath: 'id' });
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => {
@@ -225,5 +227,38 @@ export async function deleteGenerated(id: string): Promise<void> {
     const db = await openDb();
     const tx = db.transaction('generated', 'readwrite');
     tx.objectStore('generated').delete(id);
+    await done(tx);
+}
+
+/** 场景 BGM 曲目：用户导入的音频，tt 第三方资源不支持 Range，只播 IndexedDB 里的 Blob */
+export interface AudioTrack {
+    id: string;
+    /** 曲名（[igs-bgm:曲名] 按它或关键词匹配） */
+    name: string;
+    /** 匹配关键词：地点、时段、天气、别名 */
+    keywords: string[];
+    blob: Blob;
+    size: number;
+    createdAt: number;
+}
+
+export async function saveTrack(track: AudioTrack): Promise<void> {
+    const db = await openDb();
+    const tx = db.transaction('audio', 'readwrite');
+    tx.objectStore('audio').put(track);
+    await done(tx);
+}
+
+export async function listTracks(): Promise<AudioTrack[]> {
+    const db = await openDb();
+    const tx = db.transaction('audio', 'readonly');
+    const all = (await request(tx.objectStore('audio').getAll())) as AudioTrack[];
+    return all.sort((a, b) => a.createdAt - b.createdAt);
+}
+
+export async function deleteTrack(id: string): Promise<void> {
+    const db = await openDb();
+    const tx = db.transaction('audio', 'readwrite');
+    tx.objectStore('audio').delete(id);
     await done(tx);
 }

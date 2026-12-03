@@ -1,7 +1,9 @@
 import { c as e, r as t, s as n } from "./chat-state.js";
-import { n as r, r as i, t as a } from "./events.js";
+import { t as r } from "./events.js";
+import { n as i, t as a } from "./directive-tags.js";
 import { n as o, t as s } from "./item-hook.js";
-import { g as c, n as l, o as u, u as d } from "./service.js";
+import { n as c, o as l, u } from "./service.js";
+import { t as d } from "./store.js";
 // src/modules/items/model.ts
 var f = "ST-GaL-items";
 function p(e) {
@@ -85,7 +87,7 @@ async function M(e, t, n) {
 		systemPrompt: g,
 		prompt: _(t, n),
 		responseLength: 200
-	}), a = u(String(i ?? ""));
+	}), a = l(String(i ?? ""));
 	if (!a) throw Error("模型没有写出可用的物品标签");
 	return `${a}, ${v}`;
 }
@@ -94,20 +96,20 @@ async function N(e, r, i) {
 	let a = S.settings, s = E(e);
 	if (!s) throw Error("没有打开的聊天");
 	if (p(t(e).modules.items).images[r]) return;
-	let l = await M(e, r, i), u = await d(e, a, {
-		prompt: l,
+	let c = await M(e, r, i), l = await u(e, a, {
+		prompt: c,
 		negativePrompt: a.cg.negativePrompt,
 		width: x,
 		height: x
 	}, { chatScoped: !1 }), f = "";
 	await n(e, s, (e) => {
 		let t = p(e.modules.items);
-		f = t.images[r] ?? "", t.images[r] = u.id, e.modules.items = t;
+		f = t.images[r] ?? "", t.images[r] = l.id, e.modules.items = t;
 	}).catch(async (e) => {
-		throw await c(u.id), e;
-	}), f && f !== u.id && c(f), o.value = Object.freeze({
+		throw await d(l.id), e;
+	}), f && f !== l.id && d(f), o.value = Object.freeze({
 		...o.value,
-		[r]: u.id
+		[r]: l.id
 	}), A();
 }
 var P = {
@@ -115,7 +117,7 @@ var P = {
 	async activate(e) {
 		S = e;
 		let t = e.host;
-		r("item", !0), s.value = {
+		a("item", !0), s.value = {
 			draw(e, n) {
 				let r = T.get(e);
 				if (r) return r;
@@ -124,12 +126,12 @@ var P = {
 			},
 			url(e) {
 				let t = o.value[e];
-				return t ? l(t) : null;
+				return t ? c(t) : null;
 			}
-		}, C = a(t, () => void j(t), 400), await j(t);
+		}, C = r(t, () => void j(t), 400), await j(t);
 	},
 	deactivate() {
-		C?.(), C = null, r("item", !1), s.value = null, o.value = {}, S && D(S.host, "");
+		C?.(), C = null, a("item", !1), s.value = null, o.value = {}, S && D(S.host, "");
 		let e = O();
 		e && (e.innerHTML = ""), S = null, w = [];
 	}

@@ -1,6 +1,7 @@
 import { c as e, r as t, s as n } from "./chat-state.js";
-import { a as r, o as i, t as a } from "./events.js";
-import { t as o } from "./character-hook.js";
+import { t as r } from "./events.js";
+import { t as i } from "./character-hook.js";
+import { a, i as o } from "./directive-tags.js";
 import { a as s, i as c, n as l, o as u, r as d, s as f, t as p } from "./model.js";
 // src/modules/state/index.ts
 var m = "ST-GaL-state", h = 1, g = 0, _ = 1500, v = null, y = null, b = l(), x = {}, S = "", C = 0, w = null, T = Promise.resolve(), E = (e) => String(e.ctx().getCurrentChatId?.() ?? "");
@@ -39,11 +40,11 @@ async function M() {
 	if (!v) return;
 	let { host: n } = v, r = E(n);
 	if (r !== S && (w &&= (clearTimeout(w), null), S = r, b = u(t(n).modules.state)), !r) {
-		x = {}, C = 0, o({}), D(n, ""), F();
+		x = {}, C = 0, i({}), D(n, ""), F();
 		return;
 	}
-	let i = await e(n);
-	v && E(n) === r && (C = i.length, f(b, i, i.length) && O(n), x = s(b), o(x), D(n, d(x)), F());
+	let a = await e(n);
+	v && E(n) === r && (C = a.length, f(b, a, a.length) && O(n), x = s(b), i(x), D(n, d(x)), F());
 }
 var N = (e) => e.replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`);
 function P() {
@@ -90,10 +91,10 @@ async function R() {
 var z = {
 	id: "state",
 	async activate(e) {
-		v = e, S = "", b = l(), r("state"), o({}), y = a(e.host, () => void j(), 400), await j();
+		v = e, S = "", b = l(), o("state"), i({}), y = r(e.host, () => void j(), 400), await j();
 	},
 	async deactivate() {
-		y?.(), y = null, w && v && (clearTimeout(w), w = null, await k(v.host, S)), v && D(v.host, ""), i("state"), o(null), v = null, x = {}, F();
+		y?.(), y = null, w && v && (clearTimeout(w), w = null, await k(v.host, S)), v && D(v.host, ""), a("state"), i(null), v = null, x = {}, F();
 	}
 };
 export { m as STATE_PROMPT_KEY, z as default };
