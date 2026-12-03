@@ -882,3 +882,40 @@
 .stgal-adv-sprite .stgal-live2d-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; pointer-events: none; visibility: hidden; }
 .stgal-adv-sprite .stgal-live2d-frame.stgal-live2d-ready { visibility: visible; }
 #stgal-settings-panel .stgal-live2d-panel textarea { width: 100%; }
+
+/* ---- 模块 10 日常挑战 ---- */
+.stgal-challenge-card { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 10px; background: rgba(30, 26, 44, 0.92); border: 1px solid rgba(255, 190, 120, 0.45); color: #f2ecff; }
+.stgal-challenge-card-stage { position: absolute; left: 50%; bottom: 24%; transform: translateX(-50%); min-width: 280px; max-width: 86%; z-index: 5; }
+.stgal-challenge-card-inline { margin: 4px 0; }
+.stgal-challenge-icon { font-size: 28px; line-height: 1; }
+.stgal-challenge-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.stgal-challenge-meta { display: flex; gap: 10px; font-size: 12px; opacity: 0.8; }
+.stgal-challenge-outcome { font-size: 13px; color: #ffd59a; }
+.stgal-challenge-go { align-self: flex-start; padding: 4px 14px; border-radius: 6px; border: 1px solid #ffb86b; background: #ffb86b22; color: #ffe2c0; cursor: pointer; }
+.stgal-challenge-go:hover { background: #ffb86b44; }
+.stgal-challenge-mask { position: fixed; inset: 0; z-index: 100050; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.55); }
+.stgal-challenge-panel { width: min(720px, 96vw); max-height: 92vh; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 12px; background: #1c1a26; color: #eee; border: 1px solid #ffffff22; box-sizing: border-box; }
+.stgal-challenge-head { display: flex; align-items: baseline; gap: 10px; }
+.stgal-challenge-head span { font-size: 12px; opacity: 0.75; flex: 1; }
+.stgal-challenge-x { background: none; border: none; color: inherit; font-size: 20px; cursor: pointer; }
+.stgal-challenge-unit { padding: 8px 10px; border-radius: 8px; background: #ffffff0d; display: flex; flex-direction: column; gap: 5px; }
+.stgal-challenge-name { font-weight: 600; }
+.stgal-challenge-bar { position: relative; height: 18px; border-radius: 9px; background: #ffffff1a; overflow: hidden; }
+.stgal-challenge-bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #d0584f, #f08a5d); transition: width 0.25s; }
+.stgal-challenge-bar-hero i { background: linear-gradient(90deg, #4f8fd0, #6dc2f0); }
+.stgal-challenge-bar span { position: relative; font-size: 12px; padding-left: 8px; line-height: 18px; }
+.stgal-challenge-tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+.stgal-challenge-tags span { padding: 1px 7px; border-radius: 9px; background: #ffffff14; }
+.stgal-challenge-intent { font-size: 13px; color: #ffc48a; }
+.stgal-challenge-hand { display: flex; flex-wrap: wrap; gap: 8px; }
+.stgal-challenge-cardbtn { position: relative; width: 112px; min-height: 92px; display: flex; flex-direction: column; gap: 4px; padding: 8px 6px 6px; border-radius: 8px; border: 1px solid #ffffff33; background: #2b2838; color: inherit; cursor: pointer; text-align: left; }
+.stgal-challenge-cardbtn:hover:not(:disabled) { border-color: #ffb86b; transform: translateY(-2px); }
+.stgal-challenge-cardbtn:disabled { cursor: default; }
+.stgal-challenge-cardbtn.is-off { opacity: 0.45; }
+.stgal-challenge-cardbtn small { font-size: 11px; opacity: 0.8; }
+.stgal-challenge-cost { position: absolute; top: -7px; left: -7px; width: 20px; height: 20px; border-radius: 50%; background: #ffb86b; color: #222; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.stgal-challenge-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.stgal-challenge-result { padding: 10px; border-radius: 8px; background: #ffb86b18; display: flex; flex-direction: column; gap: 6px; }
+.stgal-challenge-result-title { font-size: 16px; font-weight: 700; color: #ffd59a; }
+.stgal-challenge-log { margin: 0; padding-left: 18px; font-size: 12px; opacity: 0.7; max-height: 120px; overflow: auto; }
+@media (max-width: 520px) { .stgal-challenge-cardbtn { width: calc(50% - 4px); } }

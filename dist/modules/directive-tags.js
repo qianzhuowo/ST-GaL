@@ -63,10 +63,22 @@ function u(r) {
 				});
 				break;
 			}
-			case "bgm": n && a.push({
-				kind: "bgm",
-				track: n
-			});
+			case "bgm":
+				n && a.push({
+					kind: "bgm",
+					track: n
+				});
+				break;
+			case "challenge": {
+				let [e = "", t = "", r = ""] = f(n);
+				e && a.push({
+					kind: "challenge",
+					event: e.slice(0, 40),
+					domain: t.slice(0, 20),
+					difficulty: r.slice(0, 12)
+				});
+				break;
+			}
 		}
 	}
 	return m(a, i.slice(s)), a;

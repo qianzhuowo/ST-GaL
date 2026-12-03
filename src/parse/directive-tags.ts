@@ -13,7 +13,7 @@ export type DirectiveName = (typeof DIRECTIVE_NAMES)[number];
 /** 可选模块追加的"剥离型"指令（正文不显示，由模块自己消费） */
 const strippedDirectives = new Set<string>();
 /** 可选模块开启的"演出型"指令：解析成演出事件；未开启时按普通文本处理 */
-export type OptionalDirective = 'item' | 'bgm';
+export type OptionalDirective = 'item' | 'bgm' | 'challenge';
 const enabledDirectives = new Set<OptionalDirective>();
 
 export function enableDirective(name: OptionalDirective, on: boolean): void {
@@ -82,6 +82,11 @@ export function parseEvents(text: string): StageEvent[] {
             case 'bgm':
                 if (body) events.push({ kind: 'bgm', track: body });
                 break;
+            case 'challenge': {
+                const [event = '', domain = '', difficulty = ''] = splitFields(body);
+                if (event) events.push({ kind: 'challenge', event: event.slice(0, 40), domain: domain.slice(0, 20), difficulty: difficulty.slice(0, 12) });
+                break;
+            }
         }
     }
     pushNarration(events, source.slice(cursor));

@@ -1,5 +1,5 @@
 import { i as e, t } from "./runtime-dom.esm-bundler.js";
-import { d as n, g as r, h as i, i as a, l as o, m as s, o as c, r as l, s as u, t as d } from "./runtime-core.esm-bundler.js";
+import { _ as n, d as r, g as i, h as a, i as o, l as s, o as c, r as l, s as u, t as d } from "./runtime-core.esm-bundler.js";
 import { T as f, et as ee, m as p, rt as m, v as te } from "./reactivity.esm-bundler.js";
 import { a as h, i as g, o as _, r as v, s as y } from "./chat-state.js";
 import { n as b } from "./service.js";
@@ -142,12 +142,12 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 }, pe = { class: "stgal-gallery-detail-head" }, me = ["disabled"], he = ["src"], ge = { class: "stgal-gallery-prompt" }, _e = { class: "stgal-gallery-grid" }, ve = ["data-stgal-gallery-version"], ye = ["src"], G = {
 	key: 1,
 	class: "stgal-gallery-missing"
-}, be = ["disabled", "onClick"], K = /* @__PURE__ */ n({
+}, be = ["disabled", "onClick"], K = /* @__PURE__ */ r({
 	__name: "GalleryOverlay",
 	props: { host: {} },
 	emits: ["close"],
-	setup(t, { emit: n }) {
-		let h = t, g = n, _ = te(v(h.host)), y = l(() => D(_.value)), x = l(() => y.value.reduce((e, t) => e + t.items.length, 0)), S = p(/* @__PURE__ */ new Set()), C = p(null), w = p(!1), T = p(""), E = (e) => `${e.key}#${e.slot}`, O = l(() => y.value.flatMap((e) => e.items)), k = l(() => O.value.find((e) => E(e) === C.value) ?? null), A = l(() => O.value.filter((e) => S.value.has(E(e))));
+	setup(t, { emit: r }) {
+		let h = t, g = r, _ = te(v(h.host)), y = l(() => D(_.value)), x = l(() => y.value.reduce((e, t) => e + t.items.length, 0)), S = p(/* @__PURE__ */ new Set()), C = p(null), w = p(!1), T = p(""), E = (e) => `${e.key}#${e.slot}`, O = l(() => y.value.flatMap((e) => e.items)), k = l(() => O.value.find((e) => E(e) === C.value) ?? null), A = l(() => O.value.filter((e) => S.value.has(E(e))));
 		function j() {
 			_.value = v(h.host);
 			let e = new Set(O.value.map(E));
@@ -180,43 +180,43 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 		}), Q = () => J(async () => `已清理 ${await M(h.host)} 张过期图片`), xe = () => {
 			confirm("清空本聊天的全部 CG（含历史版本与本地图片）？此操作不可撤销。") && J(async () => `已清空 ${await ae(h.host)} 张图片`);
 		}, $ = (e) => e ? new Date(e).toLocaleString() : "";
-		return s(() => {
+		return a(() => {
 			M(h.host).then((e) => {
 				e && (T.value = `已自动清理 ${e} 张过期图片`), j();
 			}).catch(() => {});
-		}), (t, n) => (i(), u("div", {
+		}), (t, r) => (i(), u("div", {
 			class: "stgal-gallery-overlay",
 			role: "dialog",
 			"aria-label": "CG 图库",
 			"data-stgal-gallery": "",
-			onKeydown: n[4] ||= e((e) => g("close"), ["esc"])
-		}, [a("div", se, [
-			a("header", ce, [
-				n[5] ||= a("b", null, "CG 图库", -1),
-				a("span", le, m(x.value) + " 个插图位", 1),
-				n[6] ||= a("span", { class: "stgal-gallery-spacer" }, null, -1),
-				a("button", {
+			onKeydown: r[4] ||= e((e) => g("close"), ["esc"])
+		}, [o("div", se, [
+			o("header", ce, [
+				r[5] ||= o("b", null, "CG 图库", -1),
+				o("span", le, m(x.value) + " 个插图位", 1),
+				r[6] ||= o("span", { class: "stgal-gallery-spacer" }, null, -1),
+				o("button", {
 					type: "button",
 					class: "menu_button",
 					disabled: !x.value,
 					"data-stgal-gallery-act": "select-all",
 					onClick: q
 				}, m(S.value.size === x.value && x.value ? "取消全选" : "全选"), 9, N),
-				a("button", {
+				o("button", {
 					type: "button",
 					class: "menu_button",
 					disabled: w.value || !S.value.size,
 					"data-stgal-gallery-act": "export",
 					onClick: Z
 				}, "导出所选 ZIP", 8, P),
-				a("button", {
+				o("button", {
 					type: "button",
 					class: "menu_button",
 					disabled: w.value || !S.value.size,
 					"data-stgal-gallery-act": "remove",
-					onClick: n[0] ||= (e) => X(A.value)
+					onClick: r[0] ||= (e) => X(A.value)
 				}, "删除所选", 8, F),
-				a("button", {
+				o("button", {
 					type: "button",
 					class: "menu_button",
 					disabled: w.value,
@@ -224,34 +224,34 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 					"data-stgal-gallery-act": "cleanup",
 					onClick: Q
 				}, "清理过期", 8, I),
-				a("button", {
+				o("button", {
 					type: "button",
 					class: "menu_button",
 					disabled: w.value,
 					"data-stgal-gallery-act": "clear",
 					onClick: xe
 				}, "清空全部", 8, L),
-				a("button", {
+				o("button", {
 					type: "button",
 					class: "stgal-gallery-close",
 					"aria-label": "关闭",
-					onClick: n[1] ||= (e) => g("close")
+					onClick: r[1] ||= (e) => g("close")
 				}, "×")
 			]),
 			T.value ? (i(), u("div", R, m(T.value), 1)) : c("", !0),
 			k.value ? (i(), u("main", fe, [
-				a("div", pe, [
-					a("button", {
+				o("div", pe, [
+					o("button", {
 						type: "button",
 						class: "menu_button",
-						onClick: n[2] ||= (e) => C.value = null
+						onClick: r[2] ||= (e) => C.value = null
 					}, "← 返回"),
-					a("span", null, "第 " + m(k.value.floor + 1) + " 楼 · 回复 " + m(k.value.swipeId + 1) + " · 插图 " + m(k.value.slot), 1),
-					a("button", {
+					o("span", null, "第 " + m(k.value.floor + 1) + " 楼 · 回复 " + m(k.value.swipeId + 1) + " · 插图 " + m(k.value.slot), 1),
+					o("button", {
 						type: "button",
 						class: "menu_button",
 						disabled: w.value,
-						onClick: n[3] ||= (e) => X([k.value])
+						onClick: r[3] ||= (e) => X([k.value])
 					}, "删除此插图位", 8, me)
 				]),
 				f(b)(k.value.entry.imageId) ? (i(), u("img", {
@@ -260,13 +260,13 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 					src: f(b)(k.value.entry.imageId),
 					alt: ""
 				}, null, 8, he)) : c("", !0),
-				a("p", ge, [
-					n[7] ||= a("b", null, "提示词", -1),
-					o(" " + m(k.value.entry.prompt), 1),
-					n[8] ||= a("br", null, null, -1),
-					a("small", null, "种子 " + m(k.value.entry.seed) + " · " + m(k.value.entry.width) + "×" + m(k.value.entry.height) + " · " + m($(k.value.entry.createdAt)), 1)
+				o("p", ge, [
+					r[7] ||= o("b", null, "提示词", -1),
+					s(" " + m(k.value.entry.prompt), 1),
+					r[8] ||= o("br", null, null, -1),
+					o("small", null, "种子 " + m(k.value.entry.seed) + " · " + m(k.value.entry.width) + "×" + m(k.value.entry.height) + " · " + m($(k.value.entry.createdAt)), 1)
 				]),
-				k.value.entry.history.length ? (i(), u(d, { key: 1 }, [n[9] ||= a("h4", null, "历史版本", -1), a("div", _e, [(i(!0), u(d, null, r(k.value.entry.history, (e) => (i(), u("figure", {
+				k.value.entry.history.length ? (i(), u(d, { key: 1 }, [r[9] ||= o("h4", null, "历史版本", -1), o("div", _e, [(i(!0), u(d, null, n(k.value.entry.history, (e) => (i(), u("figure", {
 					key: e.imageId,
 					class: "stgal-gallery-card",
 					"data-stgal-gallery-version": e.imageId
@@ -275,17 +275,17 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 					src: f(b)(e.imageId),
 					alt: "",
 					loading: "lazy"
-				}, null, 8, ye)) : (i(), u("div", G, "图片不在本地")), a("figcaption", null, [a("small", null, m($(e.createdAt)), 1), a("button", {
+				}, null, 8, ye)) : (i(), u("div", G, "图片不在本地")), o("figcaption", null, [o("small", null, m($(e.createdAt)), 1), o("button", {
 					type: "button",
 					class: "menu_button",
 					disabled: w.value,
 					"data-stgal-gallery-act": "use",
 					onClick: (t) => Y(k.value, e)
 				}, "使用此图", 8, be)])], 8, ve))), 128))])], 64)) : c("", !0)
-			])) : (i(), u("main", z, [x.value ? c("", !0) : (i(), u("div", B, "本聊天还没有 CG。")), (i(!0), u(d, null, r(y.value, (e) => (i(), u("section", {
+			])) : (i(), u("main", z, [x.value ? c("", !0) : (i(), u("div", B, "本聊天还没有 CG。")), (i(!0), u(d, null, n(y.value, (e) => (i(), u("section", {
 				key: e.floor,
 				class: "stgal-gallery-group"
-			}, [a("h4", null, "第 " + m(e.floor + 1) + " 楼", 1), a("div", V, [(i(!0), u(d, null, r(e.items, (e) => (i(), u("figure", {
+			}, [o("h4", null, "第 " + m(e.floor + 1) + " 楼", 1), o("div", V, [(i(!0), u(d, null, n(e.items, (e) => (i(), u("figure", {
 				key: E(e),
 				class: ee(["stgal-gallery-card", { "stgal-gallery-card-selected": S.value.has(E(e)) }]),
 				"data-stgal-gallery-item": E(e)
@@ -299,11 +299,11 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 				key: 1,
 				class: "stgal-gallery-missing",
 				onClick: (t) => C.value = E(e)
-			}, "图片不在本地", 8, W)), a("figcaption", null, [a("label", null, [a("input", {
+			}, "图片不在本地", 8, W)), o("figcaption", null, [o("label", null, [o("input", {
 				type: "checkbox",
 				checked: S.value.has(E(e)),
 				onChange: (t) => K(e)
-			}, null, 40, ue), o(" 回复 " + m(e.swipeId + 1) + " · 插图 " + m(e.slot), 1)]), e.entry.history.length ? (i(), u("small", de, m(e.entry.history.length + 1) + " 个版本", 1)) : c("", !0)])], 10, H))), 128))])]))), 128))]))
+			}, null, 40, ue), s(" 回复 " + m(e.swipeId + 1) + " · 插图 " + m(e.slot), 1)]), e.entry.history.length ? (i(), u("small", de, m(e.entry.history.length + 1) + " 个版本", 1)) : c("", !0)])], 10, H))), 128))])]))), 128))]))
 		])], 32));
 	}
 }), q = "stgal-gallery-root", J = null;

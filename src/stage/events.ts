@@ -53,7 +53,15 @@ export interface BgmEvent {
     track: string;
 }
 
-export type StageEvent = SceneEvent | SayEvent | ThoughtEvent | ImageEvent | NarrationEvent | ItemEvent | BgmEvent;
+/** 日常挑战：[igs-challenge:事件|领域|难度]（可选模块「日常挑战」开启时才解析） */
+export interface ChallengeEvent {
+    kind: 'challenge';
+    event: string;
+    domain: string;
+    difficulty: string;
+}
+
+export type StageEvent = SceneEvent | SayEvent | ThoughtEvent | ImageEvent | NarrationEvent | ItemEvent | BgmEvent | ChallengeEvent;
 
 /** 一个楼层解析后的演出序列 */
 export interface FloorScript {

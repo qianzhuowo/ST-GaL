@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import type { ReaderStore } from '@/ui/reader-store';
 import CgSlot from '@/ui/CgSlot.vue';
 import ItemCard from '@/ui/ItemCard.vue';
+import ChallengeCard from '@/ui/ChallengeCard.vue';
 import { isVisibleStep } from '@/stage/script';
 
 const props = defineProps<{ store: ReaderStore }>();
@@ -44,6 +45,7 @@ function jump(index: number): void {
             <span v-if="label(step)" class="stgal-log-name">{{ label(step) }}</span>
             <CgSlot v-if="step.event.kind === 'image'" :store="store" :step="step" variant="inline" />
             <ItemCard v-else-if="step.event.kind === 'item'" :item="step.event" variant="inline" />
+                <ChallengeCard v-else-if="step.event.kind === 'challenge'" :challenge="step.event" :floor="step.floor" variant="inline" />
             <span v-else class="stgal-log-text">{{ text(step) }}</span>
         </div>
     </div>

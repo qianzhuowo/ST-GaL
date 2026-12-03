@@ -5,6 +5,7 @@ import { computed, ref } from 'vue';
 import type { ReaderStore } from '@/ui/reader-store';
 import CgSlot from '@/ui/CgSlot.vue';
 import ItemCard from '@/ui/ItemCard.vue';
+import ChallengeCard from '@/ui/ChallengeCard.vue';
 import Live2dStage from '@/ui/Live2dStage.vue';
 import { live2dProvider } from '@/state/live2d-hook';
 
@@ -105,8 +106,9 @@ function onLive2dFail(character: string, message: string): void {
 
         <CgSlot v-if="current?.event.kind === 'image'" :store="store" :step="current" variant="stage" />
         <ItemCard v-else-if="current?.event.kind === 'item'" :key="current.index" :item="current.event" variant="stage" />
+            <ChallengeCard v-else-if="current?.event.kind === 'challenge'" :key="current.index" :challenge="current.event" :floor="current.floor" variant="stage" />
 
-        <div class="stgal-adv-dialog" v-if="current?.event.kind !== 'image' && current?.event.kind !== 'item'" :class="{ 'stgal-adv-dialog-thought': isThought }">
+        <div class="stgal-adv-dialog" v-if="current?.event.kind !== 'image' && current?.event.kind !== 'item' && current?.event.kind !== 'challenge'" :class="{ 'stgal-adv-dialog-thought': isThought }">
             <div v-if="speakerName" class="stgal-adv-name">{{ speakerName }}</div>
             <div class="stgal-adv-text">{{ bodyText }}</div>
             <div class="stgal-adv-hint" v-if="!store.atEnd.value">▼</div>

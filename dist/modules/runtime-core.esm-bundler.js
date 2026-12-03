@@ -761,7 +761,7 @@ function $t(e, t) {
 			_container: null,
 			_context: i,
 			_instance: null,
-			version: Nr,
+			version: Pr,
 			get config() {
 				return i.config;
 			},
@@ -1802,5 +1802,15 @@ function Ar(e, t = !0) {
 function jr(e) {
 	return v(e) && "__vccOpts" in e;
 }
-var Mr = (e, t) => fe(e, t, xr), Nr = "3.5.46";
-export { Ot as _, $n as a, Nn as c, $e as d, Ce as f, jt as g, qn as h, ir as i, sr as l, _t as m, j as n, cr as o, bt as p, Mr as r, Qn as s, W as t, ct as u, He as v, Le as y };
+var Mr = (e, t) => fe(e, t, xr);
+function Nr(e, t, r) {
+	try {
+		Xn(-1);
+		let i = arguments.length;
+		return i === 2 ? _(t) && !n(t) ? er(t) ? J(e, null, [t]) : J(e, t) : J(e, null, t) : (i > 3 ? r = Array.prototype.slice.call(arguments, 2) : i === 3 && er(r) && (r = [r]), J(e, t, r));
+	} finally {
+		Xn(1);
+	}
+}
+var Pr = "3.5.46";
+export { jt as _, $n as a, Le as b, Nn as c, $e as d, Nr as f, qn as g, _t as h, ir as i, sr as l, bt as m, j as n, cr as o, Ce as p, Mr as r, Qn as s, W as t, ct as u, Ot as v, He as y };

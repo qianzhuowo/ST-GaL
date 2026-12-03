@@ -11,4 +11,5 @@ export function registerBuiltinModules(): void {
     defineModule('profile', () => import('@/modules/profile/index'));
     defineModule('stats', () => import('@/modules/stats/index'));
     defineModule('live2d', () => import('@/modules/live2d/index'));
+    defineModule('challenge', () => import('@/modules/challenge/index'));
 }

@@ -1,4 +1,4 @@
-import { d as e, g as t, h as n, i as r, l as i, o as a, r as o, s, t as c } from "./runtime-core.esm-bundler.js";
+import { _ as e, d as t, g as n, i as r, l as i, o as a, r as o, s, t as c } from "./runtime-core.esm-bundler.js";
 import { et as l, m as u, rt as d, tt as f } from "./reactivity.esm-bundler.js";
 import { n as p } from "./character-hook.js";
 import { a as m } from "./model.js";
@@ -15,14 +15,14 @@ var g = ["title"], _ = {
 	key: 0,
 	class: "stgal-hud-person",
 	"data-stgal-hud-points": ""
-}, w = /* @__PURE__ */ e({
+}, w = /* @__PURE__ */ t({
 	__name: "HudBar",
 	props: {
 		scene: {},
 		cast: {}
 	},
-	setup(e) {
-		let w = e, T = u(typeof matchMedia == "function" && matchMedia("(max-width: 600px)").matches), E = o(() => [
+	setup(t) {
+		let w = t, T = u(typeof matchMedia == "function" && matchMedia("(max-width: 600px)").matches), E = o(() => [
 			w.scene.location,
 			w.scene.time,
 			w.scene.weather
@@ -50,7 +50,7 @@ var g = ["title"], _ = {
 				pointsName: e.points?.name ?? ""
 			} : null;
 		}), k = o(() => !E.value.length && !D.value.length && !O.value);
-		return (e, o) => k.value ? a("", !0) : (n(), s("div", {
+		return (t, o) => k.value ? a("", !0) : (n(), s("div", {
 			key: 0,
 			class: l(["stgal-hud", { "stgal-hud-collapsed": T.value }]),
 			"data-stgal-hud": ""
@@ -62,7 +62,7 @@ var g = ["title"], _ = {
 			onClick: o[0] ||= (e) => T.value = !T.value
 		}, d(T.value ? "ⓘ" : "−"), 9, g), T.value ? a("", !0) : (n(), s(c, { key: 0 }, [
 			E.value.length ? (n(), s("span", _, d(E.value.join(" · ")), 1)) : a("", !0),
-			(n(!0), s(c, null, t(D.value, (e) => (n(), s("span", {
+			(n(!0), s(c, null, e(D.value, (e) => (n(), s("span", {
 				key: e.name,
 				class: "stgal-hud-person",
 				"data-stgal-hud-person": e.name
@@ -78,7 +78,7 @@ var g = ["title"], _ = {
 				r("small", null, [i(d(e.favor) + " " + d(e.label), 1), e.mood ? (n(), s(c, { key: 0 }, [i(" · " + d(e.mood), 1)], 64)) : a("", !0)])
 			], 8, v))), 128)),
 			O.value ? (n(), s(c, { key: 1 }, [
-				(n(!0), s(c, null, t(O.value.bars, (e) => (n(), s("span", {
+				(n(!0), s(c, null, e(O.value.bars, (e) => (n(), s("span", {
 					key: e.name,
 					class: "stgal-hud-person",
 					"data-stgal-hud-stat": e.name

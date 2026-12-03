@@ -119,6 +119,10 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
                     <input type="checkbox" data-stgal="mod-shop" ${settings.modules.shop === true ? 'checked' : ''}>
                     <span>随身系统：[igs-points] 获得积分，在「数值与背包」面板里用积分购买商品、抽奖（可保底）、兑换金钱（需先开启数值与背包）</span>
                 </label>
+                <label class="checkbox_label">
+                    <input type="checkbox" data-stgal="mod-challenge" ${settings.modules.challenge === true ? 'checked' : ''}>
+                    <span>日常挑战：[igs-challenge:事件|领域|难度] 在演出里显示「应战」，打一场小型卡牌战斗；结果填进输入框，随下一条消息告诉 AI（开启数值与背包时同时结算压力、体力）</span>
+                </label>
                 <hr>
                 <div class="stgal-settings-actions">
                     <button type="button" class="menu_button" data-stgal="export-settings">导出设置</button>
@@ -166,6 +170,11 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
     });
     $<HTMLInputElement>('mod-live2d').addEventListener('change', (event) => {
         settings.modules.live2d = (event.target as HTMLInputElement).checked;
+        saveSettings(host);
+        void syncModules({ host, settings });
+    });
+    $<HTMLInputElement>('mod-challenge').addEventListener('change', (event) => {
+        settings.modules.challenge = (event.target as HTMLInputElement).checked;
         saveSettings(host);
         void syncModules({ host, settings });
     });
