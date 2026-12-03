@@ -678,15 +678,146 @@ function T(e) {
 		height: a(t.height, 1216)
 	};
 }
+function E() {
+	return {
+		pointsName: "积分",
+		items: [{
+			name: "回复药",
+			price: 20,
+			note: "恢复体力"
+		}, {
+			name: "护身符",
+			price: 60,
+			note: "据说能带来好运"
+		}],
+		drawCost: 10,
+		pool: [
+			{
+				name: "普通",
+				weight: 50,
+				prize: "纪念贴纸"
+			},
+			{
+				name: "稀有",
+				weight: 28,
+				prize: "回复药"
+			},
+			{
+				name: "罕见",
+				weight: 15,
+				prize: "护身符"
+			},
+			{
+				name: "史诗",
+				weight: 6,
+				prize: "神秘钥匙"
+			},
+			{
+				name: "传说",
+				weight: 1,
+				prize: "许愿星"
+			}
+		],
+		pity: 0,
+		rate: 10
+	};
+}
+var D = (e, t, n, r) => {
+	let i = Math.round(Number(e));
+	return Number.isFinite(i) ? Math.max(n, Math.min(r, i)) : t;
+}, O = (e, t) => String(e ?? "").trim().slice(0, t);
+function k(e) {
+	let t = E(), n = e && typeof e == "object" ? e : {}, r = [];
+	for (let e of Array.isArray(n.items) ? n.items : t.items) {
+		let t = O(e?.name, 30);
+		t && !r.some((e) => e.name === t) && r.length < 20 && r.push({
+			name: t,
+			price: D(e?.price, 10, 1, 99999),
+			note: O(e?.note, 40)
+		});
+	}
+	let i = [];
+	for (let e of Array.isArray(n.pool) ? n.pool : t.pool) {
+		let t = O(e?.name, 12), n = O(e?.prize, 30);
+		t && n && i.length < 8 && i.push({
+			name: t,
+			weight: D(e?.weight, 1, 1, 1e4),
+			prize: n
+		});
+	}
+	return {
+		pointsName: O(n.pointsName, 8) || t.pointsName,
+		items: r,
+		drawCost: D(n.drawCost, t.drawCost, 1, 99999),
+		pool: i.length ? i : t.pool,
+		pity: D(n.pity, 0, 0, 999),
+		rate: D(n.rate, t.rate, 1, 1e4)
+	};
+}
+function A(e) {
+	return k({ items: M(e).map(([e, t, ...n]) => ({
+		name: e,
+		price: t,
+		note: n.join(":")
+	})) }).items;
+}
+function j(e, t) {
+	let n = k({ pool: M(e).map(([e, t, n]) => ({
+		name: e,
+		weight: t,
+		prize: n
+	})) }).pool;
+	return M(e).length ? n : t;
+}
+var M = (e) => String(e ?? "").split(/\n/).map((e) => e.split(/[:：]/).map((e) => e.trim())).filter((e) => e[0]), N = (e) => e.map((e) => [
+	e.name,
+	e.price,
+	e.note
+].filter((e) => e !== "").join(":")).join("\n"), P = (e) => e.map((e) => `${e.name}:${e.weight}:${e.prize}`).join("\n");
+function ee(e) {
+	let t = Number.parseInt(String(e ?? "").replace(/[+＋\s]/g, ""), 10);
+	return Number.isFinite(t) && t > 0 ? Math.min(t, 20) : null;
+}
+function te() {
+	let e = /* @__PURE__ */ new Uint32Array(1);
+	return crypto.getRandomValues(e), e[0];
+}
+function ne(e) {
+	let t = e >>> 0;
+	return () => {
+		t = t + 0x6d2b79f5 >>> 0;
+		let e = t;
+		return e = Math.imul(e ^ e >>> 15, e | 1), e ^= e + Math.imul(e ^ e >>> 7, e | 61), ((e ^ e >>> 14) >>> 0) / 4294967296;
+	};
+}
+function re(e, t, n, r) {
+	let i = t[t.length - 1];
+	if (r > 0 && n >= r - 1) return {
+		tier: i.name,
+		prize: i.prize,
+		top: !0
+	};
+	let a = t.reduce((e, t) => e + t.weight, 0), o = ne(e)() * a;
+	for (let e of t) if (o -= e.weight, o < 0) return {
+		tier: e.name,
+		prize: e.prize,
+		top: e === i
+	};
+	return {
+		tier: i.name,
+		prize: i.prize,
+		top: !0
+	};
+}
 // src/modules/stats/model.ts
-var E = "ST-GaL-stats", D = "money", O = {
+var ie = "ST-GaL-stats", ae = "money", oe = "points", F = {
 	轻: 5,
 	小: 5,
 	少: 5,
 	中: 15,
 	重: 30,
 	大: 30
-}, k = {
+}, I = {
 	少量: 20,
 	少: 20,
 	普通: 100,
@@ -694,8 +825,8 @@ var E = "ST-GaL-stats", D = "money", O = {
 	昂贵: 500,
 	贵: 500,
 	巨额: 3e3
-}, ee = /^(收入|获得|赚|入账|得到|\+|＋)/, te = /^(花费|支出|消费|付|买|扣|-|－)/, A = 30, j = 999;
-function M() {
+}, L = /^(收入|获得|赚|入账|得到|\+|＋)/, R = /^(花费|支出|消费|付|买|扣|-|－)/, z = 30, B = 999;
+function V() {
 	return {
 		bars: [{
 			id: "stamina",
@@ -712,31 +843,31 @@ function M() {
 		initialMoney: 0
 	};
 }
-var N = (e, t, n, r) => {
+var H = (e, t, n, r) => {
 	let i = Math.round(Number(e));
 	return Number.isFinite(i) ? Math.max(n, Math.min(r, i)) : t;
 };
-function P(e) {
-	let t = M(), n = e && typeof e == "object" ? e : {}, r = [];
+function U(e) {
+	let t = V(), n = e && typeof e == "object" ? e : {}, r = [];
 	if (Array.isArray(n.bars)) for (let e of n.bars) {
 		let t = String(e?.name ?? "").trim().slice(0, 12);
 		if (!t || r.some((e) => e.name === t) || r.length >= 6) continue;
-		let n = N(e?.max, 100, 1, 9999);
+		let n = H(e?.max, 100, 1, 9999);
 		r.push({
 			id: String(e?.id || t).slice(0, 24),
 			name: t,
 			max: n,
-			initial: N(e?.initial, 0, 0, n)
+			initial: H(e?.initial, 0, 0, n)
 		});
 	}
 	return {
 		bars: Array.isArray(n.bars) ? r : t.bars,
 		currency: String(n.currency ?? t.currency).trim().slice(0, 8) || t.currency,
-		initialMoney: N(n.initialMoney, 0, 0, 99999999)
+		initialMoney: H(n.initialMoney, 0, 0, 99999999)
 	};
 }
-function F(e) {
-	return P({ bars: String(e ?? "").split(/[,，;；\n]/).map((e) => {
+function W(e) {
+	return U({ bars: String(e ?? "").split(/[,，;；\n]/).map((e) => {
 		let [t = "", n = "100", r = "0"] = e.split(/[:：]/).map((e) => e.trim());
 		return {
 			name: t,
@@ -745,25 +876,25 @@ function F(e) {
 		};
 	}) }).bars;
 }
-var I = (e) => e.map((e) => `${e.name}:${e.max}:${e.initial}`).join(", "), L = /[[［【]\s*igs\s*-?\s*(stat|money|use)\s*[:：]([^\]］】\n]*)[\]］】]?/gi, R = /^(.+?)\s*([+＋\-－])\s*(.+)$/;
-function z(e) {
+var G = (e) => e.map((e) => `${e.name}:${e.max}:${e.initial}`).join(", "), K = /[[［【]\s*igs\s*-?\s*(stat|money|use|points)\s*[:：]([^\]］】\n]*)[\]］】]?/gi, q = /^(.+?)\s*([+＋\-－])\s*(.+)$/;
+function se(e) {
 	let t = Number.parseInt(e, 10);
 	if (Number.isFinite(t)) return Math.abs(t);
-	let n = Object.keys(O).find((t) => e.startsWith(t));
-	return n ? O[n] : null;
+	let n = Object.keys(F).find((t) => e.startsWith(t));
+	return n ? F[n] : null;
 }
-function B(e) {
+function ce(e) {
 	let t = e.replace(/[,，\s]/g, "");
 	if (/^\d+$/.test(t)) return Number(t) > 0 ? Math.min(Number(t), 99999999) : null;
-	let n = Object.keys(k).find((t) => e.startsWith(t));
-	return n ? k[n] : null;
+	let n = Object.keys(I).find((t) => e.startsWith(t));
+	return n ? I[n] : null;
 }
-function V(e, t) {
+function le(e, t) {
 	let n = [];
-	for (let r of String(e ?? "").matchAll(L)) {
+	for (let r of String(e ?? "").matchAll(K)) {
 		let e = r[1].toLowerCase(), i = (r[2] ?? "").split(/[|｜]/).map((e) => e.trim());
 		if (e === "stat") for (let e of i) {
-			let r = R.exec(e), i = r && t.find((e) => e.name === r[1].trim() || e.id === r[1].trim()), a = r ? z(r[3].trim()) : null;
+			let r = q.exec(e), i = r && t.find((e) => e.name === r[1].trim() || e.id === r[1].trim()), a = r ? se(r[3].trim()) : null;
 			i && a !== null && n.push({
 				kind: "stat",
 				bar: i.id,
@@ -771,47 +902,78 @@ function V(e, t) {
 			});
 		}
 		else if (e === "money") {
-			let [e = "", t = "", ...r] = i, a = B(t), o = ee.test(e) ? 1 : te.test(e) ? -1 : 0;
+			let [e = "", t = "", ...r] = i, a = ce(t), o = L.test(e) ? 1 : R.test(e) ? -1 : 0;
 			o && a !== null && n.push({
 				kind: "money",
 				delta: o * a,
 				reason: r.join("｜").slice(0, 40)
 			});
+		} else if (e === "points") {
+			let [e = "", ...t] = i, r = ee(e);
+			r !== null && n.push({
+				kind: "points",
+				amount: r,
+				reason: t.join("｜").slice(0, 40)
+			});
 		} else {
 			let [e = "", t = "1"] = i, r = Number.parseInt(t, 10);
 			e && n.push({
 				kind: "use",
-				item: e.slice(0, A),
-				count: Number.isFinite(r) && r > 0 ? Math.min(r, j) : 1
+				item: e.slice(0, z),
+				count: Number.isFinite(r) && r > 0 ? Math.min(r, B) : 1
 			});
 		}
 	}
 	return n;
 }
-function H() {
+function J() {
 	return { manual: {} };
 }
-function U(e) {
-	let t = H(), n = e?.manual;
+function ue(e) {
+	let t = J(), n = e?.manual;
 	if (!n || typeof n != "object") return t;
 	for (let [e, r] of Object.entries(n)) {
 		if (!/^\d+$/.test(e) || !Array.isArray(r)) continue;
 		let n = [];
 		for (let e of r) {
-			let t = N(e?.swipe, 0, 0, 9999), r = e?.op;
+			let t = H(e?.swipe, 0, 0, 9999), r = e?.op;
 			(r?.kind === "use" || r?.kind === "discard") && typeof r.item == "string" && r.item ? n.push({
 				swipe: t,
 				op: {
 					kind: r.kind,
-					item: r.item.slice(0, A),
-					count: N(r.count, 1, 1, j)
+					item: r.item.slice(0, z),
+					count: H(r.count, 1, 1, B)
 				}
-			}) : r?.kind === "set" && typeof r.target == "string" && r.target && n.push({
+			}) : r?.kind === "set" && typeof r.target == "string" && r.target ? n.push({
 				swipe: t,
 				op: {
 					kind: "set",
 					target: r.target,
-					value: N(r.value, 0, 0, 99999999)
+					value: H(r.value, 0, 0, 99999999)
+				}
+			}) : r?.kind === "buy" && typeof r.item == "string" && r.item ? n.push({
+				swipe: t,
+				op: {
+					kind: "buy",
+					item: r.item.slice(0, z),
+					price: H(r.price, 1, 1, 99999)
+				}
+			}) : r?.kind === "draw" && typeof r.prize == "string" && r.prize ? n.push({
+				swipe: t,
+				op: {
+					kind: "draw",
+					seed: H(r.seed, 0, 0, 0xffffffff),
+					cost: H(r.cost, 1, 1, 99999),
+					tier: String(r.tier ?? "").slice(0, 12),
+					prize: r.prize.slice(0, z),
+					top: r.top === !0
+				}
+			}) : r?.kind === "exchange" && n.push({
+				swipe: t,
+				op: {
+					kind: "exchange",
+					points: H(r.points, 1, 1, 99999999),
+					rate: H(r.rate, 1, 1, 1e4)
 				}
 			});
 		}
@@ -819,61 +981,102 @@ function U(e) {
 	}
 	return t;
 }
-function W(e, t) {
+function de(e, t) {
 	let n = !1;
 	for (let r of Object.keys(e.manual)) Number(r) >= t && (delete e.manual[r], n = !0);
 	return n;
 }
-function ne(e, t, n, r) {
+function fe(e, t, n, r) {
 	let i = String(Math.max(0, t));
 	e.manual[i] = [...e.manual[i] ?? [], {
 		swipe: Math.max(0, n),
 		op: r
 	}];
 }
-function G(e, t, n) {
-	let r = new Map(n.bars.map((e) => [e.id, e.initial])), i = new Map(n.bars.map((e) => [e.id, e])), a = n.initialMoney, o = /* @__PURE__ */ new Map(), s = [], c = 0, l = (e, t) => {
-		let n = o.get(e);
+function pe(e, t, n, r = null) {
+	let i = new Map(n.bars.map((e) => [e.id, e.initial])), a = new Map(n.bars.map((e) => [e.id, e])), o = n.initialMoney, s = 0, c = 0, l = [], u = /* @__PURE__ */ new Map(), d = [], f = [], p = 0, m = (e, t, n = "") => {
+		let r = u.get(e) ?? {
+			name: e,
+			held: 0,
+			gained: 0,
+			note: ""
+		};
+		r.held += t, r.gained += t, n && (r.note = n), u.set(e, r);
+	}, h = (e, t) => {
+		let n = u.get(e);
 		return !n || n.held < t ? !1 : (n.held -= t, !0);
-	}, u = (e, t) => {
-		e === "money" ? a = Math.max(0, t) : i.has(e) && r.set(e, Math.max(0, Math.min(i.get(e).max, t)));
-	}, d = /* @__PURE__ */ new Set([...e.map((e) => e.index), ...Object.keys(t.manual).map(Number)]), f = new Map(e.map((e) => [e.index, e]));
-	for (let e of [...d].sort((e, t) => e - t)) {
-		let i = f.get(e);
-		if (i && !i.missing) {
-			for (let e of i.gains) {
-				let t = o.get(e.name) ?? {
-					name: e.name,
-					held: 0,
-					gained: 0,
-					note: ""
-				};
-				t.held += e.count, t.gained += e.count, e.note && (t.note = e.note), o.set(e.name, t);
-			}
-			let t = /* @__PURE__ */ new Map();
-			for (let o of V(i.text, n.bars)) if (o.kind === "stat") {
-				let e = t.get(o.bar) ?? 0, n = Math.max(-30 - e, Math.min(30 - e, o.delta));
-				t.set(o.bar, e + n), u(o.bar, (r.get(o.bar) ?? 0) + n);
-			} else o.kind === "money" ? o.delta >= 0 ? a += o.delta : a + o.delta < 0 ? s.push({
-				floor: e,
-				amount: -o.delta,
-				reason: o.reason
-			}) : a += o.delta : l(o.item, o.count) || c++;
+	}, g = (e, t) => {
+		e === "money" ? o = Math.max(0, t) : e === "points" ? s = Math.max(0, t) : a.has(e) && i.set(e, Math.max(0, Math.min(a.get(e).max, t)));
+	}, _ = (e) => {
+		switch (e.kind) {
+			case "set": return e.target === "points" && !r ? !1 : (g(e.target, e.value), !0);
+			case "use":
+			case "discard": return h(e.item, e.count);
+			case "buy": return !r || s < e.price ? !1 : (s -= e.price, m(e.item, 1), !0);
+			case "draw": return !r || s < e.cost ? !1 : (s -= e.cost, m(e.prize, 1), !0);
+			case "exchange": return !r || s < e.points ? !1 : (s -= e.points, o += e.points * e.rate, !0);
 		}
-		for (let n of t.manual[String(e)] ?? []) (!i || i.missing || n.swipe === i.swipeId) && (n.op.kind === "set" ? u(n.op.target, n.op.value) : l(n.op.item, n.op.count) || c++);
+	}, v = /* @__PURE__ */ new Set([...e.map((e) => e.index), ...Object.keys(t.manual).map(Number)]), y = new Map(e.map((e) => [e.index, e]));
+	for (let e of [...v].sort((e, t) => e - t)) {
+		let a = y.get(e);
+		if (a && !a.missing) {
+			for (let e of a.gains) m(e.name, e.count, e.note);
+			let t = /* @__PURE__ */ new Map();
+			for (; l.length && l[0].floor <= e - 10;) l.shift();
+			for (let u of le(a.text, n.bars)) if (u.kind === "stat") {
+				let e = t.get(u.bar) ?? 0, n = Math.max(-30 - e, Math.min(30 - e, u.delta));
+				t.set(u.bar, e + n), g(u.bar, (i.get(u.bar) ?? 0) + n);
+			} else if (u.kind === "money") u.delta >= 0 ? o += u.delta : o + u.delta < 0 ? d.push({
+				floor: e,
+				amount: -u.delta,
+				reason: u.reason
+			}) : o += u.delta;
+			else if (u.kind === "points") {
+				if (!r) continue;
+				let t = l.reduce((e, t) => e + t.amount, 0), n = Math.max(0, Math.min(u.amount, 100 - t));
+				c += u.amount - n, n && (s += n, l.push({
+					floor: e,
+					amount: n
+				}));
+			} else h(u.item, u.count) || p++;
+		}
+		for (let n of t.manual[String(e)] ?? []) {
+			if (a && !a.missing && n.swipe !== a.swipeId) {
+				f.push({
+					floor: e,
+					op: n.op,
+					status: "off"
+				});
+				continue;
+			}
+			let t = _(n.op);
+			t || p++, f.push({
+				floor: e,
+				op: n.op,
+				status: t ? "ok" : "skipped"
+			});
+		}
 	}
 	return {
 		bars: n.bars.map((e) => ({
 			...e,
-			value: r.get(e.id) ?? e.initial
+			value: i.get(e.id) ?? e.initial
 		})),
-		money: a,
-		inventory: [...o.values()].filter((e) => e.held > 0),
-		shortfalls: s,
-		skipped: c
+		money: o,
+		inventory: [...u.values()].filter((e) => e.held > 0),
+		shortfalls: d,
+		skipped: p,
+		points: s,
+		pointsCapped: c,
+		log: f
 	};
 }
-function K(e, t) {
+function me(e) {
+	let t = 0;
+	for (let n of e.log) n.op.kind === "draw" && n.status === "ok" && (t = n.op.top ? 0 : t + 1);
+	return t;
+}
+function he(e, t) {
 	let n = new Map(e.map((e) => [e.index, e])), r = 0;
 	for (let [e, i] of Object.entries(t.manual)) {
 		let t = n.get(Number(e));
@@ -881,21 +1084,41 @@ function K(e, t) {
 	}
 	return r;
 }
-function q(e, t, n, r) {
-	let i = t.bars.map((e) => e.name), a = [
-		`【数值】主角的${i.length ? i.join("、") + "或" : ""}金钱变化时在正文中写标签，只写意图或档位，具体数值由系统结算：`,
-		i.length ? `- [igs-stat:${i[0]}-中|${i[i.length - 1]}+5]：档位 轻/中/重，或写整数；每楼每项最多 ±30。` : "",
+function Y(e, t, n) {
+	let r = n?.pointsName ?? "积分";
+	switch (e.kind) {
+		case "use": return `使用 ${e.item}×${e.count}`;
+		case "discard": return `丢弃 ${e.item}×${e.count}`;
+		case "set": return `把${e.target === "money" ? "金钱" : e.target === "points" ? r : t.bars.find((t) => t.id === e.target)?.name ?? e.target}修正为 ${e.value}`;
+		case "buy": return `花 ${e.price} ${r}购买了 ${e.item}`;
+		case "draw": return `花 ${e.cost} ${r}抽奖，抽中「${e.tier}」${e.prize}${e.top ? "（最高档）" : ""}`;
+		case "exchange": return `用 ${e.points} ${r}兑换了 ${e.points * e.rate}${t.currency}`;
+	}
+}
+function ge(e, t, n, r, i = null) {
+	let a = t.bars.map((e) => e.name), o = [
+		`【数值】主角的${a.length ? a.join("、") + "或" : ""}金钱变化时在正文中写标签，只写意图或档位，具体数值由系统结算：`,
+		a.length ? `- [igs-stat:${a[0]}-中|${a[a.length - 1]}+5]：档位 轻/中/重，或写整数；每楼每项最多 ±30。` : "",
 		`- [igs-money:花费|普通|原因] 或 [igs-money:收入|100|原因]：档位 少量/普通/昂贵/巨额，或写正整数（单位 ${t.currency}）。余额不够时这笔花费不会成立。`,
 		r ? "- [igs-use:物品名|数量]：使用背包里的物品。" : "",
-		"当前：" + [...e.bars.map((e) => `${e.name} ${e.value}/${e.max}`), `金钱 ${e.money}${t.currency}`].join("；")
+		i ? `- [igs-points:+5|原因]：主角做了值得奖励的事时获得${i.pointsName}，单笔最多 20；抽奖和购买由玩家在界面上操作，不要替玩家写结果。` : "",
+		"当前：" + [
+			...e.bars.map((e) => `${e.name} ${e.value}/${e.max}`),
+			`金钱 ${e.money}${t.currency}`,
+			...i ? [`${i.pointsName} ${e.points}`] : []
+		].join("；")
 	];
-	r && a.push(e.inventory.length ? "背包：" + e.inventory.slice(0, 30).map((e) => e.held > 1 ? `${e.name}×${e.held}` : e.name).join("、") : "背包：空");
-	let o = e.shortfalls.filter((e) => e.floor === n);
-	return o.length && a.push(`注意：上一段里「${o.map((e) => e.reason || `${e.amount}${t.currency}`).join("、")}」的花费超过余额，没有成立，请在剧情中体现钱不够。`), a.filter(Boolean).join("\n");
+	r && o.push(e.inventory.length ? "背包：" + e.inventory.slice(0, 30).map((e) => e.held > 1 ? `${e.name}×${e.held}` : e.name).join("、") : "背包：空");
+	let s = e.shortfalls.filter((e) => e.floor === n);
+	if (s.length && o.push(`注意：上一段里「${s.map((e) => e.reason || `${e.amount}${t.currency}`).join("、")}」的花费超过余额，没有成立，请在剧情中体现钱不够。`), i) {
+		let r = e.log.filter((e) => e.floor === n && e.status === "ok" && (e.op.kind === "buy" || e.op.kind === "draw" || e.op.kind === "exchange"));
+		r.length && o.push(`主角刚刚在随身系统里：${r.map((e) => Y(e.op, t, i)).join("；")}。请在接下来的剧情里自然地接上。`);
+	}
+	return o.filter(Boolean).join("\n");
 }
 // src/host/settings.ts
-var J = "stgal";
-function Y() {
+var _e = "stgal";
+function ve() {
 	return {
 		version: 1,
 		entry: { wand: !0 },
@@ -916,7 +1139,7 @@ function Y() {
 			auto: !1,
 			width: 1216,
 			height: 832,
-			negativePrompt: Q
+			negativePrompt: Z
 		},
 		studio: {
 			dna: [],
@@ -930,30 +1153,32 @@ function Y() {
 			muted: !1,
 			foregroundOnly: !0
 		},
-		stats: M()
+		stats: V(),
+		shop: E()
 	};
 }
-function X(e) {
-	let t = e.ctx().extensionSettings, n = Z(t.stgal ?? {});
-	return t[J] = n, n;
+function ye(e) {
+	let t = e.ctx().extensionSettings, n = X(t.stgal ?? {});
+	return t[_e] = n, n;
 }
-function Z(e) {
-	let t = Y();
+function X(e) {
+	let t = ve();
 	return !e || typeof e != "object" ? t : {
 		version: 1,
 		entry: { wand: (e.entry && typeof e.entry == "object" ? e.entry : {}).wand !== !1 },
 		layout: e.layout === "nvl" || e.layout === "log" ? e.layout : "adv",
 		modules: e.modules && typeof e.modules == "object" ? { ...e.modules } : {},
-		prompt: ce(e.prompt),
+		prompt: we(e.prompt),
 		theme: i(e.theme),
-		draw: se(e.draw),
-		cg: ae(e.cg),
-		studio: ie(e.studio),
-		bgm: re(e.bgm),
-		stats: P(e.stats)
+		draw: $(e.draw),
+		cg: Se(e.cg),
+		studio: xe(e.studio),
+		bgm: be(e.bgm),
+		stats: U(e.stats),
+		shop: k(e.shop)
 	};
 }
-function re(e) {
+function be(e) {
 	let t = e && typeof e == "object" ? e : {}, n = Math.round(Number(t.volume) * 100) / 100;
 	return {
 		volume: Number.isFinite(n) && n >= 0 && n <= 1 ? n : .6,
@@ -961,7 +1186,7 @@ function re(e) {
 		foregroundOnly: t.foregroundOnly !== !1
 	};
 }
-function ie(e) {
+function xe(e) {
 	let t = e && typeof e == "object" ? e : {}, n = [];
 	for (let e of Array.isArray(t.dna) ? t.dna : []) {
 		let t = T(e);
@@ -976,34 +1201,34 @@ function ie(e) {
 		strength: Number.isFinite(a) && a >= .1 && a <= .9 ? a : .5
 	};
 }
-var Q = "lowres, bad anatomy, bad hands, text, watermark, signature";
-function ae(e) {
+var Z = "lowres, bad anatomy, bad hands, text, watermark, signature";
+function Se(e) {
 	let t = e && typeof e == "object" ? e : {};
 	return {
 		auto: t.auto === !0,
-		width: $(t.width, 1216),
-		height: $(t.height, 832),
-		negativePrompt: typeof t.negativePrompt == "string" ? t.negativePrompt.slice(0, 2e3) : Q
+		width: Q(t.width, 1216),
+		height: Q(t.height, 832),
+		negativePrompt: typeof t.negativePrompt == "string" ? t.negativePrompt.slice(0, 2e3) : Z
 	};
 }
-var oe = [
+var Ce = [
 	"auto",
 	"xiaobaix",
 	"nai"
 ];
-function $(e, t) {
+function Q(e, t) {
 	let n = Math.round(Number(e) / 64) * 64;
 	return Number.isFinite(n) && n >= 256 && n <= 2048 ? n : t;
 }
-function se(t) {
+function $(t) {
 	let n = t && typeof t == "object" ? t : {}, r = n.nai && typeof n.nai == "object" ? n.nai : {}, i = e(), a = (e, t) => typeof e == "string" && e.trim() ? e.trim() : t, o = (e, t, n, r) => {
 		let i = Number(e);
 		return Number.isFinite(i) && i >= n && i <= r ? i : t;
 	};
 	return {
-		channel: oe.includes(n.channel) ? n.channel : "auto",
-		width: $(n.width, 832),
-		height: $(n.height, 1216),
+		channel: Ce.includes(n.channel) ? n.channel : "auto",
+		width: Q(n.width, 832),
+		height: Q(n.height, 1216),
 		nai: {
 			endpoint: a(r.endpoint, i.endpoint).replace(/\/+$/, ""),
 			key: typeof r.key == "string" ? r.key.trim() : "",
@@ -1015,14 +1240,14 @@ function se(t) {
 		}
 	};
 }
-function ce(e) {
+function we(e) {
 	let t = e && typeof e == "object" ? e : {}, n = Number(t.depth);
 	return {
 		enabled: t.enabled !== !1,
 		depth: Number.isInteger(n) && n >= 0 && n <= 100 ? n : 1
 	};
 }
-function le(e) {
+function Te(e) {
 	e.ctx().saveSettingsDebounced();
 }
-export { h as C, i as E, p as S, l as T, w as _, E as a, m as b, I as c, G as d, U as f, S as g, v as h, D as i, H as l, W as m, Z as n, K as o, F as p, le as r, ne as s, X as t, q as u, T as v, t as w, g as x, C as y };
+export { m as A, re as C, w as D, S as E, l as F, i as I, p as M, h as N, T as O, t as P, P as S, v as T, de as _, oe as a, j as b, fe as c, ge as d, Y as f, W as g, ue as h, ae as i, g as j, C as k, G as l, pe as m, X as n, ie as o, me as p, Te as r, he as s, ye as t, J as u, te as v, N as w, A as x, k as y };

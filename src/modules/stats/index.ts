@@ -10,16 +10,29 @@ import { subscribeChatUpdates } from '@/host/events';
 import { saveSettings } from '@/host/settings';
 import { parseEvents, registerStrippedDirective, unregisterStrippedDirective } from '@/parse/directive-tags';
 import { readChatState, writeChatState } from '@/state/chat-state';
-import { statsView } from '@/state/stats-hook';
+import { statsControl, statsView } from '@/state/stats-hook';
 import type { ItemEvent } from '@/stage/events';
 import {
+    newSeed,
+    normalizeShopConfig,
+    parsePoolText,
+    parseShopItemsText,
+    poolText,
+    rollDraw,
+    shopItemsText,
+    type ShopConfig,
+} from '@/modules/stats/shop';
+import {
     MONEY_ID,
+    POINTS_ID,
     STATS_PROMPT_KEY,
     activeManualCount,
     addManualOp,
     barsText,
     blankStatsStore,
     buildStatsPrompt,
+    describeManual,
+    drawsSinceTop,
     foldStats,
     normalizeStatsStore,
     parseBarsText,
@@ -43,6 +56,17 @@ let chatId = '';
 
 const currentChatId = (host: Host) => String((host.ctx() as Record<string, any>).getCurrentChatId?.() ?? '');
 const itemsOn = () => ctx?.settings.modules.items === true;
+const shopConfig = (): ShopConfig | null => (ctx?.settings.modules.shop === true ? ctx.settings.shop : null);
+let pointsStripped = false;
+
+/** [igs-points] 只在模块 9 开启时从正文剥离 */
+function syncPointsDirective(): void {
+    const on = Boolean(ctx && shopConfig());
+    if (on === pointsStripped) return;
+    if (on) registerStrippedDirective('points');
+    else unregisterStrippedDirective('points');
+    pointsStripped = on;
+}
 const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 function inject(host: Host, text: string): void {
@@ -58,9 +82,16 @@ function panel(): HTMLElement | null {
 function recompute(host: Host): void {
     if (!ctx) return;
     const config = ctx.settings.stats;
-    view = foldStats(floors, store, config);
-    statsView.value = Object.freeze({ bars: view.bars.map((b) => ({ name: b.name, value: b.value, max: b.max })), money: view.money, currency: config.currency });
-    inject(host, buildStatsPrompt(view, config, floors.length - 1, itemsOn()));
+    const shop = shopConfig();
+    syncPointsDirective();
+    view = foldStats(floors, store, config, shop);
+    statsView.value = Object.freeze({
+        bars: view.bars.map((b) => ({ name: b.name, value: b.value, max: b.max })),
+        money: view.money,
+        currency: config.currency,
+        points: shop ? { name: shop.pointsName, value: view.points } : null,
+    });
+    inject(host, buildStatsPrompt(view, config, floors.length - 1, itemsOn(), shop));
     render(host);
 }
 
@@ -145,6 +176,7 @@ function render(host: Host): void {
             ${shortfall}
             <b>背包</b>
             ${inventory}
+            ${renderShop()}
             <div class="stgal-settings-actions">
                 <button type="button" class="menu_button" data-stgal-stats="undo-manual" ${manualCount ? '' : 'disabled'}>撤销手动操作（${manualCount}）</button>
             </div>` : '<small>打开一个聊天后显示当前数值。</small>'}
@@ -152,7 +184,89 @@ function render(host: Host): void {
     bind(el, host);
 }
 
+function renderShop(): string {
+    const shop = shopConfig();
+    if (!shop || !view || !ctx) return '';
+    const config = ctx.settings.stats;
+    const since = drawsSinceTop(view);
+    const pity = shop.pity ? `（保底：已连续 ${since} 次未出「${escapeHtml(shop.pool[shop.pool.length - 1]!.name)}」，第 ${shop.pity} 次必出）` : '';
+    const goods = shop.items.map((i) => `
+        <tr data-stgal-shop-item="${escapeHtml(i.name)}">
+            <td>${escapeHtml(i.name)}</td><td>${i.price}</td><td><small>${escapeHtml(i.note)}</small></td>
+            <td><button type="button" class="menu_button" data-stgal-shop-buy="${escapeHtml(i.name)}" ${view!.points >= i.price ? '' : 'disabled'}>购买</button></td>
+        </tr>`).join('');
+    const log = view.log.slice(-8).reverse().map((e) => `
+        <li data-stgal-stats-log="${e.status}" class="${e.status === 'ok' ? '' : 'stgal-stats-log-gray'}">
+            第 ${e.floor + 1} 楼：${escapeHtml(describeManual(e.op, config, shop))}${e.status === 'off' ? '（该楼已换回复）' : e.status === 'skipped' ? '（已不成立）' : ''}
+        </li>`).join('');
+    return `
+        <div class="stgal-shop" data-stgal-shop>
+            <b>随身系统</b>
+            <div class="stgal-settings-actions">
+                <span>${escapeHtml(shop.pointsName)}</span>
+                <input type="number" class="text_pole" min="0" data-stgal-stats-set="${POINTS_ID}" value="${view.points}">
+                ${view.pointsCapped ? `<small data-stgal-shop-capped>有 ${view.pointsCapped} ${escapeHtml(shop.pointsName)}超出单笔 20 或连续 10 楼 100 的上限，没有计入。</small>` : ''}
+            </div>
+            <table class="stgal-items-table"><tbody>${goods}</tbody></table>
+            <div class="stgal-settings-actions">
+                <button type="button" class="menu_button" data-stgal-shop="draw" ${view.points >= shop.drawCost ? '' : 'disabled'}>抽奖（${shop.drawCost} ${escapeHtml(shop.pointsName)}）</button>
+                <small>${pity}</small>
+            </div>
+            <div class="stgal-settings-actions">
+                <input type="number" class="text_pole" min="1" data-stgal-shop="exchange-amount" placeholder="${escapeHtml(shop.pointsName)}数">
+                <button type="button" class="menu_button" data-stgal-shop="exchange">兑换成金钱（1 : ${shop.rate}）</button>
+            </div>
+            ${log ? `<ul class="stgal-stats-log">${log}</ul>` : ''}
+            <details>
+                <summary>商城与奖池设置</summary>
+                <label>商品（一行一个：名称:价格:说明）<textarea class="text_pole" rows="3" data-stgal-shop-config="items">${escapeHtml(shopItemsText(shop.items))}</textarea></label>
+                <label>奖池（一行一档：档名:权重:奖品，最后一档为最高档）<textarea class="text_pole" rows="5" data-stgal-shop-config="pool">${escapeHtml(poolText(shop.pool))}</textarea></label>
+                <div class="stgal-settings-actions">
+                    <label>积分名 <input type="text" class="text_pole" data-stgal-shop-config="pointsName" value="${escapeHtml(shop.pointsName)}"></label>
+                    <label>每抽 <input type="number" class="text_pole" min="1" data-stgal-shop-config="drawCost" value="${shop.drawCost}"></label>
+                    <label>保底（0 不保底） <input type="number" class="text_pole" min="0" data-stgal-shop-config="pity" value="${shop.pity}"></label>
+                    <label>1 ${escapeHtml(shop.pointsName)}换 <input type="number" class="text_pole" min="1" data-stgal-shop-config="rate" value="${shop.rate}"></label>
+                </div>
+            </details>
+        </div>`;
+}
+
+function bindShop(el: HTMLElement, host: Host): void {
+    const shop = shopConfig();
+    if (!shop || !ctx) return;
+    const settings = ctx.settings;
+    el.querySelectorAll<HTMLButtonElement>('[data-stgal-shop-buy]').forEach((b) => b.addEventListener('click', () => {
+        const item = shop.items.find((i) => i.name === b.dataset.stgalShopBuy);
+        if (item && view && view.points >= item.price) void manual(host, { kind: 'buy', item: item.name, price: item.price });
+    }));
+    el.querySelector<HTMLButtonElement>('[data-stgal-shop="draw"]')?.addEventListener('click', () => {
+        if (!view || view.points < shop.drawCost) return;
+        const seed = newSeed();
+        const result = rollDraw(seed, shop.pool, drawsSinceTop(view), shop.pity);
+        void manual(host, { kind: 'draw', seed, cost: shop.drawCost, ...result });
+    });
+    el.querySelector<HTMLButtonElement>('[data-stgal-shop="exchange"]')?.addEventListener('click', () => {
+        const n = Math.round(Number(el.querySelector<HTMLInputElement>('[data-stgal-shop="exchange-amount"]')?.value));
+        if (view && Number.isFinite(n) && n > 0 && n <= view.points) void manual(host, { kind: 'exchange', points: n, rate: shop.rate });
+    });
+    const onConfig = (key: string, apply: (value: string) => void) => {
+        el.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-stgal-shop-config="${key}"]`)?.addEventListener('change', (e) => {
+            apply((e.target as HTMLInputElement).value);
+            settings.shop = normalizeShopConfig(settings.shop);
+            saveSettings(host);
+            recompute(host);
+        });
+    };
+    onConfig('items', (v) => { settings.shop.items = parseShopItemsText(v); });
+    onConfig('pool', (v) => { settings.shop.pool = parsePoolText(v, settings.shop.pool); });
+    onConfig('pointsName', (v) => { settings.shop.pointsName = v; });
+    onConfig('drawCost', (v) => { settings.shop.drawCost = Number(v); });
+    onConfig('pity', (v) => { settings.shop.pity = Number(v); });
+    onConfig('rate', (v) => { settings.shop.rate = Number(v); });
+}
+
 function bind(el: HTMLElement, host: Host): void {
+    bindShop(el, host);
     const settings = ctx!.settings;
     const saveConfig = () => {
         saveSettings(host);
@@ -196,6 +310,7 @@ const stats: StGalModule = {
         ctx = context;
         const host = context.host;
         for (const d of DIRECTIVES) registerStrippedDirective(d);
+        statsControl.value = { refresh: () => void refresh(host) };
         unsubscribe = subscribeChatUpdates(host, () => void refresh(host), 400);
         await refresh(host);
     },
@@ -203,6 +318,9 @@ const stats: StGalModule = {
         unsubscribe?.();
         unsubscribe = null;
         for (const d of DIRECTIVES) unregisterStrippedDirective(d);
+        if (pointsStripped) unregisterStrippedDirective('points');
+        pointsStripped = false;
+        statsControl.value = null;
         statsView.value = null;
         if (ctx) inject(ctx.host, '');
         const el = panel();

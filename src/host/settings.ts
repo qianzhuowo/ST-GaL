@@ -6,6 +6,7 @@ import { defaultNaiSettings, type NaiSettings } from '@/draw/nai';
 import type { ChannelPreference } from '@/draw/service';
 import { DEFAULT_MOODS, MOOD_LABELS, normalizeDna, type SpriteDna } from '@/studio/dna';
 import { defaultStatsConfig, normalizeStatsConfig, type StatsConfig } from '@/modules/stats/model';
+import { defaultShopConfig, normalizeShopConfig, type ShopConfig } from '@/modules/stats/shop';
 
 export const SETTINGS_KEY = 'stgal';
 
@@ -62,6 +63,8 @@ export interface StGalSettings {
     };
     /** 可选模块「数值、货币与背包」的数值条与货币配置 */
     stats: StatsConfig;
+    /** 可选模块「随身系统」的商城、奖池与兑换配置 */
+    shop: ShopConfig;
 }
 
 export function defaultSettings(): StGalSettings {
@@ -77,6 +80,7 @@ export function defaultSettings(): StGalSettings {
         studio: { dna: [], moods: [...DEFAULT_MOODS], cutout: true, tolerance: 40, strength: 0.5 },
         bgm: { volume: 0.6, muted: false, foregroundOnly: true },
         stats: defaultStatsConfig(),
+        shop: defaultShopConfig(),
     };
 }
 
@@ -106,6 +110,7 @@ export function normalizeSettings(raw: Partial<StGalSettings> | null | undefined
         studio: normalizeStudio(raw.studio),
         bgm: normalizeBgm(raw.bgm),
         stats: normalizeStatsConfig(raw.stats),
+        shop: normalizeShopConfig(raw.shop),
     };
 }
 

@@ -33,6 +33,8 @@ const stats = computed(() => {
     return {
         bars: v.bars.map((b) => ({ ...b, width: `${Math.round((b.value / b.max) * 100)}%` })),
         money: `${v.money}${v.currency}`,
+        points: v.points ? `${v.points.value}` : '',
+        pointsName: v.points?.name ?? '',
     };
 });
 const empty = computed(() => !sceneParts.value.length && !people.value.length && !stats.value);
@@ -61,6 +63,7 @@ const empty = computed(() => !sceneParts.value.length && !people.value.length &&
                     <small>{{ b.value }}/{{ b.max }}</small>
                 </span>
                 <span class="stgal-hud-person" data-stgal-hud-money><b>金钱</b><small>{{ stats.money }}</small></span>
+                <span v-if="stats.points" class="stgal-hud-person" data-stgal-hud-points><b>{{ stats.pointsName }}</b><small>{{ stats.points }}</small></span>
             </template>
         </template>
     </div>

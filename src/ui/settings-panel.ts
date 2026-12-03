@@ -14,6 +14,7 @@ import { bindThemeControls, themeControlsHtml } from '@/ui/theme-panel';
 import { bindDrawControls, drawControlsHtml } from '@/ui/draw-panel';
 import { openStudio } from '@/ui/studio-root';
 import { syncModules } from '@/modules/registry';
+import { statsControl } from '@/state/stats-hook';
 
 const PANEL_ID = 'stgal-settings-panel';
 
@@ -109,6 +110,10 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
                     <span>数值与背包：体力、压力等数值条和金钱由 [igs-stat] / [igs-money] 按档位结算，余额不够不扣；开启「物品」后可在背包里使用或丢弃物品</span>
                 </label>
                 <div data-stgal="stats-panel"></div>
+                <label class="checkbox_label">
+                    <input type="checkbox" data-stgal="mod-shop" ${settings.modules.shop === true ? 'checked' : ''}>
+                    <span>随身系统：[igs-points] 获得积分，在「数值与背包」面板里用积分购买商品、抽奖（可保底）、兑换金钱（需先开启数值与背包）</span>
+                </label>
                 <hr>
                 <div class="stgal-settings-actions">
                     <button type="button" class="menu_button" data-stgal="export-settings">导出设置</button>
@@ -148,6 +153,11 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
         settings.modules.stats = (event.target as HTMLInputElement).checked;
         saveSettings(host);
         void syncModules({ host, settings });
+    });
+    $<HTMLInputElement>('mod-shop').addEventListener('change', (event) => {
+        settings.modules.shop = (event.target as HTMLInputElement).checked;
+        saveSettings(host);
+        statsControl.value?.refresh();
     });
     $<HTMLInputElement>('mod-profile').addEventListener('change', (event) => {
         settings.modules.profile = (event.target as HTMLInputElement).checked;
