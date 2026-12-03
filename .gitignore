@@ -23,3 +23,5 @@ playwright-report/
 .tmp/
 .vite/
 scripts/.verify-*
+
+scripts/.out/

@@ -3,7 +3,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 
 const file = new URL('../local.config.json', import.meta.url);
-const json = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+// 用 Windows 记事本或 PowerShell 保存时可能带 UTF-8 BOM，JSON.parse 不认
+const json = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, '')) : {};
 const env = process.env;
 const pick = (envKey, jsonKey, fallback = '') => env[envKey] ?? json[jsonKey] ?? fallback;
 
@@ -24,6 +25,8 @@ export const local = {
     deployTargets: env.STGAL_DEPLOY_TARGETS ? env.STGAL_DEPLOY_TARGETS.split(';').filter(Boolean) : json.deployTargets ?? [],
     /** NAI 兼容端点（实测脚本用） */
     naiEndpoint: pick('STGAL_NAI_ENDPOINT', 'naiEndpoint', 'https://image.novelai.net'),
+    /** Live2D 实测用的本地模型目录（含 *.model3.json，verify-live2d 打包成 zip 导入） */
+    live2dModelDir: pick('STGAL_LIVE2D_DIR', 'live2dModelDir'),
 };
 
 /** 取必填配置；缺失时说明怎么补并退出 */

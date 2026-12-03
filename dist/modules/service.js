@@ -1,6 +1,6 @@
 import { m as e, p as t } from "./reactivity.esm-bundler.js";
 import { a as n, i as r, r as i, t as a } from "./nai.js";
-import { i as o, t as s, u as c } from "./store.js";
+import { a as o, p as s, t as c } from "./store.js";
 import { n as l, r as u, s as d, t as f } from "./chat-state.js";
 // src/draw/service.ts
 async function p(e, t) {
@@ -212,7 +212,7 @@ async function I(e, t, n, r = {}) {
 	let i = await F(t, n), a = {
 		width: n.width ?? t.draw.width,
 		height: n.height ?? t.draw.height
-	}, o = e.ctx(), s = r.chatScoped === !1 ? "" : String(o.getCurrentChatId?.() ?? o.chatId ?? ""), l = {
+	}, o = e.ctx(), c = r.chatScoped === !1 ? "" : String(o.getCurrentChatId?.() ?? o.chatId ?? ""), l = {
 		id: `gen-${Date.now().toString(36)}-${i.seed.toString(36)}`,
 		blob: i.blob,
 		prompt: n.prompt,
@@ -221,10 +221,10 @@ async function I(e, t, n, r = {}) {
 		height: a.height,
 		seed: i.seed,
 		channel: i.channel,
-		chatId: s,
+		chatId: c,
 		createdAt: Date.now()
 	};
-	return await c(l), l;
+	return await s(l), l;
 }
 // src/cg/prompt-writer.ts
 var L = "You write image-generation prompts for anime-style illustrations (NovelAI / Danbooru tags). Output ONE line of comma-separated English tags only: subject count (e.g. 1girl, 2girls), characters' appearance and expressions, action and pose, camera framing, location, time of day, lighting, weather. No sentences, no explanations, no quotes, no markdown. Do not invent characters not present. At most 60 tags.";
@@ -269,7 +269,7 @@ function K(e) {
 async function q(e, t, n, r) {
 	let i = G(n), a = V.get(i);
 	if (a && a.state !== "error") return;
-	let o = e.ctx(), c = String(o.getCurrentChatId?.() ?? "");
+	let o = e.ctx(), s = String(o.getCurrentChatId?.() ?? "");
 	try {
 		V.set(i, { state: "writing" });
 		let a = await B(e, r);
@@ -280,7 +280,7 @@ async function q(e, t, n, r) {
 			width: t.cg.width,
 			height: t.cg.height
 		}), u = [];
-		await d(e, c, (e) => {
+		await d(e, s, (e) => {
 			u = l(e, f(n.floor, n.swipeId), n.slot, {
 				imageId: o.id,
 				prompt: a,
@@ -290,9 +290,9 @@ async function q(e, t, n, r) {
 				createdAt: o.createdAt
 			});
 		}).catch(async (e) => {
-			throw await s(o.id), e;
+			throw await c(o.id), e;
 		});
-		for (let e of u) s(e);
+		for (let e of u) c(e);
 		V.delete(i);
 	} catch (e) {
 		throw V.set(i, {

@@ -2,10 +2,10 @@
 var e = null;
 function t() {
 	return e || (e = new Promise((t, n) => {
-		let r = indexedDB.open("stgal-assets", 3);
+		let r = indexedDB.open("stgal-assets", 4);
 		r.onupgradeneeded = () => {
 			let e = r.result;
-			e.objectStoreNames.contains("packs") || e.createObjectStore("packs", { keyPath: "characterName" }), e.objectStoreNames.contains("images") || e.createObjectStore("images"), e.objectStoreNames.contains("generated") || e.createObjectStore("generated", { keyPath: "id" }).createIndex("chatId", "chatId"), e.objectStoreNames.contains("audio") || e.createObjectStore("audio", { keyPath: "id" });
+			e.objectStoreNames.contains("packs") || e.createObjectStore("packs", { keyPath: "characterName" }), e.objectStoreNames.contains("images") || e.createObjectStore("images"), e.objectStoreNames.contains("generated") || e.createObjectStore("generated", { keyPath: "id" }).createIndex("chatId", "chatId"), e.objectStoreNames.contains("audio") || e.createObjectStore("audio", { keyPath: "id" }), e.objectStoreNames.contains("live2d") || e.createObjectStore("live2d", { keyPath: "id" });
 		}, r.onsuccess = () => t(r.result), r.onerror = () => {
 			e = null, n(r.error);
 		};
@@ -125,4 +125,18 @@ async function v(e) {
 	let r = (await t()).transaction("audio", "readwrite");
 	r.objectStore("audio").delete(e), await n(r);
 }
-export { l as a, s as c, a as d, g as f, p as i, _ as l, c as n, o, d as p, v as r, m as s, h as t, f as u };
+async function y(e) {
+	let r = (await t()).transaction("live2d", "readwrite");
+	r.objectStore("live2d").put(e), await n(r);
+}
+async function b(e) {
+	return await r((await t()).transaction("live2d", "readonly").objectStore("live2d").get(e)) ?? null;
+}
+async function x() {
+	return (await r((await t()).transaction("live2d", "readonly").objectStore("live2d").getAll())).map(({ files: e, ...t }) => t).sort((e, t) => e.importedAt - t.importedAt);
+}
+async function S(e) {
+	let r = (await t()).transaction("live2d", "readwrite");
+	r.objectStore("live2d").delete(e), await n(r);
+}
+export { d as _, p as a, o as c, s as d, _ as f, g, a as h, v as i, m as l, y as m, S as n, l as o, f as p, c as r, b as s, h as t, x as u };

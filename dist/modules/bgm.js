@@ -1,7 +1,7 @@
 import { r as e } from "./settings.js";
 import { t } from "./directive-tags.js";
 import { t as n } from "./bgm-hook.js";
-import { f as r, l as i, r as a } from "./store.js";
+import { f as r, g as i, i as a } from "./store.js";
 // src/modules/bgm/player.ts
 var o = 800, s = class {
 	options;
@@ -189,22 +189,22 @@ function A(t) {
 	b && (Object.assign(b.settings.bgm, t), e(b.host), x?.setOptions(b.settings.bgm));
 }
 async function j() {
-	S = await i(), b && E(b.host), k();
+	S = await r(), b && E(b.host), k();
 }
 async function M(e) {
 	let t = [], n = 0;
-	for (let i of e) {
-		if (i.size > y) {
-			t.push(`${i.name}（超过 32MB）`);
+	for (let r of e) {
+		if (r.size > y) {
+			t.push(`${r.name}（超过 32MB）`);
 			continue;
 		}
-		let e = f(i.name);
-		await r({
+		let e = f(r.name);
+		await i({
 			id: `bgm-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
 			name: e,
 			keywords: [],
-			blob: i,
-			size: i.size,
+			blob: r,
+			size: r.size,
 			createdAt: Date.now() + n
 		}), n++;
 	}
@@ -212,7 +212,7 @@ async function M(e) {
 }
 async function N(e, t) {
 	let n = S.find((t) => t.id === e);
-	n && (await r({
+	n && (await i({
 		...n,
 		keywords: d(t)
 	}), C = "", await j());

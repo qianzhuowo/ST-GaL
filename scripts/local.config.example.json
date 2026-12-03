@@ -9,5 +9,6 @@
         "D:/SillyTavern/public/scripts/extensions/third-party/ST-GaL",
         "D:/TauriTavern-data/extensions/third-party/ST-GaL"
     ],
-    "naiEndpoint": "https://image.novelai.net"
+    "naiEndpoint": "https://image.novelai.net",
+    "live2dModelDir": "D:/models/live2d/some_model"
 }

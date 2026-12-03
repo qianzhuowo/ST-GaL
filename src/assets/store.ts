@@ -6,7 +6,7 @@ import type { CharacterCardPack, PackLibrary } from '@/assets/card-pack';
 import type { LabelGroup } from '@/assets/mood-groups';
 
 const DB_NAME = 'stgal-assets';
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 
 export interface StoredPack {
     characterName: string;
@@ -37,6 +37,8 @@ function openDb(): Promise<IDBDatabase> {
             }
             // v3：场景 BGM 曲目（可选模块 3）
             if (!db.objectStoreNames.contains('audio')) db.createObjectStore('audio', { keyPath: 'id' });
+            // v4：Live2D 模型包（可选模块 7）
+            if (!db.objectStoreNames.contains('live2d')) db.createObjectStore('live2d', { keyPath: 'id' });
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => {
@@ -260,5 +262,44 @@ export async function deleteTrack(id: string): Promise<void> {
     const db = await openDb();
     const tx = db.transaction('audio', 'readwrite');
     tx.objectStore('audio').delete(id);
+    await done(tx);
+}
+
+/** Live2D 模型包（可选模块 7）：解压后的文件按包内相对路径存放 */
+export interface Live2dPackage {
+    id: string;
+    name: string;
+    /** model3.json 在包内的路径 */
+    entry: string;
+    files: Record<string, Uint8Array>;
+    bytes: number;
+    importedAt: number;
+}
+
+export async function saveLive2d(pkg: Live2dPackage): Promise<void> {
+    const db = await openDb();
+    const tx = db.transaction('live2d', 'readwrite');
+    tx.objectStore('live2d').put(pkg);
+    await done(tx);
+}
+
+export async function getLive2d(id: string): Promise<Live2dPackage | null> {
+    const db = await openDb();
+    const tx = db.transaction('live2d', 'readonly');
+    return ((await request(tx.objectStore('live2d').get(id))) as Live2dPackage | undefined) ?? null;
+}
+
+/** 列出模型（不带文件内容） */
+export async function listLive2d(): Promise<Array<Omit<Live2dPackage, 'files'>>> {
+    const db = await openDb();
+    const tx = db.transaction('live2d', 'readonly');
+    const all = (await request(tx.objectStore('live2d').getAll())) as Live2dPackage[];
+    return all.map(({ files: _files, ...rest }) => rest).sort((a, b) => a.importedAt - b.importedAt);
+}
+
+export async function deleteLive2d(id: string): Promise<void> {
+    const db = await openDb();
+    const tx = db.transaction('live2d', 'readwrite');
+    tx.objectStore('live2d').delete(id);
     await done(tx);
 }

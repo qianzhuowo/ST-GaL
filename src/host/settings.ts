@@ -7,6 +7,7 @@ import type { ChannelPreference } from '@/draw/service';
 import { DEFAULT_MOODS, MOOD_LABELS, normalizeDna, type SpriteDna } from '@/studio/dna';
 import { defaultStatsConfig, normalizeStatsConfig, type StatsConfig } from '@/modules/stats/model';
 import { defaultShopConfig, normalizeShopConfig, type ShopConfig } from '@/modules/stats/shop';
+import { normalizeLive2dSettings, type Live2dSettings } from '@/modules/live2d/model';
 
 export const SETTINGS_KEY = 'stgal';
 
@@ -65,6 +66,8 @@ export interface StGalSettings {
     stats: StatsConfig;
     /** 可选模块「随身系统」的商城、奖池与兑换配置 */
     shop: ShopConfig;
+    /** 可选模块「Live2D 立绘」的运行库地址与角色绑定 */
+    live2d: Live2dSettings;
 }
 
 export function defaultSettings(): StGalSettings {
@@ -81,6 +84,7 @@ export function defaultSettings(): StGalSettings {
         bgm: { volume: 0.6, muted: false, foregroundOnly: true },
         stats: defaultStatsConfig(),
         shop: defaultShopConfig(),
+        live2d: normalizeLive2dSettings(null),
     };
 }
 
@@ -111,6 +115,7 @@ export function normalizeSettings(raw: Partial<StGalSettings> | null | undefined
         bgm: normalizeBgm(raw.bgm),
         stats: normalizeStatsConfig(raw.stats),
         shop: normalizeShopConfig(raw.shop),
+        live2d: normalizeLive2dSettings(raw.live2d),
     };
 }
 

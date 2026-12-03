@@ -637,19 +637,19 @@ var _ = {
 	"惊讶",
 	"思考",
 	"默认"
-], b = "solo, standing, cowboy shot, looking at viewer, simple background, white background", x = (e) => e.split(/[,，\n]/).map((e) => e.trim()).filter(Boolean);
-function S(e, t) {
+], ee = "solo, standing, cowboy shot, looking at viewer, simple background, white background", b = (e) => e.split(/[,，\n]/).map((e) => e.trim()).filter(Boolean);
+function te(e, t) {
 	let n = [
-		...x(e.appearance),
-		...x(_[t] ?? t),
-		...x(b)
+		...b(e.appearance),
+		...b(_[t] ?? t),
+		...b(ee)
 	];
 	return [...new Set(n)].join(", ");
 }
-function C(e, t) {
+function ne(e, t) {
 	return t <= 0 ? e : (e + t * 7919) % 0xffffffff;
 }
-function w(e = "") {
+function x(e = "") {
 	return {
 		name: e,
 		appearance: "1girl, ",
@@ -659,10 +659,10 @@ function w(e = "") {
 		height: 1216
 	};
 }
-function T(e) {
+function S(e) {
 	let t = e && typeof e == "object" ? e : null, n = typeof t?.name == "string" ? t.name.trim() : "";
 	if (!t || !n) return null;
-	let r = w(n), i = (e, t, n, r) => {
+	let r = x(n), i = (e, t, n, r) => {
 		let i = Math.round(Number(e));
 		return Number.isFinite(i) && i >= n && i <= r ? i : t;
 	}, a = (e, t) => {
@@ -678,7 +678,7 @@ function T(e) {
 		height: a(t.height, 1216)
 	};
 }
-function E() {
+function C() {
 	return {
 		pointsName: "积分",
 		items: [{
@@ -722,67 +722,67 @@ function E() {
 		rate: 10
 	};
 }
-var D = (e, t, n, r) => {
+var w = (e, t, n, r) => {
 	let i = Math.round(Number(e));
 	return Number.isFinite(i) ? Math.max(n, Math.min(r, i)) : t;
-}, O = (e, t) => String(e ?? "").trim().slice(0, t);
-function k(e) {
-	let t = E(), n = e && typeof e == "object" ? e : {}, r = [];
+}, T = (e, t) => String(e ?? "").trim().slice(0, t);
+function E(e) {
+	let t = C(), n = e && typeof e == "object" ? e : {}, r = [];
 	for (let e of Array.isArray(n.items) ? n.items : t.items) {
-		let t = O(e?.name, 30);
+		let t = T(e?.name, 30);
 		t && !r.some((e) => e.name === t) && r.length < 20 && r.push({
 			name: t,
-			price: D(e?.price, 10, 1, 99999),
-			note: O(e?.note, 40)
+			price: w(e?.price, 10, 1, 99999),
+			note: T(e?.note, 40)
 		});
 	}
 	let i = [];
 	for (let e of Array.isArray(n.pool) ? n.pool : t.pool) {
-		let t = O(e?.name, 12), n = O(e?.prize, 30);
+		let t = T(e?.name, 12), n = T(e?.prize, 30);
 		t && n && i.length < 8 && i.push({
 			name: t,
-			weight: D(e?.weight, 1, 1, 1e4),
+			weight: w(e?.weight, 1, 1, 1e4),
 			prize: n
 		});
 	}
 	return {
-		pointsName: O(n.pointsName, 8) || t.pointsName,
+		pointsName: T(n.pointsName, 8) || t.pointsName,
 		items: r,
-		drawCost: D(n.drawCost, t.drawCost, 1, 99999),
+		drawCost: w(n.drawCost, t.drawCost, 1, 99999),
 		pool: i.length ? i : t.pool,
-		pity: D(n.pity, 0, 0, 999),
-		rate: D(n.rate, t.rate, 1, 1e4)
+		pity: w(n.pity, 0, 0, 999),
+		rate: w(n.rate, t.rate, 1, 1e4)
 	};
 }
-function A(e) {
-	return k({ items: M(e).map(([e, t, ...n]) => ({
+function re(e) {
+	return E({ items: D(e).map(([e, t, ...n]) => ({
 		name: e,
 		price: t,
 		note: n.join(":")
 	})) }).items;
 }
-function j(e, t) {
-	let n = k({ pool: M(e).map(([e, t, n]) => ({
+function ie(e, t) {
+	let n = E({ pool: D(e).map(([e, t, n]) => ({
 		name: e,
 		weight: t,
 		prize: n
 	})) }).pool;
-	return M(e).length ? n : t;
+	return D(e).length ? n : t;
 }
-var M = (e) => String(e ?? "").split(/\n/).map((e) => e.split(/[:：]/).map((e) => e.trim())).filter((e) => e[0]), N = (e) => e.map((e) => [
+var D = (e) => String(e ?? "").split(/\n/).map((e) => e.split(/[:：]/).map((e) => e.trim())).filter((e) => e[0]), ae = (e) => e.map((e) => [
 	e.name,
 	e.price,
 	e.note
-].filter((e) => e !== "").join(":")).join("\n"), P = (e) => e.map((e) => `${e.name}:${e.weight}:${e.prize}`).join("\n");
-function ee(e) {
+].filter((e) => e !== "").join(":")).join("\n"), oe = (e) => e.map((e) => `${e.name}:${e.weight}:${e.prize}`).join("\n");
+function se(e) {
 	let t = Number.parseInt(String(e ?? "").replace(/[+＋\s]/g, ""), 10);
 	return Number.isFinite(t) && t > 0 ? Math.min(t, 20) : null;
 }
-function te() {
+function ce() {
 	let e = /* @__PURE__ */ new Uint32Array(1);
 	return crypto.getRandomValues(e), e[0];
 }
-function ne(e) {
+function le(e) {
 	let t = e >>> 0;
 	return () => {
 		t = t + 0x6d2b79f5 >>> 0;
@@ -790,14 +790,14 @@ function ne(e) {
 		return e = Math.imul(e ^ e >>> 15, e | 1), e ^= e + Math.imul(e ^ e >>> 7, e | 61), ((e ^ e >>> 14) >>> 0) / 4294967296;
 	};
 }
-function re(e, t, n, r) {
+function ue(e, t, n, r) {
 	let i = t[t.length - 1];
 	if (r > 0 && n >= r - 1) return {
 		tier: i.name,
 		prize: i.prize,
 		top: !0
 	};
-	let a = t.reduce((e, t) => e + t.weight, 0), o = ne(e)() * a;
+	let a = t.reduce((e, t) => e + t.weight, 0), o = le(e)() * a;
 	for (let e of t) if (o -= e.weight, o < 0) return {
 		tier: e.name,
 		prize: e.prize,
@@ -810,14 +810,14 @@ function re(e, t, n, r) {
 	};
 }
 // src/modules/stats/model.ts
-var ie = "ST-GaL-stats", ae = "money", oe = "points", F = {
+var O = "ST-GaL-stats", k = "money", A = "points", j = {
 	轻: 5,
 	小: 5,
 	少: 5,
 	中: 15,
 	重: 30,
 	大: 30
-}, I = {
+}, M = {
 	少量: 20,
 	少: 20,
 	普通: 100,
@@ -825,8 +825,8 @@ var ie = "ST-GaL-stats", ae = "money", oe = "points", F = {
 	昂贵: 500,
 	贵: 500,
 	巨额: 3e3
-}, L = /^(收入|获得|赚|入账|得到|\+|＋)/, R = /^(花费|支出|消费|付|买|扣|-|－)/, z = 30, B = 999;
-function V() {
+}, de = /^(收入|获得|赚|入账|得到|\+|＋)/, fe = /^(花费|支出|消费|付|买|扣|-|－)/, N = 30, P = 999;
+function F() {
 	return {
 		bars: [{
 			id: "stamina",
@@ -843,31 +843,31 @@ function V() {
 		initialMoney: 0
 	};
 }
-var H = (e, t, n, r) => {
+var I = (e, t, n, r) => {
 	let i = Math.round(Number(e));
 	return Number.isFinite(i) ? Math.max(n, Math.min(r, i)) : t;
 };
-function U(e) {
-	let t = V(), n = e && typeof e == "object" ? e : {}, r = [];
+function L(e) {
+	let t = F(), n = e && typeof e == "object" ? e : {}, r = [];
 	if (Array.isArray(n.bars)) for (let e of n.bars) {
 		let t = String(e?.name ?? "").trim().slice(0, 12);
 		if (!t || r.some((e) => e.name === t) || r.length >= 6) continue;
-		let n = H(e?.max, 100, 1, 9999);
+		let n = I(e?.max, 100, 1, 9999);
 		r.push({
 			id: String(e?.id || t).slice(0, 24),
 			name: t,
 			max: n,
-			initial: H(e?.initial, 0, 0, n)
+			initial: I(e?.initial, 0, 0, n)
 		});
 	}
 	return {
 		bars: Array.isArray(n.bars) ? r : t.bars,
 		currency: String(n.currency ?? t.currency).trim().slice(0, 8) || t.currency,
-		initialMoney: H(n.initialMoney, 0, 0, 99999999)
+		initialMoney: I(n.initialMoney, 0, 0, 99999999)
 	};
 }
-function W(e) {
-	return U({ bars: String(e ?? "").split(/[,，;；\n]/).map((e) => {
+function R(e) {
+	return L({ bars: String(e ?? "").split(/[,，;；\n]/).map((e) => {
 		let [t = "", n = "100", r = "0"] = e.split(/[:：]/).map((e) => e.trim());
 		return {
 			name: t,
@@ -876,25 +876,25 @@ function W(e) {
 		};
 	}) }).bars;
 }
-var G = (e) => e.map((e) => `${e.name}:${e.max}:${e.initial}`).join(", "), K = /[[［【]\s*igs\s*-?\s*(stat|money|use|points)\s*[:：]([^\]］】\n]*)[\]］】]?/gi, q = /^(.+?)\s*([+＋\-－])\s*(.+)$/;
-function se(e) {
+var z = (e) => e.map((e) => `${e.name}:${e.max}:${e.initial}`).join(", "), B = /[[［【]\s*igs\s*-?\s*(stat|money|use|points)\s*[:：]([^\]］】\n]*)[\]］】]?/gi, V = /^(.+?)\s*([+＋\-－])\s*(.+)$/;
+function pe(e) {
 	let t = Number.parseInt(e, 10);
 	if (Number.isFinite(t)) return Math.abs(t);
-	let n = Object.keys(F).find((t) => e.startsWith(t));
-	return n ? F[n] : null;
+	let n = Object.keys(j).find((t) => e.startsWith(t));
+	return n ? j[n] : null;
 }
-function ce(e) {
+function me(e) {
 	let t = e.replace(/[,，\s]/g, "");
 	if (/^\d+$/.test(t)) return Number(t) > 0 ? Math.min(Number(t), 99999999) : null;
-	let n = Object.keys(I).find((t) => e.startsWith(t));
-	return n ? I[n] : null;
+	let n = Object.keys(M).find((t) => e.startsWith(t));
+	return n ? M[n] : null;
 }
-function le(e, t) {
+function he(e, t) {
 	let n = [];
-	for (let r of String(e ?? "").matchAll(K)) {
+	for (let r of String(e ?? "").matchAll(B)) {
 		let e = r[1].toLowerCase(), i = (r[2] ?? "").split(/[|｜]/).map((e) => e.trim());
 		if (e === "stat") for (let e of i) {
-			let r = q.exec(e), i = r && t.find((e) => e.name === r[1].trim() || e.id === r[1].trim()), a = r ? se(r[3].trim()) : null;
+			let r = V.exec(e), i = r && t.find((e) => e.name === r[1].trim() || e.id === r[1].trim()), a = r ? pe(r[3].trim()) : null;
 			i && a !== null && n.push({
 				kind: "stat",
 				bar: i.id,
@@ -902,14 +902,14 @@ function le(e, t) {
 			});
 		}
 		else if (e === "money") {
-			let [e = "", t = "", ...r] = i, a = ce(t), o = L.test(e) ? 1 : R.test(e) ? -1 : 0;
+			let [e = "", t = "", ...r] = i, a = me(t), o = de.test(e) ? 1 : fe.test(e) ? -1 : 0;
 			o && a !== null && n.push({
 				kind: "money",
 				delta: o * a,
 				reason: r.join("｜").slice(0, 40)
 			});
 		} else if (e === "points") {
-			let [e = "", ...t] = i, r = ee(e);
+			let [e = "", ...t] = i, r = se(e);
 			r !== null && n.push({
 				kind: "points",
 				amount: r,
@@ -919,61 +919,61 @@ function le(e, t) {
 			let [e = "", t = "1"] = i, r = Number.parseInt(t, 10);
 			e && n.push({
 				kind: "use",
-				item: e.slice(0, z),
-				count: Number.isFinite(r) && r > 0 ? Math.min(r, B) : 1
+				item: e.slice(0, N),
+				count: Number.isFinite(r) && r > 0 ? Math.min(r, P) : 1
 			});
 		}
 	}
 	return n;
 }
-function J() {
+function H() {
 	return { manual: {} };
 }
-function ue(e) {
-	let t = J(), n = e?.manual;
+function ge(e) {
+	let t = H(), n = e?.manual;
 	if (!n || typeof n != "object") return t;
 	for (let [e, r] of Object.entries(n)) {
 		if (!/^\d+$/.test(e) || !Array.isArray(r)) continue;
 		let n = [];
 		for (let e of r) {
-			let t = H(e?.swipe, 0, 0, 9999), r = e?.op;
+			let t = I(e?.swipe, 0, 0, 9999), r = e?.op;
 			(r?.kind === "use" || r?.kind === "discard") && typeof r.item == "string" && r.item ? n.push({
 				swipe: t,
 				op: {
 					kind: r.kind,
-					item: r.item.slice(0, z),
-					count: H(r.count, 1, 1, B)
+					item: r.item.slice(0, N),
+					count: I(r.count, 1, 1, P)
 				}
 			}) : r?.kind === "set" && typeof r.target == "string" && r.target ? n.push({
 				swipe: t,
 				op: {
 					kind: "set",
 					target: r.target,
-					value: H(r.value, 0, 0, 99999999)
+					value: I(r.value, 0, 0, 99999999)
 				}
 			}) : r?.kind === "buy" && typeof r.item == "string" && r.item ? n.push({
 				swipe: t,
 				op: {
 					kind: "buy",
-					item: r.item.slice(0, z),
-					price: H(r.price, 1, 1, 99999)
+					item: r.item.slice(0, N),
+					price: I(r.price, 1, 1, 99999)
 				}
 			}) : r?.kind === "draw" && typeof r.prize == "string" && r.prize ? n.push({
 				swipe: t,
 				op: {
 					kind: "draw",
-					seed: H(r.seed, 0, 0, 0xffffffff),
-					cost: H(r.cost, 1, 1, 99999),
+					seed: I(r.seed, 0, 0, 0xffffffff),
+					cost: I(r.cost, 1, 1, 99999),
 					tier: String(r.tier ?? "").slice(0, 12),
-					prize: r.prize.slice(0, z),
+					prize: r.prize.slice(0, N),
 					top: r.top === !0
 				}
 			}) : r?.kind === "exchange" && n.push({
 				swipe: t,
 				op: {
 					kind: "exchange",
-					points: H(r.points, 1, 1, 99999999),
-					rate: H(r.rate, 1, 1, 1e4)
+					points: I(r.points, 1, 1, 99999999),
+					rate: I(r.rate, 1, 1, 1e4)
 				}
 			});
 		}
@@ -981,19 +981,19 @@ function ue(e) {
 	}
 	return t;
 }
-function de(e, t) {
+function _e(e, t) {
 	let n = !1;
 	for (let r of Object.keys(e.manual)) Number(r) >= t && (delete e.manual[r], n = !0);
 	return n;
 }
-function fe(e, t, n, r) {
+function U(e, t, n, r) {
 	let i = String(Math.max(0, t));
 	e.manual[i] = [...e.manual[i] ?? [], {
 		swipe: Math.max(0, n),
 		op: r
 	}];
 }
-function pe(e, t, n, r = null) {
+function ve(e, t, n, r = null) {
 	let i = new Map(n.bars.map((e) => [e.id, e.initial])), a = new Map(n.bars.map((e) => [e.id, e])), o = n.initialMoney, s = 0, c = 0, l = [], u = /* @__PURE__ */ new Map(), d = [], f = [], p = 0, m = (e, t, n = "") => {
 		let r = u.get(e) ?? {
 			name: e,
@@ -1023,7 +1023,7 @@ function pe(e, t, n, r = null) {
 			for (let e of a.gains) m(e.name, e.count, e.note);
 			let t = /* @__PURE__ */ new Map();
 			for (; l.length && l[0].floor <= e - 10;) l.shift();
-			for (let u of le(a.text, n.bars)) if (u.kind === "stat") {
+			for (let u of he(a.text, n.bars)) if (u.kind === "stat") {
 				let e = t.get(u.bar) ?? 0, n = Math.max(-30 - e, Math.min(30 - e, u.delta));
 				t.set(u.bar, e + n), g(u.bar, (i.get(u.bar) ?? 0) + n);
 			} else if (u.kind === "money") u.delta >= 0 ? o += u.delta : o + u.delta < 0 ? d.push({
@@ -1071,12 +1071,12 @@ function pe(e, t, n, r = null) {
 		log: f
 	};
 }
-function me(e) {
+function ye(e) {
 	let t = 0;
 	for (let n of e.log) n.op.kind === "draw" && n.status === "ok" && (t = n.op.top ? 0 : t + 1);
 	return t;
 }
-function he(e, t) {
+function be(e, t) {
 	let n = new Map(e.map((e) => [e.index, e])), r = 0;
 	for (let [e, i] of Object.entries(t.manual)) {
 		let t = n.get(Number(e));
@@ -1084,7 +1084,7 @@ function he(e, t) {
 	}
 	return r;
 }
-function Y(e, t, n) {
+function W(e, t, n) {
 	let r = n?.pointsName ?? "积分";
 	switch (e.kind) {
 		case "use": return `使用 ${e.item}×${e.count}`;
@@ -1095,7 +1095,7 @@ function Y(e, t, n) {
 		case "exchange": return `用 ${e.points} ${r}兑换了 ${e.points * e.rate}${t.currency}`;
 	}
 }
-function ge(e, t, n, r, i = null) {
+function xe(e, t, n, r, i = null) {
 	let a = t.bars.map((e) => e.name), o = [
 		`【数值】主角的${a.length ? a.join("、") + "或" : ""}金钱变化时在正文中写标签，只写意图或档位，具体数值由系统结算：`,
 		a.length ? `- [igs-stat:${a[0]}-中|${a[a.length - 1]}+5]：档位 轻/中/重，或写整数；每楼每项最多 ±30。` : "",
@@ -1112,13 +1112,144 @@ function ge(e, t, n, r, i = null) {
 	let s = e.shortfalls.filter((e) => e.floor === n);
 	if (s.length && o.push(`注意：上一段里「${s.map((e) => e.reason || `${e.amount}${t.currency}`).join("、")}」的花费超过余额，没有成立，请在剧情中体现钱不够。`), i) {
 		let r = e.log.filter((e) => e.floor === n && e.status === "ok" && (e.op.kind === "buy" || e.op.kind === "draw" || e.op.kind === "exchange"));
-		r.length && o.push(`主角刚刚在随身系统里：${r.map((e) => Y(e.op, t, i)).join("；")}。请在接下来的剧情里自然地接上。`);
+		r.length && o.push(`主角刚刚在随身系统里：${r.map((e) => W(e.op, t, i)).join("；")}。请在接下来的剧情里自然地接上。`);
 	}
 	return o.filter(Boolean).join("\n");
 }
+// src/modules/live2d/model.ts
+var G = {
+	pixi: "https://cdn.jsdelivr.net/npm/pixi.js@6.5.10/dist/browser/pixi.min.js",
+	core: "https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js",
+	display: "https://cdn.jsdelivr.net/npm/pixi-live2d-display@0.4.0/dist/cubism4.min.js"
+}, Se = 67108864, Ce = 268435456, K = (e, t, n, r) => {
+	let i = Number(e);
+	return Number.isFinite(i) ? Math.max(n, Math.min(r, Math.round(i))) : t;
+}, q = (e, t) => {
+	let n = String(e ?? "").trim();
+	return /^https?:\/\//i.test(n) ? n : t;
+};
+function J(e) {
+	if (!e || typeof e != "object") return null;
+	let t = e, n = {};
+	return typeof t.expression == "string" && t.expression.trim() && (n.expression = t.expression.trim().slice(0, 64)), typeof t.motion == "string" && t.motion.trim() && (n.motion = t.motion.trim().slice(0, 64), n.index = K(t.index, 0, 0, 999)), n.expression || n.motion ? n : null;
+}
+function Y(e) {
+	let t = e && typeof e == "object" ? e : {}, n = t.runtime && typeof t.runtime == "object" ? t.runtime : {}, r = {};
+	if (t.bindings && typeof t.bindings == "object") for (let [e, n] of Object.entries(t.bindings)) {
+		if (!e || typeof n?.modelId != "string" || !n.modelId) continue;
+		let t = {};
+		if (n.moods && typeof n.moods == "object") for (let [e, r] of Object.entries(n.moods)) {
+			let n = J(r);
+			e && n && (t[e.slice(0, 24)] = n);
+		}
+		r[e] = {
+			modelId: n.modelId,
+			moods: t,
+			scale: K(n.scale, 100, 20, 300),
+			posX: K(n.posX, 50, 0, 100),
+			posY: K(n.posY, 100, 0, 100)
+		};
+	}
+	return {
+		runtime: {
+			pixi: q(n.pixi, G.pixi),
+			core: q(n.core, G.core),
+			display: q(n.display, G.display)
+		},
+		bindings: r
+	};
+}
+function we(e) {
+	let t = {};
+	for (let n of String(e ?? "").split(/\n/)) {
+		let e = n.search(/[=＝]/);
+		if (e <= 0) continue;
+		let r = n.slice(0, e).trim(), i = {};
+		for (let t of n.slice(e + 1).split(/[,，]/)) {
+			let [e = "", n = "", r = ""] = t.split(/[:：]/).map((e) => e.trim());
+			/^(expression|exp|表情)$/i.test(e) ? i.expression = n : /^(motion|动作)$/i.test(e) && Object.assign(i, {
+				motion: n,
+				index: r
+			});
+		}
+		let a = J(i);
+		r && a && (t[r] = a);
+	}
+	return t;
+}
+function Te(e) {
+	return Object.entries(e).map(([e, t]) => `${e}=${[t.expression ? `expression:${t.expression}` : "", t.motion ? `motion:${t.motion}:${t.index ?? 0}` : ""].filter(Boolean).join(",")}`).join("\n");
+}
+function Ee(e, t, n) {
+	let r = e.moods;
+	if (t && r[t]) return r[t];
+	let i = t ? h(t, n) : null;
+	if (i && r[i]) return r[i];
+	for (let e of g(i)) if (r[e]) return r[e];
+	return r["*"] ?? r.默认 ?? {};
+}
+function X(e) {
+	let t = String(e ?? "").replace(/\\/g, "/").replace(/^\.\//, "");
+	if (!t || t.startsWith("/") || /^[a-z]:/i.test(t)) return null;
+	let n = [];
+	for (let e of t.split("/")) if (e && e !== ".") {
+		if (e === "..") return null;
+		n.push(e);
+	}
+	return n.join("/");
+}
+var De = (e) => e.includes("/") ? e.slice(0, e.lastIndexOf("/") + 1) : "";
+function Oe(e, t) {
+	let n = t?.FileReferences;
+	if (!n || typeof n.Moc != "string") return [];
+	let r = De(e), i = [n.Moc];
+	for (let e of [
+		"Physics",
+		"Pose",
+		"UserData",
+		"DisplayInfo"
+	]) typeof n[e] == "string" && i.push(n[e]);
+	for (let e of Array.isArray(n.Textures) ? n.Textures : []) typeof e == "string" && i.push(e);
+	for (let e of Array.isArray(n.Expressions) ? n.Expressions : []) typeof e?.File == "string" && i.push(e.File);
+	for (let e of Object.values(n.Motions ?? {})) for (let t of Array.isArray(e) ? e : []) typeof t?.File == "string" && i.push(t.File), typeof t?.Sound == "string" && i.push(t.Sound);
+	return [...new Set(i.map((e) => X(r + String(e).replace(/\\/g, "/"))).filter((e) => !!e))];
+}
+function ke(e) {
+	let t = /* @__PURE__ */ new Map(), n = 0;
+	for (let r of e) {
+		if (r.name.endsWith("/")) continue;
+		let e = X(r.name);
+		if (!e) throw Error(`包内路径不安全：${r.name}`);
+		if (r.bytes.byteLength > 67108864) throw Error(`文件超过 ${Se / 1024 / 1024}MB：${e}`);
+		if (n += r.bytes.byteLength, n > 268435456) throw Error(`模型包超过 ${Ce / 1024 / 1024}MB`);
+		t.set(e, r.bytes);
+	}
+	let r = [...t.keys()].filter((e) => /\.model3\.json$/i.test(e)).sort((e, t) => e.length - t.length)[0];
+	if (!r) throw [...t.keys()].some((e) => /(^|\/)model\.json$/i.test(e) || /\.moc$/i.test(e)) ? Error("这是 Cubism 2 模型，暂不支持；请使用 Cubism 3 及以上（model3.json + moc3）") : Error("包里没有 model3.json");
+	let i;
+	try {
+		i = JSON.parse(new TextDecoder().decode(t.get(r)));
+	} catch {
+		throw Error(`model3.json 不是合法 JSON：${r}`);
+	}
+	let a = Oe(r, i);
+	if (!a.length) throw Error("model3.json 里没有 FileReferences.Moc");
+	let o = a.filter((e) => !t.has(e));
+	if (o.length) throw Error(`缺少模型文件：${o.slice(0, 5).join("、")}${o.length > 5 ? " 等" : ""}`);
+	let s = { [r]: t.get(r) }, c = s[r].byteLength;
+	for (let e of a) s[e] = t.get(e), c += s[e].byteLength;
+	let l = i.FileReferences;
+	return {
+		entry: r,
+		files: s,
+		bytes: c,
+		expressions: (Array.isArray(l.Expressions) ? l.Expressions : []).map((e) => String(e?.Name ?? "")).filter(Boolean),
+		motions: Object.keys(l.Motions ?? {})
+	};
+}
 // src/host/settings.ts
-var _e = "stgal";
-function ve() {
+var Ae = "stgal";
+function je() {
 	return {
 		version: 1,
 		entry: { wand: !0 },
@@ -1139,7 +1270,7 @@ function ve() {
 			auto: !1,
 			width: 1216,
 			height: 832,
-			negativePrompt: Z
+			negativePrompt: Q
 		},
 		studio: {
 			dna: [],
@@ -1153,32 +1284,34 @@ function ve() {
 			muted: !1,
 			foregroundOnly: !0
 		},
-		stats: V(),
-		shop: E()
+		stats: F(),
+		shop: C(),
+		live2d: Y(null)
 	};
 }
-function ye(e) {
-	let t = e.ctx().extensionSettings, n = X(t.stgal ?? {});
-	return t[_e] = n, n;
+function Me(e) {
+	let t = e.ctx().extensionSettings, n = Z(t.stgal ?? {});
+	return t[Ae] = n, n;
 }
-function X(e) {
-	let t = ve();
+function Z(e) {
+	let t = je();
 	return !e || typeof e != "object" ? t : {
 		version: 1,
 		entry: { wand: (e.entry && typeof e.entry == "object" ? e.entry : {}).wand !== !1 },
 		layout: e.layout === "nvl" || e.layout === "log" ? e.layout : "adv",
 		modules: e.modules && typeof e.modules == "object" ? { ...e.modules } : {},
-		prompt: we(e.prompt),
+		prompt: Re(e.prompt),
 		theme: i(e.theme),
-		draw: $(e.draw),
-		cg: Se(e.cg),
-		studio: xe(e.studio),
-		bgm: be(e.bgm),
-		stats: U(e.stats),
-		shop: k(e.shop)
+		draw: Le(e.draw),
+		cg: Fe(e.cg),
+		studio: Pe(e.studio),
+		bgm: Ne(e.bgm),
+		stats: L(e.stats),
+		shop: E(e.shop),
+		live2d: Y(e.live2d)
 	};
 }
-function be(e) {
+function Ne(e) {
 	let t = e && typeof e == "object" ? e : {}, n = Math.round(Number(t.volume) * 100) / 100;
 	return {
 		volume: Number.isFinite(n) && n >= 0 && n <= 1 ? n : .6,
@@ -1186,10 +1319,10 @@ function be(e) {
 		foregroundOnly: t.foregroundOnly !== !1
 	};
 }
-function xe(e) {
+function Pe(e) {
 	let t = e && typeof e == "object" ? e : {}, n = [];
 	for (let e of Array.isArray(t.dna) ? t.dna : []) {
-		let t = T(e);
+		let t = S(e);
 		t && !n.some((e) => e.name === t.name) && n.push(t);
 	}
 	let r = Array.isArray(t.moods) ? t.moods.filter((e) => typeof e == "string" && v.includes(e)) : [...y], i = Math.round(Number(t.tolerance)), a = Math.round(Number(t.strength) * 100) / 100;
@@ -1201,34 +1334,34 @@ function xe(e) {
 		strength: Number.isFinite(a) && a >= .1 && a <= .9 ? a : .5
 	};
 }
-var Z = "lowres, bad anatomy, bad hands, text, watermark, signature";
-function Se(e) {
+var Q = "lowres, bad anatomy, bad hands, text, watermark, signature";
+function Fe(e) {
 	let t = e && typeof e == "object" ? e : {};
 	return {
 		auto: t.auto === !0,
-		width: Q(t.width, 1216),
-		height: Q(t.height, 832),
-		negativePrompt: typeof t.negativePrompt == "string" ? t.negativePrompt.slice(0, 2e3) : Z
+		width: $(t.width, 1216),
+		height: $(t.height, 832),
+		negativePrompt: typeof t.negativePrompt == "string" ? t.negativePrompt.slice(0, 2e3) : Q
 	};
 }
-var Ce = [
+var Ie = [
 	"auto",
 	"xiaobaix",
 	"nai"
 ];
-function Q(e, t) {
+function $(e, t) {
 	let n = Math.round(Number(e) / 64) * 64;
 	return Number.isFinite(n) && n >= 256 && n <= 2048 ? n : t;
 }
-function $(t) {
+function Le(t) {
 	let n = t && typeof t == "object" ? t : {}, r = n.nai && typeof n.nai == "object" ? n.nai : {}, i = e(), a = (e, t) => typeof e == "string" && e.trim() ? e.trim() : t, o = (e, t, n, r) => {
 		let i = Number(e);
 		return Number.isFinite(i) && i >= n && i <= r ? i : t;
 	};
 	return {
-		channel: Ce.includes(n.channel) ? n.channel : "auto",
-		width: Q(n.width, 832),
-		height: Q(n.height, 1216),
+		channel: Ie.includes(n.channel) ? n.channel : "auto",
+		width: $(n.width, 832),
+		height: $(n.height, 1216),
 		nai: {
 			endpoint: a(r.endpoint, i.endpoint).replace(/\/+$/, ""),
 			key: typeof r.key == "string" ? r.key.trim() : "",
@@ -1240,14 +1373,14 @@ function $(t) {
 		}
 	};
 }
-function we(e) {
+function Re(e) {
 	let t = e && typeof e == "object" ? e : {}, n = Number(t.depth);
 	return {
 		enabled: t.enabled !== !1,
 		depth: Number.isInteger(n) && n >= 0 && n <= 100 ? n : 1
 	};
 }
-function Te(e) {
+function ze(e) {
 	e.ctx().saveSettingsDebounced();
 }
-export { m as A, re as C, w as D, S as E, l as F, i as I, p as M, h as N, T as O, t as P, P as S, v as T, de as _, oe as a, j as b, fe as c, ge as d, Y as f, W as g, ue as h, ae as i, g as j, C as k, G as l, pe as m, X as n, ie as o, me as p, Te as r, he as s, ye as t, J as u, te as v, N as w, A as x, k as y };
+export { ae as A, h as B, _e as C, re as D, ie as E, ne as F, l as H, f as I, m as L, te as M, x as N, oe as O, S as P, g as R, R as S, E as T, i as U, t as V, xe as _, ke as a, ve as b, we as c, A as d, O as f, H as g, z as h, G as i, v as j, ue as k, Ee as l, U as m, Z as n, Te as o, be as p, ze as r, Y as s, Me as t, k as u, W as v, ce as w, ge as x, ye as y, p as z };

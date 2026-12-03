@@ -106,6 +106,11 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
                 </label>
                 <div data-stgal="profile-panel"></div>
                 <label class="checkbox_label">
+                    <input type="checkbox" data-stgal="mod-live2d" ${settings.modules.live2d === true ? 'checked' : ''}>
+                    <span>Live2D 立绘：导入本地 Cubism 3+ 模型 zip，绑定到角色，ADV 演出里最近说话的角色按表情播放表情/动作；运行库从 CDN 加载，失败时退回静态立绘（重新打开演出后生效）</span>
+                </label>
+                <div data-stgal="live2d-panel"></div>
+                <label class="checkbox_label">
                     <input type="checkbox" data-stgal="mod-stats" ${settings.modules.stats === true ? 'checked' : ''}>
                     <span>数值与背包：体力、压力等数值条和金钱由 [igs-stat] / [igs-money] 按档位结算，余额不够不扣；开启「物品」后可在背包里使用或丢弃物品</span>
                 </label>
@@ -158,6 +163,11 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
         settings.modules.shop = (event.target as HTMLInputElement).checked;
         saveSettings(host);
         statsControl.value?.refresh();
+    });
+    $<HTMLInputElement>('mod-live2d').addEventListener('change', (event) => {
+        settings.modules.live2d = (event.target as HTMLInputElement).checked;
+        saveSettings(host);
+        void syncModules({ host, settings });
     });
     $<HTMLInputElement>('mod-profile').addEventListener('change', (event) => {
         settings.modules.profile = (event.target as HTMLInputElement).checked;

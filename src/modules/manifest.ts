@@ -10,4 +10,5 @@ export function registerBuiltinModules(): void {
     defineModule('bgm', () => import('@/modules/bgm/index'));
     defineModule('profile', () => import('@/modules/profile/index'));
     defineModule('stats', () => import('@/modules/stats/index'));
+    defineModule('live2d', () => import('@/modules/live2d/index'));
 }

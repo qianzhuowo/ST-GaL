@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // ADV 布局：背景场景条 + 两侧立绘席位 + 底部对话框。
 // M2 阶段立绘为占位名牌（M3 接图包后换成真实立绘图）。
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import type { ReaderStore } from '@/ui/reader-store';
 import CgSlot from '@/ui/CgSlot.vue';
 import ItemCard from '@/ui/ItemCard.vue';
+import Live2dStage from '@/ui/Live2dStage.vue';
+import { live2dProvider } from '@/state/live2d-hook';
 
 const props = defineProps<{ store: ReaderStore }>();
 
@@ -44,6 +46,26 @@ function sceneLabel(): string {
     const s = scene.value;
     return [s.location, s.time, s.weather].filter(Boolean).join(' · ');
 }
+
+// Live2D（可选模块 7）：只给最近一个说话的角色用，另一侧照旧静态立绘；加载失败的角色本次阅读退回静态立绘
+const failed = ref<ReadonlySet<string>>(new Set());
+const lastSpeaker = ref<string | null>(null);
+const speaker = computed(() => {
+    const e = current.value?.event;
+    if (e && (e.kind === 'say' || e.kind === 'thought')) lastSpeaker.value = e.character;
+    return lastSpeaker.value;
+});
+function live2dOf(character: string | null) {
+    const provider = live2dProvider.value;
+    if (!provider || !character || character !== speaker.value || failed.value.has(character)) return null;
+    const binding = provider.binding(character);
+    if (!binding) return null;
+    return { provider, binding, action: provider.action(character, props.store.looks.value.get(character)?.mood ?? '') };
+}
+function onLive2dFail(character: string, message: string): void {
+    failed.value = new Set([...failed.value, character]);
+    live2dProvider.value?.markFailed(character, message);
+}
 </script>
 
 <template>
@@ -66,7 +88,16 @@ function sceneLabel(): string {
                     }]"
                     :data-stgal-actor="slots[seat]"
                 >
-                    <img v-if="store.spriteUrl(slots[seat])" class="stgal-sprite-img" :src="store.spriteUrl(slots[seat])!" :alt="slots[seat]!" draggable="false">
+                    <Live2dStage
+                        v-if="live2dOf(slots[seat])"
+                        :key="live2dOf(slots[seat])!.binding.modelId"
+                        :binding="live2dOf(slots[seat])!.binding"
+                        :action="live2dOf(slots[seat])!.action"
+                        :runtime="live2dOf(slots[seat])!.provider.runtime()"
+                        :load="live2dOf(slots[seat])!.provider.load"
+                        @fail="(m) => onLive2dFail(slots[seat]!, m)"
+                    />
+                    <img v-else-if="store.spriteUrl(slots[seat])" class="stgal-sprite-img" :src="store.spriteUrl(slots[seat])!" :alt="slots[seat]!" draggable="false">
                     <span v-else>{{ slots[seat] }}</span>
                 </div>
             </template>
