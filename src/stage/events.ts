@@ -39,7 +39,15 @@ export interface NarrationEvent {
     text: string;
 }
 
-export type StageEvent = SceneEvent | SayEvent | ThoughtEvent | ImageEvent | NarrationEvent;
+/** 获得物品：[igs-item:名称|数量|说明]（可选模块「物品」开启时才解析） */
+export interface ItemEvent {
+    kind: 'item';
+    name: string;
+    count: number;
+    note: string;
+}
+
+export type StageEvent = SceneEvent | SayEvent | ThoughtEvent | ImageEvent | NarrationEvent | ItemEvent;
 
 /** 一个楼层解析后的演出序列 */
 export interface FloorScript {

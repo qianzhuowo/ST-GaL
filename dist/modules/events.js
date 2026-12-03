@@ -4,26 +4,33 @@ var e = [
 	"char",
 	"thought",
 	"img"
-], t = /* @__PURE__ */ new Set();
-function n(e) {
+], t = /* @__PURE__ */ new Set(), n = /* @__PURE__ */ new Set();
+function r(e, t) {
+	t ? n.add(e) : n.delete(e);
+}
+function i(e) {
 	t.add(e.toLowerCase());
 }
-function r(e) {
+function a(e) {
 	t.delete(e.toLowerCase());
 }
-var i = "[\\[［【]", a = "[:：]", o = `${i}\\s*igs\\s*-?\\s*`;
-function s(e) {
-	return RegExp(`${o}(${e})\\s*${a}([^\\]］】\\n]*)[\\]］】]?`, "gi");
+var o = "[\\[［【]", s = "[:：]", c = `${o}\\s*igs\\s*-?\\s*`;
+function l(e) {
+	return RegExp(`${c}(${e})\\s*${s}([^\\]］】\\n]*)[\\]］】]?`, "gi");
 }
-function c(n) {
-	let r = String(n ?? ""), i = [], a = s([...e, ...t].join("|")), o = 0, c;
-	for (; c = a.exec(r);) {
-		f(i, r.slice(o, c.index)), o = a.lastIndex;
+function u(r) {
+	let i = String(r ?? ""), a = [], o = l([
+		...e,
+		...n,
+		...t
+	].join("|")), s = 0, c;
+	for (; c = o.exec(i);) {
+		m(a, i.slice(s, c.index)), s = o.lastIndex;
 		let e = (c[1] ?? "").toLowerCase(), n = (c[2] ?? "").trim();
 		if (!t.has(e)) switch (e) {
 			case "scene": {
-				let [e = "", t = "", r = ""] = u(n);
-				i.push({
+				let [e = "", t = "", r = ""] = f(n);
+				a.push({
 					kind: "scene",
 					location: e,
 					time: t,
@@ -33,34 +40,46 @@ function c(n) {
 			}
 			case "char":
 			case "thought": {
-				let t = d(n);
-				t ? i.push({
+				let t = p(n);
+				t ? a.push({
 					kind: e === "char" ? "say" : "thought",
 					...t
-				}) : f(i, n);
+				}) : m(a, n);
 				break;
 			}
-			case "img": n && i.push({
-				kind: "image",
-				ref: n
-			});
+			case "img":
+				n && a.push({
+					kind: "image",
+					ref: n
+				});
+				break;
+			case "item": {
+				let [e = "", t = "", ...r] = f(n), i = Number.parseInt(t.replace(/[^\d-]/g, ""), 10);
+				e && a.push({
+					kind: "item",
+					name: e,
+					count: Number.isFinite(i) && i > 0 ? i : 1,
+					note: r.join("｜")
+				});
+				break;
+			}
 		}
 	}
-	return f(i, r.slice(o)), i;
+	return m(a, i.slice(s)), a;
 }
-function l(e, t, n, r) {
+function d(e, t, n, r) {
 	return {
 		floor: e,
 		speaker: String(t ?? ""),
 		isUser: !!n,
-		events: c(r)
+		events: u(r)
 	};
 }
-function u(e) {
+function f(e) {
 	return e.split(/[|｜]/).map((e) => e.trim());
 }
-function d(e) {
-	let t = u(e);
+function p(e) {
+	let t = f(e);
 	if (t.length < 3) return null;
 	let n = t[0] ?? "", r = t[1] ?? "";
 	return n ? t.length === 3 ? {
@@ -75,7 +94,7 @@ function d(e) {
 		text: t.slice(3).join("｜")
 	} : null;
 }
-function f(e, t) {
+function m(e, t) {
 	let n = t.replace(/\s+/g, " ").trim();
 	n && e.push({
 		kind: "narration",
@@ -83,7 +102,7 @@ function f(e, t) {
 	});
 }
 // src/host/events.ts
-var p = [
+var h = [
 	"MESSAGE_RECEIVED",
 	"MESSAGE_SENT",
 	"MESSAGE_EDITED",
@@ -94,13 +113,13 @@ var p = [
 	"GENERATION_ENDED",
 	"STREAM_TOKEN_RECEIVED"
 ];
-function m(e, t, n = 250) {
+function g(e, t, n = 250) {
 	let { eventSource: r, eventTypes: i } = e.ctx(), a = null, o = !1, s = () => {
 		a ? o = !0 : (t(), a = setTimeout(() => {
 			a = null, o && (o = !1, s());
 		}, n));
 	}, c = [];
-	for (let e of p) {
+	for (let e of h) {
 		let t = i[e];
 		if (!t) continue;
 		let n = () => s();
@@ -111,4 +130,4 @@ function m(e, t, n = 250) {
 		for (let [e, t] of c) r.removeListener?.(e, t);
 	};
 }
-export { r as i, l as n, n as r, m as t };
+export { i as a, d as i, r as n, a as o, u as r, g as t };

@@ -4,6 +4,7 @@
 import { computed } from 'vue';
 import type { ReaderStore } from '@/ui/reader-store';
 import CgSlot from '@/ui/CgSlot.vue';
+import ItemCard from '@/ui/ItemCard.vue';
 
 const props = defineProps<{ store: ReaderStore }>();
 
@@ -72,8 +73,9 @@ function sceneLabel(): string {
         </div>
 
         <CgSlot v-if="current?.event.kind === 'image'" :store="store" :step="current" variant="stage" />
+        <ItemCard v-else-if="current?.event.kind === 'item'" :key="current.index" :item="current.event" variant="stage" />
 
-        <div class="stgal-adv-dialog" v-if="current?.event.kind !== 'image'" :class="{ 'stgal-adv-dialog-thought': isThought }">
+        <div class="stgal-adv-dialog" v-if="current?.event.kind !== 'image' && current?.event.kind !== 'item'" :class="{ 'stgal-adv-dialog-thought': isThought }">
             <div v-if="speakerName" class="stgal-adv-name">{{ speakerName }}</div>
             <div class="stgal-adv-text">{{ bodyText }}</div>
             <div class="stgal-adv-hint" v-if="!store.atEnd.value">▼</div>

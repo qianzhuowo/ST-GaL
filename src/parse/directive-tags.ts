@@ -12,6 +12,14 @@ export type DirectiveName = (typeof DIRECTIVE_NAMES)[number];
 
 /** 可选模块追加的"剥离型"指令（正文不显示，由模块自己消费） */
 const strippedDirectives = new Set<string>();
+/** 可选模块开启的"演出型"指令：解析成演出事件（目前只有 item）；未开启时按普通文本处理 */
+export type OptionalDirective = 'item';
+const enabledDirectives = new Set<OptionalDirective>();
+
+export function enableDirective(name: OptionalDirective, on: boolean): void {
+    if (on) enabledDirectives.add(name);
+    else enabledDirectives.delete(name);
+}
 
 export function registerStrippedDirective(name: string): void {
     strippedDirectives.add(name.toLowerCase());
@@ -33,7 +41,7 @@ function directiveRe(names: string): RegExp {
 export function parseEvents(text: string): StageEvent[] {
     const source = String(text ?? '');
     const events: StageEvent[] = [];
-    const names = [...DIRECTIVE_NAMES, ...strippedDirectives].join('|');
+    const names = [...DIRECTIVE_NAMES, ...enabledDirectives, ...strippedDirectives].join('|');
     const re = directiveRe(names);
 
     let cursor = 0;
@@ -46,7 +54,7 @@ export function parseEvents(text: string): StageEvent[] {
         const body = (match[2] ?? '').trim();
         if (strippedDirectives.has(name)) continue; // 模块指令：从正文剥离，不进演出序列
 
-        switch (name as DirectiveName) {
+        switch (name as DirectiveName | OptionalDirective) {
             case 'scene': {
                 const [location = '', time = '', weather = ''] = splitFields(body);
                 events.push({ kind: 'scene', location, time, weather });
@@ -65,6 +73,12 @@ export function parseEvents(text: string): StageEvent[] {
             case 'img':
                 if (body) events.push({ kind: 'image', ref: body });
                 break;
+            case 'item': {
+                const [itemName = '', count = '', ...note] = splitFields(body);
+                const n = Number.parseInt(count.replace(/[^\d-]/g, ''), 10);
+                if (itemName) events.push({ kind: 'item', name: itemName, count: Number.isFinite(n) && n > 0 ? n : 1, note: note.join('｜') });
+                break;
+            }
         }
     }
     pushNarration(events, source.slice(cursor));

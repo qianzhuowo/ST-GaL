@@ -89,6 +89,11 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
                     <span>CG 图库：按楼层浏览本聊天的 CG，切换历史版本、删除、导出 ZIP、清理过期图片</span>
                 </label>
                 <div data-stgal="gallery-panel"></div>
+                <label class="checkbox_label">
+                    <input type="checkbox" data-stgal="mod-items" ${settings.modules.items === true ? 'checked' : ''}>
+                    <span>物品：[igs-item:名称|数量|说明] 在演出里显示获得卡片，记录本聊天获得的物品；卡片上可画物品图（重新打开演出后生效）</span>
+                </label>
+                <div data-stgal="items-panel"></div>
                 <hr>
                 <div class="stgal-settings-actions">
                     <button type="button" class="menu_button" data-stgal="export-settings">导出设置</button>
@@ -123,6 +128,11 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
     $<HTMLInputElement>('mod-hud').addEventListener('change', (event) => {
         settings.modules.hud = (event.target as HTMLInputElement).checked;
         saveSettings(host);
+    });
+    $<HTMLInputElement>('mod-items').addEventListener('change', (event) => {
+        settings.modules.items = (event.target as HTMLInputElement).checked;
+        saveSettings(host);
+        void syncModules({ host, settings });
     });
     $<HTMLInputElement>('mod-gallery').addEventListener('change', (event) => {
         settings.modules.gallery = (event.target as HTMLInputElement).checked;

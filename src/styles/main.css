@@ -712,3 +712,86 @@
     font-size: 0.85em;
     word-break: break-word;
 }
+
+/* ===== 物品获得卡片（ui/ItemCard.vue，可选模块「物品」） ===== */
+#stgal-root .stgal-item-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid rgba(255, 215, 120, 0.55);
+    border-radius: 10px;
+    background: rgba(30, 26, 18, 0.88);
+    color: var(--stgal-fg);
+}
+
+#stgal-root .stgal-item-card-stage {
+    position: absolute;
+    left: 50%;
+    top: 38%;
+    z-index: 4;
+    min-width: 260px;
+    max-width: min(480px, 90%);
+    transform: translate(-50%, -50%);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    animation: stgal-item-pop 0.35s ease-out;
+}
+
+#stgal-root .stgal-item-card-inline {
+    margin: 4px 0;
+}
+
+@keyframes stgal-item-pop {
+    from { opacity: 0; transform: translate(-50%, -40%) scale(0.9); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+#stgal-root .stgal-item-icon {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 32px;
+    overflow: hidden;
+}
+
+#stgal-root .stgal-item-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#stgal-root .stgal-item-note,
+#stgal-root .stgal-item-error {
+    margin-top: 2px;
+    font-size: 0.85em;
+    opacity: 0.8;
+}
+
+#stgal-root .stgal-item-error {
+    color: #ff9a9a;
+}
+
+#stgal-root .stgal-item-draw {
+    margin-top: 6px;
+    padding: 2px 10px;
+    border: 1px solid var(--stgal-line);
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+/* 设置面板里的物品记录表 */
+#stgal-settings-panel .stgal-items-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#stgal-settings-panel .stgal-items-table td {
+    padding: 2px 4px;
+}

@@ -1,5 +1,5 @@
 import { c as e, r as t, s as n } from "./chat-state.js";
-import { i as r, r as i, t as a } from "./events.js";
+import { a as r, o as i, t as a } from "./events.js";
 import { t as o } from "./character-hook.js";
 import { a as s, i as c, n as l, o as u, r as d, s as f, t as p } from "./model.js";
 // src/modules/state/index.ts
@@ -90,10 +90,10 @@ async function R() {
 var z = {
 	id: "state",
 	async activate(e) {
-		v = e, S = "", b = l(), i("state"), o({}), y = a(e.host, () => void j(), 400), await j();
+		v = e, S = "", b = l(), r("state"), o({}), y = a(e.host, () => void j(), 400), await j();
 	},
 	async deactivate() {
-		y?.(), y = null, w && v && (clearTimeout(w), w = null, await k(v.host, S)), v && D(v.host, ""), r("state"), o(null), v = null, x = {}, F();
+		y?.(), y = null, w && v && (clearTimeout(w), w = null, await k(v.host, S)), v && D(v.host, ""), i("state"), o(null), v = null, x = {}, F();
 	}
 };
 export { m as STATE_PROMPT_KEY, z as default };

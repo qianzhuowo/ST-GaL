@@ -4,6 +4,7 @@
 import { computed, nextTick, ref, watch } from 'vue';
 import type { ReaderStore } from '@/ui/reader-store';
 import CgSlot from '@/ui/CgSlot.vue';
+import ItemCard from '@/ui/ItemCard.vue';
 
 const props = defineProps<{ store: ReaderStore }>();
 
@@ -71,6 +72,7 @@ function text(step: (typeof history.value)[number]): string {
             >
                 <span v-if="label(step)" class="stgal-nvl-name">{{ label(step) }}</span>
                 <CgSlot v-if="step.event.kind === 'image'" :store="store" :step="step" variant="inline" />
+                <ItemCard v-else-if="step.event.kind === 'item'" :item="step.event" variant="inline" />
                 <span v-else class="stgal-nvl-text">{{ text(step) }}</span>
             </div>
         </div>
