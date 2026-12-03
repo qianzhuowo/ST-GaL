@@ -24,10 +24,10 @@ const openReader = async () => {
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
     await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 8000 }).catch(() => {});
     await page.evaluate(() => document.querySelector('[data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-    await page.evaluate(() => document.querySelector('#stgal-root .stgal-ctrl[title="跳到最新"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await page.evaluate(() => document.querySelector('#stgal-root [data-act="last-page"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await sleep(1200);
 };
-const closeReader = () => page.evaluate(() => document.querySelector('#stgal-root .stgal-stage-close')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+const closeReader = () => page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 const hud = () => page.evaluate((name) => {
     const el = document.querySelector('#stgal-root [data-stgal-hud]');
     if (!el) return null;

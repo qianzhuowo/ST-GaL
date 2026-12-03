@@ -28,10 +28,10 @@ const openReader = async (layout) => {
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
     await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 8000 }).catch(() => {});
     await page.evaluate((l) => document.querySelector(`[data-stgal-layout="${l}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), layout);
-    await page.evaluate(() => document.querySelector('#stgal-root .stgal-ctrl[title="跳到最新"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await page.evaluate(() => document.querySelector('#stgal-root [data-act="last-page"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await sleep(1000);
 };
-const closeReader = () => page.evaluate(() => document.querySelector('#stgal-root .stgal-stage-close')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+const closeReader = () => page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 const card = () => page.evaluate((n) => {
     const el = document.querySelector(`#stgal-root [data-stgal-item="${n}"]`);
     if (!el) return null;
@@ -98,7 +98,7 @@ try {
     check('未缓存图时有「画物品图」按钮', Boolean(logCard?.drawBtn && !logCard.img), JSON.stringify(logCard));
     await page.evaluate(() => document.querySelector('[data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await sleep(300);
-    await page.evaluate(() => document.querySelector('#stgal-root .stgal-ctrl[title="上一步"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await page.evaluate(() => document.querySelector('#stgal-root [data-act="prev"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await sleep(500);
     const advCard = await card();
     check('ADV 布局弹出获得卡片', Boolean(advCard?.stage), JSON.stringify(advCard));

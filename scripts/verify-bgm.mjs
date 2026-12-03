@@ -32,7 +32,7 @@ const pushFloor = (mes) => page.evaluate(async ([text, tag]) => {
     ctx.chat.push({ name: 'test', is_user: false, is_system: false, mes: text, extra: { stgalTest: tag } });
     await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
 }, [mes, TAG]);
-const toEnd = () => page.evaluate(() => document.querySelector('#stgal-root .stgal-ctrl[title="跳到最新"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+const toEnd = () => page.evaluate(() => document.querySelector('#stgal-root [data-act="last-page"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 const openReader = async () => {
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
     await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 8000 }).catch(() => {});
@@ -119,10 +119,10 @@ try {
     check('正文不露 [igs-bgm] 标签', readerText.includes('一片寂静') && !/igs-bgm/i.test(readerText));
 
     // 回到上一步（夜曲生效）再关闭演出 → 停止
-    await page.evaluate(() => document.querySelector('#stgal-root .stgal-ctrl[title="上一步"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await page.evaluate(() => document.querySelector('#stgal-root [data-act="prev"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await sleep(600);
     check('后退游标后恢复对应曲目', (await now())?.id === ids[B], JSON.stringify(await now()));
-    await page.evaluate(() => document.querySelector('#stgal-root .stgal-stage-close')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await sleep(600);
     check('关闭演出后停止', (await now())?.id === '', JSON.stringify(await now()));
 

@@ -1,0 +1,258 @@
+// L1 工具栏与快捷栏自查（ST / tt）：打开演出 → 检查右上工具栏、对话框下快捷栏、按钮点击不推进剧情、
+// 隐藏对话框（点画面恢复且不推进）、收起工具栏、图库/资料按钮随模块开关、底色跟随皮肤；
+// 截图到 scripts/.out/toolbar/。结束时恢复原皮肤、模块开关并移除测试台词。
+// 用法：node scripts/verify-toolbar.mjs [--tt]
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { openSession, createChecker, isTT } from './lib/session.mjs';
+
+const OUT = new URL('./.out/toolbar/', import.meta.url);
+mkdirSync(OUT, { recursive: true });
+const checker = createChecker();
+const { check } = checker;
+const session = await openSession();
+const { page } = session;
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e)));
+const sleep = (ms) => page.waitForTimeout(ms);
+
+// 宿主页面的远程网络字体可能一直下不完：最多等 15 秒，然后用 CDP 按舞台矩形截图，不等字体
+let cdp = null;
+const shot = async (name) => {
+    await page.evaluate(() => Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 15000))]));
+    const box = await page.locator('#stgal-root .stgal-stage').boundingBox();
+    cdp ??= await page.context().newCDPSession(page);
+    // boundingBox 相对视口，CDP 的 clip 相对整页：窄屏下宿主页面可能滚动过，要加上滚动偏移
+    const scroll = await page.evaluate(() => ({ x: scrollX, y: scrollY }));
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { ...box, x: box.x + scroll.x, y: box.y + scroll.y, scale: 1 } });
+    writeFileSync(new URL(name, OUT), Buffer.from(data, 'base64'));
+};
+
+const LINES = ['第一句：放学铃响了。', '第二句：窗外的夕阳刚好落在黑板上。', '第三句：我们一起回家吧？'];
+const state = () => page.evaluate(() => {
+    const root = document.querySelector('#stgal-root');
+    const stage = root?.querySelector('.stgal-stage');
+    const acts = (sel) => [...(root?.querySelectorAll(`${sel} [data-act]`) ?? [])].filter((b) => b.offsetParent !== null).map((b) => b.getAttribute('data-act'));
+    const bar = root?.querySelector('#igs-ctrl-bar')?.getBoundingClientRect();
+    const s = stage?.getBoundingClientRect();
+    const cs = stage ? getComputedStyle(stage) : null;
+    return {
+        text: root?.querySelector('.igs-dialog-layer .igs-text')?.textContent?.trim() ?? null,
+        dialog: Boolean(root?.querySelector('.igs-dialog-layer .igs-dialog')),
+        top: acts('#igs-bar-btns'),
+        pinned: acts('#igs-bar-pinned'),
+        fixed: [...(root?.querySelectorAll('#igs-ctrl-bar > [data-act]') ?? [])].map((b) => b.getAttribute('data-act')),
+        dialogBar: acts('#igs-dialog-bar'),
+        barBtnsVisible: root?.querySelector('#igs-bar-btns')?.offsetParent != null,
+        oldButtons: root?.querySelectorAll('.stgal-ctrl, .stgal-stage-close, .stgal-layout-btn').length ?? -1,
+        hiddenClass: stage?.classList.contains('igs-dialog-hidden') ?? null,
+        ink: cs?.getPropertyValue('--igs-bar-ink').trim() ?? '',
+        plate: cs?.getPropertyValue('--igs-bar-plate').trim() ?? '',
+        barColor: root?.querySelector('#igs-ctrl-bar') ? getComputedStyle(root.querySelector('#igs-ctrl-bar')).color : '',
+        headerBg: root?.querySelector('.stgal-stage-bar') ? getComputedStyle(root.querySelector('.stgal-stage-bar')).backgroundColor : '',
+        barInside: bar && s ? bar.left >= s.left - 1 && bar.right <= s.right + 1 && bar.top >= -1 : null,
+        stageInView: s ? s.top >= -1 && s.bottom <= innerHeight + 1 : null,
+        dialogBarColor: root?.querySelector('#igs-dialog-bar') ? getComputedStyle(root.querySelector('#igs-dialog-bar')).color : '',
+    };
+});
+// 计算样式里的颜色可能是 rgb() 也可能是 color(srgb …)（color-mix 的结果），只比 RGB 三个通道
+const rgbOf = (value) => {
+    const n = (String(value).match(/[\d.]+/g) ?? []).map(Number).slice(0, 3);
+    return String(value).startsWith('color(') ? n.map((x) => x * 255) : n;
+};
+const sameRgb = (a, b) => { const x = rgbOf(a); const y = rgbOf(b); return x.length === 3 && y.length === 3 && x.every((v, i) => Math.abs(v - y[i]) <= 2); };
+const clickAct = (act, scope = '#stgal-root') => page.locator(`${scope} [data-act="${act}"]`).first().click();
+const pick = (id) => page.evaluate((v) => {
+    const sel = document.querySelector('#stgal-root .stgal-skin-switch');
+    sel.value = v;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+}, id);
+const setModule = (id, on) => page.evaluate(({ id, on }) => {
+    const box = document.querySelector(`#stgal-settings-panel [data-stgal="mod-${id}"]`);
+    if (!box || box.checked === on) return;
+    box.checked = on;
+    box.dispatchEvent(new Event('change', { bubbles: true }));
+}, { id, on });
+
+const setEnabled = (on) => page.evaluate((v) => {
+    const box = document.querySelector('#stgal-settings-panel [data-stgal="enabled"]');
+    if (!box || box.checked === v) return;
+    box.checked = v;
+    box.dispatchEvent(new Event('change', { bubbles: true }));
+}, on);
+let originalEnabled = true;
+let originalSkin = null;
+const originalModules = {};
+const TAG = `toolbar-${Date.now()}`;
+try {
+    await page.evaluate(async () => {
+        const ctx = globalThis.SillyTavern.getContext();
+        if (!ctx.getCurrentChatId?.() && ctx.characters?.length) await ctx.selectCharacterById(0);
+    });
+    await page.waitForFunction(() => Boolean(globalThis.SillyTavern.getContext().getCurrentChatId?.()), null, { timeout: 20000 }).catch(() => {});
+    await sleep(2000);
+    originalEnabled = await page.evaluate(() => globalThis.SillyTavern.getContext().extensionSettings.stgal?.enabled !== false);
+    if (!originalEnabled) { await setEnabled(true); await sleep(1500); }
+    originalSkin = await page.evaluate(() => globalThis.SillyTavern.getContext().extensionSettings.stgal?.theme?.skin ?? null);
+    for (const id of ['gallery', 'profile']) originalModules[id] = await page.evaluate((m) => globalThis.SillyTavern.getContext().extensionSettings.stgal?.modules?.[m] === true, id);
+    // 第一轮：图库、资料模块关着
+    for (const id of ['gallery', 'profile']) await setModule(id, false);
+    await page.evaluate(async ({ tag, lines }) => {
+        const ctx = globalThis.SillyTavern.getContext();
+        ctx.chat.push({
+            name: 'test', is_user: false, is_system: false, extra: { stgalTest: tag },
+            mes: `[igs-scene:放学后的教室|黄昏|晴]${lines.map((l) => `[igs-char:白石纱织|开心|${l}]`).join('')}`,
+        });
+        await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
+    }, { tag: TAG, lines: LINES });
+    await sleep(1500);
+
+    const openReader = async () => {
+        await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
+        await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 10000 });
+        await page.locator('#stgal-root [data-stgal-layout="adv"]').click();
+        await sleep(500);
+        await page.keyboard.press('End');
+        await sleep(400);
+    };
+    const closeReader = async () => { await clickAct('close'); await sleep(500); };
+
+    await openReader();
+    await pick('gradient-veil');
+    await sleep(600);
+    let s = await state();
+    check('旧的 ⟨ ⟩ ⇥ × 文字按钮与页签已删除', s.oldButtons === 0, String(s.oldButtons));
+    check('常驻区是收起钮与关闭钮', JSON.stringify(s.fixed) === '["toggle-bar","close"]', JSON.stringify(s.fixed));
+    check('顶栏：跳到最新、隐藏对话框、布局、皮肤（模块关时没有图库/资料）', JSON.stringify(s.top) === '["last-page","hide","layout","skin"]', JSON.stringify(s.top));
+    check('对话框下快捷栏：上一页、下一页', JSON.stringify(s.dialogBar) === '["prev","next"]', JSON.stringify(s.dialogBar));
+    check('当前是最后一句', s.text === LINES[2], s.text);
+    await shot('default-wide.png');
+
+    // 点快捷栏按钮只做按钮本身的事，不额外推进
+    await clickAct('prev', '#igs-dialog-bar');
+    await sleep(200);
+    await clickAct('prev', '#igs-dialog-bar');
+    await sleep(200);
+    s = await state();
+    check('快捷栏「上一页」两次回到第一句（不被画面点击推进抵消）', s.text === LINES[0], s.text);
+    await clickAct('next', '#igs-dialog-bar');
+    await sleep(200);
+    s = await state();
+    check('快捷栏「下一页」只前进一句', s.text === LINES[1], s.text);
+    // 顶栏按钮同样不推进
+    await page.locator('#stgal-root [data-stgal-layout="adv"]').click();
+    await sleep(200);
+    s = await state();
+    check('点顶栏按钮不推进', s.text === LINES[1], s.text);
+    // 点画面照常推进
+    await page.locator('#stgal-root .stgal-adv-cast').click({ position: { x: 200, y: 60 } });
+    await sleep(200);
+    s = await state();
+    check('点画面照常推进一句', s.text === LINES[2], s.text);
+    await clickAct('prev', '#igs-dialog-bar');
+    await sleep(200);
+
+    // 隐藏对话框
+    await clickAct('hide');
+    await sleep(300);
+    s = await state();
+    check('隐藏对话框：对话框与快捷栏消失，按钮按下', !s.dialog && s.hiddenClass === true && s.dialogBar.length === 0
+        && await page.locator('#stgal-root [data-act="hide"]').getAttribute('aria-pressed') === 'true', JSON.stringify(s));
+    check('隐藏后上一页、下一页回到顶栏', s.top.includes('prev') && s.top.includes('next'), JSON.stringify(s.top));
+    await shot('dialog-hidden.png');
+    await page.locator('#stgal-root .stgal-adv-cast').click({ position: { x: 200, y: 60 } });
+    await sleep(300);
+    s = await state();
+    check('点画面恢复对话框且不推进', s.dialog && s.text === LINES[1] && s.hiddenClass === false, JSON.stringify({ dialog: s.dialog, text: s.text }));
+    await clickAct('hide');
+    await sleep(200);
+    await clickAct('hide');
+    await sleep(200);
+    s = await state();
+    check('再按一次「隐藏对话框」也能恢复', s.dialog && s.text === LINES[1], JSON.stringify({ dialog: s.dialog, text: s.text }));
+
+    // 收起工具栏
+    await clickAct('toggle-bar');
+    await sleep(300);
+    s = await state();
+    check('收起工具栏：可收起区隐藏，收起钮与关闭钮还在', !s.barBtnsVisible && JSON.stringify(s.fixed) === '["toggle-bar","close"]', JSON.stringify(s));
+    await shot('toolbar-collapsed.png');
+    await clickAct('toggle-bar');
+    await sleep(300);
+    check('再点展开', (await state()).barBtnsVisible);
+
+    // 底色跟随皮肤
+    const seen = [];
+    for (const id of ['gradient-veil', 'retro-japanese', 'cute-pink', 'black-white-manga', 'scifi-holo']) {
+        await pick(id);
+        await sleep(700);
+        s = await state();
+        seen.push({ id, ink: s.ink, plate: s.plate });
+        check(`${id}：写入 --igs-bar-ink / --igs-bar-plate，图标色 = 正文色，顶栏底 = plate`, Boolean(s.ink && s.plate) && s.barColor === s.ink && sameRgb(s.headerBg, s.plate),
+            JSON.stringify({ ink: s.ink, plate: s.plate, barColor: s.barColor, headerBg: s.headerBg }));
+        check(`${id}：快捷栏继承正文色`, s.dialogBarColor === s.ink, JSON.stringify({ dialogBar: s.dialogBarColor, ink: s.ink }));
+        await shot(`skin-${id}.png`);
+    }
+    check('5 套皮肤的工具栏配色不全相同', new Set(seen.map((x) => `${x.ink}|${x.plate}`)).size >= 3, JSON.stringify(seen));
+
+    // 窄屏 390px
+    await pick('gradient-veil');
+    await sleep(500);
+    const wide = page.viewportSize() ?? await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await sleep(500);
+    s = await state();
+    check('390px：舞台在视口内，工具栏不溢出，快捷栏仍在', s.stageInView === true && s.barInside === true && s.dialogBar.length === 2, JSON.stringify(s));
+    await shot('default-390.png');
+    await page.setViewportSize(wide);
+    await sleep(400);
+    await closeReader();
+
+    // 第二轮：开图库、资料模块，按钮出现且能打开浮层
+    await setModule('gallery', true);
+    await setModule('profile', true);
+    await sleep(800);
+    await openReader();
+    s = await state();
+    check('模块开启后顶栏出现图库与资料按钮', s.top.includes('cg-gallery') && s.top.includes('profile'), JSON.stringify(s.top));
+    const textBefore = s.text;
+    await clickAct('cg-gallery');
+    await page.waitForSelector('#stgal-gallery-root .stgal-gallery-overlay', { timeout: 8000 }).catch(() => {});
+    check('点图库按钮打开 CG 图库', await page.locator('#stgal-gallery-root .stgal-gallery-overlay').count() === 1);
+    await page.keyboard.press('ArrowRight');
+    await sleep(200);
+    await page.locator('#stgal-gallery-root .stgal-gallery-close').click().catch(() => {});
+    await sleep(300);
+    await clickAct('profile');
+    await page.waitForSelector('#stgal-profile-root .stgal-gallery-overlay', { timeout: 8000 }).catch(() => {});
+    check('点资料按钮打开资料页', await page.locator('#stgal-profile-root .stgal-gallery-overlay').count() === 1);
+    await page.locator('#stgal-profile-root .stgal-gallery-close').click().catch(() => {});
+    await sleep(300);
+    s = await state();
+    check('浮层开着时按键不推进背后的演出', s.text === textBefore, JSON.stringify({ before: textBefore, after: s.text }));
+    await shot('modules-on.png');
+    await closeReader();
+
+    const relevant = errors.filter((e) => /stgal|st-gal/i.test(e));
+    check('无 ST-GaL 页面错误', relevant.length === 0, relevant.join(' | '));
+} catch (error) {
+    check('验证执行', false, String(error?.message ?? error));
+} finally {
+    await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.click()).catch(() => {});
+    for (const [id, on] of Object.entries(originalModules)) await setModule(id, on).catch(() => {});
+    if (originalSkin) {
+        await page.evaluate((v) => {
+            const s = globalThis.SillyTavern.getContext().extensionSettings.stgal;
+            if (s?.theme) s.theme.skin = v;
+            globalThis.SillyTavern.getContext().saveSettingsDebounced?.();
+        }, originalSkin).catch(() => {});
+    }
+    await page.evaluate((tag) => {
+        const ctx = globalThis.SillyTavern.getContext();
+        for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
+    }, TAG).catch(() => {});
+    if (!originalEnabled) await setEnabled(false).catch(() => {});
+    await sleep(1500);
+    await session.close();
+}
+
+console.log(checker.ok ? `\n=== 工具栏 ${isTT ? 'tt' : 'ST'} 验证全部通过 ===` : '\n=== 存在失败项 ===');

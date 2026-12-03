@@ -54,7 +54,7 @@ try {
 
     // 游标回退
     await page.evaluate(() => {
-        const prev = document.querySelector('#stgal-root .stgal-ctrl[title="上一步"]');
+        const prev = document.querySelector('#stgal-root [data-act="prev"]');
         prev?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     const prevText = await page.evaluate(() => document.querySelector('#stgal-root .stgal-adv-text')?.textContent ?? '');
@@ -99,7 +99,7 @@ try {
     });
     // 先跳到最新（follow 已关时需手动）
     await page.evaluate(() => {
-        document.querySelector('#stgal-root .stgal-ctrl[title="跳到最新"]')
+        document.querySelector('#stgal-root [data-act="last-page"]')
             ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     const streamed = await page

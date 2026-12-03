@@ -1,19 +1,22 @@
 <script setup lang="ts">
-// 阅读器主壳：工具栏（布局切换/步进/跳到最新/关闭）+ 当前布局。
+// 阅读器主壳：右上工具栏（按钮注册表 + 分配规则，见 src/ui/toolbar/）+ 当前布局。
 // 一份 store（脚本+游标+站位）驱动三种布局，切换互不丢状态。
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import type { Host } from '@/host/context';
 import type { StGalSettings } from '@/host/settings';
-import { createReaderStore, type LayoutKind } from '@/ui/reader-store';
+import { createReaderStore, showsDialog } from '@/ui/reader-store';
 import { subscribeChatUpdates } from '@/host/events';
 import { bgmController } from '@/state/bgm-hook';
 import AdvLayout from '@/ui/layouts/AdvLayout.vue';
 import NvlLayout from '@/ui/layouts/NvlLayout.vue';
 import LogLayout from '@/ui/layouts/LogLayout.vue';
-import { SKINS, getSkin } from '@/skins/catalog';
+import { getSkin } from '@/skins/catalog';
 import { activeSkinId } from '@/theme/theme';
-import { commitTheme } from '@/ui/theme-panel';
 import { watchSkinAssets } from '@/skins/assets';
+import { isButtonAvailable, TOOLBAR_KEY, type ToolbarContext } from '@/ui/toolbar/buttons';
+import { barColors, placeButtons } from '@/ui/toolbar/model';
+import { READER_ICONS } from '@/ui/toolbar/icons';
+import ToolbarItem from '@/ui/toolbar/ToolbarItem.vue';
 
 const props = defineProps<{
     host: Host;
@@ -42,15 +45,35 @@ watch([stageEl, () => skin.value.id], ([el], _old, onCleanup) => {
     onCleanup(watchSkinAssets(el, document.getElementById('stgal-skin')?.textContent ?? ''));
 }, { flush: 'post' });
 const dread = computed(() => (skin.value.dread === undefined ? undefined : String(skin.value.dread)));
-function onSkinChange(event: Event): void {
-    commitTheme(props.host, props.settings, { skin: (event.target as HTMLSelectElement).value });
-}
 
-const layouts: Array<{ kind: LayoutKind; label: string }> = [
-    { kind: 'adv', label: 'ADV' },
-    { kind: 'nvl', label: '舞台' },
-    { kind: 'log', label: '日志' },
-];
+// 工具栏：收起只藏可收起区（固定区、收起钮、关闭钮常驻），本次阅读有效；隐藏对话框只作用于 ADV，换布局时复原
+const collapsed = ref(false);
+const dialogHidden = ref(false);
+const hasDialog = computed(() => store.layout.value === 'adv');
+watch(() => store.layout.value, () => { dialogHidden.value = false; });
+const ctx: ToolbarContext = { host: props.host, settings: props.settings, store, dialogHidden, hasDialog };
+const placement = computed(() => placeButtons({
+    settings: props.settings.toolbar,
+    available: (id) => isButtonAvailable(id, ctx),
+    dialogShown: hasDialog.value && !dialogHidden.value && showsDialog(store.current.value?.event),
+}));
+provide(TOOLBAR_KEY, { ctx, placement, align: computed(() => props.settings.toolbar.dialogBarAlign) });
+
+// 底色跟随皮肤：从当前皮肤对话框的计算样式取正文色、底色与毛玻璃，写到舞台上（--igs-bar-ink / --igs-bar-plate / --igs-bar-blur）。
+// 用舞台里一块不可见的探针对话框取色，舞台布局、日志布局没有对话框时也能跟随。
+const probeEl = ref<HTMLElement | null>(null);
+function syncBarColors(): void {
+    const stage = stageEl.value;
+    const dialog = probeEl.value;
+    const text = dialog?.querySelector<HTMLElement>('.igs-text');
+    if (!stage || !dialog || !text) return;
+    const d = getComputedStyle(dialog);
+    const colors = barColors(getComputedStyle(text).color, d.backgroundColor, d.backdropFilter || d.getPropertyValue('-webkit-backdrop-filter'));
+    stage.style.setProperty('--igs-bar-ink', colors.ink);
+    stage.style.setProperty('--igs-bar-plate', colors.plate);
+    stage.style.setProperty('--igs-bar-blur', colors.blur);
+}
+watch([stageEl, () => skin.value.id], () => void nextTick(syncBarColors), { flush: 'post' });
 
 const layoutComponent = computed(() => {
     switch (store.layout.value) {
@@ -61,11 +84,15 @@ const layoutComponent = computed(() => {
 });
 
 function onKeydown(event: KeyboardEvent): void {
+    // 从工具栏打开的图库 / 资料浮层盖在演出上面时，按键不推进、不关闭背后的演出
+    if (document.querySelector('.stgal-gallery-overlay')) return;
     if (event.key === 'Escape') {
         emit('close');
     } else if (event.key === 'ArrowRight' || event.key === ' ' || event.key === 'Enter') {
         event.preventDefault();
-        store.next();
+        // 对话框被藏起时，推进键只把它放回来
+        if (dialogHidden.value) dialogHidden.value = false;
+        else store.next();
     } else if (event.key === 'ArrowLeft') {
         event.preventDefault();
         store.prev();
@@ -92,28 +119,34 @@ onBeforeUnmount(() => {
 
 <template>
     <div class="stgal-overlay" role="dialog" aria-label="ST-GaL">
-        <div ref="stageEl" class="stgal-stage" :data-igs-dialog-skin="skin.id" :data-igs-dread="dread">
+        <div
+            ref="stageEl"
+            class="stgal-stage igs-toolbar-top"
+            :class="{ 'igs-toolbar-expanded': !collapsed, 'igs-dialog-hidden': dialogHidden }"
+            :data-igs-dialog-skin="skin.id"
+            :data-igs-dread="dread"
+        >
             <header class="stgal-stage-bar">
                 <span class="stgal-stage-title">ST-GaL</span>
-                <nav class="stgal-layout-switch">
+                <!-- 右上工具栏：可收起区 + 固定区 + 常驻收起钮与关闭钮（旧版 #igs-ctrl-bar） -->
+                <div id="igs-ctrl-bar" class="igs-ctrl-bar igs-toolbar" role="toolbar" aria-label="阅读器工具栏">
+                    <div v-show="!collapsed" id="igs-bar-btns">
+                        <ToolbarItem v-for="item in placement.top" :id="item.id" :key="item.id" :ctx="ctx" :group-start="item.groupStart" />
+                    </div>
+                    <div id="igs-bar-pinned">
+                        <ToolbarItem v-for="item in placement.pinned" :id="item.id" :key="item.id" :ctx="ctx" :group-start="item.groupStart" />
+                    </div>
                     <button
-                        v-for="item in layouts"
-                        :key="item.kind"
                         type="button"
-                        class="stgal-layout-btn"
-                        :class="{ 'stgal-layout-btn-active': store.layout.value === item.kind }"
-                        :data-stgal-layout="item.kind"
-                        @click="store.setLayout(item.kind)"
-                    >{{ item.label }}</button>
-                </nav>
-                <div class="stgal-stage-controls">
-                    <select class="stgal-skin-switch" title="对话框皮肤" aria-label="对话框皮肤" :value="skin.id" @change="onSkinChange" @keydown.stop>
-                        <option v-for="s in SKINS" :key="s.id" :value="s.id" :title="s.desc">{{ s.name }}</option>
-                    </select>
-                    <button type="button" class="stgal-ctrl" title="上一步" :disabled="store.atStart.value" @click="store.prev()">⟨</button>
-                    <button type="button" class="stgal-ctrl" title="下一步" :disabled="store.atEnd.value" @click="store.next()">⟩</button>
-                    <button type="button" class="stgal-ctrl" title="跳到最新" :disabled="store.atEnd.value" @click="store.jumpToEnd()">⇥</button>
-                    <button type="button" class="stgal-stage-close" aria-label="关闭" @click="emit('close')">×</button>
+                        class="igs-icon-btn"
+                        data-act="toggle-bar"
+                        :title="collapsed ? '展开工具栏' : '收起工具栏'"
+                        :aria-label="collapsed ? '展开工具栏' : '收起工具栏'"
+                        :aria-expanded="!collapsed"
+                        @click="collapsed = !collapsed"
+                        v-html="READER_ICONS.toggleBar"
+                    ></button>
+                    <button type="button" class="igs-icon-btn" data-act="close" title="退出" aria-label="退出" @click="emit('close')" v-html="READER_ICONS.close"></button>
                 </div>
             </header>
             <main class="stgal-stage-body">
@@ -121,6 +154,10 @@ onBeforeUnmount(() => {
                 <HudBar v-if="showHud" :scene="store.scene.value" :cast="cast" />
                 <component :is="layoutComponent" :store="store" />
                 <div v-if="!store.steps.value.length" class="stgal-empty">当前聊天没有可演出的内容。</div>
+                <!-- 取色探针：不可见、不占位、不接事件 -->
+                <div class="stgal-bar-probe" aria-hidden="true">
+                    <div ref="probeEl" class="igs-dialog" :data-igs-dialog-skin="skin.id"><div class="igs-text">　</div></div>
+                </div>
             </main>
         </div>
     </div>

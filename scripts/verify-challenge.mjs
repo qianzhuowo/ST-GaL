@@ -31,7 +31,7 @@ const openReader = async () => {
     await sleep(800);
 };
 const closeReader = async () => {
-    await click('#stgal-root .stgal-stage-close');
+    await click('#stgal-root [data-act="close"]');
     await sleep(600);
 };
 const card = () => page.evaluate((ev) => {

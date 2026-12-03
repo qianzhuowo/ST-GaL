@@ -109,7 +109,7 @@ try {
         money: document.querySelector('#stgal-root [data-stgal-hud-money]')?.textContent ?? '',
     }));
     check('状态栏显示数值条与金钱', hud.stamina.includes('70/100') && hud.money.includes('300元'), fmt(hud));
-    await page.evaluate(() => document.querySelector('#stgal-root .stgal-stage-close')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 
     await swipeTo(1);
     await settle();

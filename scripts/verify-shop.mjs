@@ -89,7 +89,7 @@ try {
     await sleep(800);
     const readerText = await page.evaluate(() => document.querySelector('#stgal-root')?.textContent ?? '');
     check('阅读器剥离 [igs-points]', readerText.includes('做了很多好事') && !/igs-points/i.test(readerText), readerText.slice(-80));
-    await page.evaluate(() => document.querySelector('#stgal-root .stgal-stage-close')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 
     await click('#stgal-settings-panel [data-stgal-shop-buy="回复药"]');
     await settle();

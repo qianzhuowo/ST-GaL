@@ -73,7 +73,7 @@ try {
     check('阅读器打开', readerOpen);
 
     if (readerOpen) {
-        await page.click('#stgal-root .stgal-stage-close');
+        await page.click('#stgal-root [data-act="close"]');
         const closed = await page
             .waitForFunction(() => !document.getElementById('stgal-root'), null, { timeout: 5000 })
             .then(() => true)

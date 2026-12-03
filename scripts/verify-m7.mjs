@@ -141,7 +141,7 @@ try {
             NAME, { timeout: 8000 }).then((h) => h.jsonValue()).catch(() => '');
         check('阅读器显示工坊立绘（开心→喜悦）', String(sprite).startsWith('blob:'), String(sprite));
         await page.screenshot({ path: 'scripts/.verify-m7-reader.png' });
-        await page.evaluate(() => document.querySelector('#stgal-root .stgal-stage-close')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+        await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     } else {
         check('tt 无通道时格子显示失败原因', base.state === 'error' && base.text.length > 4, base.text);
         const disabled = await page.evaluate(() => document.querySelector('[data-stgal-studio-action="commit"]')?.disabled);

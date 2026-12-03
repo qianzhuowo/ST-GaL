@@ -1,11 +1,12 @@
 // 对话框皮肤视觉自查（ST / tt）：打开演出 → 前进到一句有名牌的台词 → 依次切换全部 24 套皮肤，
 // 每套截一张 ADV 图与一张 390px 宽窄屏图到 scripts/.out/skins/；切图皮肤检查引用的图片全部 200 且解码成功、
 // 舞台没有挂素材回退属性。结束时恢复原皮肤。
-// 用法：node scripts/verify-skins.mjs [--tt]
+// 用法：node scripts/verify-skins.mjs [--tt] [--only=id1,id2]（只截指定皮肤）
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { openSession, createChecker, isTT } from './lib/session.mjs';
 
 const OUT = new URL('./.out/skins/', import.meta.url);
+const ONLY = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',').filter(Boolean) ?? null;
 mkdirSync(OUT, { recursive: true });
 const checker = createChecker();
 const { check } = checker;
@@ -33,14 +34,16 @@ const shot = async (name) => {
     await fontsReady();
     const box = await page.locator('#stgal-root .stgal-stage').boundingBox();
     cdp ??= await page.context().newCDPSession(page);
-    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { ...box, scale: 1 } });
+    // boundingBox 相对视口，CDP 的 clip 相对整页：窄屏下宿主页面可能滚动过，要加上滚动偏移
+    const scroll = await page.evaluate(() => ({ x: scrollX, y: scrollY }));
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { ...box, x: box.x + scroll.x, y: box.y + scroll.y, scale: 1 } });
     writeFileSync(new URL(name, OUT), Buffer.from(data, 'base64'));
 };
 const IMAGE_SKINS = new Set(['western-classic', 'retro-japanese', 'black-white-manga', 'adventure-journey', 'cute-pink', 'plant-coffee', 'elegant-european']);
 
 const state = () => page.evaluate(() => {
     const stage = document.querySelector('#stgal-root .stgal-stage');
-    const dialog = document.querySelector('#stgal-root .igs-dialog');
+    const dialog = document.querySelector('#stgal-root .igs-dialog-layer .igs-dialog');
     const sel = document.querySelector('#stgal-root .stgal-skin-switch');
     const r = dialog?.getBoundingClientRect();
     const s = stage?.getBoundingClientRect();
@@ -109,7 +112,7 @@ try {
     }, id);
     // tt 经 CDP 连到 WebView2 时 viewportSize() 为 null，改用页面实际尺寸
     const wide = page.viewportSize() ?? await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
-    for (const id of s0.skins) {
+    for (const id of ONLY ? s0.skins.filter((x) => ONLY.includes(x)) : s0.skins) {
         await page.setViewportSize(wide);
         await pick(id);
         await sleep(500);

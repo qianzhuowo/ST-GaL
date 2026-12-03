@@ -1,5 +1,5 @@
-import { i as e, t } from "./runtime-dom.esm-bundler.js";
-import { _ as n, d as r, g as i, h as a, i as o, l as s, o as c, r as l, s as u, t as d } from "./runtime-core.esm-bundler.js";
+import { a as e, t } from "./runtime-dom.esm-bundler.js";
+import { _ as n, d as r, g as i, i as a, l as o, o as s, r as c, s as l, t as u, y as d } from "./runtime-core.esm-bundler.js";
 import { T as f, et as p, m, rt as h, tt as g, v as _ } from "./reactivity.esm-bundler.js";
 import { t as v } from "./chat.js";
 import { n as y } from "./directive-tags.js";
@@ -101,67 +101,67 @@ var E = { class: "stgal-gallery" }, D = { class: "stgal-gallery-bar" }, O = ["da
 				id: "map",
 				label: "地图"
 			}
-		], q = m("diary"), J = _([]), Y = m(!0), X = l(() => C(J.value)), Z = l(() => w(J.value)), Q = l(() => T(J.value, b.value)), $ = (e, t) => e === t ? `第 ${e + 1} 楼` : `第 ${e + 1}–${t + 1} 楼`;
-		return a(async () => {
+		], q = m("diary"), J = _([]), Y = m(!0), X = c(() => C(J.value)), Z = c(() => w(J.value)), Q = c(() => T(J.value, b.value)), $ = (e, t) => e === t ? `第 ${e + 1} 楼` : `第 ${e + 1}–${t + 1} 楼`;
+		return i(async () => {
 			let e = await v(S.host);
 			J.value = e.filter((e) => !e.isSystem).map((e) => ({
 				floor: e.index,
 				events: y(e.text)
 			})), Y.value = !1;
-		}), (t, r) => (i(), u("div", {
+		}), (t, r) => (n(), l("div", {
 			class: "stgal-gallery-overlay",
 			role: "dialog",
 			"aria-label": "资料页",
 			"data-stgal-profile": "",
 			onKeydown: r[1] ||= e((e) => G("close"), ["esc"])
-		}, [o("div", E, [o("header", D, [
-			r[2] ||= o("b", null, "资料页", -1),
-			(i(), u(d, null, n(K, (e) => o("button", {
+		}, [a("div", E, [a("header", D, [
+			r[2] ||= a("b", null, "资料页", -1),
+			(n(), l(u, null, d(K, (e) => a("button", {
 				key: e.id,
 				type: "button",
 				class: p(["menu_button", { "stgal-profile-tab-active": q.value === e.id }]),
 				"data-stgal-profile-tab": e.id,
 				onClick: (t) => q.value = e.id
 			}, h(e.label), 11, O)), 64)),
-			r[3] ||= o("span", { class: "stgal-gallery-spacer" }, null, -1),
-			o("button", {
+			r[3] ||= a("span", { class: "stgal-gallery-spacer" }, null, -1),
+			a("button", {
 				type: "button",
 				class: "stgal-gallery-close",
 				"aria-label": "关闭",
 				onClick: r[0] ||= (e) => G("close")
 			}, "×")
-		]), o("main", k, [Y.value ? (i(), u("div", A, "读取中…")) : q.value === "diary" ? (i(), u(d, { key: 1 }, [X.value.length ? c("", !0) : (i(), u("div", j, "还没有可记录的内容。AI 用 [igs-scene:地点|时间|天气] 标出场景后，这里按时间汇总。")), (i(!0), u(d, null, n(X.value, (e, t) => (i(), u("section", {
+		]), a("main", k, [Y.value ? (n(), l("div", A, "读取中…")) : q.value === "diary" ? (n(), l(u, { key: 1 }, [X.value.length ? s("", !0) : (n(), l("div", j, "还没有可记录的内容。AI 用 [igs-scene:地点|时间|天气] 标出场景后，这里按时间汇总。")), (n(!0), l(u, null, d(X.value, (e, t) => (n(), l("section", {
 			key: t,
 			class: "stgal-profile-entry",
 			"data-stgal-profile-diary": ""
 		}, [
-			o("h4", null, [s(h(e.time || "开头") + " ", 1), o("small", null, h($(e.firstFloor, e.lastFloor)), 1)]),
-			e.locations.length ? (i(), u("p", M, [r[4] ||= o("b", null, "地点", -1), s(" " + h(e.locations.join("、")), 1)])) : c("", !0),
-			e.people.length ? (i(), u("p", N, [r[5] ||= o("b", null, "人物", -1), s(" " + h(e.people.join("、")), 1)])) : c("", !0),
-			e.items.length ? (i(), u("p", P, [r[6] ||= o("b", null, "获得", -1), s(" " + h(e.items.join("、")), 1)])) : c("", !0)
-		]))), 128))], 64)) : q.value === "relations" ? (i(), u(d, { key: 2 }, [Q.value.length ? f(b) ? c("", !0) : (i(), u("p", I, "开启「角色状态」模块后，这里会显示好感、服装和心情。")) : (i(), u("div", F, "还没有出场角色。")), o("div", L, [(i(!0), u(d, null, n(Q.value, (e) => (i(), u("article", {
+			a("h4", null, [o(h(e.time || "开头") + " ", 1), a("small", null, h($(e.firstFloor, e.lastFloor)), 1)]),
+			e.locations.length ? (n(), l("p", M, [r[4] ||= a("b", null, "地点", -1), o(" " + h(e.locations.join("、")), 1)])) : s("", !0),
+			e.people.length ? (n(), l("p", N, [r[5] ||= a("b", null, "人物", -1), o(" " + h(e.people.join("、")), 1)])) : s("", !0),
+			e.items.length ? (n(), l("p", P, [r[6] ||= a("b", null, "获得", -1), o(" " + h(e.items.join("、")), 1)])) : s("", !0)
+		]))), 128))], 64)) : q.value === "relations" ? (n(), l(u, { key: 2 }, [Q.value.length ? f(b) ? s("", !0) : (n(), l("p", I, "开启「角色状态」模块后，这里会显示好感、服装和心情。")) : (n(), l("div", F, "还没有出场角色。")), a("div", L, [(n(!0), l(u, null, d(Q.value, (e) => (n(), l("article", {
 			key: e.name,
 			class: "stgal-profile-card",
 			"data-stgal-profile-person": e.name
 		}, [
-			o("h4", null, h(e.name), 1),
-			e.state ? (i(), u(d, { key: 0 }, [
-				o("div", {
+			a("h4", null, h(e.name), 1),
+			e.state ? (n(), l(u, { key: 0 }, [
+				a("div", {
 					class: "stgal-hud-favor",
 					title: `好感 ${e.state.favor}`
-				}, [o("span", {
+				}, [a("span", {
 					class: "stgal-hud-favor-fill",
 					style: g({ width: `${(e.state.favor + 100) / 2}%` })
 				}, null, 4)], 8, z),
-				o("p", null, "好感 " + h(e.state.favor) + "（" + h(f(x)(e.state.favor)) + "）", 1),
-				e.state.outfit ? (i(), u("p", B, "服装 " + h(e.state.outfit), 1)) : c("", !0),
-				e.state.mood ? (i(), u("p", V, "心情 " + h(e.state.mood), 1)) : c("", !0)
-			], 64)) : c("", !0),
-			o("p", null, [o("small", null, h(e.lines ? `台词 ${e.lines} 句，第 ${e.firstFloor + 1} 楼首次出场` : "只有状态记录"), 1)])
-		], 8, R))), 128))])], 64)) : (i(), u(d, { key: 3 }, [Z.value.length ? c("", !0) : (i(), u("div", H, "还没有去过的地点。")), o("ol", U, [(i(!0), u(d, null, n(Z.value, (e) => (i(), u("li", {
+				a("p", null, "好感 " + h(e.state.favor) + "（" + h(f(x)(e.state.favor)) + "）", 1),
+				e.state.outfit ? (n(), l("p", B, "服装 " + h(e.state.outfit), 1)) : s("", !0),
+				e.state.mood ? (n(), l("p", V, "心情 " + h(e.state.mood), 1)) : s("", !0)
+			], 64)) : s("", !0),
+			a("p", null, [a("small", null, h(e.lines ? `台词 ${e.lines} 句，第 ${e.firstFloor + 1} 楼首次出场` : "只有状态记录"), 1)])
+		], 8, R))), 128))])], 64)) : (n(), l(u, { key: 3 }, [Z.value.length ? s("", !0) : (n(), l("div", H, "还没有去过的地点。")), a("ol", U, [(n(!0), l(u, null, d(Z.value, (e) => (n(), l("li", {
 			key: e.name,
 			"data-stgal-profile-place": e.name
-		}, [o("b", null, h(e.name), 1), o("small", null, "到访 " + h(e.visits) + " 次 · " + h($(e.firstFloor, e.lastFloor)), 1)], 8, W))), 128))])], 64))])])], 32));
+		}, [a("b", null, h(e.name), 1), a("small", null, "到访 " + h(e.visits) + " 次 · " + h($(e.firstFloor, e.lastFloor)), 1)], 8, W))), 128))])], 64))])])], 32));
 	}
 }), K = "stgal-profile-root", q = null;
 function J() {

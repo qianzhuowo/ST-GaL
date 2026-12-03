@@ -134,8 +134,8 @@ try {
     // 回退一步：小雪表情变为「开心」→ 喜悦图，src 应改变
     const before = adv?.src;
     await page.evaluate(() => {
-        document.querySelector('#stgal-root .stgal-ctrl[title="上一步"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        document.querySelector('#stgal-root .stgal-ctrl[title="上一步"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        document.querySelector('#stgal-root [data-act="prev"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        document.querySelector('#stgal-root [data-act="prev"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     const changed = await page.waitForFunction((prev) => {
         const src = document.querySelector('#stgal-root .stgal-adv-sprite[data-stgal-actor="小雪"] img')?.getAttribute('src');
@@ -149,7 +149,7 @@ try {
         document.querySelector('#stgal-root .stgal-nvl-sprite[data-stgal-actor="小雪"] img')?.getAttribute('src') ?? '');
     check('NVL 布局立绘', nvlImg.startsWith('blob:'), nvlImg);
     await page.screenshot({ path: TT ? 'scripts/.verify-m3-tt.png' : 'scripts/.verify-m3.png' });
-    await page.evaluate(() => document.querySelector('#stgal-root .stgal-stage-close')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 
     // 删除图包
     page.once('dialog', (d) => d.accept());

@@ -19,8 +19,9 @@ const ASSETS = { dialog: asset('dialog.png'), dialogCompact: asset('dialog-compa
 // 自带窄屏几何，名牌已经缩好，不再叠加手机端缩放。
 const wide = buildSlicedDialogSkinCss(ID, {
     dialog: { height: 212, left: 180, right: 171, slice: [200, 190] },
-    text: { top: 44, speakerTop: 48, right: 64, bottom: 30, left: 58 },
-    plate: { height: 42, left: 21, right: 21, slice: [20, 20], x: 150, rise: 14, lineHeight: 42, padding: '0 36px', minWidth: 150 },
+    // 左右两端的花簇在三片素材的两端（设计宽 180 / 171），正文区整块让开：旧版 left 58 / right 64 会压在花簇上
+    text: { top: 44, speakerTop: 48, right: 150, bottom: 30, left: 176 },
+    plate: { height: 42, left: 21, right: 21, slice: [20, 20], x: 168, rise: 14, lineHeight: 42, padding: '0 36px', minWidth: 150 },
     nameCss: 'font-size:16px;font-weight:600;letter-spacing:.24em;text-indent:.24em;text-shadow:0 1px 0 rgba(30,18,12,.7);',
     textCss: `letter-spacing:.06em;${halo('#f5ead3')}`,
 }, ASSETS, { mobilePlate: 1 });

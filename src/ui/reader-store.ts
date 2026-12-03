@@ -22,6 +22,14 @@ export interface CgView {
 
 export type LayoutKind = 'adv' | 'nvl' | 'log';
 
+/** 这些事件在 ADV 里独占舞台（CG、物品卡、挑战、麻将），不显示对话框 */
+const STAGE_ONLY_KINDS: ReadonlySet<StageEvent['kind']> = new Set(['image', 'item', 'challenge', 'mahjong']);
+
+/** ADV 当前一步是否显示对话框（没有当前步时显示空对话框） */
+export function showsDialog(event: StageEvent | undefined | null): boolean {
+    return !event || !STAGE_ONLY_KINDS.has(event.kind);
+}
+
 export interface CastLook {
     mood: string;
     outfit: string;

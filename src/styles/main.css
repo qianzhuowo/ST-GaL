@@ -46,7 +46,14 @@
 /* ===== 阅读器遮罩与舞台壳 ===== */
 #stgal-root .stgal-overlay {
     position: fixed;
-    inset: 0;
+    /* 尺寸写死视口，不靠 inset 拉伸：宿主（或其他扩展）给 html 加了 transform 时，fixed 会相对高度为 0 的 html 定位，
+       inset:0 得到的是 0 高度，窄屏舞台会被推出上边（旧版 #igs-overlay 同样写死 100vw / 100dvh） */
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    box-sizing: border-box;
     z-index: 4000;
     display: flex;
     align-items: center;
@@ -81,73 +88,273 @@
     }
 }
 
+/* ===== 顶栏与右上工具栏 =====
+   移植自 qzGaLSystem（原作者授权）：original-reader-source.js 的工具栏统一段与 DIALOG_BAR_STYLE_TEXT。
+   干净的小图标按钮，单行、等大、等距；底色与图标色跟随皮肤（--igs-bar-plate 对话框底色、--igs-bar-ink 正文色，
+   由 ReaderShell 从当前皮肤对话框的计算样式写到舞台上）。 */
 #stgal-root .stgal-stage-bar {
     display: flex;
-    align-items: center;
-    gap: 10px;
+    align-items: flex-start;
     justify-content: space-between;
-    padding: 6px 10px;
-    background: var(--stgal-bar);
+    gap: 10px;
+    padding: 4px 8px;
     flex: none;
+    background: color-mix(in srgb, var(--igs-bar-plate, var(--stgal-bar)) 92%, transparent);
+    color: var(--igs-bar-ink, var(--stgal-fg));
+    transition: background-color 0.2s, color 0.2s;
 }
 
 #stgal-root .stgal-stage-title {
-    font-weight: 600;
     flex: none;
+    font-weight: 600;
+    line-height: 28px;
+    opacity: 0.85;
 }
 
-#stgal-root .stgal-layout-switch {
+#stgal-root #igs-ctrl-bar {
     display: flex;
-    gap: 4px;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 0;
+    min-width: 0;
+    margin-left: auto;
+    color: var(--igs-bar-color, var(--igs-bar-ink, currentColor));
 }
 
-#stgal-root .stgal-layout-btn {
-    padding: 4px 12px;
-    border: 1px solid var(--stgal-line);
-    border-radius: 6px;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-    font-size: 0.85em;
-}
-
-#stgal-root .stgal-layout-btn-active {
-    background: var(--stgal-accent);
-    border-color: var(--stgal-accent);
-    color: var(--stgal-accent-fg);
-}
-
-#stgal-root .stgal-stage-controls {
+/* 放得下就一行；放不下按整格换行，每行右对齐、同一网格，不横向滚动 */
+#stgal-root #igs-bar-btns {
     display: flex;
-    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    align-content: flex-start;
+    min-width: 0;
+    max-width: calc(100vw - 120px);
+}
+
+#stgal-root #igs-bar-pinned {
+    display: flex;
     align-items: center;
 }
 
-#stgal-root .stgal-ctrl {
-    width: 30px;
-    height: 30px;
-    border: 1px solid var(--stgal-line);
+#stgal-root #igs-bar-pinned:empty {
+    display: none;
+}
+
+#stgal-root #igs-ctrl-bar .igs-icon-btn {
+    position: relative;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    opacity: 0.62;
+    cursor: pointer;
+    transition: opacity 0.15s, background-color 0.15s;
+}
+
+#stgal-root #igs-ctrl-bar .igs-icon-btn:hover,
+#stgal-root #igs-ctrl-bar .igs-icon-btn:focus-visible,
+#stgal-root #igs-ctrl-bar .igs-icon-btn:focus-within {
+    opacity: 1;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+#stgal-root #igs-ctrl-bar .igs-icon-btn:focus-visible,
+#stgal-root #igs-ctrl-bar .igs-bar-skin:has(select:focus-visible) {
+    outline: 1px solid currentColor;
+    outline-offset: -1px;
+}
+
+#stgal-root #igs-ctrl-bar .igs-icon-btn[aria-pressed="true"] {
+    opacity: 0.92;
+}
+
+/* 开着的按钮下方一个小圆点（图标同色）；::after 留给触屏放大点击区 */
+#stgal-root .igs-icon-btn[aria-pressed="true"]::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 3px;
+    height: 3px;
+    margin-left: -1.5px;
+    border-radius: 50%;
+    background: currentColor;
+    pointer-events: none;
+}
+
+#stgal-root #igs-ctrl-bar .igs-icon-btn:disabled {
+    opacity: 0.22;
+    cursor: default;
+    background: transparent;
+}
+
+#stgal-root #igs-ctrl-bar .igs-icon-btn svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* 组间隔：按实际可见顺序标在每组第一个按钮上 */
+#stgal-root #igs-ctrl-bar .igs-group-start {
+    margin-left: 6px;
+}
+
+#stgal-root #igs-ctrl-bar [data-act="toggle-bar"] svg {
+    transition: transform 0.2s ease;
+}
+
+#stgal-root .stgal-stage.igs-toolbar-expanded #igs-ctrl-bar [data-act="toggle-bar"] svg {
+    transform: rotate(180deg);
+}
+
+/* 布局分段按钮（ADV / 舞台 / 日志），同一行高 */
+#stgal-root .igs-bar-seg {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    gap: 1px;
+    padding: 0 2px;
+}
+
+#stgal-root .igs-bar-seg-btn {
+    position: relative;
+    height: 22px;
+    padding: 0 8px;
+    border: 0;
     border-radius: 6px;
     background: transparent;
     color: inherit;
-    cursor: pointer;
-}
-
-#stgal-root .stgal-skin-switch {
-    height: 30px;
-    max-width: 9.5em;
-    padding: 0 6px;
-    border: 1px solid var(--stgal-line);
-    border-radius: 6px;
-    background: var(--stgal-bar);
-    color: inherit;
     font: inherit;
-    font-size: 0.85em;
+    font-size: 12px;
+    line-height: 22px;
+    opacity: 0.62;
+    cursor: pointer;
+    transition: opacity 0.15s, background-color 0.15s;
+}
+
+#stgal-root .igs-bar-seg-btn:hover {
+    opacity: 1;
+}
+
+#stgal-root .igs-bar-seg-btn[aria-pressed="true"] {
+    opacity: 1;
+    font-weight: 600;
+    background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+#stgal-root .igs-bar-seg-btn:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: -1px;
+}
+
+/* 皮肤：图标按钮外观，原生下拉盖在上面（透明），手机上弹系统选择器 */
+#stgal-root .igs-bar-skin select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    font-size: 16px;
     cursor: pointer;
 }
 
-@media (max-width: 640px) {
-    #stgal-root .stgal-skin-switch { max-width: 6.5em; }
+#stgal-root .igs-bar-icon {
+    display: contents;
+}
+
+/* ===== 对话框下快捷栏（经典 galgame 文本框底部那一排）：透明底、跟正文同色，手机居中、电脑靠左 ===== */
+#stgal-root #igs-dialog-bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin-top: 4px;
+    flex-shrink: 0;
+    pointer-events: auto;
+    color: var(--igs-dialog-bar-color, var(--igs-bar-ink, inherit));
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #stgal-root #igs-dialog-bar:not([data-igs-align]) { justify-content: flex-start; }
+}
+
+#stgal-root #igs-dialog-bar[data-igs-align="left"] { justify-content: flex-start; }
+#stgal-root #igs-dialog-bar[data-igs-align="center"] { justify-content: center; }
+#stgal-root #igs-dialog-bar[data-igs-align="right"] { justify-content: flex-end; }
+
+#stgal-root #igs-dialog-bar .igs-icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 26px;
+    min-width: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    opacity: 0.4;
+    cursor: pointer;
+    transition: opacity 0.15s, background 0.15s;
+}
+
+#stgal-root #igs-dialog-bar .igs-icon-btn:hover,
+#stgal-root #igs-dialog-bar .igs-icon-btn:focus-visible {
+    opacity: 0.9;
+    background: rgba(127, 127, 127, 0.12);
+}
+
+#stgal-root #igs-dialog-bar .igs-icon-btn:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 1px;
+}
+
+#stgal-root #igs-dialog-bar .igs-icon-btn[aria-pressed="true"] { opacity: 0.8; }
+#stgal-root #igs-dialog-bar .igs-icon-btn:disabled { opacity: 0.14; cursor: default; background: transparent; }
+#stgal-root #igs-dialog-bar .igs-icon-btn svg { width: 14px; height: 14px; }
+#stgal-root #igs-dialog-bar .igs-group-start { margin-left: 6px; }
+
+/* 触屏：按钮视觉不变，点击区纵向放大到 44px */
+@media (pointer: coarse) {
+    #stgal-root #igs-ctrl-bar .igs-icon-btn::after,
+    #stgal-root .igs-bar-seg-btn::after,
+    #stgal-root #igs-dialog-bar .igs-icon-btn::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: max(100%, 44px);
+        transform: translateY(-50%);
+    }
+    #stgal-root .igs-bar-skin select {
+        top: 50%;
+        height: max(100%, 44px);
+        transform: translateY(-50%);
+    }
+}
+
+@media (max-width: 480px) {
+    #stgal-root .stgal-stage-title { display: none; }
 }
 
 #stgal-root .stgal-skin-desc {
@@ -155,25 +362,16 @@
     font-size: 0.9em;
 }
 
-#stgal-root .stgal-ctrl:disabled {
-    opacity: 0.35;
-    cursor: default;
-}
-
-#stgal-root .stgal-stage-close {
-    width: 30px;
-    height: 30px;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: inherit;
-    font-size: 18px;
-    line-height: 1;
-    cursor: pointer;
-}
-
-#stgal-root .stgal-stage-close:hover {
-    background: var(--stgal-hover);
+/* 取色探针：皮肤对话框的不可见副本，只用来读计算样式 */
+#stgal-root .stgal-bar-probe {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
 }
 
 #stgal-root .stgal-stage-body {

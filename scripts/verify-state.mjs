@@ -81,7 +81,7 @@ try {
     await sleep(800);
     const readerText = await page.evaluate(() => document.querySelector('#stgal-root')?.textContent ?? '');
     check('阅读器剥离 [igs-state] 标签', readerText.includes('谢谢你') && !/igs-state/i.test(readerText), readerText.slice(-120));
-    await page.evaluate(() => document.querySelector('#stgal-root .stgal-stage-close')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 
     // 切换到 1 号 swipe
     await page.evaluate(async () => {

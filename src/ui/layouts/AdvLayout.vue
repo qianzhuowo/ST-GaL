@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // ADV 布局：背景场景条 + 两侧立绘席位 + 底部对话框。
 // M2 阶段立绘为占位名牌（M3 接图包后换成真实立绘图）。
-import { computed, ref, watch } from 'vue';
-import type { ReaderStore } from '@/ui/reader-store';
+import { computed, inject, ref, watch } from 'vue';
+import { showsDialog, type ReaderStore } from '@/ui/reader-store';
+import { TOOLBAR_KEY } from '@/ui/toolbar/buttons';
+import ToolbarItem from '@/ui/toolbar/ToolbarItem.vue';
 import CgSlot from '@/ui/CgSlot.vue';
 import ItemCard from '@/ui/ItemCard.vue';
 import ChallengeCard from '@/ui/ChallengeCard.vue';
@@ -13,6 +15,17 @@ import { activeSkinId } from '@/theme/theme';
 import { watchSliceScale } from '@/skins/slice-scale';
 
 const props = defineProps<{ store: ReaderStore }>();
+
+// 工具栏（阅读器壳提供）：对话框下快捷栏的按钮、隐藏对话框状态
+const toolbar = inject(TOOLBAR_KEY)!;
+const dialogHidden = toolbar.ctx.dialogHidden;
+const dialogBar = computed(() => toolbar.placement.value.dialog);
+const dialogBarAlign = computed(() => (toolbar.align.value === 'auto' ? undefined : toolbar.align.value));
+// 点画面推进；对话框被藏起时这一下只把它放回来，不推进
+function onStageClick(): void {
+    if (dialogHidden.value) dialogHidden.value = false;
+    else props.store.next();
+}
 
 const current = computed(() => props.store.current.value);
 const slots = computed(() => props.store.slots.value);
@@ -80,7 +93,7 @@ function onLive2dFail(character: string, message: string): void {
 </script>
 
 <template>
-    <div class="stgal-adv" @click="store.next()">
+    <div class="stgal-adv" @click="onStageClick">
         <div
             v-if="store.backgroundUrl.value"
             class="stgal-adv-bg"
@@ -119,7 +132,7 @@ function onLive2dFail(character: string, message: string): void {
             <ChallengeCard v-else-if="current?.event.kind === 'challenge'" :key="current.index" :challenge="current.event" :floor="current.floor" variant="stage" />
             <MahjongCard v-else-if="current?.event.kind === 'mahjong'" :key="current.index" :mahjong="current.event" :floor="current.floor" variant="stage" />
 
-        <div class="igs-dialog-layer" v-if="current?.event.kind !== 'image' && current?.event.kind !== 'item' && current?.event.kind !== 'challenge' && current?.event.kind !== 'mahjong'">
+        <div class="igs-dialog-layer" v-if="showsDialog(current?.event) && !dialogHidden">
             <div class="igs-dialog-gradient-veil"></div>
             <div
                 ref="dialogEl"
@@ -131,6 +144,18 @@ function onLive2dFail(character: string, message: string): void {
                 <div v-if="speakerName" class="igs-speaker">{{ speakerName }}</div>
                 <div class="igs-text" :data-igs-wait="!store.atEnd.value ? '' : undefined">{{ bodyText }}</div>
                 <div class="igs-controls"></div>
+                <!-- 对话框下快捷栏：点按钮不推进剧情 -->
+                <div
+                    v-if="dialogBar.length"
+                    id="igs-dialog-bar"
+                    class="igs-dialog-bar"
+                    role="toolbar"
+                    aria-label="快捷操作"
+                    :data-igs-align="dialogBarAlign"
+                    @click.stop
+                >
+                    <ToolbarItem v-for="item in dialogBar" :id="item.id" :key="item.id" :ctx="toolbar.ctx" :group-start="item.groupStart" />
+                </div>
             </div>
         </div>
     </div>

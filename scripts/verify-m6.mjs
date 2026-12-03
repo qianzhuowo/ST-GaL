@@ -25,7 +25,7 @@ async function openAdvAtEnd() {
     return page.waitForFunction(() => document.querySelector('#stgal-root .stgal-cg-stage')?.getAttribute('data-stgal-cg-state') || false,
         null, { timeout: 8000 }).then((h) => h.jsonValue()).catch(() => '');
 }
-const closeReader = () => page.evaluate(() => document.querySelector('#stgal-root .stgal-stage-close')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+const closeReader = () => page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 const cgRecord = () => page.evaluate(() => {
     const ctx = globalThis.SillyTavern.getContext();
     const floor = ctx.chat.length - 1;

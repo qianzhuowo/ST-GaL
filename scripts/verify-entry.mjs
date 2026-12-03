@@ -43,7 +43,7 @@ const button = () => page.evaluate(() => {
 });
 const menuItems = () => page.evaluate(() => [...document.querySelectorAll('[data-stgal="qr-menu"] [data-stgal-qr-item]')].map((li) => li.getAttribute('data-stgal-qr-item')));
 const readerOpen = () => page.evaluate(() => Boolean(document.querySelector('#stgal-root .stgal-overlay')));
-const closeReader = async () => { await click('#stgal-root .stgal-stage-close'); await sleep(500); };
+const closeReader = async () => { await click('#stgal-root [data-act="close"]'); await sleep(500); };
 const pickMenu = async (key) => { await click('[data-stgal="qr-button"] .qr--button-expander'); await sleep(300); await click(`[data-stgal="qr-menu"] [data-stgal-qr-item="${key}"]`); await sleep(1500); };
 
 let original = null;
