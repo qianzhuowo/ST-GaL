@@ -1,8 +1,9 @@
 import { i as e, t } from "./runtime-dom.esm-bundler.js";
 import { d as n, g as r, h as i, i as a, l as o, m as s, o as c, r as l, s as u, t as d } from "./runtime-core.esm-bundler.js";
 import { T as f, et as ee, m as p, rt as m, v as te } from "./reactivity.esm-bundler.js";
-import { a as h, c as g, i as _, o as v, r as y, s as b } from "./chat-state.js";
-import { n as x } from "./service.js";
+import { a as h, i as g, o as _, r as v, s as y } from "./chat-state.js";
+import { n as b } from "./service.js";
+import { t as x } from "./chat.js";
 import { b as S, i as C, s as w, t as T } from "./store.js";
 var E = 864e5;
 function D(e) {
@@ -51,13 +52,13 @@ async function j(e) {
 	for (let t of new Set(e)) await T(t);
 }
 async function ne(e, t, n) {
-	await b(e, A(e), (e) => {
-		if (!v(e, t.key, t.slot, n)) throw Error("这个版本已不存在");
+	await y(e, A(e), (e) => {
+		if (!_(e, t.key, t.slot, n)) throw Error("这个版本已不存在");
 	});
 }
 async function re(e, t) {
 	let n = [];
-	return await b(e, A(e), (e) => {
+	return await y(e, A(e), (e) => {
 		n = t.flatMap((t) => h(e, t.key, t.slot));
 	}), await j(n), t.length;
 }
@@ -100,8 +101,8 @@ async function ie(e) {
 async function M(e, t = Date.now()) {
 	let n = A(e);
 	if (!n) return 0;
-	let r = await g(e), i = await w(n), a = y(e), o = O(a, r.length, i, _(a), t), s = [];
-	return o.stale.length && await b(e, n, (e) => {
+	let r = await x(e), i = await w(n), a = v(e), o = O(a, r.length, i, g(a), t), s = [];
+	return o.stale.length && await y(e, n, (e) => {
 		s = o.stale.flatMap((t) => h(e, t.key, t.slot));
 	}), await j([...s, ...o.orphans]), (/* @__PURE__ */ new Set([...s, ...o.orphans])).size;
 }
@@ -109,8 +110,8 @@ async function ae(e) {
 	let t = A(e);
 	if (!t) return 0;
 	let n = await w(t), r = [];
-	await b(e, t, (e) => {
-		r = [..._(e)], e.cg = {};
+	await y(e, t, (e) => {
+		r = [...g(e)], e.cg = {};
 	});
 	let i = /* @__PURE__ */ new Set([...r, ...n.map((e) => e.id)]);
 	return await j(i), i.size;
@@ -145,9 +146,9 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 	props: { host: {} },
 	emits: ["close"],
 	setup(t, { emit: n }) {
-		let h = t, g = n, _ = te(y(h.host)), v = l(() => D(_.value)), b = l(() => v.value.reduce((e, t) => e + t.items.length, 0)), S = p(/* @__PURE__ */ new Set()), C = p(null), w = p(!1), T = p(""), E = (e) => `${e.key}#${e.slot}`, O = l(() => v.value.flatMap((e) => e.items)), k = l(() => O.value.find((e) => E(e) === C.value) ?? null), A = l(() => O.value.filter((e) => S.value.has(E(e))));
+		let h = t, g = n, _ = te(v(h.host)), y = l(() => D(_.value)), x = l(() => y.value.reduce((e, t) => e + t.items.length, 0)), S = p(/* @__PURE__ */ new Set()), C = p(null), w = p(!1), T = p(""), E = (e) => `${e.key}#${e.slot}`, O = l(() => y.value.flatMap((e) => e.items)), k = l(() => O.value.find((e) => E(e) === C.value) ?? null), A = l(() => O.value.filter((e) => S.value.has(E(e))));
 		function j() {
-			_.value = y(h.host);
+			_.value = v(h.host);
 			let e = new Set(O.value.map(E));
 			S.value = new Set([...S.value].filter((t) => e.has(t))), C.value && !e.has(C.value) && (C.value = null);
 		}
@@ -156,7 +157,7 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 			t.has(E(e)) ? t.delete(E(e)) : t.add(E(e)), S.value = t;
 		}
 		function q() {
-			S.value = S.value.size === b.value ? /* @__PURE__ */ new Set() : new Set(O.value.map(E));
+			S.value = S.value.size === x.value ? /* @__PURE__ */ new Set() : new Set(O.value.map(E));
 		}
 		async function J(e) {
 			if (!w.value) {
@@ -191,15 +192,15 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 		}, [a("div", se, [
 			a("header", ce, [
 				n[5] ||= a("b", null, "CG 图库", -1),
-				a("span", le, m(b.value) + " 个插图位", 1),
+				a("span", le, m(x.value) + " 个插图位", 1),
 				n[6] ||= a("span", { class: "stgal-gallery-spacer" }, null, -1),
 				a("button", {
 					type: "button",
 					class: "menu_button",
-					disabled: !b.value,
+					disabled: !x.value,
 					"data-stgal-gallery-act": "select-all",
 					onClick: q
-				}, m(S.value.size === b.value && b.value ? "取消全选" : "全选"), 9, N),
+				}, m(S.value.size === x.value && x.value ? "取消全选" : "全选"), 9, N),
 				a("button", {
 					type: "button",
 					class: "menu_button",
@@ -252,10 +253,10 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 						onClick: n[3] ||= (e) => X([k.value])
 					}, "删除此插图位", 8, me)
 				]),
-				f(x)(k.value.entry.imageId) ? (i(), u("img", {
+				f(b)(k.value.entry.imageId) ? (i(), u("img", {
 					key: 0,
 					class: "stgal-gallery-large",
-					src: f(x)(k.value.entry.imageId),
+					src: f(b)(k.value.entry.imageId),
 					alt: ""
 				}, null, 8, he)) : c("", !0),
 				a("p", ge, [
@@ -268,9 +269,9 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 					key: e.imageId,
 					class: "stgal-gallery-card",
 					"data-stgal-gallery-version": e.imageId
-				}, [f(x)(e.imageId) ? (i(), u("img", {
+				}, [f(b)(e.imageId) ? (i(), u("img", {
 					key: 0,
-					src: f(x)(e.imageId),
+					src: f(b)(e.imageId),
 					alt: "",
 					loading: "lazy"
 				}, null, 8, ye)) : (i(), u("div", G, "图片不在本地")), a("figcaption", null, [a("small", null, m($(e.createdAt)), 1), a("button", {
@@ -280,16 +281,16 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 					"data-stgal-gallery-act": "use",
 					onClick: (t) => Y(k.value, e)
 				}, "使用此图", 8, be)])], 8, ve))), 128))])], 64)) : c("", !0)
-			])) : (i(), u("main", z, [b.value ? c("", !0) : (i(), u("div", B, "本聊天还没有 CG。")), (i(!0), u(d, null, r(v.value, (e) => (i(), u("section", {
+			])) : (i(), u("main", z, [x.value ? c("", !0) : (i(), u("div", B, "本聊天还没有 CG。")), (i(!0), u(d, null, r(y.value, (e) => (i(), u("section", {
 				key: e.floor,
 				class: "stgal-gallery-group"
 			}, [a("h4", null, "第 " + m(e.floor + 1) + " 楼", 1), a("div", V, [(i(!0), u(d, null, r(e.items, (e) => (i(), u("figure", {
 				key: E(e),
 				class: ee(["stgal-gallery-card", { "stgal-gallery-card-selected": S.value.has(E(e)) }]),
 				"data-stgal-gallery-item": E(e)
-			}, [f(x)(e.entry.imageId) ? (i(), u("img", {
+			}, [f(b)(e.entry.imageId) ? (i(), u("img", {
 				key: 0,
-				src: f(x)(e.entry.imageId),
+				src: f(b)(e.entry.imageId),
 				alt: "",
 				loading: "lazy",
 				onClick: (t) => C.value = E(e)

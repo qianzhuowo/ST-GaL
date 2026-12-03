@@ -1,5 +1,6 @@
-import { c as e, r as t, s as n } from "./chat-state.js";
-import { t as r } from "./events.js";
+import { t as e } from "./chat.js";
+import { t } from "./events.js";
+import { r as n, s as r } from "./chat-state.js";
 import { t as i } from "./character-hook.js";
 import { a, i as o } from "./directive-tags.js";
 import { a as s, i as c, n as l, o as u, r as d, s as f, t as p } from "./model.js";
@@ -20,10 +21,10 @@ function O(e) {
 }
 async function k(e, t) {
 	if (!t || t !== S) return;
-	let r = JSON.parse(JSON.stringify(b));
+	let n = JSON.parse(JSON.stringify(b));
 	try {
-		await n(e, t, (e) => {
-			e.modules.state = r;
+		await r(e, t, (e) => {
+			e.modules.state = n;
 		});
 	} catch (e) {
 		console.warn("[ST-GaL] 角色状态保存失败", e), A("error", `角色状态保存失败：${e?.message ?? e}`);
@@ -38,13 +39,13 @@ function j() {
 }
 async function M() {
 	if (!v) return;
-	let { host: n } = v, r = E(n);
-	if (r !== S && (w &&= (clearTimeout(w), null), S = r, b = u(t(n).modules.state)), !r) {
-		x = {}, C = 0, i({}), D(n, ""), F();
+	let { host: t } = v, r = E(t);
+	if (r !== S && (w &&= (clearTimeout(w), null), S = r, b = u(n(t).modules.state)), !r) {
+		x = {}, C = 0, i({}), D(t, ""), F();
 		return;
 	}
-	let a = await e(n);
-	v && E(n) === r && (C = a.length, f(b, a, a.length) && O(n), x = s(b), i(x), D(n, d(x)), F());
+	let a = await e(t);
+	v && E(t) === r && (C = a.length, f(b, a, a.length) && O(t), x = s(b), i(x), D(t, d(x)), F());
 }
 var N = (e) => e.replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`);
 function P() {
@@ -91,7 +92,7 @@ async function R() {
 var z = {
 	id: "state",
 	async activate(e) {
-		v = e, S = "", b = l(), o("state"), i({}), y = r(e.host, () => void j(), 400), await j();
+		v = e, S = "", b = l(), o("state"), i({}), y = t(e.host, () => void j(), 400), await j();
 	},
 	async deactivate() {
 		y?.(), y = null, w && v && (clearTimeout(w), w = null, await k(v.host, S)), v && D(v.host, ""), a("state"), i(null), v = null, x = {}, F();

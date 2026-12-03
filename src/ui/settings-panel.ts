@@ -99,6 +99,11 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
                     <span>场景 BGM：导入自己的曲目，演出时按场景自动选曲，正文 [igs-bgm:曲名] 可指定（重新打开演出后生效）</span>
                 </label>
                 <div data-stgal="bgm-panel"></div>
+                <label class="checkbox_label">
+                    <input type="checkbox" data-stgal="mod-profile" ${settings.modules.profile === true ? 'checked' : ''}>
+                    <span>资料页：日记（按场景时间汇总）、人物关系、去过的地点，只读</span>
+                </label>
+                <div data-stgal="profile-panel"></div>
                 <hr>
                 <div class="stgal-settings-actions">
                     <button type="button" class="menu_button" data-stgal="export-settings">导出设置</button>
@@ -133,6 +138,11 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
     $<HTMLInputElement>('mod-hud').addEventListener('change', (event) => {
         settings.modules.hud = (event.target as HTMLInputElement).checked;
         saveSettings(host);
+    });
+    $<HTMLInputElement>('mod-profile').addEventListener('change', (event) => {
+        settings.modules.profile = (event.target as HTMLInputElement).checked;
+        saveSettings(host);
+        void syncModules({ host, settings });
     });
     $<HTMLInputElement>('mod-bgm').addEventListener('change', (event) => {
         settings.modules.bgm = (event.target as HTMLInputElement).checked;

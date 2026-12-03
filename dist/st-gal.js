@@ -4,7 +4,7 @@ import { T as C, et as w, m as T, p as te, rt as E, tt as ne, v as re } from "./
 import { a as ie, c as ae, d as oe, f as D, h as O, i as se, l as ce, m as le, n as ue, p as de, r as fe, s as pe, t as me, u as he } from "./modules/service.js";
 import { a as ge, n as k, r as A, t as _e } from "./modules/runtime-dom.esm-bundler.js";
 import { _ as ve, a as j, d as M, f as ye, g as N, h as P, i as F, l as I, m as be, o as L, p as xe, r as R, s as z, t as B, u as Se, v as Ce, y as V } from "./modules/runtime-core.esm-bundler.js";
-import { c as we } from "./modules/chat-state.js";
+import { t as we } from "./modules/chat.js";
 import { r as Te } from "./modules/directive-tags.js";
 import { r as Ee } from "./modules/character-hook.js";
 import { t as De } from "./modules/events.js";
@@ -52,7 +52,7 @@ async function W(e) {
 }
 // src/modules/manifest.ts
 function je() {
-	U("hello", () => import("./modules/hello.js")), U("state", () => import("./modules/state.js")), U("gallery", () => import("./modules/gallery.js")), U("items", () => import("./modules/items.js")), U("bgm", () => import("./modules/bgm.js"));
+	U("hello", () => import("./modules/hello.js")), U("state", () => import("./modules/state.js")), U("gallery", () => import("./modules/gallery.js")), U("items", () => import("./modules/items.js")), U("bgm", () => import("./modules/bgm.js")), U("profile", () => import("./modules/profile.js"));
 }
 // src/ui/wand-entry.ts
 var Me = "stgal-wand-entry";
@@ -1126,6 +1126,11 @@ function rn(e, t, n) {
                     <span>场景 BGM：导入自己的曲目，演出时按场景自动选曲，正文 [igs-bgm:曲名] 可指定（重新打开演出后生效）</span>
                 </label>
                 <div data-stgal="bgm-panel"></div>
+                <label class="checkbox_label">
+                    <input type="checkbox" data-stgal="mod-profile" ${t.modules.profile === !0 ? "checked" : ""}>
+                    <span>资料页：日记（按场景时间汇总）、人物关系、去过的地点，只读</span>
+                </label>
+                <div data-stgal="profile-panel"></div>
                 <hr>
                 <div class="stgal-settings-actions">
                     <button type="button" class="menu_button" data-stgal="export-settings">导出设置</button>
@@ -1146,6 +1151,11 @@ function rn(e, t, n) {
 		t.prompt.depth = Number.isInteger(r) && r >= 0 && r <= 100 ? r : 1, n.target.value = String(t.prompt.depth), o(e), q(e, t);
 	}), a("open").addEventListener("click", () => n.openReader()), a("mod-hud").addEventListener("change", (n) => {
 		t.modules.hud = n.target.checked, o(e);
+	}), a("mod-profile").addEventListener("change", (n) => {
+		t.modules.profile = n.target.checked, o(e), W({
+			host: e,
+			settings: t
+		});
 	}), a("mod-bgm").addEventListener("change", (n) => {
 		t.modules.bgm = n.target.checked, o(e), W({
 			host: e,

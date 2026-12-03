@@ -1,6 +1,7 @@
-import { c as e, r as t, s as n } from "./chat-state.js";
-import { t as r } from "./events.js";
-import { n as i, t as a } from "./directive-tags.js";
+import { t as e } from "./chat.js";
+import { t } from "./events.js";
+import { n, t as r } from "./directive-tags.js";
+import { r as i, s as a } from "./chat-state.js";
 import { n as o, t as s } from "./item-hook.js";
 import { n as c, o as l, u } from "./service.js";
 import { t as d } from "./store.js";
@@ -66,19 +67,19 @@ function A() {
             <td><small>第 ${e.firstFloor + 1} 楼${t[e.name] ? " · 有图" : ""}</small></td>
         </tr>`).join("")}</tbody></table>`;
 }
-async function j(n) {
+async function j(t) {
 	if (!S) return;
-	let r = E(n);
+	let r = E(t);
 	if (!r) w = [], o.value = {};
 	else {
-		let a = await e(n);
-		if (!S || E(n) !== r) return;
+		let a = await e(t);
+		if (!S || E(t) !== r) return;
 		w = m(a.map((e) => ({
 			floor: e.index,
-			items: i(e.text).filter((e) => e.kind === "item")
-		}))), o.value = Object.freeze(p(t(n).modules.items).images);
+			items: n(e.text).filter((e) => e.kind === "item")
+		}))), o.value = Object.freeze(p(i(t).modules.items).images);
 	}
-	D(n, h(w)), A();
+	D(t, h(w)), A();
 }
 async function M(e, t, n) {
 	let r = e.ctx();
@@ -91,47 +92,47 @@ async function M(e, t, n) {
 	if (!a) throw Error("模型没有写出可用的物品标签");
 	return `${a}, ${v}`;
 }
-async function N(e, r, i) {
+async function N(e, t, n) {
 	if (!S) throw Error("物品模块未开启");
-	let a = S.settings, s = E(e);
+	let r = S.settings, s = E(e);
 	if (!s) throw Error("没有打开的聊天");
-	if (p(t(e).modules.items).images[r]) return;
-	let c = await M(e, r, i), l = await u(e, a, {
+	if (p(i(e).modules.items).images[t]) return;
+	let c = await M(e, t, n), l = await u(e, r, {
 		prompt: c,
-		negativePrompt: a.cg.negativePrompt,
+		negativePrompt: r.cg.negativePrompt,
 		width: x,
 		height: x
 	}, { chatScoped: !1 }), f = "";
-	await n(e, s, (e) => {
-		let t = p(e.modules.items);
-		f = t.images[r] ?? "", t.images[r] = l.id, e.modules.items = t;
+	await a(e, s, (e) => {
+		let n = p(e.modules.items);
+		f = n.images[t] ?? "", n.images[t] = l.id, e.modules.items = n;
 	}).catch(async (e) => {
 		throw await d(l.id), e;
 	}), f && f !== l.id && d(f), o.value = Object.freeze({
 		...o.value,
-		[r]: l.id
+		[t]: l.id
 	}), A();
 }
 var P = {
 	id: "items",
 	async activate(e) {
 		S = e;
-		let t = e.host;
-		a("item", !0), s.value = {
-			draw(e, n) {
+		let n = e.host;
+		r("item", !0), s.value = {
+			draw(e, t) {
 				let r = T.get(e);
 				if (r) return r;
-				let i = N(t, e, n).finally(() => T.delete(e));
+				let i = N(n, e, t).finally(() => T.delete(e));
 				return T.set(e, i), i;
 			},
 			url(e) {
 				let t = o.value[e];
 				return t ? c(t) : null;
 			}
-		}, C = r(t, () => void j(t), 400), await j(t);
+		}, C = t(n, () => void j(n), 400), await j(n);
 	},
 	deactivate() {
-		C?.(), C = null, a("item", !1), s.value = null, o.value = {}, S && D(S.host, "");
+		C?.(), C = null, r("item", !1), s.value = null, o.value = {}, S && D(S.host, "");
 		let e = O();
 		e && (e.innerHTML = ""), S = null, w = [];
 	}

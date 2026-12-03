@@ -577,8 +577,8 @@
 }
 
 /* ===== 可选模块：CG 图库（modules/gallery/GalleryOverlay.vue） ===== */
-/* 挂在 #stgal-gallery-root，不在 #stgal-root 下，主题变量用默认值兜底 */
-#stgal-gallery-root .stgal-gallery-overlay {
+/* 浮层挂在 #stgal-gallery-root / #stgal-profile-root（资料页共用），不在 #stgal-root 下，主题变量用默认值兜底 */
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-overlay {
     position: fixed;
     inset: 0;
     z-index: 10000;
@@ -588,7 +588,7 @@
     background: rgba(0, 0, 0, 0.72);
 }
 
-#stgal-gallery-root .stgal-gallery {
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery {
     width: min(1100px, 96vw);
     height: min(820px, 92vh);
     display: flex;
@@ -600,7 +600,7 @@
     overflow: hidden;
 }
 
-#stgal-gallery-root .stgal-gallery-bar {
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -609,21 +609,21 @@
     background: #26262e;
 }
 
-#stgal-gallery-root .stgal-gallery-spacer {
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-spacer {
     flex: 1;
 }
 
-#stgal-gallery-root .stgal-gallery-count,
-#stgal-gallery-root .stgal-gallery-msg {
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-count,
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-msg {
     font-size: 0.85em;
     opacity: 0.8;
 }
 
-#stgal-gallery-root .stgal-gallery-msg {
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-msg {
     padding: 4px 12px;
 }
 
-#stgal-gallery-root .stgal-gallery-close {
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-close {
     border: none;
     background: transparent;
     color: inherit;
@@ -631,30 +631,30 @@
     cursor: pointer;
 }
 
-#stgal-gallery-root .stgal-gallery-body {
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-body {
     flex: 1;
     overflow: auto;
     padding: 10px 12px;
 }
 
-#stgal-gallery-root .stgal-gallery-empty {
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-empty {
     padding: 40px;
     text-align: center;
     opacity: 0.7;
 }
 
-#stgal-gallery-root .stgal-gallery-group h4,
-#stgal-gallery-root .stgal-gallery-detail h4 {
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-group h4,
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-detail h4 {
     margin: 10px 0 6px;
 }
 
-#stgal-gallery-root .stgal-gallery-grid {
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 10px;
 }
 
-#stgal-gallery-root .stgal-gallery-card {
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-card {
     margin: 0;
     border: 2px solid transparent;
     border-radius: 6px;
@@ -662,12 +662,12 @@
     overflow: hidden;
 }
 
-#stgal-gallery-root .stgal-gallery-card-selected {
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-card-selected {
     border-color: #6a8cff;
 }
 
-#stgal-gallery-root .stgal-gallery-card img,
-#stgal-gallery-root .stgal-gallery-missing {
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-card img,
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-missing {
     display: block;
     width: 100%;
     aspect-ratio: 2 / 3;
@@ -675,7 +675,7 @@
     cursor: pointer;
 }
 
-#stgal-gallery-root .stgal-gallery-missing {
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-missing {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -683,7 +683,7 @@
     opacity: 0.6;
 }
 
-#stgal-gallery-root .stgal-gallery-card figcaption {
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-card figcaption {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -693,14 +693,14 @@
     font-size: 0.8em;
 }
 
-#stgal-gallery-root .stgal-gallery-detail-head {
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-detail-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
 }
 
-#stgal-gallery-root .stgal-gallery-large {
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-large {
     display: block;
     max-width: 100%;
     max-height: 60vh;
@@ -708,7 +708,7 @@
     border-radius: 6px;
 }
 
-#stgal-gallery-root .stgal-gallery-prompt {
+:is(#stgal-gallery-root, #stgal-profile-root) .stgal-gallery-prompt {
     font-size: 0.85em;
     word-break: break-word;
 }
@@ -811,4 +811,65 @@
 
 #stgal-settings-panel .stgal-bgm-table td {
     padding: 2px 4px;
+}
+
+/* ===== 可选模块：资料页（modules/profile/ProfileOverlay.vue），浮层共用上面的 .stgal-gallery 段 ===== */
+#stgal-profile-root .stgal-profile-tab-active {
+    outline: 2px solid #6a8cff;
+}
+
+#stgal-profile-root .stgal-profile-entry {
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#stgal-profile-root .stgal-profile-entry p,
+#stgal-profile-root .stgal-profile-card p {
+    margin: 2px 0;
+    font-size: 0.9em;
+}
+
+#stgal-profile-root .stgal-profile-hint {
+    opacity: 0.7;
+    font-size: 0.85em;
+}
+
+#stgal-profile-root .stgal-profile-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+}
+
+#stgal-profile-root .stgal-profile-card {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+#stgal-profile-root .stgal-profile-card h4 {
+    margin: 0 0 4px;
+}
+
+#stgal-profile-root .stgal-hud-favor {
+    display: block;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+}
+
+#stgal-profile-root .stgal-hud-favor-fill {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #6a8cff, #ff7aa8);
+}
+
+#stgal-profile-root .stgal-profile-map li {
+    margin: 4px 0;
+}
+
+#stgal-profile-root .stgal-profile-map small {
+    margin-left: 8px;
+    opacity: 0.7;
 }
