@@ -1,0 +1,107 @@
+// 皮肤的统一形状。每套皮肤一个模块（themes/*.ts）导出一个 SkinDef，catalog.ts 汇总并生成 CSS。
+// 皮肤 CSS 片段里的演出根节点写成 ROOT 占位符（frame.ts），注入时替换成作用域选择器。
+
+/** 点击等待符号的动画：tap 匀速上下，soft 带呼吸明暗，hop 轻跳落地略压扁，steps 漫画逐帧跳，breath 只明暗 */
+export type WaitMarkAnimation = 'tap' | 'tap-soft' | 'tap-hop' | 'tap-steps' | 'tap-breath';
+
+export interface WaitMark {
+    /** wait-mark.ts 里 SHAPES 的形状 id */
+    shape: string;
+    color: string;
+    animation: WaitMarkAnimation;
+}
+
+/** 皮肤默认排版：字体族先写首选字体，再按系统字体回退（P2 接入字体文件后首选字体才会生效） */
+export interface SkinTypography {
+    nameAlign: 'left' | 'center';
+    nameFont: string;
+    textFont: string;
+    thoughtFont: string;
+    narrationFont: string;
+    nameColor: string;
+    textColor: string;
+    thoughtColor: string;
+    narrationColor: string;
+}
+
+/** 状态栏零件外观（移植自 dialog-theme-hud.js 的 HUD_THEMES 条目） */
+export interface HudTheme {
+    /** 数值条默认填充色 */
+    neutral: string;
+    panel: string;
+    /** 面板内文字墨色；不写则沿用浅色字 */
+    ink?: string;
+    emotion: string;
+    emotionBefore?: string;
+    emotionAfter?: string;
+    avatar?: string;
+    badge?: string;
+    placeholder?: string;
+    placeholderSvg?: string;
+    track: string;
+    fill: string;
+    value?: string;
+    toast?: string;
+    /** 额外变量声明 */
+    vars?: string;
+}
+
+/** 物品卡框（移植自 dialog-theme-item-frames.js 的 FRAMES 条目） */
+export interface ItemFrame {
+    /** 正文里提到物品时的强调色（P3+ 使用） */
+    mention: string;
+    ink: string;
+    card: string;
+    /** ::before 动作标记的几何 */
+    before: string;
+    /** ::after 角饰 */
+    after?: string;
+    icon: string;
+    name?: string;
+    desc?: string;
+}
+
+/** 恐怖皮肤的恐惧档位（0–3）。新项目暂无恐惧值来源，用皮肤默认档 */
+export type DreadLevel = 0 | 1 | 2 | 3;
+
+export interface SkinDef {
+    id: string;
+    name: string;
+    /** 一句话观感描述（设置面板与工具栏列表显示） */
+    desc: string;
+    /** 整体明暗：决定 NVL/日志/工具栏等非对话框界面的配色 */
+    tone: 'dark' | 'light';
+    /** 非对话框界面的配色（--stgal-* 变量） */
+    palette: SkinPalette;
+    typography: SkinTypography;
+    waitMark: WaitMark;
+    /** 对话框本体（含名牌、正文、伪元素装饰） */
+    dialogCss: string;
+    /** 选项样式（P6 接入选项组件） */
+    choiceCss: string;
+    hud: HudTheme;
+    item: ItemFrame;
+    /** 皮肤专属的额外规则（点击等待符号特例、恐怖档位等） */
+    extraCss?: string;
+    /** 恐怖皮肤：默认恐惧档位 */
+    dread?: DreadLevel;
+}
+
+/** 皮肤给演出壳（工具栏、NVL、日志、空舞台）的配色 */
+export interface SkinPalette {
+    /** 舞台底色 */
+    bg: string;
+    fg: string;
+    /** 工具栏底 */
+    bar: string;
+    /** 无背景图时的舞台渐变 [上, 下] */
+    stage: [string, string];
+    /** 日志页底色 */
+    logBg: string;
+    /** 强调色（按钮选中、NVL/日志名牌底） */
+    accent: string;
+    accentFg: string;
+    /** 名牌底（NVL/日志） */
+    nameBg: string;
+    nameFg: string;
+}

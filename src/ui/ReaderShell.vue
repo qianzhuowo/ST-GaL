@@ -10,6 +10,9 @@ import { bgmController } from '@/state/bgm-hook';
 import AdvLayout from '@/ui/layouts/AdvLayout.vue';
 import NvlLayout from '@/ui/layouts/NvlLayout.vue';
 import LogLayout from '@/ui/layouts/LogLayout.vue';
+import { SKINS, getSkin } from '@/skins/catalog';
+import { activeSkinId } from '@/theme/theme';
+import { commitTheme } from '@/ui/theme-panel';
 
 const props = defineProps<{
     host: Host;
@@ -27,6 +30,14 @@ const cast = computed(() => [store.slots.value.left, store.slots.value.right]);
 
 // 可选模块 3：场景 BGM。游标或脚本变化时通知播放器（模块未开启时 controller 为 null）
 watch([store.steps, store.cursor, bgmController], () => bgmController.value?.update(store.steps.value, store.cursor.value), { immediate: true });
+
+// 皮肤：舞台节点挂 data-igs-dialog-skin（皮肤 CSS 的作用域）；恐怖皮肤再挂恐惧档位。
+// 新项目暂无恐惧值来源，用皮肤默认档；以后有来源时只需换掉 dread 这一处。
+const skin = computed(() => getSkin(activeSkinId.value));
+const dread = computed(() => (skin.value.dread === undefined ? undefined : String(skin.value.dread)));
+function onSkinChange(event: Event): void {
+    commitTheme(props.host, props.settings, { skin: (event.target as HTMLSelectElement).value });
+}
 
 const layouts: Array<{ kind: LayoutKind; label: string }> = [
     { kind: 'adv', label: 'ADV' },
@@ -74,7 +85,7 @@ onBeforeUnmount(() => {
 
 <template>
     <div class="stgal-overlay" role="dialog" aria-label="ST-GaL">
-        <div class="stgal-stage">
+        <div class="stgal-stage" :data-igs-dialog-skin="skin.id" :data-igs-dread="dread">
             <header class="stgal-stage-bar">
                 <span class="stgal-stage-title">ST-GaL</span>
                 <nav class="stgal-layout-switch">
@@ -89,6 +100,9 @@ onBeforeUnmount(() => {
                     >{{ item.label }}</button>
                 </nav>
                 <div class="stgal-stage-controls">
+                    <select class="stgal-skin-switch" title="对话框皮肤" aria-label="对话框皮肤" :value="skin.id" @change="onSkinChange" @keydown.stop>
+                        <option v-for="s in SKINS" :key="s.id" :value="s.id" :title="s.desc">{{ s.name }}</option>
+                    </select>
                     <button type="button" class="stgal-ctrl" title="上一步" :disabled="store.atStart.value" @click="store.prev()">⟨</button>
                     <button type="button" class="stgal-ctrl" title="下一步" :disabled="store.atEnd.value" @click="store.next()">⟩</button>
                     <button type="button" class="stgal-ctrl" title="跳到最新" :disabled="store.atEnd.value" @click="store.jumpToEnd()">⇥</button>
@@ -96,6 +110,7 @@ onBeforeUnmount(() => {
                 </div>
             </header>
             <main class="stgal-stage-body">
+                <div class="igs-click-layer" aria-hidden="true"></div>
                 <HudBar v-if="showHud" :scene="store.scene.value" :cast="cast" />
                 <component :is="layoutComponent" :store="store" />
                 <div v-if="!store.steps.value.length" class="stgal-empty">当前聊天没有可演出的内容。</div>

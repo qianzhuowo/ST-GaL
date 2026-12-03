@@ -9,6 +9,7 @@ import ChallengeCard from '@/ui/ChallengeCard.vue';
 import MahjongCard from '@/ui/MahjongCard.vue';
 import Live2dStage from '@/ui/Live2dStage.vue';
 import { live2dProvider } from '@/state/live2d-hook';
+import { activeSkinId } from '@/theme/theme';
 
 const props = defineProps<{ store: ReaderStore }>();
 
@@ -33,7 +34,7 @@ const bodyText = computed(() => {
     return '';
 });
 
-const isThought = computed(() => current.value?.event.kind === 'thought');
+const skinId = computed(() => activeSkinId.value);
 const activeSeat = computed(() => {
     const step = current.value;
     if (!step) return null;
@@ -110,10 +111,18 @@ function onLive2dFail(character: string, message: string): void {
             <ChallengeCard v-else-if="current?.event.kind === 'challenge'" :key="current.index" :challenge="current.event" :floor="current.floor" variant="stage" />
             <MahjongCard v-else-if="current?.event.kind === 'mahjong'" :key="current.index" :mahjong="current.event" :floor="current.floor" variant="stage" />
 
-        <div class="stgal-adv-dialog" v-if="current?.event.kind !== 'image' && current?.event.kind !== 'item' && current?.event.kind !== 'challenge' && current?.event.kind !== 'mahjong'" :class="{ 'stgal-adv-dialog-thought': isThought }">
-            <div v-if="speakerName" class="stgal-adv-name">{{ speakerName }}</div>
-            <div class="stgal-adv-text">{{ bodyText }}</div>
-            <div class="stgal-adv-hint" v-if="!store.atEnd.value">▼</div>
+        <div class="igs-dialog-layer" v-if="current?.event.kind !== 'image' && current?.event.kind !== 'item' && current?.event.kind !== 'challenge' && current?.event.kind !== 'mahjong'">
+            <div class="igs-dialog-gradient-veil"></div>
+            <div
+                class="igs-dialog"
+                :data-igs-dialog-skin="skinId"
+                :data-igs-has-speaker="speakerName ? '1' : undefined"
+                :data-igs-kind="current?.event.kind === 'say' || current?.event.kind === 'thought' || current?.event.kind === 'narration' ? current.event.kind : undefined"
+            >
+                <div v-if="speakerName" class="igs-speaker">{{ speakerName }}</div>
+                <div class="igs-text" :data-igs-wait="!store.atEnd.value ? '' : undefined">{{ bodyText }}</div>
+                <div class="igs-controls"></div>
+            </div>
         </div>
     </div>
 </template>

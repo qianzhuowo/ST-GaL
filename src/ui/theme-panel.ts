@@ -1,8 +1,9 @@
-// 设置面板里的「外观」分区：主题预设、强调色、字号、对话框不透明度、立绘高度、自定义 CSS。
-// 修改即时生效（全局 <style>，阅读器打开时也能实时预览）。
+// 设置面板里的「外观」分区：对话框皮肤（名称 + 一句话描述）、皮肤缩放、渐变黑幕参数、文字大小、立绘高度、自定义 CSS。
+// 修改即时生效（受管 <style>，阅读器打开时也能实时预览）并保存设置。
 import type { Host } from '@/host/context';
 import { saveSettings, type StGalSettings } from '@/host/settings';
-import { THEME_PRESETS, applyTheme, normalizeTheme, type ThemePresetId } from '@/theme/theme';
+import { SKINS, getSkin } from '@/skins/catalog';
+import { applyTheme, normalizeTheme, type ThemeSettings } from '@/theme/theme';
 
 function esc(text: string): string {
     return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -10,20 +11,24 @@ function esc(text: string): string {
 
 export function themeControlsHtml(settings: StGalSettings): string {
     const t = settings.theme;
-    const accent = t.accent || THEME_PRESETS[t.preset].accent;
-    const options = (Object.keys(THEME_PRESETS) as ThemePresetId[])
-        .map((id) => `<option value="${id}" ${id === t.preset ? 'selected' : ''}>${THEME_PRESETS[id].label}</option>`)
-        .join('');
+    const options = SKINS.map((s) => `<option value="${s.id}" ${s.id === t.skin ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
     return `
         <b>外观</b>
         <div class="stgal-settings-row">
-            <span>主题</span>
-            <select class="text_pole" data-stgal-theme="preset">${options}</select>
+            <span>对话框皮肤</span>
+            <select class="text_pole" data-stgal-theme="skin">${options}</select>
         </div>
+        <div class="stgal-settings-row stgal-skin-desc" data-stgal-theme-out="skinDesc">${esc(getSkin(t.skin).desc)}</div>
         <div class="stgal-settings-row">
-            <span>强调色</span>
-            <input type="color" data-stgal-theme="accent" value="${accent}">
-            <button type="button" class="menu_button" data-stgal-theme="accent-reset" title="恢复预设强调色">重置</button>
+            <span>皮肤缩放</span>
+            <input type="range" min="0.7" max="1.3" step="0.05" data-stgal-theme="skinScale" value="${t.skinScale}">
+            <span data-stgal-theme-out="skinScale">${Math.round(t.skinScale * 100)}%</span>
+        </div>
+        <div class="stgal-settings-row" data-stgal-theme-veil ${t.skin === 'gradient-veil' ? '' : 'hidden'}>
+            <span>黑幕</span>
+            <input type="color" data-stgal-theme="veilColor" value="${t.veil.color}" title="黑幕颜色">
+            <input type="range" min="20" max="90" step="1" data-stgal-theme="veilHeight" value="${t.veil.height}" title="黑幕高度">
+            <input type="range" min="0" max="1" step="0.05" data-stgal-theme="veilOpacity" value="${t.veil.opacity}" title="黑幕浓度">
         </div>
         <div class="stgal-settings-row">
             <span>文字大小</span>
@@ -31,56 +36,55 @@ export function themeControlsHtml(settings: StGalSettings): string {
             <span data-stgal-theme-out="fontScale">${Math.round(t.fontScale * 100)}%</span>
         </div>
         <div class="stgal-settings-row">
-            <span>对话框不透明度</span>
-            <input type="range" min="0.3" max="1" step="0.02" data-stgal-theme="dialogOpacity" value="${t.dialogOpacity}">
-            <span data-stgal-theme-out="dialogOpacity">${Math.round(t.dialogOpacity * 100)}%</span>
-        </div>
-        <div class="stgal-settings-row">
             <span>立绘高度</span>
             <input type="range" min="50" max="95" step="1" data-stgal-theme="spriteHeight" value="${t.spriteHeight}">
             <span data-stgal-theme-out="spriteHeight">${t.spriteHeight}%</span>
         </div>
         <details>
-            <summary>自定义 CSS（作用于 #stgal-root 内）</summary>
-            <textarea class="text_pole textarea_compact" rows="6" data-stgal-theme="customCss" placeholder="#stgal-root .stgal-adv-name { border-radius: 0; }">${esc(t.customCss)}</textarea>
+            <summary>自定义 CSS（作用于 #stgal-root 内，排在皮肤之后）</summary>
+            <textarea class="text_pole textarea_compact" rows="6" data-stgal-theme="customCss" placeholder="#stgal-root .igs-dialog .igs-speaker { letter-spacing: 0; }">${esc(t.customCss)}</textarea>
         </details>
     `;
 }
 
+/** 外观设置的唯一写入口：设置面板与演出工具栏都走这里 */
+export function commitTheme(host: Host, settings: StGalSettings, patch: Partial<ThemeSettings>): void {
+    settings.theme = normalizeTheme({ ...settings.theme, ...patch });
+    applyTheme(settings.theme);
+    saveSettings(host);
+}
+
 export function bindThemeControls(root: HTMLElement, host: Host, settings: StGalSettings): void {
-    const commit = (patch: Partial<StGalSettings['theme']>) => {
-        settings.theme = normalizeTheme({ ...settings.theme, ...patch });
-        applyTheme(settings.theme);
-        saveSettings(host);
-    };
+    const commit = (patch: Partial<ThemeSettings>) => commitTheme(host, settings, patch);
     const field = <T extends HTMLElement>(key: string) => root.querySelector<T>(`[data-stgal-theme="${key}"]`)!;
     const out = (key: string, text: string) => {
         const el = root.querySelector(`[data-stgal-theme-out="${key}"]`);
         if (el) el.textContent = text;
     };
+    const range = (key: 'skinScale' | 'fontScale' | 'spriteHeight', label: (t: ThemeSettings) => string) => {
+        field<HTMLInputElement>(key).addEventListener('input', (e) => {
+            commit({ [key]: Number((e.target as HTMLInputElement).value) });
+            out(key, label(settings.theme));
+        });
+    };
 
-    const accentInput = field<HTMLInputElement>('accent');
-    field<HTMLSelectElement>('preset').addEventListener('change', (e) => {
-        commit({ preset: (e.target as HTMLSelectElement).value as ThemePresetId });
-        if (!settings.theme.accent) accentInput.value = THEME_PRESETS[settings.theme.preset].accent;
+    field<HTMLSelectElement>('skin').addEventListener('change', (e) => {
+        commit({ skin: (e.target as HTMLSelectElement).value });
+        out('skinDesc', getSkin(settings.theme.skin).desc);
+        root.querySelector<HTMLElement>('[data-stgal-theme-veil]')!.hidden = settings.theme.skin !== 'gradient-veil';
     });
-    accentInput.addEventListener('input', () => commit({ accent: accentInput.value }));
-    field<HTMLButtonElement>('accent-reset').addEventListener('click', () => {
-        commit({ accent: '' });
-        accentInput.value = THEME_PRESETS[settings.theme.preset].accent;
-    });
-    field<HTMLInputElement>('fontScale').addEventListener('input', (e) => {
-        commit({ fontScale: Number((e.target as HTMLInputElement).value) });
-        out('fontScale', `${Math.round(settings.theme.fontScale * 100)}%`);
-    });
-    field<HTMLInputElement>('dialogOpacity').addEventListener('input', (e) => {
-        commit({ dialogOpacity: Number((e.target as HTMLInputElement).value) });
-        out('dialogOpacity', `${Math.round(settings.theme.dialogOpacity * 100)}%`);
-    });
-    field<HTMLInputElement>('spriteHeight').addEventListener('input', (e) => {
-        commit({ spriteHeight: Number((e.target as HTMLInputElement).value) });
-        out('spriteHeight', `${settings.theme.spriteHeight}%`);
-    });
+    range('skinScale', (t) => `${Math.round(t.skinScale * 100)}%`);
+    range('fontScale', (t) => `${Math.round(t.fontScale * 100)}%`);
+    range('spriteHeight', (t) => `${t.spriteHeight}%`);
+    const veil = (key: 'color' | 'height' | 'opacity', name: string, numeric: boolean) => {
+        field<HTMLInputElement>(name).addEventListener('input', (e) => {
+            const v = (e.target as HTMLInputElement).value;
+            commit({ veil: { ...settings.theme.veil, [key]: numeric ? Number(v) : v } });
+        });
+    };
+    veil('color', 'veilColor', false);
+    veil('height', 'veilHeight', true);
+    veil('opacity', 'veilOpacity', true);
     let cssTimer: ReturnType<typeof setTimeout> | null = null;
     field<HTMLTextAreaElement>('customCss').addEventListener('input', (e) => {
         const value = (e.target as HTMLTextAreaElement).value;

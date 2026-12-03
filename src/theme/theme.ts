@@ -1,47 +1,54 @@
-// 主题：预设 + 用户覆盖 → 一组 CSS 变量，写入单个 <style id="stgal-theme">。
-// 用户自定义 CSS 单独放在 <style id="stgal-user-css">（textContent 写入，不经 HTML 解析）。
-// 所有变量挂在 #stgal-root 上，只影响 ST-GaL 自己的界面。
+// 外观：皮肤（src/skins）+ 文字大小 / 立绘高度 / 渐变黑幕参数 + 自定义 CSS。
+// 三个受管 <style>，按顺序注入：
+//   #stgal-theme     #stgal-root 上的配色变量（来自皮肤 palette）
+//   #stgal-skin      皮肤骨架 + 当前皮肤规则（作用域 = 演出舞台 SKIN_SCOPE）
+//   #stgal-user-css  用户自定义 CSS（textContent 写入，不经 HTML 解析；始终在皮肤之后）
+import { ref } from 'vue';
+import { DEFAULT_SKIN_ID, baseSkinCss, getSkin, isSkinId, skinCss } from '@/skins/catalog';
+
+export interface GradientVeilSettings {
+    /** #rrggbb */
+    color: string;
+    /** 占舞台高度百分比 20–90 */
+    height: number;
+    /** 0–1 */
+    opacity: number;
+}
 
 export interface ThemeSettings {
-    preset: ThemePresetId;
-    /** 强调色覆盖（#rrggbb；空 = 用预设） */
-    accent: string;
+    /** 对话框皮肤 id（未知回退 gradient-veil） */
+    skin: string;
+    /** 皮肤整体缩放 0.7–1.3（对话框、名牌尺寸） */
+    skinScale: number;
+    /** 渐变黑幕皮肤的黑幕参数 */
+    veil: GradientVeilSettings;
     /** 文字缩放 0.8–1.6 */
     fontScale: number;
-    /** 对话框不透明度 0.3–1 */
-    dialogOpacity: number;
     /** ADV 立绘高度（舞台高度百分比）50–95 */
     spriteHeight: number;
     customCss: string;
 }
 
-export type ThemePresetId = 'night' | 'paper' | 'sakura' | 'ink';
+/** 皮肤规则的作用域：演出舞台节点（data-igs-dialog-skin 挂在它上面） */
+export const SKIN_SCOPE = '#stgal-root .stgal-stage';
 
-interface Palette {
-    label: string;
-    bg: string;
-    fg: string;
-    bar: string;
-    /** 舞台底（无背景图时） */
-    stage: [string, string];
-    logBg: string;
-    /** 对话框底色 rgb */
-    dialog: [number, number, number];
-    accent: string;
-    accentFg: string;
-    /** 浅色主题：叠加层用黑色，深色主题用白色 */
-    light: boolean;
-}
-
-export const THEME_PRESETS: Record<ThemePresetId, Palette> = {
-    night: { label: '夜蓝', bg: '#1c1c22', fg: '#e8e8ef', bar: '#26262e', stage: ['#2a2a35', '#1a1a21'], logBg: '#17171d', dialog: [12, 12, 18], accent: '#4a6cf7', accentFg: '#ffffff', light: false },
-    paper: { label: '纸白', bg: '#f6f3ee', fg: '#2b2723', bar: '#e9e4dc', stage: ['#efe9df', '#ddd5c8'], logBg: '#f2eee7', dialog: [255, 252, 246], accent: '#a0673b', accentFg: '#ffffff', light: true },
-    sakura: { label: '樱粉', bg: '#2a1e26', fg: '#fbeaf1', bar: '#3a2833', stage: ['#4a3040', '#24181f'], logBg: '#22171d', dialog: [40, 22, 32], accent: '#ec7fa9', accentFg: '#2a0f1b', light: false },
-    ink: { label: '墨黑', bg: '#101010', fg: '#e6e6e6', bar: '#1a1a1a', stage: ['#1c1c1c', '#0a0a0a'], logBg: '#0d0d0d', dialog: [0, 0, 0], accent: '#d9d9d9', accentFg: '#111111', light: false },
-};
+/** 旧版配色预设 → 皮肤（迁移用；night 是旧默认，映射到新默认皮肤） */
+export const LEGACY_PRESET_SKIN: Readonly<Record<string, string>> = Object.freeze({
+    night: 'gradient-veil',
+    paper: 'warm-picturebook',
+    sakura: 'magic-academy',
+    ink: 'frosted-glass',
+});
 
 export function defaultTheme(): ThemeSettings {
-    return { preset: 'night', accent: '', fontScale: 1, dialogOpacity: 0.88, spriteHeight: 78, customCss: '' };
+    return {
+        skin: DEFAULT_SKIN_ID,
+        skinScale: 1,
+        veil: { color: '#000000', height: 60, opacity: 0.85 },
+        fontScale: 1,
+        spriteHeight: 78,
+        customCss: '',
+    };
 }
 
 const clamp = (v: unknown, min: number, max: number, fallback: number) => {
@@ -49,15 +56,32 @@ const clamp = (v: unknown, min: number, max: number, fallback: number) => {
     return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
 };
 
+function normalizeVeil(raw: unknown): GradientVeilSettings {
+    const base = defaultTheme().veil;
+    if (!raw || typeof raw !== 'object') return base;
+    const src = raw as Record<string, unknown>;
+    return {
+        color: typeof src.color === 'string' && /^#[0-9a-f]{6}$/i.test(src.color) ? src.color.toLowerCase() : base.color,
+        height: Math.round(clamp(src.height, 20, 90, base.height)),
+        opacity: clamp(src.opacity, 0, 1, base.opacity),
+    };
+}
+
+function resolveSkin(src: Record<string, unknown>): string {
+    if (isSkinId(src.skin)) return src.skin;
+    if (typeof src.preset === 'string' && src.preset in LEGACY_PRESET_SKIN) return LEGACY_PRESET_SKIN[src.preset]!;
+    return DEFAULT_SKIN_ID;
+}
+
 export function normalizeTheme(raw: unknown): ThemeSettings {
     const base = defaultTheme();
     if (!raw || typeof raw !== 'object') return base;
     const src = raw as Record<string, unknown>;
     return {
-        preset: typeof src.preset === 'string' && src.preset in THEME_PRESETS ? (src.preset as ThemePresetId) : base.preset,
-        accent: typeof src.accent === 'string' && /^#[0-9a-f]{6}$/i.test(src.accent) ? src.accent.toLowerCase() : '',
+        skin: resolveSkin(src),
+        skinScale: clamp(src.skinScale, 0.7, 1.3, base.skinScale),
+        veil: normalizeVeil(src.veil),
         fontScale: clamp(src.fontScale, 0.8, 1.6, base.fontScale),
-        dialogOpacity: clamp(src.dialogOpacity, 0.3, 1, base.dialogOpacity),
         spriteHeight: Math.round(clamp(src.spriteHeight, 50, 95, base.spriteHeight)),
         customCss: typeof src.customCss === 'string' ? src.customCss.slice(0, 50000) : '',
     };
@@ -68,13 +92,12 @@ function hexToRgb(hex: string): [number, number, number] {
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-/** 纯函数：主题设置 → CSS 变量表 */
+/** 纯函数：外观设置 → #stgal-root 上的 CSS 变量表 */
 export function themeVariables(theme: ThemeSettings): Record<string, string> {
-    const p = THEME_PRESETS[theme.preset];
-    const accent = theme.accent || p.accent;
-    const [ar, ag, ab] = hexToRgb(accent);
-    const ov = p.light ? '0, 0, 0' : '255, 255, 255';
-    const [dr, dg, db] = p.dialog;
+    const skin = getSkin(theme.skin);
+    const p = skin.palette;
+    const ov = skin.tone === 'light' ? '0, 0, 0' : '255, 255, 255';
+    const [vr, vg, vb] = hexToRgb(theme.veil.color);
     return {
         '--stgal-bg': p.bg,
         '--stgal-fg': p.fg,
@@ -87,15 +110,19 @@ export function themeVariables(theme: ThemeSettings): Record<string, string> {
         '--stgal-hover': `rgba(${ov}, 0.12)`,
         '--stgal-hover-soft': `rgba(${ov}, 0.06)`,
         '--stgal-placeholder': `rgba(${ov}, 0.07)`,
-        '--stgal-chip': p.light ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.45)',
-        '--stgal-dialog-bg': `rgba(${dr}, ${dg}, ${db}, ${theme.dialogOpacity})`,
-        '--stgal-dialog-border': `rgba(${ov}, 0.1)`,
-        '--stgal-accent': accent,
+        '--stgal-chip': skin.tone === 'light' ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.45)',
+        '--stgal-accent': p.accent,
         '--stgal-accent-fg': p.accentFg,
-        '--stgal-name-bg': `rgba(${ar}, ${ag}, ${ab}, 0.65)`,
-        '--stgal-current': `rgba(${ar}, ${ag}, ${ab}, 0.18)`,
+        '--stgal-name-bg': p.nameBg,
+        '--stgal-name-fg': p.nameFg,
+        '--stgal-name-font': skin.typography.nameFont,
+        '--stgal-text-font': skin.typography.textFont,
+        '--stgal-current': `color-mix(in srgb, ${p.accent} 18%, transparent)`,
         '--stgal-font-scale': String(theme.fontScale),
         '--stgal-sprite-height': `${theme.spriteHeight}%`,
+        '--stgal-skin-scale': String(theme.skinScale),
+        '--igs-gradient-veil-color': `rgba(${vr}, ${vg}, ${vb}, ${theme.veil.opacity})`,
+        '--igs-gradient-veil-height': `${theme.veil.height}%`,
     };
 }
 
@@ -104,7 +131,15 @@ export function themeCss(theme: ThemeSettings): string {
     return `#stgal-root {\n${body}\n}`;
 }
 
-function upsertStyle(id: string, css: string): void {
+/** 当前皮肤的完整样式（骨架 + 皮肤），scope 默认是演出舞台 */
+export function skinStyleText(skinId: string, scope: string = SKIN_SCOPE): string {
+    return `${baseSkinCss(scope)}\n${skinCss(getSkin(skinId), scope)}`;
+}
+
+/** 当前生效的皮肤 id：演出舞台据此挂 data-igs-dialog-skin / data-igs-dread（设置面板与工具栏改动都经 applyTheme） */
+export const activeSkinId = ref<string>(DEFAULT_SKIN_ID);
+
+function upsertStyle(id: string, css: string): HTMLStyleElement {
     let el = document.getElementById(id) as HTMLStyleElement | null;
     if (!el) {
         el = document.createElement('style');
@@ -112,9 +147,21 @@ function upsertStyle(id: string, css: string): void {
         document.head.appendChild(el);
     }
     if (el.textContent !== css) el.textContent = css;
+    return el;
 }
 
+let appliedSkin = '';
+
 export function applyTheme(theme: ThemeSettings): void {
+    const skin = getSkin(theme.skin);
     upsertStyle('stgal-theme', themeCss(theme));
-    upsertStyle('stgal-user-css', theme.customCss);
+    // 皮肤 CSS 较大，只在换皮肤时重写
+    const skinEl = appliedSkin === skin.id && document.getElementById('stgal-skin')
+        ? (document.getElementById('stgal-skin') as HTMLStyleElement)
+        : upsertStyle('stgal-skin', skinStyleText(skin.id));
+    appliedSkin = skin.id;
+    const userEl = upsertStyle('stgal-user-css', theme.customCss);
+    // 自定义 CSS 必须排在皮肤之后
+    if (skinEl.compareDocumentPosition(userEl) & Node.DOCUMENT_POSITION_PRECEDING) document.head.appendChild(userEl);
+    activeSkinId.value = skin.id;
 }

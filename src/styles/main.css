@@ -14,11 +14,13 @@
     --stgal-hover-soft: rgba(255, 255, 255, 0.06);
     --stgal-placeholder: rgba(255, 255, 255, 0.07);
     --stgal-chip: rgba(0, 0, 0, 0.45);
-    --stgal-dialog-bg: rgba(12, 12, 18, 0.88);
-    --stgal-dialog-border: rgba(255, 255, 255, 0.1);
     --stgal-accent: #4a6cf7;
     --stgal-accent-fg: #ffffff;
     --stgal-name-bg: rgba(74, 108, 247, 0.65);
+    --stgal-name-fg: #ffffff;
+    --stgal-name-font: inherit;
+    --stgal-text-font: inherit;
+    --stgal-skin-scale: 1;
     --stgal-current: rgba(74, 108, 247, 0.18);
     --stgal-font-scale: 1;
     --stgal-sprite-height: 78%;
@@ -131,6 +133,28 @@
     cursor: pointer;
 }
 
+#stgal-root .stgal-skin-switch {
+    height: 30px;
+    max-width: 9.5em;
+    padding: 0 6px;
+    border: 1px solid var(--stgal-line);
+    border-radius: 6px;
+    background: var(--stgal-bar);
+    color: inherit;
+    font: inherit;
+    font-size: 0.85em;
+    cursor: pointer;
+}
+
+@media (max-width: 640px) {
+    #stgal-root .stgal-skin-switch { max-width: 6.5em; }
+}
+
+#stgal-root .stgal-skin-desc {
+    opacity: 0.75;
+    font-size: 0.9em;
+}
+
 #stgal-root .stgal-ctrl:disabled {
     opacity: 0.35;
     cursor: default;
@@ -221,50 +245,8 @@
     background: var(--stgal-hover);
 }
 
-#stgal-root .stgal-adv-dialog {
-    flex: none;
-    min-height: 118px;
-    margin: 0 12px 12px;
-    padding: 10px 14px 16px;
-    border-radius: 10px;
-    background: var(--stgal-dialog-bg);
-    border: 1px solid var(--stgal-dialog-border);
-    position: relative;
-}
-
-#stgal-root .stgal-adv-dialog-thought .stgal-adv-text {
-    font-style: italic;
-    opacity: 0.85;
-}
-
-#stgal-root .stgal-adv-name {
-    display: inline-block;
-    margin-bottom: 6px;
-    padding: 2px 10px;
-    border-radius: 6px;
-    background: var(--stgal-accent);
-    color: var(--stgal-accent-fg);
-    font-size: 0.85em;
-}
-
-#stgal-root .stgal-adv-text {
-    line-height: 1.7;
-    white-space: pre-wrap;
-}
-
-#stgal-root .stgal-adv-hint {
-    position: absolute;
-    right: 12px;
-    bottom: 6px;
-    font-size: 0.8em;
-    animation: stgal-bounce 1.2s infinite;
-    opacity: 0.7;
-}
-
-@keyframes stgal-bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(3px); }
-}
+/* 对话框本体由皮肤决定（src/skins，受管 <style id="stgal-skin">），这里只留层级：对话框层盖在立绘之上 */
+#stgal-root .stgal-adv { position: relative; }
 
 /* ===== NVL 舞台布局 ===== */
 #stgal-root .stgal-nvl {
@@ -338,12 +320,14 @@
     padding: 1px 8px;
     border-radius: 5px;
     background: var(--stgal-name-bg);
-    color: var(--stgal-accent-fg);
+    color: var(--stgal-name-fg);
+    font-family: var(--stgal-name-font);
     font-size: 0.82em;
 }
 
 #stgal-root .stgal-nvl-text {
     white-space: pre-wrap;
+    font-family: var(--stgal-text-font);
 }
 
 /* 竖屏：NVL 侧栏改为顶部小舞台 */
@@ -415,12 +399,14 @@
     padding: 1px 8px;
     border-radius: 5px;
     background: var(--stgal-name-bg);
-    color: var(--stgal-accent-fg);
+    color: var(--stgal-name-fg);
+    font-family: var(--stgal-name-font);
     font-size: 0.82em;
 }
 
 #stgal-root .stgal-log-text {
     white-space: pre-wrap;
+    font-family: var(--stgal-text-font);
 }
 
 /* ===== M3 素材：背景与立绘图 ===== */
@@ -439,7 +425,6 @@
 #stgal-root .stgal-nvl-side,
 #stgal-root .stgal-nvl-stream,
 #stgal-root .stgal-adv-cast,
-#stgal-root .stgal-adv-dialog,
 #stgal-root .stgal-adv-scene { position: relative; z-index: 1; }
 #stgal-root .stgal-adv-scene { position: absolute; z-index: 2; }
 
