@@ -94,6 +94,30 @@ try {
     await settle();
     check('切换 swipe 后状态跟着变', JSON.stringify(await row(NAME)) === JSON.stringify({ favor: -10, outfit: '校服', mood: '生气' }), JSON.stringify(await row(NAME)));
 
+    // 手动修改跟着 swipe：在 1 号 swipe 上改心情，切回 0 号不生效，再切到 1 号恢复
+    const swipeTo = (id) => page.evaluate(async (n) => {
+        const ctx = globalThis.SillyTavern.getContext();
+        const msg = ctx.chat[ctx.chat.length - 1];
+        msg.swipe_id = n;
+        msg.mes = msg.swipes[n];
+        await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_SWIPED, ctx.chat.length - 1);
+    }, id);
+    await page.evaluate((name) => {
+        const tr = [...document.querySelectorAll('#stgal-settings-panel tr[data-stgal-state-row]')].find((r) => r.cells[0]?.textContent === name);
+        const input = tr.querySelector('input[data-field="mood"]');
+        input.value = '委屈';
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    }, NAME);
+    await settle();
+    const edited = (await row(NAME))?.mood;
+    await swipeTo(0);
+    await settle();
+    const other = (await row(NAME))?.mood;
+    await swipeTo(1);
+    await settle();
+    const back = (await row(NAME))?.mood;
+    check('手动修改只属于当时的 swipe：切走不生效、切回恢复', edited === '委屈' && other !== '委屈' && back === '委屈', `修改后=${edited} 切到 0 号=${other} 切回 1 号=${back}`);
+
     // 删除末尾楼层：回到第一楼的状态
     await page.evaluate(async () => {
         const ctx = globalThis.SillyTavern.getContext();

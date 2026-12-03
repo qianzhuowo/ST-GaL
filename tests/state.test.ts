@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+    activeManual,
     addManualEdit,
     blankStore,
     buildStatePrompt,
@@ -60,7 +61,7 @@ describe('角色状态：按楼层记录与回退', () => {
     it('从某楼删到末尾：多出的记录与手动修改一并删除；无变化时返回 false', () => {
         const store = blankStore();
         syncFloors(store, [floor(0, '[igs-state:A|好感+1]'), floor(1, '[igs-state:A|好感+2]'), floor(2, '[igs-state:A|好感+4]')], 3);
-        addManualEdit(store, 2, 'A', { mood: '难过' });
+        addManualEdit(store, 2, 0, 'A', { mood: '难过' });
         expect(syncFloors(store, [floor(0, '[igs-state:A|好感+1]')], 1)).toBe(true);
         expect(foldState(store)).toEqual({ A: { favor: 1, outfit: '', mood: '' } });
         expect(syncFloors(store, [floor(0, '[igs-state:A|好感+1]')], 1)).toBe(false);
@@ -76,8 +77,8 @@ describe('角色状态：按楼层记录与回退', () => {
     it('手动修改：只记真正变化的字段，排在该楼层正文之后，可整体撤销', () => {
         const store = blankStore();
         syncFloors(store, [floor(0, '[igs-state:A|好感+10|服装=校服]')], 1);
-        expect(addManualEdit(store, 0, 'A', { favor: 10, outfit: '校服' })).toBe(false);
-        expect(addManualEdit(store, 0, 'A', { favor: 30, outfit: '睡衣' })).toBe(true);
+        expect(addManualEdit(store, 0, 0, 'A', { favor: 10, outfit: '校服' })).toBe(false);
+        expect(addManualEdit(store, 0, 0, 'A', { favor: 30, outfit: '睡衣' })).toBe(true);
         expect(foldState(store).A).toEqual({ favor: 30, outfit: '睡衣', mood: '' });
         // 之后楼层的正文变化仍在手动修改之上继续累加
         syncFloors(store, [floor(0, '[igs-state:A|好感+10|服装=校服]'), floor(1, '[igs-state:A|好感+5]')], 2);
@@ -85,12 +86,36 @@ describe('角色状态：按楼层记录与回退', () => {
         store.manual = {};
         expect(foldState(store).A).toEqual({ favor: 15, outfit: '校服', mood: '' });
     });
+
+    it('手动修改记下 swipe：该楼换成别的 swipe 时不生效，切回原 swipe 恢复', () => {
+        const store = blankStore();
+        syncFloors(store, [floor(0, '[igs-state:A|好感+10]'), floor(1, '继续', 0)], 2);
+        addManualEdit(store, 1, 0, 'A', { favor: 50, mood: '开心' });
+        expect(foldState(store).A).toEqual({ favor: 50, outfit: '', mood: '开心' });
+        expect(syncFloors(store, [floor(0, '[igs-state:A|好感+10]'), floor(1, '另一个回复', 1)], 2)).toBe(true);
+        expect(foldState(store).A).toEqual({ favor: 10, outfit: '', mood: '' });
+        expect(activeManual(store, '1')).toEqual([]);
+        // 在 swipe 1 上另做修改，互不干扰
+        addManualEdit(store, 1, 1, 'A', { mood: '生气' });
+        expect(foldState(store).A!.mood).toBe('生气');
+        syncFloors(store, [floor(0, '[igs-state:A|好感+10]'), floor(1, '继续', 0)], 2);
+        expect(foldState(store).A).toEqual({ favor: 50, outfit: '', mood: '开心' });
+        // 存取后仍保持
+        const again = normalizeStore(JSON.parse(JSON.stringify(store)));
+        expect(foldState(again)).toEqual(foldState(store));
+    });
+
+    it('旧数据（manual 为 StateChange[]）归到该楼记录的 swipe', () => {
+        const store = normalizeStore({ floors: { 0: { swipe: 2, changes: [{ name: 'A', field: 'favor', op: 'add', value: 3 }] } }, manual: { 0: [{ name: 'A', field: 'mood', op: 'set', value: '害羞' }] } });
+        expect(store.manual).toEqual({ 0: [{ swipe: 2, changes: [{ name: 'A', field: 'mood', op: 'set', value: '害羞' }] }] });
+        expect(foldState(store).A).toEqual({ favor: 3, outfit: '', mood: '害羞' });
+    });
 });
 
 describe('角色状态：存储与注入', () => {
     it('规范化丢弃非法数据；CG 写入不会抹掉模块数据', () => {
         const store = normalizeStore({ floors: { 0: { swipe: 1, changes: [{ name: 'A', field: 'favor', op: 'add', value: 3 }] }, x: {}, 2: { changes: [{ name: '', field: 'mood' }] } }, manual: { 1: [{ name: 'A', field: 'mood', value: '' }] } });
-        expect(store).toEqual({ version: 1, floors: { 0: { swipe: 1, changes: [{ name: 'A', field: 'favor', op: 'add', value: 3 }] } }, manual: {} });
+        expect(store).toEqual({ version: 1, floors: { 0: { swipe: 1, changes: [{ name: 'A', field: 'favor', op: 'add', value: 3 }] } }, manual: {}, swipes: {} });
         const chat = normalizeChatState({ cg: {}, modules: { state: store } });
         expect(chat.modules.state).toEqual(store);
     });

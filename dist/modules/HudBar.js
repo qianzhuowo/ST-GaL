@@ -1,7 +1,7 @@
 import { d as e, g as t, h as n, i as r, l as i, o as a, r as o, s, t as c } from "./runtime-core.esm-bundler.js";
 import { et as l, m as u, rt as d, tt as f } from "./reactivity.esm-bundler.js";
 import { n as p } from "./character-hook.js";
-import { i as m } from "./model.js";
+import { a as m } from "./model.js";
 // src/modules/hud/HudBar.vue?vue&type=script&setup=true&lang.ts
 var h = ["title"], g = {
 	key: 0,

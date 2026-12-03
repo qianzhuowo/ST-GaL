@@ -11,6 +11,7 @@ import { readChatState, writeChatState } from '@/state/chat-state';
 import { setStateChars } from '@/state/character-hook';
 import { registerStrippedDirective, unregisterStrippedDirective } from '@/parse/directive-tags';
 import {
+    activeManual,
     addManualEdit,
     blankStore,
     buildStatePrompt,
@@ -34,6 +35,8 @@ let store: StateStore = blankStore();
 let chars: Record<string, CharState> = {};
 let chatId = '';
 let floorCount = 0;
+/** 最后一楼当前 swipe（手动修改挂在最后一楼上） */
+let lastSwipe = 0;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let queue: Promise<void> = Promise.resolve();
 
@@ -95,6 +98,7 @@ async function refreshNow(): Promise<void> {
     if (!id) {
         chars = {};
         floorCount = 0;
+        lastSwipe = 0;
         setStateChars({});
         inject(host, '');
         render();
@@ -103,6 +107,7 @@ async function refreshNow(): Promise<void> {
     const floors = await readFloors(host);
     if (!ctx || currentChatId(host) !== id) return;
     floorCount = floors.length;
+    lastSwipe = floors[floors.length - 1]?.swipeId ?? 0;
     if (syncFloors(store, floors, floors.length)) persistSoon(host);
     chars = foldState(store);
     setStateChars(chars);
@@ -138,7 +143,7 @@ function render(): void {
             </tr>`;
         })
         .join('');
-    const manualCount = Object.values(store.manual).reduce((n, list) => n + list.length, 0);
+    const manualCount = Object.keys(store.manual).reduce((n, key) => n + activeManual(store, key).length, 0);
     el.innerHTML = `
         <b>角色状态（本聊天）</b>
         ${
@@ -169,7 +174,7 @@ function decodeEntities(text: string): string {
 
 async function editManual(name: string, next: Partial<CharState>): Promise<void> {
     if (!ctx || !chatId) return;
-    if (addManualEdit(store, floorCount - 1, name, next)) {
+    if (addManualEdit(store, floorCount - 1, lastSwipe, name, next)) {
         await persist(ctx.host, chatId);
     }
     await refresh();
@@ -178,6 +183,7 @@ async function editManual(name: string, next: Partial<CharState>): Promise<void>
 async function undoManual(): Promise<void> {
     if (!ctx || !chatId) return;
     store.manual = {};
+    store.swipes = {};
     await persist(ctx.host, chatId);
     await refresh();
 }

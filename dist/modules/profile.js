@@ -4,7 +4,7 @@ import { T as f, et as p, m, rt as h, tt as g, v as _ } from "./reactivity.esm-b
 import { t as v } from "./chat.js";
 import { n as y } from "./directive-tags.js";
 import { n as b } from "./character-hook.js";
-import { i as x } from "./model.js";
+import { a as x } from "./model.js";
 // src/modules/profile/model.ts
 var S = (e, t) => {
 	t && !e.includes(t) && e.push(t);

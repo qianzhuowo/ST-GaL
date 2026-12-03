@@ -3,70 +3,70 @@ import { t } from "./events.js";
 import { r as n, s as r } from "./chat-state.js";
 import { t as i } from "./character-hook.js";
 import { a, i as o } from "./directive-tags.js";
-import { a as s, i as c, n as l, o as u, r as d, s as f, t as p } from "./model.js";
+import { a as s, c, i as l, n as u, o as d, r as f, s as p, t as m } from "./model.js";
 // src/modules/state/index.ts
-var m = "ST-GaL-state", h = 1, g = 0, _ = 1500, v = null, y = null, b = l(), x = {}, S = "", C = 0, w = null, T = Promise.resolve(), E = (e) => String(e.ctx().getCurrentChatId?.() ?? "");
-function D(e, t) {
+var h = "ST-GaL-state", g = 1, _ = 0, v = 1500, y = null, b = null, x = f(), S = {}, C = "", w = 0, T = 0, E = null, D = Promise.resolve(), O = (e) => String(e.ctx().getCurrentChatId?.() ?? "");
+function k(e, t) {
 	let n = e.ctx();
 	if (typeof n.setExtensionPrompt != "function") return;
-	let r = v?.settings.prompt.depth ?? 1;
-	n.setExtensionPrompt(m, t, h, r, !1, g);
+	let r = y?.settings.prompt.depth ?? 1;
+	n.setExtensionPrompt(h, t, g, r, !1, _);
 }
-function O(e) {
-	w && clearTimeout(w);
-	let t = S;
-	w = setTimeout(() => {
-		w = null, k(e, t);
-	}, _);
+function A(e) {
+	E && clearTimeout(E);
+	let t = C;
+	E = setTimeout(() => {
+		E = null, j(e, t);
+	}, v);
 }
-async function k(e, t) {
-	if (!t || t !== S) return;
-	let n = JSON.parse(JSON.stringify(b));
+async function j(e, t) {
+	if (!t || t !== C) return;
+	let n = JSON.parse(JSON.stringify(x));
 	try {
 		await r(e, t, (e) => {
 			e.modules.state = n;
 		});
 	} catch (e) {
-		console.warn("[ST-GaL] 角色状态保存失败", e), A("error", `角色状态保存失败：${e?.message ?? e}`);
+		console.warn("[ST-GaL] 角色状态保存失败", e), M("error", `角色状态保存失败：${e?.message ?? e}`);
 	}
 }
-function A(e, t) {
+function M(e, t) {
 	let n = globalThis.toastr;
 	n?.[e] && n[e](t, "ST-GaL");
 }
-function j() {
-	return T = T.then(M, M), T;
+function N() {
+	return D = D.then(P, P), D;
 }
-async function M() {
-	if (!v) return;
-	let { host: t } = v, r = E(t);
-	if (r !== S && (w &&= (clearTimeout(w), null), S = r, b = u(n(t).modules.state)), !r) {
-		x = {}, C = 0, i({}), D(t, ""), F();
+async function P() {
+	if (!y) return;
+	let { host: t } = y, r = O(t);
+	if (r !== C && (E &&= (clearTimeout(E), null), C = r, x = p(n(t).modules.state)), !r) {
+		S = {}, w = 0, T = 0, i({}), k(t, ""), L();
 		return;
 	}
 	let a = await e(t);
-	v && E(t) === r && (C = a.length, f(b, a, a.length) && O(t), x = s(b), i(x), D(t, d(x)), F());
+	y && O(t) === r && (w = a.length, T = a[a.length - 1]?.swipeId ?? 0, c(x, a, a.length) && A(t), S = d(x), i(S), k(t, l(S)), L());
 }
-var N = (e) => e.replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`);
-function P() {
+var F = (e) => e.replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`);
+function I() {
 	return document.querySelector("#stgal-settings-panel [data-stgal=\"state-panel\"]");
 }
-function F() {
-	let e = P();
+function L() {
+	let e = I();
 	if (!e) return;
-	if (!v) {
+	if (!y) {
 		e.innerHTML = "";
 		return;
 	}
-	let t = Object.keys(x), n = t.map((e) => {
-		let t = x[e], n = N(e);
+	let t = Object.keys(S), n = t.map((e) => {
+		let t = S[e], n = F(e);
 		return `<tr data-stgal-state-row="${n}">
                 <td>${n}</td>
-                <td><input type="number" class="text_pole" min="-100" max="100" data-field="favor" value="${t.favor}"> <small>${c(t.favor)}</small></td>
-                <td><input type="text" class="text_pole" data-field="outfit" value="${N(t.outfit)}" placeholder="未指定"></td>
-                <td><input type="text" class="text_pole" data-field="mood" value="${N(t.mood)}" placeholder="未指定"></td>
+                <td><input type="number" class="text_pole" min="-100" max="100" data-field="favor" value="${t.favor}"> <small>${s(t.favor)}</small></td>
+                <td><input type="text" class="text_pole" data-field="outfit" value="${F(t.outfit)}" placeholder="未指定"></td>
+                <td><input type="text" class="text_pole" data-field="mood" value="${F(t.mood)}" placeholder="未指定"></td>
             </tr>`;
-	}).join(""), r = Object.values(b.manual).reduce((e, t) => e + t.length, 0);
+	}).join(""), r = Object.keys(x.manual).reduce((e, t) => e + m(x, t).length, 0);
 	e.innerHTML = `
         <b>角色状态（本聊天）</b>
         ${t.length ? `<table class="stgal-state-table"><thead><tr><th>角色</th><th>好感</th><th>服装</th><th>心情</th></tr></thead><tbody>${n}</tbody></table>` : "<small data-stgal-state-empty>还没有角色状态。AI 在正文里写 [igs-state:角色名|好感+3|服装=校服|心情=害羞] 后会出现在这里。</small>"}
@@ -75,27 +75,27 @@ function F() {
         </div>`, e.querySelectorAll("tr[data-stgal-state-row] input").forEach((e) => {
 		e.addEventListener("change", () => {
 			let t = e.closest("tr").getAttribute("data-stgal-state-row") ?? "", n = e.dataset.field, r = n === "favor" ? { favor: Number(e.value) } : { [n]: e.value };
-			L(I(t), r);
+			z(R(t), r);
 		});
-	}), e.querySelector("[data-stgal-state=\"undo-manual\"]")?.addEventListener("click", () => void R());
+	}), e.querySelector("[data-stgal-state=\"undo-manual\"]")?.addEventListener("click", () => void B());
 }
-function I(e) {
+function R(e) {
 	let t = document.createElement("textarea");
 	return t.innerHTML = e, t.value;
 }
-async function L(e, t) {
-	v && S && (p(b, C - 1, e, t) && await k(v.host, S), await j());
+async function z(e, t) {
+	y && C && (u(x, w - 1, T, e, t) && await j(y.host, C), await N());
 }
-async function R() {
-	v && S && (b.manual = {}, await k(v.host, S), await j());
+async function B() {
+	y && C && (x.manual = {}, x.swipes = {}, await j(y.host, C), await N());
 }
-var z = {
+var V = {
 	id: "state",
 	async activate(e) {
-		v = e, S = "", b = l(), o("state"), i({}), y = t(e.host, () => void j(), 400), await j();
+		y = e, C = "", x = f(), o("state"), i({}), b = t(e.host, () => void N(), 400), await N();
 	},
 	async deactivate() {
-		y?.(), y = null, w && v && (clearTimeout(w), w = null, await k(v.host, S)), v && D(v.host, ""), a("state"), i(null), v = null, x = {}, F();
+		b?.(), b = null, E && y && (clearTimeout(E), E = null, await j(y.host, C)), y && k(y.host, ""), a("state"), i(null), y = null, S = {}, L();
 	}
 };
-export { m as STATE_PROMPT_KEY, z as default };
+export { h as STATE_PROMPT_KEY, V as default };

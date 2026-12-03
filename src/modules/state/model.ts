@@ -4,7 +4,8 @@
 //   - 切换 swipe、编辑楼层：重新解析该楼层，覆盖记录；
 //   - 从某楼删到末尾：楼层号 ≥ 总楼层数的记录一并删除；
 //   - tt 分页读取没取到的楼层（missing）：保留原记录，不当成空楼层。
-// 手动修改单独记在 manual，挂在修改时的最后一楼上，可整体撤销。
+// 手动修改单独记在 manual，挂在修改时的最后一楼上，并记下当时该楼的 swipe：
+//   该楼换成别的 swipe 时手动修改不生效，切回原 swipe 恢复生效；可整体撤销。
 
 export type StateField = 'favor' | 'outfit' | 'mood';
 
@@ -21,12 +22,20 @@ export interface CharState {
     mood: string;
 }
 
+export interface ManualEdit {
+    /** 修改时所挂楼层的 swipe */
+    swipe: number;
+    changes: StateChange[];
+}
+
 export interface StateStore {
     version: 1;
     /** 楼层号 → 该楼层当前 swipe 解析出的变化 */
     floors: Record<string, { swipe: number; changes: StateChange[] }>;
-    /** 楼层号 → 手动修改（排在该楼层的正文变化之后） */
-    manual: Record<string, StateChange[]>;
+    /** 楼层号 → 手动修改（排在该楼层的正文变化之后，只有 swipe 与该楼当前 swipe 相同的生效） */
+    manual: Record<string, ManualEdit[]>;
+    /** 挂有手动修改的楼层 → 该楼当前 swipe（syncFloors 刷新） */
+    swipes: Record<string, number>;
 }
 
 export interface FloorText {
@@ -58,7 +67,7 @@ const TAG_RE = /[[［【]\s*igs\s*-?\s*state\s*[:：]([^\]］】\n]*)[\]］】]?
 const ITEM_RE = /^(.+?)\s*([+＋\-－=＝:：])\s*(.*)$/;
 
 export function blankStore(): StateStore {
-    return { version: 1, floors: {}, manual: {} };
+    return { version: 1, floors: {}, manual: {}, swipes: {} };
 }
 
 const clampFavor = (n: number) => Math.max(FAVOR_MIN, Math.min(FAVOR_MAX, Math.round(n)));
@@ -113,17 +122,29 @@ function normalizeChanges(raw: unknown): StateChange[] {
     return out;
 }
 
+const toSwipe = (v: unknown, fallback = 0) => {
+    const n = Number(v);
+    return Number.isInteger(n) && n >= 0 ? n : fallback;
+};
+
 export function normalizeStore(raw: unknown): StateStore {
     const store = blankStore();
     const src = raw && typeof raw === 'object' ? (raw as Record<string, any>) : {};
     for (const [key, entry] of Object.entries(src.floors ?? {})) {
         const changes = normalizeChanges((entry as any)?.changes);
-        const swipe = Number((entry as any)?.swipe);
-        if (/^\d+$/.test(key) && changes.length) store.floors[key] = { swipe: Number.isInteger(swipe) && swipe >= 0 ? swipe : 0, changes };
+        if (/^\d+$/.test(key) && changes.length) store.floors[key] = { swipe: toSwipe((entry as any)?.swipe), changes };
     }
     for (const [key, list] of Object.entries(src.manual ?? {})) {
-        const changes = normalizeChanges(list);
-        if (/^\d+$/.test(key) && changes.length) store.manual[key] = changes;
+        if (!/^\d+$/.test(key) || !Array.isArray(list)) continue;
+        // 旧数据是 StateChange[]（没记 swipe）：归到该楼记录的 swipe
+        const legacy = normalizeChanges(list);
+        const edits: ManualEdit[] = legacy.length
+            ? [{ swipe: store.floors[key]?.swipe ?? toSwipe(src.swipes?.[key]), changes: legacy }]
+            : list.map((e) => ({ swipe: toSwipe(e?.swipe), changes: normalizeChanges(e?.changes) })).filter((e) => e.changes.length);
+        if (edits.length) {
+            store.manual[key] = edits;
+            store.swipes[key] = toSwipe(src.swipes?.[key], edits[edits.length - 1]!.swipe);
+        }
     }
     return store;
 }
@@ -147,8 +168,12 @@ export function syncFloors(store: StateStore, floors: readonly FloorText[], tota
             store.floors[key] = { swipe: floor.swipeId, changes };
             changed = true;
         }
+        if (store.manual[key] && store.swipes[key] !== floor.swipeId) {
+            store.swipes[key] = floor.swipeId;
+            changed = true;
+        }
     }
-    for (const bucket of [store.floors, store.manual] as Array<Record<string, unknown>>) {
+    for (const bucket of [store.floors, store.manual, store.swipes] as Array<Record<string, unknown>>) {
         for (const key of Object.keys(bucket)) {
             if (Number(key) >= total) {
                 delete bucket[key];
@@ -165,19 +190,26 @@ function applyChange(chars: Record<string, CharState>, c: StateChange): void {
     else char[c.field] = String(c.value);
 }
 
-/** 按楼层顺序合成当前状态：每层先正文变化，再手动修改 */
+/** 某楼当前生效的手动修改（swipe 与该楼当前 swipe 相同） */
+export function activeManual(store: StateStore, key: string): ManualEdit[] {
+    const list = store.manual[key] ?? [];
+    const current = store.swipes[key];
+    return current === undefined ? list : list.filter((e) => e.swipe === current);
+}
+
+/** 按楼层顺序合成当前状态：每层先正文变化，再该楼当前 swipe 上的手动修改 */
 export function foldState(store: StateStore): Record<string, CharState> {
     const chars: Record<string, CharState> = {};
     const keys = [...new Set([...Object.keys(store.floors), ...Object.keys(store.manual)])].map(Number).sort((a, b) => a - b);
     for (const key of keys) {
         for (const c of store.floors[key]?.changes ?? []) applyChange(chars, c);
-        for (const c of store.manual[key] ?? []) applyChange(chars, c);
+        for (const e of activeManual(store, String(key))) for (const c of e.changes) applyChange(chars, c);
     }
     return chars;
 }
 
-/** 手动修改：与当前值比较，只记录真正变化的字段，挂在 floor 上 */
-export function addManualEdit(store: StateStore, floor: number, name: string, next: Partial<CharState>): boolean {
+/** 手动修改：与当前值比较，只记录真正变化的字段，挂在 floor（当前 swipe 为 swipe）上 */
+export function addManualEdit(store: StateStore, floor: number, swipe: number, name: string, next: Partial<CharState>): boolean {
     const current = foldState(store)[name] ?? { favor: 0, outfit: '', mood: '' };
     const changes: StateChange[] = [];
     if (next.favor !== undefined && Number.isFinite(next.favor) && clampFavor(next.favor) !== current.favor) {
@@ -189,7 +221,9 @@ export function addManualEdit(store: StateStore, floor: number, name: string, ne
     }
     if (!changes.length) return false;
     const key = String(Math.max(0, floor));
-    store.manual[key] = [...(store.manual[key] ?? []), ...changes];
+    const at = toSwipe(swipe);
+    store.swipes[key] = at;
+    store.manual[key] = [...(store.manual[key] ?? []), { swipe: at, changes }];
     return true;
 }
 
