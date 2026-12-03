@@ -62,6 +62,6 @@ export function applyPrompt(host: Host, settings: StGalSettings, packs: readonly
         console.warn('[ST-GaL] 宿主不支持 setExtensionPrompt，跳过提示词注入。');
         return;
     }
-    const text = settings.prompt.enabled ? buildPrompt(packs) : '';
+    const text = settings.enabled && settings.prompt.enabled ? buildPrompt(packs) : '';
     ctx.setExtensionPrompt(PROMPT_KEY, text, IN_CHAT, settings.prompt.depth, false, ROLE_SYSTEM);
 }

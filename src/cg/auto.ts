@@ -41,6 +41,6 @@ export function watchAutoCg(host: Host, settings: StGalSettings): void {
     const name = eventTypes.MESSAGE_RECEIVED;
     if (!name) return;
     eventSource.on(name, () => {
-        if (settings.cg.auto) void autoCgForLatest(host, settings);
+        if (settings.enabled && settings.cg.auto) void autoCgForLatest(host, settings);
     });
 }

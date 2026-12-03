@@ -13,10 +13,14 @@ export const SETTINGS_KEY = 'stgal';
 
 export interface StGalSettings {
     version: 1;
+    /** 总开关：关闭时不注入任何提示词、停用全部可选模块、不自动出图、不能打开演出 */
+    enabled: boolean;
     /** 入口配置 */
     entry: {
         /** 在魔法棒菜单显示入口 */
         wand: boolean;
+        /** 在快速回复（QR）栏显示 ST-Gal 按钮 */
+        qr: boolean;
     };
     /** 演出布局：adv | nvl | log（M2 实装） */
     layout: 'adv' | 'nvl' | 'log';
@@ -73,7 +77,8 @@ export interface StGalSettings {
 export function defaultSettings(): StGalSettings {
     return {
         version: 1,
-        entry: { wand: true },
+        enabled: true,
+        entry: { wand: true, qr: true },
         layout: 'adv',
         modules: {},
         prompt: { enabled: true, depth: 1 },
@@ -104,7 +109,8 @@ export function normalizeSettings(raw: Partial<StGalSettings> | null | undefined
     const entry = raw.entry && typeof raw.entry === 'object' ? raw.entry : {};
     return {
         version: 1,
-        entry: { wand: (entry as { wand?: unknown }).wand !== false },
+        enabled: raw.enabled !== false,
+        entry: { wand: (entry as { wand?: unknown }).wand !== false, qr: (entry as { qr?: unknown }).qr !== false },
         layout: raw.layout === 'nvl' || raw.layout === 'log' ? raw.layout : 'adv',
         modules: raw.modules && typeof raw.modules === 'object' ? { ...raw.modules } : {},
         prompt: normalizePrompt(raw.prompt),

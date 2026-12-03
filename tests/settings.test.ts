@@ -13,9 +13,17 @@ describe('normalizeSettings', () => {
         expect(normalizeSettings({ layout: 'bogus' } as never).layout).toBe('adv');
     });
 
-    it('entry.wand 仅显式 false 才关闭', () => {
-        expect(normalizeSettings({ entry: { wand: false } }).entry.wand).toBe(false);
+    it('entry.wand / entry.qr 仅显式 false 才关闭', () => {
+        expect(normalizeSettings({ entry: { wand: false, qr: true } }).entry.wand).toBe(false);
         expect(normalizeSettings({ entry: {} as never }).entry.wand).toBe(true);
+        expect(normalizeSettings({ entry: { wand: true, qr: false } }).entry.qr).toBe(false);
+        expect(normalizeSettings({ entry: { wand: true } as never }).entry.qr).toBe(true);
+    });
+
+    it('总开关：旧设置没有 enabled 时视为启用，只有显式 false 才关闭', () => {
+        expect(normalizeSettings({ layout: 'adv' } as never).enabled).toBe(true);
+        expect(normalizeSettings({ enabled: false }).enabled).toBe(false);
+        expect(normalizeSettings({ enabled: 'no' } as never).enabled).toBe(true);
     });
 
     it('modules 为浅拷贝，不共享引用', () => {

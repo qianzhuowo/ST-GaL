@@ -942,3 +942,7 @@
 .stgal-mj-meld { display: inline-flex; gap: 1px; margin-left: 8px; font-style: normal; vertical-align: middle; }
 .stgal-mj .menu_button.is-on { outline: 2px solid #ffb86b; }
 @media (max-width: 520px) { .stgal-mj-big { width: calc((100vw - 60px) / 14); } .stgal-mj-small { width: 16px; } }
+
+/* ---- QR 栏入口 ---- */
+#stgal-qr .qr--button.stgal-qr-off { opacity: 0.5; }
+#stgal-qr .qr--button.stgal-qr-off .qr--button-label { text-decoration: line-through; }

@@ -23,7 +23,7 @@ export function mountWandEntry(host: Host, settings: StGalSettings, actions: Ent
     item.id = ENTRY_ID;
     item.className = 'list-group-item flex-container flexGap5 interactable';
     item.tabIndex = 0;
-    item.innerHTML = '<div class="fa-solid fa-gamepad extensionsMenuExtensionButton"></div><span>Gal 演出</span>';
+    item.innerHTML = '<div class="fa-solid fa-gamepad extensionsMenuExtensionButton"></div><span>ST-Gal</span>';
     item.addEventListener('click', () => {
         actions.openReader();
         // 关闭魔法棒菜单（宿主用 display 切换）

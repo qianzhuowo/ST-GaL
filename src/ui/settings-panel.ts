@@ -15,6 +15,8 @@ import { bindDrawControls, drawControlsHtml } from '@/ui/draw-panel';
 import { openStudio } from '@/ui/studio-root';
 import { syncModules } from '@/modules/registry';
 import { statsControl } from '@/state/stats-hook';
+import { onEnabledChange, setEnabled } from '@/host/power';
+import { applyQrVisibility } from '@/ui/qr-entry';
 
 const PANEL_ID = 'stgal-settings-panel';
 
@@ -49,6 +51,14 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
                 <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
             </div>
             <div class="inline-drawer-content">
+                <label class="checkbox_label">
+                    <input type="checkbox" data-stgal="enabled" ${settings.enabled ? 'checked' : ''}>
+                    <span><b>启用 ST-GaL</b>（关闭后不注入任何提示词、停用全部模块、不自动出图；也可在 QR 栏 ST-Gal 的 ⋮ 菜单里切换）</span>
+                </label>
+                <label class="checkbox_label">
+                    <input type="checkbox" data-stgal="qr" ${settings.entry.qr ? 'checked' : ''}>
+                    <span>在快速回复（QR）栏显示 ST-Gal 按钮</span>
+                </label>
                 <label class="checkbox_label">
                     <input type="checkbox" data-stgal="wand" ${settings.entry.wand ? 'checked' : ''}>
                     <span>在魔法棒菜单显示入口</span>
@@ -140,6 +150,15 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
 
     const $ = <T extends HTMLElement>(key: string) => panel.querySelector<T>(`[data-stgal="${key}"]`)!;
 
+    $<HTMLInputElement>('enabled').addEventListener('change', (event) => {
+        void setEnabled(host, settings, (event.target as HTMLInputElement).checked);
+    });
+    onEnabledChange((on) => { $<HTMLInputElement>('enabled').checked = on; });
+    $<HTMLInputElement>('qr').addEventListener('change', (event) => {
+        settings.entry.qr = (event.target as HTMLInputElement).checked;
+        saveSettings(host);
+        applyQrVisibility(host, settings, actions);
+    });
     $<HTMLInputElement>('wand').addEventListener('change', (event) => {
         settings.entry.wand = (event.target as HTMLInputElement).checked;
         applyWandVisibility(settings);

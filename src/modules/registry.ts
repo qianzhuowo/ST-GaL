@@ -41,10 +41,10 @@ export function isModuleActive(id: string): boolean {
     return registry.get(id)?.active ?? false;
 }
 
-/** 按设置同步模块状态：开启的加载并激活，关闭的停用 */
+/** 按设置同步模块状态：开启的加载并激活，关闭的停用；总开关关闭时全部停用 */
 export async function syncModules(ctx: ModuleContext): Promise<void> {
     for (const entry of registry.values()) {
-        const wanted = ctx.settings.modules[entry.id] === true;
+        const wanted = ctx.settings.enabled && ctx.settings.modules[entry.id] === true;
         if (wanted && !entry.active) {
             try {
                 entry.instance ??= (await entry.load()).default;

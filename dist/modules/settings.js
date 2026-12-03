@@ -1252,7 +1252,11 @@ var Ae = "stgal";
 function je() {
 	return {
 		version: 1,
-		entry: { wand: !0 },
+		enabled: !0,
+		entry: {
+			wand: !0,
+			qr: !0
+		},
 		layout: "adv",
 		modules: {},
 		prompt: {
@@ -1295,9 +1299,15 @@ function Me(e) {
 }
 function Z(e) {
 	let t = je();
-	return !e || typeof e != "object" ? t : {
+	if (!e || typeof e != "object") return t;
+	let n = e.entry && typeof e.entry == "object" ? e.entry : {};
+	return {
 		version: 1,
-		entry: { wand: (e.entry && typeof e.entry == "object" ? e.entry : {}).wand !== !1 },
+		enabled: e.enabled !== !1,
+		entry: {
+			wand: n.wand !== !1,
+			qr: n.qr !== !1
+		},
 		layout: e.layout === "nvl" || e.layout === "log" ? e.layout : "adv",
 		modules: e.modules && typeof e.modules == "object" ? { ...e.modules } : {},
 		prompt: Re(e.prompt),

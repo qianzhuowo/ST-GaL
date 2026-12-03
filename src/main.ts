@@ -7,6 +7,7 @@ import { ensureSettings } from '@/host/settings';
 import { registerBuiltinModules } from '@/modules/manifest';
 import { syncModules } from '@/modules/registry';
 import { mountWandEntry } from '@/ui/wand-entry';
+import { mountQrEntry } from '@/ui/qr-entry';
 import { mountSettingsPanel } from '@/ui/settings-panel';
 import { openReader, closeReader } from '@/ui/reader-root';
 import { watchPromptSync } from '@/prompt/sync';
@@ -36,11 +37,14 @@ async function initialize(): Promise<void> {
     initDraw(host, settings);
 
     const entry = {
-        openReader: () => openReader(host, settings),
+        openReader: () => {
+            if (settings.enabled) openReader(host, settings);
+        },
         closeReader: () => closeReader(),
     };
 
     mountWandEntry(host, settings, entry);
+    mountQrEntry(host, settings, entry);
     mountSettingsPanel(host, settings, entry);
     watchPromptSync(host, settings);
     watchAutoCg(host, settings);
