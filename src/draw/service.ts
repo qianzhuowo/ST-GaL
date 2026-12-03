@@ -37,6 +37,7 @@ export function createDrawService(channels: readonly DrawChannel[], preference: 
         const run = async (): Promise<DrawResult> => {
             if (request.signal?.aborted) throw new DrawError('aborted', '已取消');
             const channel = await pickChannel(channels, preference());
+            if (request.baseImage && !channel.img2img) throw new DrawError('unavailable', `${channel.label}不支持图生图`);
             const seed = request.seed ?? randomSeed();
             const blob = await channel.generate({ ...request, seed });
             return { blob, seed, channel: channel.id };

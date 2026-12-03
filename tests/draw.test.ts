@@ -29,6 +29,30 @@ describe('NAI 请求体', () => {
         const p = buildNaiPayload({ ...defaultNaiSettings(), model: 'nai-diffusion-3' }, { prompt: 'a', width: 512, height: 512, seed: 1 }) as any;
         expect(p.parameters.v4_prompt).toBeUndefined();
     });
+
+    it('图生图：action=img2img，带底图、强度、噪声，强度夹取到 0.01–1', () => {
+        const req = { prompt: 'smile', width: 832, height: 1216, seed: 9, baseImage: { blob: new Blob([PNG]), strength: 0.5, noise: 0 } };
+        const p = buildNaiPayload(defaultNaiSettings(), req, 'BASE64') as any;
+        expect(p.action).toBe('img2img');
+        expect(p.parameters).toMatchObject({ image: 'BASE64', strength: 0.5, noise: 0, extra_noise_seed: 9, seed: 9, width: 832, height: 1216 });
+        const clamped = buildNaiPayload(defaultNaiSettings(), { ...req, baseImage: { ...req.baseImage, strength: 5 } }, 'B') as any;
+        expect(clamped.parameters.strength).toBe(1);
+        // 没有底图数据就是普通文生图
+        expect((buildNaiPayload(defaultNaiSettings(), req) as any).action).toBe('generate');
+    });
+
+    it('通道发送图生图：底图转成 base64 放进请求体', async () => {
+        let sent: any = null;
+        const capture: NaiTransport = async (_url, init) => {
+            sent = JSON.parse(init.body);
+            return new Response(PNG, { status: 200 });
+        };
+        const channel = createNaiChannel(() => ({ ...defaultNaiSettings(), key: 'k' }), capture);
+        expect(channel.img2img).toBe(true);
+        await channel.generate({ prompt: 'a', width: 64, height: 64, seed: 1, baseImage: { blob: new Blob([PNG]), strength: 0.4, noise: 0 } });
+        expect(sent.action).toBe('img2img');
+        expect(Buffer.from(sent.parameters.image, 'base64')).toEqual(Buffer.from(PNG));
+    });
 });
 
 describe('NAI 响应', () => {
@@ -54,9 +78,9 @@ describe('NAI 响应', () => {
     });
 });
 
-function fakeChannel(id: 'xiaobaix' | 'nai', ok: boolean, run?: (seed: number) => Promise<Blob>): DrawChannel {
+function fakeChannel(id: 'xiaobaix' | 'nai', ok: boolean, run?: (seed: number) => Promise<Blob>, img2img = true): DrawChannel {
     return {
-        id, label: id,
+        id, label: id, img2img,
         status: async () => (ok ? { ok } : { ok, reason: 'off' }),
         generate: async (req) => (run ? run(req.seed) : new Blob([String(req.seed)])),
     };
@@ -105,6 +129,12 @@ describe('出图服务', () => {
         expect(order).toEqual(['1', '2', '4']);
         expect(maxActive).toBe(1);
         expect(svc.pending()).toBe(0);
+    });
+
+    it('不支持图生图的通道收到底图时明确报错，不悄悄当文生图', async () => {
+        const svc = createDrawService([fakeChannel('xiaobaix', true, undefined, false)], () => 'auto');
+        await expect(svc.generate({ prompt: 'a', width: 64, height: 64, seed: 1, baseImage: { blob: new Blob([PNG]), strength: 0.5, noise: 0 } }))
+            .rejects.toMatchObject({ code: 'unavailable', message: expect.stringContaining('不支持图生图') });
     });
 });
 

@@ -48,6 +48,8 @@ export interface StGalSettings {
         moods: string[];
         cutout: boolean;
         tolerance: number;
+        /** 差分图生图强度：越大表情变化越明显，但越容易偏离底图 */
+        strength: number;
     };
 }
 
@@ -61,7 +63,7 @@ export function defaultSettings(): StGalSettings {
         theme: defaultTheme(),
         draw: { channel: 'auto', width: 832, height: 1216, nai: defaultNaiSettings() },
         cg: { auto: false, width: 1216, height: 832, negativePrompt: DEFAULT_CG_NEGATIVE },
-        studio: { dna: [], moods: [...DEFAULT_MOODS], cutout: true, tolerance: 40 },
+        studio: { dna: [], moods: [...DEFAULT_MOODS], cutout: true, tolerance: 40, strength: 0.5 },
     };
 }
 
@@ -101,11 +103,13 @@ function normalizeStudio(raw: unknown): StGalSettings['studio'] {
     }
     const moods = Array.isArray(src.moods) ? src.moods.filter((m): m is string => typeof m === 'string' && MOOD_LABELS.includes(m)) : [...DEFAULT_MOODS];
     const tol = Math.round(Number(src.tolerance));
+    const strength = Math.round(Number(src.strength) * 100) / 100;
     return {
         dna,
         moods: moods.length ? [...new Set(moods)] : [...DEFAULT_MOODS],
         cutout: src.cutout !== false,
         tolerance: Number.isFinite(tol) && tol >= 0 && tol <= 160 ? tol : 40,
+        strength: Number.isFinite(strength) && strength >= 0.1 && strength <= 0.9 ? strength : 0.5,
     };
 }
 

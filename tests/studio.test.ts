@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildSpritePrompt, defaultDna, MOOD_LABELS, MOOD_TAGS, normalizeDna, variantSeed } from '@/studio/dna';
 import { removeBackground } from '@/studio/cutout';
+import { dnaKey } from '@/studio/runner';
 import { normalizeSettings } from '@/host/settings';
 
 describe('立绘 DNA', () => {
@@ -39,6 +40,17 @@ describe('立绘 DNA', () => {
         expect(s.moods).toEqual(['喜悦']);
         expect(s.tolerance).toBe(40);
         expect(s.cutout).toBe(true);
+        expect(s.strength).toBe(0.5);
+        expect(normalizeSettings({ studio: { strength: 0.35 } } as never).studio.strength).toBe(0.35);
+        expect(normalizeSettings({ studio: { strength: 2 } } as never).studio.strength).toBe(0.5);
+    });
+
+    it('底图标识：外观、种子、尺寸任一变化都会让底图过期', () => {
+        const dna = { ...defaultDna('A'), appearance: '1girl, red hair', seed: 7 };
+        expect(dnaKey(dna)).toBe(dnaKey({ ...dna }));
+        expect(dnaKey({ ...dna, seed: 8 })).not.toBe(dnaKey(dna));
+        expect(dnaKey({ ...dna, width: 1024 })).not.toBe(dnaKey(dna));
+        expect(dnaKey({ ...dna, appearance: '1girl, blue hair' })).not.toBe(dnaKey(dna));
     });
 });
 

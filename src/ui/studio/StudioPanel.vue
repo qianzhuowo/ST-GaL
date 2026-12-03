@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // 立绘工坊：角色 DNA → 试画底图（定种子）→ 批量表情差分 → 审阅（保留/重画）→ 写入当前角色卡图包。
-import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import type { Host } from '@/host/context';
 import { saveSettings, type StGalSettings } from '@/host/settings';
 import { activeCardNames } from '@/assets/library';
 import { upsertPackSprites } from '@/assets/store';
+import { activeChannel } from '@/draw/runtime';
 import { defaultDna, MOOD_LABELS, normalizeDna, type SpriteDna } from '@/studio/dna';
-import { drawSprite } from '@/studio/runner';
+import { dnaKey, drawSprite } from '@/studio/runner';
 
 const props = defineProps<{ host: Host; settings: StGalSettings }>();
 const emit = defineEmits<{ close: [] }>();
@@ -16,11 +17,17 @@ interface Cell {
     state: CellState;
     url: string;
     blob: Blob | null;
+    /** 抠图前原图（底图用） */
+    raw: Blob | null;
+    /** 画这张时的 DNA（判断底图是否过期） */
+    key: string;
     seed: number;
     attempt: number;
     keep: boolean;
     error: string;
 }
+
+const BASE_MOOD = '平和';
 
 const cardName = activeCardNames(props.host)[0] ?? '';
 const studio = props.settings.studio;
@@ -30,12 +37,15 @@ const moods = ref<string[]>([...studio.moods]);
 const cells = reactive(new Map<string, Cell>());
 const busy = ref(false);
 const message = ref('');
+/** 当前通道是否支持图生图：null = 没有可用通道 */
+const img2img = ref<boolean | null>(null);
+const channelLabel = ref('');
 let abort: AbortController | null = null;
 
 const cellOf = (mood: string): Cell => {
     let cell = cells.get(mood);
     if (!cell) {
-        cell = { state: 'idle', url: '', blob: null, seed: 0, attempt: 0, keep: true, error: '' };
+        cell = { state: 'idle', url: '', blob: null, raw: null, key: '', seed: 0, attempt: 0, keep: true, error: '' };
         cells.set(mood, cell);
     }
     return cell;
@@ -70,6 +80,26 @@ function rollSeed(): void {
     form.seed = Math.floor(Math.random() * 4294967295);
 }
 
+async function refreshChannel(): Promise<void> {
+    const channel = await activeChannel(props.settings);
+    img2img.value = channel ? channel.img2img : null;
+    channelLabel.value = channel?.label ?? '';
+}
+
+const modeText = computed(() =>
+    img2img.value === null
+        ? '没有可用的出图通道'
+        : img2img.value
+          ? `图生图差分（${channelLabel.value}）：先画底图，其余表情在底图上只改表情，脸、发型、服装、构图保持不变。`
+          : `同种子换词（${channelLabel.value} 不支持图生图）：服装和构图可能漂移，建议改用 NovelAI 兼容端点。`,
+);
+
+/** 可用的底图：平和已画好且与当前 DNA 一致 */
+function baseFor(dna: SpriteDna): Blob | null {
+    const base = cells.get(BASE_MOOD);
+    return base?.state === 'done' && base.raw && base.key === dnaKey(dna) ? base.raw : null;
+}
+
 async function run(mood: string, attempt: number): Promise<void> {
     const cell = cellOf(mood);
     cell.state = 'running';
@@ -78,9 +108,12 @@ async function run(mood: string, attempt: number): Promise<void> {
         const dna = normalizeDna(form);
         if (!dna) throw new Error('请先填写角色名');
         const cutout = studio.cutout ? { tolerance: studio.tolerance, feather: true } : null;
-        const result = await drawSprite(props.settings, dna, mood, attempt, cutout, abort?.signal);
+        const baseBlob = mood !== BASE_MOOD && img2img.value ? baseFor(dna) : null;
+        if (mood !== BASE_MOOD && img2img.value && !baseBlob) throw new Error('请先画底图（平和）');
+        const base = baseBlob ? { blob: baseBlob, strength: studio.strength } : undefined;
+        const result = await drawSprite(props.settings, dna, mood, attempt, cutout, abort?.signal, base);
         if (cell.url) URL.revokeObjectURL(cell.url);
-        Object.assign(cell, { state: 'done', url: URL.createObjectURL(result.blob), blob: result.blob, seed: result.seed, attempt });
+        Object.assign(cell, { state: 'done', url: URL.createObjectURL(result.blob), blob: result.blob, raw: result.raw, key: dnaKey(dna), seed: result.seed, attempt });
     } catch (error) {
         cell.state = 'error';
         cell.error = (error as Error)?.message ?? String(error);
@@ -94,9 +127,12 @@ async function batch(list: string[], attemptOf: (mood: string) => number): Promi
     message.value = '';
     abort = new AbortController();
     try {
+        await refreshChannel();
         for (const mood of list) {
             if (abort.signal.aborted) break;
             await run(mood, attemptOf(mood));
+            // 底图失败就不再画依赖它的差分
+            if (mood === BASE_MOOD && img2img.value && cellOf(mood).state !== 'done') break;
         }
     } finally {
         busy.value = false;
@@ -105,9 +141,20 @@ async function batch(list: string[], attemptOf: (mood: string) => number): Promi
 }
 
 /** 底图：用 DNA 种子画「平和」，满意后再批量出其余表情 */
-const drawBase = () => batch(['平和'], () => 0);
-const drawAll = () => batch(moods.value.filter((m) => cellOf(m).state !== 'done'), () => 0);
-const redraw = (mood: string) => batch([mood], () => cellOf(mood).attempt + 1);
+const drawBase = () => batch([BASE_MOOD], () => 0);
+function drawAll(): Promise<void> {
+    const dna = normalizeDna(form);
+    const todo = moods.value.filter((m) => m !== BASE_MOOD && cellOf(m).state !== 'done');
+    // 底图缺失或已过期（改了外观/种子/尺寸）时先重画底图
+    const needBase = !dna || !baseFor(dna) || (moods.value.includes(BASE_MOOD) && cellOf(BASE_MOOD).state !== 'done');
+    return batch(needBase ? [BASE_MOOD, ...todo] : todo, () => 0);
+}
+async function redraw(mood: string): Promise<void> {
+    await batch([mood], () => cellOf(mood).attempt + 1);
+    if (mood === BASE_MOOD && img2img.value && [...cells].some(([m, c]) => m !== BASE_MOOD && c.state === 'done')) {
+        message.value = '底图已换，其他表情仍基于旧底图，建议逐张重画。';
+    }
+}
 const stop = () => abort?.abort();
 
 async function commit(): Promise<void> {
@@ -130,6 +177,7 @@ watch(moods, () => {
     studio.moods = [...moods.value];
     saveSettings(props.host);
 });
+onMounted(() => void refreshChannel());
 onBeforeUnmount(() => {
     abort?.abort();
     resetCells();
@@ -177,6 +225,18 @@ onBeforeUnmount(() => {
                 <label><input v-model="studio.cutout" type="checkbox" @change="saveSettings(host)"> 抠除纯色背景</label>
                 <label>容差</label>
                 <input v-model.number="studio.tolerance" type="number" min="0" max="160" @change="saveSettings(host)">
+                <label>差分强度</label>
+                <input
+                    v-model.number="studio.strength"
+                    type="number"
+                    min="0.1"
+                    max="0.9"
+                    step="0.05"
+                    title="越大表情变化越明显，但越容易偏离底图；0.5 左右合适"
+                    :disabled="img2img === false"
+                    data-stgal-studio-field="strength"
+                    @change="saveSettings(host)"
+                >
             </div>
             <div class="stgal-studio-moods">
                 <label v-for="m in MOOD_LABELS" :key="m"><input v-model="moods" type="checkbox" :value="m"> {{ m }}</label>
@@ -189,7 +249,7 @@ onBeforeUnmount(() => {
                     写入图包（{{ kept.length }}）
                 </button>
             </div>
-            <small>同一角色全部表情共用外观标签、构图与种子，只换表情词，保证是"同一个人"。底图不满意就换种子重画。</small>
+            <small data-stgal-studio-mode>{{ modeText }}</small>
             <div v-if="message" class="stgal-studio-message" data-stgal-studio-message>{{ message }}</div>
         </section>
 

@@ -8,6 +8,15 @@ export interface CharacterPrompt {
     center?: { x: number; y: number };
 }
 
+export interface BaseImage {
+    /** 底图（PNG，尺寸须与请求一致） */
+    blob: Blob;
+    /** 0.01–1，越大改得越多 */
+    strength: number;
+    /** 0–1，叠加噪声 */
+    noise: number;
+}
+
 export interface DrawRequest {
     prompt: string;
     negativePrompt?: string;
@@ -16,6 +25,8 @@ export interface DrawRequest {
     /** 0–4294967295；省略时由 service 生成随机种子并写回结果 */
     seed?: number;
     characterPrompts?: CharacterPrompt[];
+    /** 图生图：只有 img2img=true 的通道接受 */
+    baseImage?: BaseImage;
     signal?: AbortSignal;
 }
 
@@ -36,6 +47,8 @@ export interface ChannelStatus {
 export interface DrawChannel {
     id: DrawChannelId;
     label: string;
+    /** 是否支持图生图（立绘差分一致性依赖它） */
+    img2img: boolean;
     status(): Promise<ChannelStatus>;
     generate(request: Required<Pick<DrawRequest, 'seed'>> & DrawRequest): Promise<Blob>;
 }

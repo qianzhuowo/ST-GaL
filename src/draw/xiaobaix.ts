@@ -25,6 +25,8 @@ export function createXiaobaixChannel(): DrawChannel {
     return {
         id: 'xiaobaix',
         label: '小白X',
+        // 公开接口只收文生图参数，不传底图
+        img2img: false,
         async status() {
             const draw = facade();
             if (!draw) return { ok: false, reason: '未安装或未启用小白X' };

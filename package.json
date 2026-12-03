@@ -9,6 +9,7 @@
     "dev": "vite build --watch",
     "build": "vue-tsc --noEmit && vite build",
     "typecheck": "vue-tsc --noEmit",
+    "deploy": "node scripts/deploy.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

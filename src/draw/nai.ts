@@ -34,8 +34,9 @@ export const directTransport: NaiTransport = (url, init) =>
 
 const isV4 = (model: string) => /nai-diffusion-4/.test(model);
 
-/** 纯函数：构造 generate-image 请求体（V4/V4.5 带 v4_prompt 结构，V3 用旧字段） */
-export function buildNaiPayload(settings: NaiSettings, req: DrawRequest & { seed: number }): Record<string, unknown> {
+/** 纯函数：构造 generate-image 请求体（V4/V4.5 带 v4_prompt 结构，V3 用旧字段）。
+ * 传入 imageBase64 时为图生图：action=img2img，底图尺寸须与 width/height 一致。 */
+export function buildNaiPayload(settings: NaiSettings, req: DrawRequest & { seed: number }, imageBase64?: string): Record<string, unknown> {
     const negative = req.negativePrompt ?? '';
     const parameters: Record<string, unknown> = {
         params_version: 3,
@@ -70,7 +71,23 @@ export function buildNaiPayload(settings: NaiSettings, req: DrawRequest & { seed
             legacy_uc: false,
         };
     }
+    if (imageBase64 && req.baseImage) {
+        parameters.image = imageBase64;
+        parameters.strength = clamp(req.baseImage.strength, 0.01, 1);
+        parameters.noise = clamp(req.baseImage.noise, 0, 1);
+        parameters.extra_noise_seed = req.seed;
+        return { input: req.prompt, model: settings.model, action: 'img2img', parameters };
+    }
     return { input: req.prompt, model: settings.model, action: 'generate', parameters };
+}
+
+const clamp = (n: number, min: number, max: number) => (Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : min);
+
+async function blobToBase64(blob: Blob): Promise<string> {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(binary);
 }
 
 /** 纯函数：解析响应字节 → 图片 */
@@ -100,7 +117,9 @@ async function errorFrom(response: Response): Promise<DrawError> {
     }
     detail = detail.replace(/\s+/g, ' ').slice(0, 200);
     const code = response.status === 401 || response.status === 403 ? 'auth' : response.status === 402 || response.status === 429 ? 'quota' : 'provider';
-    return new DrawError(code, `NAI 出图失败（HTTP ${response.status}）${detail ? `：${detail}` : ''}`);
+    // 410：部分兼容端点（如 NAI 兼容代理）偶发「结果已失效」，重画一次通常就好；不自动重试，避免重复计费
+    const hint = response.status === 410 ? '（端点临时没能返回结果，重画一次即可）' : '';
+    return new DrawError(code, `NAI 出图失败（HTTP ${response.status}）${detail ? `：${detail}` : ''}${hint}`);
 }
 
 export function createNaiChannel(
@@ -114,6 +133,7 @@ export function createNaiChannel(
     return {
         id: 'nai',
         label: 'NovelAI 兼容端点',
+        img2img: true,
         async status() {
             const s = getSettings();
             if (!s.endpoint) return { ok: false, reason: '未填写端点地址' };
@@ -125,10 +145,11 @@ export function createNaiChannel(
             const s = getSettings();
             const url = `${s.endpoint.replace(/\/+$/, '')}/ai/generate-image`;
             let response: Response;
+            const baseBase64 = req.baseImage ? await blobToBase64(req.baseImage.blob) : undefined;
             try {
                 response = await transport(url, {
                     headers: { Authorization: `Bearer ${s.key}`, 'Content-Type': 'application/json' },
-                    body: JSON.stringify(buildNaiPayload(s, req)),
+                    body: JSON.stringify(buildNaiPayload(s, req, baseBase64)),
                     signal: req.signal,
                 });
             } catch (error) {

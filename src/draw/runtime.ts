@@ -2,7 +2,7 @@
 // 通道顺序即 auto 优先级：小白X（玩家已配好的服务，ST 上可经其后端转发）→ NAI 兼容端点（需 CORS 或 M8 转发）。
 import type { Host } from '@/host/context';
 import type { StGalSettings } from '@/host/settings';
-import { createDrawService, type DrawService } from '@/draw/service';
+import { createDrawService, pickChannel, type DrawService } from '@/draw/service';
 import { createXiaobaixChannel } from '@/draw/xiaobaix';
 import { createNaiChannel, directTransport, type NaiTransport } from '@/draw/nai';
 import { createServerTransport, probeServer, siteAllowed, type ServerStatus } from '@/draw/server';
@@ -49,6 +49,15 @@ export function serverStatus(): ServerStatus | null {
 
 export function drawChannels(): readonly DrawChannel[] {
     return channels;
+}
+
+/** 当前设置下实际会用的通道（界面据此标明立绘差分模式）；都不可用时返回 null */
+export async function activeChannel(settings: StGalSettings): Promise<DrawChannel | null> {
+    try {
+        return await pickChannel(channels, settings.draw.channel);
+    } catch {
+        return null;
+    }
 }
 
 function requireService(): DrawService {

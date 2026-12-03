@@ -3,7 +3,7 @@
 //       → 阅读器里该角色「开心」显示工坊生成的喜悦立绘（情绪组匹配）。
 //   tt：无出图通道 → 格子显示失败原因，写入按钮不可用。
 // 结束时删除测试角色的图与 DNA，恢复原设置；测试楼层只在内存，不保存。
-// 用法：node scripts/verify-m7.mjs [--tt]
+// 用法：node scripts/verify-m7.mjs [--tt] [--nai]
 import { openSession, createChecker, isTT } from './lib/session.mjs';
 
 const checker = createChecker();
@@ -13,6 +13,11 @@ const { page } = session;
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 const NAME = 'STGAL测试角色';
+// --nai：用 NAI 兼容端点验证图生图差分（密钥与端点读环境变量 STGAL_NAI_KEY / STGAL_NAI_ENDPOINT）
+const USE_NAI = process.argv.includes('--nai');
+const NAI_KEY = process.env.STGAL_NAI_KEY ?? '';
+const NAI_ENDPOINT = process.env.STGAL_NAI_ENDPOINT ?? 'https://image.novelai.net';
+if (USE_NAI && !NAI_KEY) throw new Error('--nai 需要环境变量 STGAL_NAI_KEY');
 
 const click = (sel) => page.evaluate((s) => document.querySelector(s)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), sel);
 const setField = (key, value) => page.evaluate(([k, v]) => {
@@ -38,6 +43,14 @@ try {
     await page.waitForFunction(() => Boolean(globalThis.SillyTavern.getContext().getCurrentChatId?.()), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1500);
     original = await page.evaluate(() => JSON.parse(JSON.stringify(globalThis.SillyTavern.getContext().extensionSettings.stgal)));
+    if (USE_NAI) {
+        // 临时改用 NAI 通道（图生图差分），结束时随原设置一起恢复；密钥只在内存里，不保存
+        await page.evaluate(([key, endpoint]) => {
+            const draw = globalThis.SillyTavern.getContext().extensionSettings.stgal.draw;
+            draw.channel = 'nai';
+            Object.assign(draw.nai, { key, endpoint });
+        }, [NAI_KEY, NAI_ENDPOINT]);
+    }
     cardName = await page.evaluate(() => {
         const ctx = globalThis.SillyTavern.getContext();
         return ctx.characters?.[Number(ctx.characterId)]?.name ?? '';
@@ -93,6 +106,8 @@ try {
         await click('[data-stgal-studio-action="all"]');
         const joy = await cellState('喜悦', 240000);
         check('批量生成差分（喜悦）成功', joy.state === 'done', joy.state === 'done' ? '' : joy.text);
+        const mode = await page.evaluate(() => document.querySelector('[data-stgal-studio-mode]')?.textContent.trim() ?? '');
+        check('界面标明差分模式（NAI 通道为图生图）', USE_NAI ? /图生图差分/.test(mode) : /图生图差分|同种子换词/.test(mode), mode);
         await page.screenshot({ path: 'scripts/.verify-m7.png' });
 
         await click('[data-stgal-studio-action="commit"]');
