@@ -919,3 +919,26 @@
 .stgal-challenge-result-title { font-size: 16px; font-weight: 700; color: #ffd59a; }
 .stgal-challenge-log { margin: 0; padding-left: 18px; font-size: 12px; opacity: 0.7; max-height: 120px; overflow: auto; }
 @media (max-width: 520px) { .stgal-challenge-cardbtn { width: calc(50% - 4px); } }
+
+/* ---- 模块 11 立直麻将 ---- */
+.stgal-mj { width: min(860px, 98vw); gap: 8px; }
+.stgal-mj-dora { display: flex; align-items: center; gap: 2px; }
+.stgal-mj-seat { padding: 6px 8px; border-radius: 8px; background: #ffffff0b; display: flex; flex-direction: column; gap: 4px; }
+.stgal-mj-me { background: #4f8fd014; }
+.stgal-mj-who { font-size: 13px; display: flex; gap: 8px; align-items: baseline; }
+.stgal-mj-who.is-turn b { color: #ffb86b; }
+.stgal-mj-riichi { padding: 0 6px; border-radius: 8px; background: #d0584f; color: #fff; font-size: 11px; }
+.stgal-mj-row, .stgal-mj-river, .stgal-mj-hand { display: flex; flex-wrap: wrap; gap: 2px; align-items: flex-end; }
+.stgal-mj-river { min-height: 30px; }
+.stgal-mj-tile { display: inline-block; padding: 0; border: none; background: none; line-height: 0; font-style: normal; }
+.stgal-mj-tile svg { width: 100%; height: auto; display: block; }
+.stgal-mj-small { width: 20px; }
+.stgal-mj-big { width: 38px; cursor: pointer; transition: transform 0.12s; }
+.stgal-mj-big:hover:not(:disabled) { transform: translateY(-5px); }
+.stgal-mj-big:disabled { cursor: default; filter: brightness(0.82); }
+.stgal-mj-drawn { margin-left: 10px; }
+.stgal-mj-tile.is-side { transform: rotate(90deg); margin: 0 4px; }
+.stgal-mj-tile.is-called { opacity: 0.35; }
+.stgal-mj-meld { display: inline-flex; gap: 1px; margin-left: 8px; font-style: normal; vertical-align: middle; }
+.stgal-mj .menu_button.is-on { outline: 2px solid #ffb86b; }
+@media (max-width: 520px) { .stgal-mj-big { width: calc((100vw - 60px) / 14); } .stgal-mj-small { width: 16px; } }

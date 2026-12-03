@@ -12,4 +12,5 @@ export function registerBuiltinModules(): void {
     defineModule('stats', () => import('@/modules/stats/index'));
     defineModule('live2d', () => import('@/modules/live2d/index'));
     defineModule('challenge', () => import('@/modules/challenge/index'));
+    defineModule('mahjong', () => import('@/modules/mahjong/index'));
 }

@@ -123,6 +123,10 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
                     <input type="checkbox" data-stgal="mod-challenge" ${settings.modules.challenge === true ? 'checked' : ''}>
                     <span>日常挑战：[igs-challenge:事件|领域|难度] 在演出里显示「应战」，打一场小型卡牌战斗；结果填进输入框，随下一条消息告诉 AI（开启数值与背包时同时结算压力、体力）</span>
                 </label>
+                <label class="checkbox_label">
+                    <input type="checkbox" data-stgal="mod-mahjong" ${settings.modules.mahjong === true ? 'checked' : ''}>
+                    <span>立直麻将：[igs-mahjong:对手A|对手B|对手C] 在演出里显示「开局」，和三家本地 AI 打一场东风战（AI 来自 kobalab 的 majiang-ai，不消耗对话模型）；终局结果填进输入框，随下一条消息告诉 AI</span>
+                </label>
                 <hr>
                 <div class="stgal-settings-actions">
                     <button type="button" class="menu_button" data-stgal="export-settings">导出设置</button>
@@ -175,6 +179,11 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
     });
     $<HTMLInputElement>('mod-challenge').addEventListener('change', (event) => {
         settings.modules.challenge = (event.target as HTMLInputElement).checked;
+        saveSettings(host);
+        void syncModules({ host, settings });
+    });
+    $<HTMLInputElement>('mod-mahjong').addEventListener('change', (event) => {
+        settings.modules.mahjong = (event.target as HTMLInputElement).checked;
         saveSettings(host);
         void syncModules({ host, settings });
     });

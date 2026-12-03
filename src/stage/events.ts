@@ -61,7 +61,13 @@ export interface ChallengeEvent {
     difficulty: string;
 }
 
-export type StageEvent = SceneEvent | SayEvent | ThoughtEvent | ImageEvent | NarrationEvent | ItemEvent | BgmEvent | ChallengeEvent;
+/** 麻将：[igs-mahjong:对手A|对手B|对手C]（可选模块「立直麻将」开启时才解析；对手名只用于显示） */
+export interface MahjongEvent {
+    kind: 'mahjong';
+    opponents: string[];
+}
+
+export type StageEvent = SceneEvent | SayEvent | ThoughtEvent | ImageEvent | NarrationEvent | ItemEvent | BgmEvent | ChallengeEvent | MahjongEvent;
 
 /** 一个楼层解析后的演出序列 */
 export interface FloorScript {

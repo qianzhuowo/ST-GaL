@@ -79,6 +79,10 @@ function u(r) {
 				});
 				break;
 			}
+			case "mahjong": a.push({
+				kind: "mahjong",
+				opponents: f(n).filter(Boolean).slice(0, 3).map((e) => e.slice(0, 20))
+			});
 		}
 	}
 	return m(a, i.slice(s)), a;
