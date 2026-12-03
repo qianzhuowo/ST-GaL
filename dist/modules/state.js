@@ -1,4 +1,5 @@
-import { a as e, c as t, i as n, l as r, s as i, t as a } from "./events.js";
+import { c as e, r as t, s as n } from "./chat-state.js";
+import { i as r, r as i, t as a } from "./events.js";
 import { t as o } from "./character-hook.js";
 import { a as s, i as c, n as l, o as u, r as d, s as f, t as p } from "./model.js";
 // src/modules/state/index.ts
@@ -16,11 +17,11 @@ function O(e) {
 		w = null, k(e, t);
 	}, _);
 }
-async function k(t, n) {
-	if (!n || n !== S) return;
+async function k(e, t) {
+	if (!t || t !== S) return;
 	let r = JSON.parse(JSON.stringify(b));
 	try {
-		await e(t, n, (e) => {
+		await n(e, t, (e) => {
 			e.modules.state = r;
 		});
 	} catch (e) {
@@ -36,13 +37,13 @@ function j() {
 }
 async function M() {
 	if (!v) return;
-	let { host: e } = v, t = E(e);
-	if (t !== S && (w &&= (clearTimeout(w), null), S = t, b = u(n(e).modules.state)), !t) {
-		x = {}, C = 0, o({}), D(e, ""), F();
+	let { host: n } = v, r = E(n);
+	if (r !== S && (w &&= (clearTimeout(w), null), S = r, b = u(t(n).modules.state)), !r) {
+		x = {}, C = 0, o({}), D(n, ""), F();
 		return;
 	}
-	let i = await r(e);
-	v && E(e) === t && (C = i.length, f(b, i, i.length) && O(e), x = s(b), o(x), D(e, d(x)), F());
+	let i = await e(n);
+	v && E(n) === r && (C = i.length, f(b, i, i.length) && O(n), x = s(b), o(x), D(n, d(x)), F());
 }
 var N = (e) => e.replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`);
 function P() {
@@ -92,7 +93,7 @@ var z = {
 		v = e, S = "", b = l(), i("state"), o({}), y = a(e.host, () => void j(), 400), await j();
 	},
 	async deactivate() {
-		y?.(), y = null, w && v && (clearTimeout(w), w = null, await k(v.host, S)), v && D(v.host, ""), t("state"), o(null), v = null, x = {}, F();
+		y?.(), y = null, w && v && (clearTimeout(w), w = null, await k(v.host, S)), v && D(v.host, ""), r("state"), o(null), v = null, x = {}, F();
 	}
 };
 export { m as STATE_PROMPT_KEY, z as default };

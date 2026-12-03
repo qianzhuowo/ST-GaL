@@ -575,3 +575,140 @@
     height: 100%;
     background: linear-gradient(90deg, #6a8cff, #ff7aa8);
 }
+
+/* ===== 可选模块：CG 图库（modules/gallery/GalleryOverlay.vue） ===== */
+/* 挂在 #stgal-gallery-root，不在 #stgal-root 下，主题变量用默认值兜底 */
+#stgal-gallery-root .stgal-gallery-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.72);
+}
+
+#stgal-gallery-root .stgal-gallery {
+    width: min(1100px, 96vw);
+    height: min(820px, 92vh);
+    display: flex;
+    flex-direction: column;
+    border-radius: 10px;
+    background: #1c1c22;
+    color: #e8e8ef;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+}
+
+#stgal-gallery-root .stgal-gallery-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #26262e;
+}
+
+#stgal-gallery-root .stgal-gallery-spacer {
+    flex: 1;
+}
+
+#stgal-gallery-root .stgal-gallery-count,
+#stgal-gallery-root .stgal-gallery-msg {
+    font-size: 0.85em;
+    opacity: 0.8;
+}
+
+#stgal-gallery-root .stgal-gallery-msg {
+    padding: 4px 12px;
+}
+
+#stgal-gallery-root .stgal-gallery-close {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 1.4em;
+    cursor: pointer;
+}
+
+#stgal-gallery-root .stgal-gallery-body {
+    flex: 1;
+    overflow: auto;
+    padding: 10px 12px;
+}
+
+#stgal-gallery-root .stgal-gallery-empty {
+    padding: 40px;
+    text-align: center;
+    opacity: 0.7;
+}
+
+#stgal-gallery-root .stgal-gallery-group h4,
+#stgal-gallery-root .stgal-gallery-detail h4 {
+    margin: 10px 0 6px;
+}
+
+#stgal-gallery-root .stgal-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+}
+
+#stgal-gallery-root .stgal-gallery-card {
+    margin: 0;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    overflow: hidden;
+}
+
+#stgal-gallery-root .stgal-gallery-card-selected {
+    border-color: #6a8cff;
+}
+
+#stgal-gallery-root .stgal-gallery-card img,
+#stgal-gallery-root .stgal-gallery-missing {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    cursor: pointer;
+}
+
+#stgal-gallery-root .stgal-gallery-missing {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8em;
+    opacity: 0.6;
+}
+
+#stgal-gallery-root .stgal-gallery-card figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 4px 6px;
+    font-size: 0.8em;
+}
+
+#stgal-gallery-root .stgal-gallery-detail-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+#stgal-gallery-root .stgal-gallery-large {
+    display: block;
+    max-width: 100%;
+    max-height: 60vh;
+    margin: 10px auto;
+    border-radius: 6px;
+}
+
+#stgal-gallery-root .stgal-gallery-prompt {
+    font-size: 0.85em;
+    word-break: break-word;
+}

@@ -201,6 +201,26 @@ export async function getGenerated(id: string): Promise<GeneratedImage | null> {
     return ((await request(tx.objectStore('generated').get(id))) as GeneratedImage | undefined) ?? null;
 }
 
+/** 某聊天的全部生成图（只取 id 与创建时间，不读像素） */
+export async function listGeneratedOfChat(chatId: string): Promise<Array<{ id: string; createdAt: number }>> {
+    const db = await openDb();
+    const tx = db.transaction('generated', 'readonly');
+    const index = tx.objectStore('generated').index('chatId');
+    const out: Array<{ id: string; createdAt: number }> = [];
+    await new Promise<void>((resolve, reject) => {
+        const req = index.openCursor(IDBKeyRange.only(chatId));
+        req.onsuccess = () => {
+            const cursor = req.result;
+            if (!cursor) return resolve();
+            const value = cursor.value as GeneratedImage;
+            out.push({ id: value.id, createdAt: value.createdAt });
+            cursor.continue();
+        };
+        req.onerror = () => reject(req.error);
+    });
+    return out;
+}
+
 export async function deleteGenerated(id: string): Promise<void> {
     const db = await openDb();
     const tx = db.transaction('generated', 'readwrite');

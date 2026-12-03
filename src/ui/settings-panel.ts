@@ -84,6 +84,11 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
                     <input type="checkbox" data-stgal="mod-hud" ${settings.modules.hud === true ? 'checked' : ''}>
                     <span>状态栏：演出上方显示地点、时间、天气；开启角色状态后再显示在场角色的好感与心情（重新打开演出后生效）</span>
                 </label>
+                <label class="checkbox_label">
+                    <input type="checkbox" data-stgal="mod-gallery" ${settings.modules.gallery === true ? 'checked' : ''}>
+                    <span>CG 图库：按楼层浏览本聊天的 CG，切换历史版本、删除、导出 ZIP、清理过期图片</span>
+                </label>
+                <div data-stgal="gallery-panel"></div>
                 <hr>
                 <div class="stgal-settings-actions">
                     <button type="button" class="menu_button" data-stgal="export-settings">导出设置</button>
@@ -118,6 +123,11 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
     $<HTMLInputElement>('mod-hud').addEventListener('change', (event) => {
         settings.modules.hud = (event.target as HTMLInputElement).checked;
         saveSettings(host);
+    });
+    $<HTMLInputElement>('mod-gallery').addEventListener('change', (event) => {
+        settings.modules.gallery = (event.target as HTMLInputElement).checked;
+        saveSettings(host);
+        void syncModules({ host, settings });
     });
     $<HTMLInputElement>('mod-state').addEventListener('change', (event) => {
         settings.modules.state = (event.target as HTMLInputElement).checked;

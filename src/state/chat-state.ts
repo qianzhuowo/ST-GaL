@@ -4,8 +4,11 @@
 import type { Host } from '@/host/context';
 
 export const CG_LIMIT = 400;
+/** 同一插图位保留的历史版本数（不含当前显示的那张） */
+export const CG_HISTORY_LIMIT = 5;
 
-export interface CgEntry {
+/** 一张 CG 的记录 */
+export interface CgVersion {
     /** 生成图库（IndexedDB generated）里的记录 id */
     imageId: string;
     prompt: string;
@@ -13,6 +16,11 @@ export interface CgEntry {
     width: number;
     height: number;
     createdAt: number;
+}
+
+/** 插图位：当前显示的版本 + 之前的版本（新的在前） */
+export interface CgEntry extends CgVersion {
+    history: CgVersion[];
 }
 
 export interface ChatState {
@@ -29,6 +37,18 @@ function blank(): ChatState {
     return { version: 1, cg: {}, modules: {} };
 }
 
+function normalizeVersion(raw: any): CgVersion | null {
+    if (typeof raw?.imageId !== 'string' || !raw.imageId) return null;
+    return {
+        imageId: raw.imageId,
+        prompt: String(raw.prompt ?? ''),
+        seed: Number(raw.seed) || 0,
+        width: Number(raw.width) || 0,
+        height: Number(raw.height) || 0,
+        createdAt: Number(raw.createdAt) || 0,
+    };
+}
+
 /** 纯函数：把任意数据规范化为 ChatState */
 export function normalizeChatState(raw: unknown): ChatState {
     const state = blank();
@@ -39,39 +59,77 @@ export function normalizeChatState(raw: unknown): ChatState {
         if (!/^\d+:\d+$/.test(key) || !slots || typeof slots !== 'object') continue;
         const bucket: Record<string, CgEntry> = {};
         for (const [slot, entry] of Object.entries(slots as Record<string, any>)) {
-            if (typeof entry?.imageId !== 'string' || !entry.imageId) continue;
-            bucket[slot] = {
-                imageId: entry.imageId,
-                prompt: String(entry.prompt ?? ''),
-                seed: Number(entry.seed) || 0,
-                width: Number(entry.width) || 0,
-                height: Number(entry.height) || 0,
-                createdAt: Number(entry.createdAt) || 0,
-            };
+            const current = normalizeVersion(entry);
+            if (!current) continue;
+            const history = (Array.isArray(entry.history) ? entry.history : [])
+                .map(normalizeVersion)
+                .filter((v: CgVersion | null): v is CgVersion => v !== null && v.imageId !== current.imageId)
+                .slice(0, CG_HISTORY_LIMIT);
+            bucket[slot] = { ...current, history };
         }
         if (Object.keys(bucket).length) state.cg[key] = bucket;
     }
     return state;
 }
 
-/** 纯函数：写入一条并按 createdAt 裁掉最旧的超额条目，返回被裁掉的 imageId */
-export function putCg(state: ChatState, key: string, slot: string, entry: CgEntry, limit = CG_LIMIT): string[] {
-    const replaced = state.cg[key]?.[slot]?.imageId;
-    state.cg[key] = { ...(state.cg[key] ?? {}), [slot]: entry };
-    const all: Array<{ key: string; slot: string; at: number; id: string }> = [];
-    for (const [k, slots] of Object.entries(state.cg)) {
-        for (const [s, e] of Object.entries(slots)) all.push({ key: k, slot: s, at: e.createdAt, id: e.imageId });
+const versionOf = ({ history: _history, ...version }: CgEntry): CgVersion => version;
+
+/**
+ * 纯函数：写入新版本。原来显示的那张进历史，历史超过 CG_HISTORY_LIMIT 的最旧版本被丢弃；
+ * 插图位总数超过 limit 时按 createdAt 裁掉最旧的插图位（连同其历史）。返回不再被引用的 imageId。
+ */
+export function putCg(state: ChatState, key: string, slot: string, version: CgVersion, limit = CG_LIMIT): string[] {
+    const prev = state.cg[key]?.[slot];
+    const dropped: string[] = [];
+    let history: CgVersion[] = [];
+    if (prev) {
+        history = prev.imageId === version.imageId ? prev.history : [versionOf(prev), ...prev.history];
+        history = history.filter((v) => v.imageId !== version.imageId);
+        for (const old of history.splice(CG_HISTORY_LIMIT)) dropped.push(old.imageId);
     }
-    const dropped: string[] = replaced && replaced !== entry.imageId ? [replaced] : [];
+    state.cg[key] = { ...(state.cg[key] ?? {}), [slot]: { ...version, history } };
+    const all: Array<{ key: string; slot: string; at: number; entry: CgEntry }> = [];
+    for (const [k, slots] of Object.entries(state.cg)) {
+        for (const [s, e] of Object.entries(slots)) all.push({ key: k, slot: s, at: e.createdAt, entry: e });
+    }
     if (all.length > limit) {
         all.sort((a, b) => a.at - b.at);
         for (const item of all.slice(0, all.length - limit)) {
-            delete state.cg[item.key]![item.slot];
-            if (!Object.keys(state.cg[item.key]!).length) delete state.cg[item.key];
-            dropped.push(item.id);
+            removeCg(state, item.key, item.slot).forEach((id) => dropped.push(id));
         }
     }
     return dropped;
+}
+
+/** 纯函数：把历史里的某一版设为当前显示，原来的当前版进历史最前面。找不到时返回 false */
+export function useCgVersion(state: ChatState, key: string, slot: string, imageId: string): boolean {
+    const entry = state.cg[key]?.[slot];
+    const picked = entry?.history.find((v) => v.imageId === imageId);
+    if (!entry || !picked) return false;
+    const history = [versionOf(entry), ...entry.history.filter((v) => v.imageId !== imageId)];
+    state.cg[key]![slot] = { ...picked, history };
+    return true;
+}
+
+/** 纯函数：删除整个插图位（当前版 + 历史），返回它们的 imageId */
+export function removeCg(state: ChatState, key: string, slot: string): string[] {
+    const entry = state.cg[key]?.[slot];
+    if (!entry) return [];
+    delete state.cg[key]![slot];
+    if (!Object.keys(state.cg[key]!).length) delete state.cg[key];
+    return [entry.imageId, ...entry.history.map((v) => v.imageId)];
+}
+
+/** 本聊天状态里引用到的全部 imageId（当前版与历史） */
+export function referencedImageIds(state: ChatState): Set<string> {
+    const ids = new Set<string>();
+    for (const slots of Object.values(state.cg)) {
+        for (const e of Object.values(slots)) {
+            ids.add(e.imageId);
+            e.history.forEach((v) => ids.add(v.imageId));
+        }
+    }
+    return ids;
 }
 
 function extensionsOf(host: Host): Record<string, unknown> {
