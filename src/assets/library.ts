@@ -4,7 +4,7 @@ import { ref } from 'vue';
 import type { Host } from '@/host/context';
 import { packImageIdOf } from '@/assets/card-pack';
 import { mergeGroups, type LabelGroup } from '@/assets/mood-groups';
-import { resolveBackground, resolveSprite, type MatchGroups } from '@/assets/match';
+import { resolveBackground, resolveCharacterKey, resolveSprite, type MatchGroups } from '@/assets/match';
 import { getImage, getPack, type StoredPack } from '@/assets/store';
 import type { SceneState } from '@/stage/script';
 
@@ -76,6 +76,15 @@ export function createAssetLibrary() {
         return { url: null, pending: true };
     }
 
+    /** 图包里登记了别名时，把别名换成正式角色名；未登记的名字原样返回。站位、名牌、立绘都按正式名识别同一个人 */
+    function canonicalName(name: string): string {
+        for (const pack of packs.value) {
+            const key = resolveCharacterKey(pack.library, name);
+            if (key) return key;
+        }
+        return name;
+    }
+
     function sprite(character: string, mood: string, outfit = ''): ResolvedImage {
         const g = groups();
         for (const pack of packs.value) {
@@ -100,7 +109,7 @@ export function createAssetLibrary() {
         urls.clear();
     }
 
-    return { packs, version, load, sprite, background, dispose };
+    return { packs, version, load, canonicalName, sprite, background, dispose };
 }
 
 export type AssetLibrary = ReturnType<typeof createAssetLibrary>;

@@ -141,7 +141,12 @@ export function createReaderStore(host: Host, settings: StGalSettings) {
         stateVersion.value++;
         const scripts = floors
             .filter((f) => !f.isSystem)
-            .map((f) => parseFloor(f.index, f.name, f.isUser, f.text));
+            .map((f) => {
+                const script = parseFloor(f.index, f.name, f.isUser, f.text);
+                // 别名归到正式角色名：同一个人只占一个站位、表情与服装连续
+                for (const e of script.events) if (e.kind === 'say' || e.kind === 'thought') e.character = assets.canonicalName(e.character);
+                return script;
+            });
         steps.value = buildScript(scripts);
         if (follow.value || cursor.value >= steps.value.length) {
             cursor.value = lastVisibleIndex(steps.value);
