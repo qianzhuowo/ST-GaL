@@ -5,12 +5,36 @@
 // - 聊天元数据 chatMetadata.stgal_reading：跟着聊天走、换设备也在。saveMetadata 在 ST 会把整份聊天存一遍，
 //   所以不每页写，只在关闭演出、演出中切换聊天、页面隐藏时写回，内容没变不写。
 // 打开时把两份合并一次：位置取更新（last）/ 更远（far），已读取并集。
+// 存档（L3）也在这份数据里：quick 快速存档、slots 手动档位（上限 10）。存档 / 覆盖 / 改名 / 删除是用户的显式操作，
+// 做完立刻写本机并写回一次元数据（翻页仍不写元数据）。
 import type { ReadingPosition } from '@/reading/position';
 
 export const READING_STORAGE_PREFIX = 'stgal.reading:';
 export const READING_METADATA_KEY = 'stgal_reading';
 /** 本机写入节流（ms） */
 export const LOCAL_SAVE_DELAY = 800;
+/** 手动档位上限（同旧版 READING_SLOT_LIMIT） */
+export const SAVE_SLOT_LIMIT = 10;
+export const QUICK_SLOT_KEY = 'quick';
+
+/**
+ * 存档位：阅读位置 + 列表与详情要显示的东西。
+ * thumb 是稳定的图片引用，不是截图、也不存 data URL / blob URL（blob URL 刷新就失效）：
+ * `cg:<imageId>`（生成的 CG）、`pack:<图包角色名>:<imageId>`（图包背景）、或 http(s) / 站内路径。显示时再换成 URL。
+ */
+export interface SaveSlot extends ReadingPosition {
+    key: string;
+    /** 用户起的名字；空 = 显示默认的「第 N 楼 · 第 M 页」 */
+    name: string;
+    thumb: string;
+    /** 存档时的地点 */
+    place: string;
+    /** 存档时那一楼选中的 swipe；不知道时 null */
+    swipe: number | null;
+}
+
+/** 存档时从当前位置取的信息 */
+export type SaveInput = Omit<SaveSlot, 'key' | 'name' | 'at'>;
 
 export interface ReadingData {
     v: 1;
@@ -20,10 +44,14 @@ export interface ReadingData {
     read: string;
     /** 读了一半的楼 → 读到的最大页（从 0 起） */
     partial: Record<string, number>;
+    /** 快速存档 */
+    quick: SaveSlot | null;
+    /** 手动档位，最近的在前，最多 SAVE_SLOT_LIMIT 个 */
+    slots: SaveSlot[];
 }
 
 export function emptyReadingData(): ReadingData {
-    return { v: 1, last: null, far: null, read: '', partial: {} };
+    return { v: 1, last: null, far: null, read: '', partial: {}, quick: null, slots: [] };
 }
 
 export function encodeIdSet(ids: Iterable<number>): string {
@@ -65,6 +93,35 @@ function cleanPosition(raw: unknown): ReadingPosition | null {
     };
 }
 
+const THUMB_PATTERN = /^(https?:|\/|user\/|cg:|pack:)/;
+
+function cleanSlot(raw: unknown): SaveSlot | null {
+    const pos = cleanPosition(raw);
+    if (!pos) return null;
+    const src = raw as Record<string, unknown>;
+    const thumb = typeof src.thumb === 'string' && THUMB_PATTERN.test(src.thumb) && src.thumb.length < 600 ? src.thumb : '';
+    const swipe = src.swipe == null || src.swipe === '' ? null : Number(src.swipe);
+    return {
+        ...pos,
+        key: String(src.key ?? '').slice(0, 40) || `s${pos.at || 0}`,
+        name: String(src.name ?? '').slice(0, 40),
+        thumb,
+        place: String(src.place ?? '').slice(0, 40),
+        swipe: swipe != null && Number.isInteger(swipe) && swipe >= 0 ? swipe : null,
+    };
+}
+
+const byNewest = (a: SaveSlot, b: SaveSlot) => b.at - a.at;
+
+function cleanSlots(raw: unknown): SaveSlot[] {
+    const out: SaveSlot[] = [];
+    for (const item of Array.isArray(raw) ? raw : []) {
+        const slot = cleanSlot(item);
+        if (slot && slot.key !== QUICK_SLOT_KEY && !out.some((s) => s.key === slot.key)) out.push(slot);
+    }
+    return out.sort(byNewest).slice(0, SAVE_SLOT_LIMIT);
+}
+
 export function normalizeReadingData(raw: unknown): ReadingData {
     const data = emptyReadingData();
     if (!raw || typeof raw !== 'object') return data;
@@ -77,6 +134,9 @@ export function normalizeReadingData(raw: unknown): ReadingData {
         const n = Number(page);
         if (Number.isInteger(Number(id)) && Number(id) >= 0 && n >= 0 && !read.has(Number(id))) data.partial[id] = Math.floor(n);
     }
+    const quick = cleanSlot(src.quick);
+    data.quick = quick ? { ...quick, key: QUICK_SLOT_KEY } : null;
+    data.slots = cleanSlots(src.slots);
     return data;
 }
 
@@ -84,7 +144,10 @@ const newer = (x: ReadingPosition | null, y: ReadingPosition | null) => (!x ? y 
 const farther = (x: ReadingPosition | null, y: ReadingPosition | null) =>
     (!x ? y : !y ? x : (y.floor > x.floor || (y.floor === x.floor && y.page > x.page) ? y : x));
 
-/** 两份合并（本机 + 聊天元数据）：last 取更新的，far 取更远的，已读取并集，读一半取较大页（已读完的楼去掉） */
+const newerSlot = <T extends { at: number }>(x: T | null | undefined, y: T | null | undefined): T | null => (!x ? y ?? null : !y ? x : (y.at > x.at ? y : x));
+
+/** 两份合并（本机 + 聊天元数据）：last 取更新的，far 取更远的，已读取并集，读一半取较大页（已读完的楼去掉）；
+ *  存档按 key 取并集、同 key 取更新的，快速存档取更新的 */
 export function mergeReadingData(a: unknown, b: unknown): ReadingData {
     const left = normalizeReadingData(a);
     const right = normalizeReadingData(b);
@@ -93,7 +156,17 @@ export function mergeReadingData(a: unknown, b: unknown): ReadingData {
     const partial: Record<string, number> = { ...left.partial };
     for (const [id, page] of Object.entries(right.partial)) partial[id] = Math.max(partial[id] ?? 0, page);
     for (const id of read) delete partial[id];
-    return { v: 1, last: newer(left.last, right.last), far: farther(left.far, right.far), read: encodeIdSet(read), partial };
+    const slots = new Map<string, SaveSlot>();
+    for (const slot of [...left.slots, ...right.slots]) slots.set(slot.key, newerSlot(slots.get(slot.key), slot)!);
+    return {
+        v: 1,
+        last: newer(left.last, right.last),
+        far: farther(left.far, right.far),
+        read: encodeIdSet(read),
+        partial,
+        quick: newerSlot(left.quick, right.quick),
+        slots: [...slots.values()].sort(byNewest).slice(0, SAVE_SLOT_LIMIT),
+    };
 }
 
 export interface NoteInput {
@@ -109,6 +182,8 @@ export interface NoteInput {
 }
 
 export type FloorReadState = 'read' | 'partial' | 'unread';
+
+export type SaveSlotResult = { ok: true; slot: SaveSlot } | { ok: false; reason: 'full' | 'missing' | 'closed' };
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -205,6 +280,23 @@ export function createReadingProgress(options: ReadingProgressOptions = {}) {
         return true;
     }
 
+    /** 存档类操作做完：本机立即写 + 写回一次元数据 */
+    function commit(): void {
+        version++;
+        saveLocal();
+        pushMetadata();
+    }
+
+    function newKey(): string {
+        let key = `s${now()}`;
+        for (let n = 1; data.slots.some((s) => s.key === key); n++) key = `s${now()}-${n}`;
+        return key;
+    }
+
+    function makeSlot(input: SaveInput, key: string, name: string): SaveSlot {
+        return cleanSlot({ ...input, key, name, at: now() })!;
+    }
+
     return {
         stats,
         /** 进度变化时自增（日志已读标记用） */
@@ -270,6 +362,55 @@ export function createReadingProgress(options: ReadingProgressOptions = {}) {
             return data.partial[String(floor)] != null ? 'partial' : 'unread';
         },
         isPageRead,
+        quick: () => data.quick,
+        slots: () => data.slots.slice(),
+        /** 快速存档：覆盖上一个快速档 */
+        quickSave(input: SaveInput): SaveSlotResult {
+            if (!chatId) return { ok: false, reason: 'closed' };
+            const slot = makeSlot(input, QUICK_SLOT_KEY, data.quick?.name ?? '');
+            data.quick = slot;
+            commit();
+            return { ok: true, slot };
+        },
+        /** 存到新档位（满了拒绝）；带 key 时用当前位置覆盖那个档位（保留名字） */
+        saveSlot(input: SaveInput, key?: string): SaveSlotResult {
+            if (!chatId) return { ok: false, reason: 'closed' };
+            if (key === QUICK_SLOT_KEY) return this.quickSave(input);
+            if (key) {
+                const old = data.slots.find((s) => s.key === key);
+                if (!old) return { ok: false, reason: 'missing' };
+                const slot = makeSlot(input, key, old.name);
+                data.slots = [slot, ...data.slots.filter((s) => s.key !== key)];
+                commit();
+                return { ok: true, slot };
+            }
+            if (data.slots.length >= SAVE_SLOT_LIMIT) return { ok: false, reason: 'full' };
+            const slot = makeSlot(input, newKey(), '');
+            data.slots = [slot, ...data.slots];
+            commit();
+            return { ok: true, slot };
+        },
+        renameSlot(key: string, name: string): boolean {
+            const slot = key === QUICK_SLOT_KEY ? data.quick : data.slots.find((s) => s.key === key);
+            if (!slot) return false;
+            const next = String(name ?? '').trim().slice(0, 40);
+            if (next === slot.name) return true;
+            slot.name = next;
+            commit();
+            return true;
+        },
+        removeSlot(key: string): boolean {
+            if (key === QUICK_SLOT_KEY) {
+                if (!data.quick) return false;
+                data.quick = null;
+            } else {
+                const before = data.slots.length;
+                data.slots = data.slots.filter((s) => s.key !== key);
+                if (data.slots.length === before) return false;
+            }
+            commit();
+            return true;
+        },
         last: () => data.last,
         far: () => data.far,
         data: () => snapshot(),

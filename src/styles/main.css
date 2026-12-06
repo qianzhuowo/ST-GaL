@@ -1228,3 +1228,369 @@
 /* ---- QR 栏入口 ---- */
 #stgal-qr .qr--button.stgal-qr-off { opacity: 0.5; }
 #stgal-qr .qr--button.stgal-qr-off .qr--button-label { text-decoration: line-through; }
+
+/* ===== 轻提示（快存、读档找回等）：顶栏下方居中，不接收点击；皮肤 hud.toast 会覆盖外观 ===== */
+#stgal-root .stgal-notice {
+    position: absolute;
+    top: 52px;
+    left: 50%;
+    z-index: 31;
+    transform: translateX(-50%);
+    max-width: min(420px, calc(100% - 24px));
+    padding: 7px 16px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--igs-bar-plate, var(--stgal-bar)) 92%, transparent);
+    -webkit-backdrop-filter: var(--igs-bar-blur, blur(6px));
+    backdrop-filter: var(--igs-bar-blur, blur(6px));
+    color: var(--igs-bar-ink, var(--stgal-fg));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+    pointer-events: none;
+}
+
+#stgal-root .stgal-notice-enter-active,
+#stgal-root .stgal-notice-leave-active {
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+#stgal-root .stgal-notice-enter-from,
+#stgal-root .stgal-notice-leave-to {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+}
+
+/* ===== 存档浮层：盖在舞台上；底色 / 文字色 / 毛玻璃跟随皮肤（工具栏同一套 --igs-bar-*），强调色用皮肤正文色反色 =====
+   宽屏左右两栏（左：快速存档、新档位、列表；右：详情），窄屏上下排列。 */
+#stgal-root .stgal-save-overlay {
+    --save-ink: var(--igs-bar-ink, var(--stgal-fg));
+    --save-plate: var(--igs-bar-plate, var(--stgal-bar));
+    --save-line: color-mix(in srgb, var(--save-ink) 16%, transparent);
+    --save-soft: color-mix(in srgb, var(--save-ink) 7%, transparent);
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 56px 16px 16px;
+    background: rgba(0, 0, 0, 0.32);
+}
+
+#stgal-root .stgal-save-panel {
+    display: flex;
+    flex-direction: column;
+    width: min(860px, 100%);
+    height: min(560px, 100%);
+    border: 1px solid var(--save-line);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--save-plate) 94%, transparent);
+    -webkit-backdrop-filter: var(--igs-bar-blur, blur(6px));
+    backdrop-filter: var(--igs-bar-blur, blur(6px));
+    color: var(--save-ink);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+    outline: none;
+}
+
+#stgal-root .stgal-save-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 10px 10px 18px;
+    border-bottom: 1px solid var(--save-line);
+    font-size: 15px;
+    letter-spacing: 0.08em;
+}
+
+#stgal-root .stgal-save-close {
+    margin-left: auto;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#stgal-root .stgal-save-close:hover,
+#stgal-root .stgal-save-close:focus-visible {
+    background: var(--save-soft);
+}
+
+#stgal-root .stgal-saves {
+    display: grid;
+    grid-template-columns: minmax(240px, 320px) 1fr;
+    flex: 1;
+    min-height: 0;
+}
+
+#stgal-root .stgal-saves-side {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    padding: 12px;
+    border-right: 1px solid var(--save-line);
+}
+
+#stgal-root .stgal-saves-tools {
+    display: flex;
+    flex: none;
+    gap: 8px;
+}
+
+#stgal-root .stgal-saves-chip,
+#stgal-root .stgal-saves-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 4px 14px;
+    border: 1px solid var(--save-line);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s, opacity 0.15s;
+}
+
+#stgal-root .stgal-saves-chip { flex: 1; }
+
+#stgal-root .stgal-saves-chip small {
+    opacity: 0.65;
+    font-variant-numeric: tabular-nums;
+}
+
+#stgal-root :is(.stgal-saves-chip, .stgal-saves-btn):hover:not(:disabled),
+#stgal-root :is(.stgal-saves-chip, .stgal-saves-btn):focus-visible {
+    background: var(--save-soft);
+}
+
+#stgal-root :is(.stgal-saves-chip, .stgal-saves-btn):disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+#stgal-root .stgal-saves-primary {
+    border-color: transparent;
+    background: var(--save-ink);
+    color: var(--save-plate);
+    font-weight: 600;
+}
+
+#stgal-root .stgal-saves-primary:hover:not(:disabled),
+#stgal-root .stgal-saves-primary:focus-visible {
+    background: color-mix(in srgb, var(--save-ink) 85%, transparent);
+}
+
+#stgal-root .stgal-saves-danger {
+    color: #d9534f;
+    border-color: color-mix(in srgb, #d9534f 45%, transparent);
+}
+
+#stgal-root .stgal-saves-confirm .stgal-saves-danger {
+    border-color: transparent;
+    background: #c9302c;
+    color: #fff;
+}
+
+#stgal-root .stgal-saves-list {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    overscroll-behavior: contain;
+}
+
+#stgal-root .stgal-saves-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 6px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+#stgal-root .stgal-saves-item:hover,
+#stgal-root .stgal-saves-item:focus-visible {
+    background: var(--save-soft);
+}
+
+#stgal-root .stgal-saves-item[aria-current='true'] {
+    border-color: color-mix(in srgb, var(--save-ink) 40%, transparent);
+    background: var(--save-soft);
+}
+
+#stgal-root .stgal-saves-thumb {
+    flex: none;
+    width: 64px;
+    height: 40px;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+#stgal-root .stgal-saves-blank {
+    display: block;
+    background:
+        linear-gradient(135deg, transparent 46%, var(--save-line) 46% 54%, transparent 54%) center / 14px 14px,
+        var(--save-soft);
+}
+
+#stgal-root .stgal-saves-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+}
+
+#stgal-root .stgal-saves-copy strong,
+#stgal-root .stgal-saves-copy small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#stgal-root .stgal-saves-copy strong { font-size: 13px; font-weight: 600; }
+#stgal-root .stgal-saves-copy small { font-size: 12px; opacity: 0.65; }
+
+#stgal-root .stgal-saves-tag {
+    margin-right: 6px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--save-ink);
+    color: var(--save-plate);
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 600;
+}
+
+#stgal-root .stgal-saves-empty {
+    margin: 24px 0;
+    opacity: 0.6;
+    font-size: 13px;
+    text-align: center;
+}
+
+#stgal-root .stgal-saves-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    padding: 16px 18px;
+    overflow-y: auto;
+}
+
+#stgal-root .stgal-saves-hero {
+    flex: none;
+    aspect-ratio: 16 / 9;
+    max-height: 46%;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--save-soft);
+}
+
+#stgal-root .stgal-saves-hero img,
+#stgal-root .stgal-saves-hero .stgal-saves-blank {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#stgal-root .stgal-saves-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin: 0;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+#stgal-root .stgal-saves-title {
+    padding: 0;
+    border: 0;
+    margin: 0;
+    font-family: var(--stgal-name-font);
+    font-size: 17px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+#stgal-root .stgal-saves-rename {
+    width: 100%;
+    margin: 0;
+    font-size: 15px;
+}
+
+#stgal-root .stgal-saves-head {
+    margin: 0;
+    padding-left: 10px;
+    border-left: 2px solid var(--save-line);
+    font-family: var(--stgal-text-font);
+    font-size: 13px;
+    opacity: 0.8;
+}
+
+#stgal-root .stgal-saves-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+}
+
+#stgal-root .stgal-saves-confirm > span {
+    margin-right: auto;
+    font-size: 13px;
+}
+
+#stgal-root .stgal-saves-placeholder {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    opacity: 0.6;
+    font-size: 13px;
+}
+
+#stgal-root .stgal-saves-placeholder .stgal-saves-blank {
+    width: 72px;
+    height: 48px;
+    border-radius: 8px;
+}
+
+/* 窄屏：上下排列；列表限高，详情在下 */
+@media (max-width: 640px) {
+    #stgal-root .stgal-save-overlay { padding: 48px 8px 8px; align-items: stretch; }
+    #stgal-root .stgal-save-panel { height: auto; max-height: 100%; }
+    #stgal-root .stgal-saves { display: flex; flex-direction: column; overflow-y: auto; }
+    #stgal-root .stgal-saves-side { flex: none; border-right: 0; border-bottom: 1px solid var(--save-line); }
+    #stgal-root .stgal-saves-list { flex: none; max-height: 34vh; }
+    #stgal-root .stgal-saves-detail { flex: none; overflow: visible; padding: 12px; }
+    #stgal-root .stgal-saves-hero { max-height: none; }
+    #stgal-root .stgal-saves-actions .stgal-saves-btn { flex: 1; }
+    #stgal-root .stgal-notice { top: 46px; }
+}
+
+@media (pointer: coarse) {
+    #stgal-root :is(.stgal-saves-chip, .stgal-saves-btn) { min-height: 40px; }
+    #stgal-root .stgal-saves-item { padding: 8px 6px; }
+    #stgal-root .stgal-save-close { width: 40px; height: 40px; }
+}

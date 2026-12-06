@@ -86,11 +86,11 @@ describe('工具栏收起状态（存浏览器本地）', () => {
 describe('按钮注册表', () => {
     it('注册的按钮都在全集里，只放已有功能', () => {
         for (const id of TOOLBAR_BUTTONS.keys()) expect(TOOLBAR_IDS).toContain(id);
-        expect([...TOOLBAR_BUTTONS.keys()].sort()).toEqual(['cg-gallery', 'first-page', 'hide', 'last-page', 'layout', 'next', 'next-turn', 'prev', 'prev-turn', 'profile', 'skin']);
+        expect([...TOOLBAR_BUTTONS.keys()].sort()).toEqual(['cg-gallery', 'first-page', 'hide', 'last-page', 'layout', 'next', 'next-turn', 'prev', 'prev-turn', 'profile', 'quick-load', 'quick-save', 'save-panel', 'skin']);
     });
 
     it('旧版未实现的功能留了位置但不渲染', () => {
-        for (const id of ['first-turn', 'auto-play', 'quick-save', 'regen', 'settings']) {
+        for (const id of ['first-turn', 'auto-play', 'regen', 'settings']) {
             expect(TOOLBAR_IDS).toContain(id);
             expect(TOOLBAR_BUTTONS.has(id)).toBe(false);
         }
@@ -113,26 +113,27 @@ describe('按钮注册表', () => {
 describe('按钮分配', () => {
     const avail = (id: string) => TOOLBAR_BUTTONS.has(id);
 
-    it('split：快捷栏放上一轮、上一页、下一页、下一轮，其余在顶栏', () => {
+    it('split：快捷栏放上一轮、上一页、下一页、下一轮、快速存档、快速读档，其余在顶栏', () => {
         const p = placeButtons({ settings: settings(), available: avail, dialogShown: true });
-        expect(ids(p.dialog)).toEqual(['prev-turn', 'prev', 'next', 'next-turn']);
-        expect(ids(p.top)).toEqual(['first-page', 'last-page', 'cg-gallery', 'hide', 'layout', 'skin', 'profile']);
+        expect(ids(p.dialog)).toEqual(['prev-turn', 'prev', 'next', 'next-turn', 'quick-save', 'quick-load']);
+        expect(ids(p.top)).toEqual(['first-page', 'last-page', 'save-panel', 'cg-gallery', 'hide', 'layout', 'skin', 'profile']);
         expect(p.pinned).toEqual([]);
     });
 
     it('top：全在顶栏；dialog：全在快捷栏', () => {
         const top = placeButtons({ settings: settings({ split: 'top' }), available: avail, dialogShown: true });
         expect(top.dialog).toEqual([]);
-        expect(ids(top.top)).toEqual(['prev-turn', 'first-page', 'prev', 'next', 'last-page', 'next-turn', 'cg-gallery', 'hide', 'layout', 'skin', 'profile']);
+        expect(ids(top.top)).toEqual(['prev-turn', 'first-page', 'prev', 'next', 'last-page', 'next-turn', 'save-panel', 'cg-gallery', 'hide', 'layout', 'skin', 'profile']);
         const dialog = placeButtons({ settings: settings({ split: 'dialog' }), available: avail, dialogShown: true });
         expect(dialog.top).toEqual([]);
-        expect(ids(dialog.dialog)).toHaveLength(11);
+        expect(ids(dialog.dialog)).toHaveLength(14);
     });
 
     it('对话框不在画面上（舞台/日志布局、CG、已隐藏）时快捷栏的按钮回到顶栏', () => {
         const p = placeButtons({ settings: settings(), available: avail, dialogShown: false });
         expect(p.dialog).toEqual([]);
-        expect(ids(p.top).slice(0, 6)).toEqual(['prev-turn', 'first-page', 'prev', 'next', 'last-page', 'next-turn']);
+        expect(ids(p.top).slice(0, 7)).toEqual(['prev-turn', 'first-page', 'prev', 'next', 'last-page', 'next-turn', 'save-panel']);
+        expect(ids(p.top)).not.toContain('quick-save');
     });
 
     it('固定优先留在顶栏固定区；隐藏的不出现；排序生效', () => {
@@ -141,7 +142,7 @@ describe('按钮分配', () => {
             available: avail, dialogShown: true,
         });
         expect(ids(p.pinned)).toEqual(['skin', 'next']);
-        expect(ids(p.dialog)).toEqual(['prev-turn', 'prev', 'next-turn']);
+        expect(ids(p.dialog)).toEqual(['prev-turn', 'prev', 'next-turn', 'quick-save', 'quick-load']);
         expect(ids(p.top)).not.toContain('profile');
     });
 
@@ -155,8 +156,8 @@ describe('按钮分配', () => {
     it('组间隔按每个容器里的可见顺序标记', () => {
         const p = placeButtons({ settings: settings(), available: avail, dialogShown: true });
         const marks = Object.fromEntries(p.top.map((b) => [b.id, b.groupStart]));
-        // first-page、last-page(nav) → cg-gallery(create) → hide(view)…
-        expect(marks).toEqual({ 'first-page': false, 'last-page': false, 'cg-gallery': true, hide: true, layout: false, skin: false, profile: false });
+        // first-page、last-page、save-panel(nav) → cg-gallery(create) → hide(view)…
+        expect(marks).toEqual({ 'first-page': false, 'last-page': false, 'save-panel': false, 'cg-gallery': true, hide: true, layout: false, skin: false, profile: false });
         expect(p.dialog.every((b) => !b.groupStart)).toBe(true);
     });
 });
@@ -189,6 +190,8 @@ describe('ADV：点按钮不推进剧情、隐藏对话框', () => {
             hasPrevTurn: computed(() => true),
             hasNextTurn: computed(() => true),
             prevTurn: vi.fn(), nextTurn: vi.fn(), firstPage: vi.fn(), lastPage: vi.fn(),
+            position: computed(() => ({ floor: 1, page: 0, total: 1, head: '', hash: '' })),
+            quickSlot: computed(() => null), savePanelOpen: ref(false), quickSave: vi.fn(), quickLoad: vi.fn(),
             layout: ref('adv'),
             spriteUrl: () => null,
             next, prev, jumpToEnd: vi.fn(), setLayout: vi.fn(),
@@ -212,7 +215,7 @@ describe('ADV：点按钮不推进剧情、隐藏对话框', () => {
         const { el, app, next, prev } = mountAdv();
         await nextTick();
         const bar = el.querySelector('#igs-dialog-bar')!;
-        expect([...bar.querySelectorAll('[data-act]')].map((b) => b.getAttribute('data-act'))).toEqual(['prev-turn', 'prev', 'next', 'next-turn']);
+        expect([...bar.querySelectorAll('[data-act]')].map((b) => b.getAttribute('data-act'))).toEqual(['prev-turn', 'prev', 'next', 'next-turn', 'quick-save', 'quick-load']);
         (bar.querySelector('[data-act="next"]') as HTMLButtonElement).click();
         expect(next).toHaveBeenCalledTimes(1);
         (bar.querySelector('[data-act="prev"]') as HTMLButtonElement).click();

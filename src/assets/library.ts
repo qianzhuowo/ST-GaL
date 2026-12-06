@@ -2,7 +2,7 @@
 // 图片按需从 IndexedDB 读出并转 object URL（缓存），读完 bump 版本号驱动 Vue 重渲染。
 import { ref } from 'vue';
 import type { Host } from '@/host/context';
-import { packImageIdOf } from '@/assets/card-pack';
+import { GEN_PREFIX, packImageIdOf } from '@/assets/card-pack';
 import { mergeGroups, type LabelGroup } from '@/assets/mood-groups';
 import { resolveBackground, resolveCharacterKey, resolveSprite, type MatchGroups } from '@/assets/match';
 import { getImage, getPack, type StoredPack } from '@/assets/store';
@@ -104,12 +104,36 @@ export function createAssetLibrary() {
         return { url: null, pending: false };
     }
 
+    /** 背景图的稳定引用（存档缩略图用，不是 blob URL）：图包图为 `pack:<角色名>:<图片 id>`，外链 / 站内路径原样；没有背景为空串 */
+    function backgroundRef(scene: SceneState): string {
+        if (!scene.location && !scene.time) return '';
+        const g = groups();
+        for (const pack of packs.value) {
+            const hit = resolveBackground(pack.library, g, scene);
+            if (!hit.ref) continue;
+            const id = packImageIdOf(hit.ref);
+            if (id) return `pack:${pack.characterName}:${id}`;
+            return /^(https?:|\/|user\/)/.test(hit.ref) ? hit.ref : '';
+        }
+        return '';
+    }
+
+    /** backgroundRef 的反向：引用 → 可显示的 URL（图包图按需从 IndexedDB 读） */
+    function imageUrl(refValue: string): ResolvedImage {
+        if (!refValue.startsWith('pack:')) return { url: refValue || null, pending: false };
+        const rest = refValue.slice(5);
+        const cut = rest.lastIndexOf(':');
+        const pack = packs.value.find((p) => p.characterName === rest.slice(0, cut));
+        if (cut <= 0 || !pack) return { url: null, pending: false };
+        return urlOf(pack, GEN_PREFIX + rest.slice(cut + 1));
+    }
+
     function dispose(): void {
         for (const url of urls.values()) URL.revokeObjectURL(url);
         urls.clear();
     }
 
-    return { packs, version, load, canonicalName, sprite, background, dispose };
+    return { packs, version, load, canonicalName, sprite, background, backgroundRef, imageUrl, dispose };
 }
 
 export type AssetLibrary = ReturnType<typeof createAssetLibrary>;

@@ -1,5 +1,5 @@
 // 工具栏按钮注册表：只登记 ST-GaL 已有的功能。按钮全集、分组与规范顺序在 model.ts 的 TOOLBAR_ACTIONS；
-// 以后某段做了存读档、自动播放、目录等，只需在这里注册同 id 的按钮，分配、固定、隐藏、排序自动生效。
+// 以后某段做了自动播放、目录等，只需在这里注册同 id 的按钮，分配、固定、隐藏、排序自动生效。
 // 标题即悬停提示与读屏名称（沿用旧版 original-reader-source.js 的措辞）；状态键换图标并设 aria-pressed。
 import type { ComputedRef, InjectionKey, Ref } from 'vue';
 import type { Host } from '@/host/context';
@@ -77,6 +77,26 @@ const DEFS: ToolbarButtonDef[] = [
         icon: icon(READER_ICONS.nextTurn),
         disabled: ({ store }) => !store.hasNextTurn.value,
         run: ({ store }) => store.nextTurn(),
+    },
+    {
+        id: 'quick-save',
+        title: fixed('快速存档'),
+        icon: icon(READER_ICONS.quickSave),
+        disabled: ({ store }) => !store.position.value,
+        run: ({ store }) => void store.quickSave(),
+    },
+    {
+        id: 'quick-load',
+        title: ({ store }) => (store.quickSlot.value ? '快速读档' : '快速读档（还没有快速存档）'),
+        icon: icon(READER_ICONS.quickLoad),
+        run: ({ store }) => void store.quickLoad(),
+    },
+    {
+        id: 'save-panel',
+        title: fixed('存档'),
+        icon: icon(EXTRA_ICONS.savePanel),
+        pressed: ({ store }) => store.savePanelOpen.value,
+        run: ({ store }) => { store.savePanelOpen.value = !store.savePanelOpen.value; },
     },
     {
         id: 'cg-gallery',

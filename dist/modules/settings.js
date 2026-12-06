@@ -160,7 +160,7 @@ function Ce(e, t) {
 		`${n} .stgal-hud-favor{${t.track}}`,
 		`${n} .stgal-hud-favor-fill{${t.fill}}`
 	];
-	return t.emotionBefore && r.push(`${n} .stgal-hud-mood::before{${t.emotionBefore}}`), t.emotionAfter && r.push(`${n} .stgal-hud-mood::after{${t.emotionAfter}}`), t.value && r.push(`${n} .stgal-hud-value{${t.value}}`), t.ink && r.push(`${n},${n} .stgal-hud-toggle,${n} .stgal-hud-value{color:${t.ink};text-shadow:none;}`), r.join("\n");
+	return t.emotionBefore && r.push(`${n} .stgal-hud-mood::before{${t.emotionBefore}}`), t.emotionAfter && r.push(`${n} .stgal-hud-mood::after{${t.emotionAfter}}`), t.value && r.push(`${n} .stgal-hud-value{${t.value}}`), t.toast && r.push(`${a(e)} .stgal-notice{${t.toast}}`), t.ink && r.push(`${n},${n} .stgal-hud-toggle,${n} .stgal-hud-value{color:${t.ink};text-shadow:none;}`), r.join("\n");
 }
 // src/skins/parts/item-frame.ts
 function we(e, t) {
@@ -5020,6 +5020,11 @@ var Uf = Object.freeze([
 		"quick-load",
 		"nav",
 		"快速读档"
+	],
+	[
+		"save-panel",
+		"nav",
+		"存档"
 	],
 	[
 		"regen",

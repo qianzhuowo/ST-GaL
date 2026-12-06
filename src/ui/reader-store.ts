@@ -13,7 +13,7 @@ import { cgContextAt } from '@/cg/context';
 import { cgEntryOf, cgImageUrl, cgJobs, generateCg, jobKey, type CgJobState, type CgTarget } from '@/cg/service';
 import { stateOutfit } from '@/state/character-hook';
 import { adjacentFloor, floorEdge, floorPages, positionAt, resolvePosition, type ResolvedPosition } from '@/reading/position';
-import { createReadingProgress, READING_METADATA_KEY, type ReadingData, type ReadingProgress } from '@/reading/progress';
+import { createReadingProgress, SAVE_SLOT_LIMIT, READING_METADATA_KEY, type ReadingData, type ReadingProgress, type SaveInput, type SaveSlot } from '@/reading/progress';
 
 export interface CgView {
     target: CgTarget;
@@ -61,6 +61,21 @@ export function hostReadingProgress(host: Host): ReadingProgress {
     });
 }
 
+/** 不挡操作的轻提示（快存成功、快读无档、读档找回等）；id 自增，同样的文字连续出现也会重新计时 */
+export interface ReaderNotice {
+    id: number;
+    text: string;
+}
+
+/** 存档默认名 / 列表里的位置说明：「第 N 楼 · 第 M 页」（第 1 页不写页码） */
+export function slotLabel(slot: Pick<SaveSlot, 'floor' | 'page'>): string {
+    return slot.page > 0 ? `第 ${slot.floor} 楼 · 第 ${slot.page + 1} 页` : `第 ${slot.floor} 楼`;
+}
+
+export const SWIPE_NOTICE = '该存档对应另一个版本（swipe），重来功能后续提供';
+export const RECOVERED_NOTICE = '已找回最接近的位置';
+const SAVE_LIMIT_TEXT = `${SAVE_SLOT_LIMIT}/${SAVE_SLOT_LIMIT}`;
+
 export interface CastLook {
     mood: string;
     outfit: string;
@@ -84,6 +99,8 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     /** 阅读进度：进度变化时自增（日志的已读标记用） */
     const readVersion = ref(0);
     const resumeOffer = ref<ResumeOffer | null>(null);
+    /** 存档变化（含换聊天、打开时读进度）时自增：存档列表、快速档的 computed 依赖它（进度数据本身不是响应式的） */
+    const savesVersion = ref(0);
     /** 打开演出后的自动定位不算「读到」：用户第一次翻页 / 选了续读提示 / 提示收起后才开始记。
      *  记录是显式的（go / 跟随新内容 / 收起提示时调 noteCursor），不 watch 游标：打开、重建脚本时的定位不会被误记 */
     let armed = false;
@@ -286,6 +303,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
             follow.value = true;
             progress.open(chatId);
             readVersion.value++;
+            savesVersion.value++;
             steps.value = built;
             cursor.value = lastVisibleIndex(built);
             placeOnOpen();
@@ -323,6 +341,111 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         progress.flush();
     }
 
+    // ===== 存档（L3） =====
+    const notice = ref<ReaderNotice | null>(null);
+    let noticeId = 0;
+    function notify(text: string): void {
+        notice.value = { id: ++noticeId, text };
+    }
+    /** 存档面板开关（独立浮层；L4 目录做好后改为目录的「存档」页签） */
+    const savePanelOpen = ref(false);
+
+    /** 当前页的缩略图引用：本楼游标前最近一张已生成的 CG，否则当前背景；都没有为空 */
+    function currentThumb(): string {
+        const step = current.value;
+        if (!step) return '';
+        for (let i = cursor.value; i >= 0; i--) {
+            const s = steps.value[i];
+            if (!s || s.floor !== step.floor) break;
+            if (s.event.kind !== 'image') continue;
+            const target = cgTargetOf(s);
+            const entry = target ? cgEntryOf(host, target) : null;
+            if (entry?.imageId) return `cg:${entry.imageId}`;
+        }
+        return assets.backgroundRef(scene.value);
+    }
+
+    function saveInput(): SaveInput | null {
+        const pos = position.value;
+        if (!pos) return null;
+        return {
+            floor: pos.floor,
+            page: pos.page,
+            head: pos.head,
+            // 流式中的楼不记哈希（内容还会变）
+            hash: pos.floor === streamingFloor(host) ? '' : pos.hash,
+            thumb: currentThumb(),
+            place: scene.value.location,
+            swipe: swipes.value.get(pos.floor) ?? null,
+        };
+    }
+
+    const quickSlot = computed(() => { void savesVersion.value; return progress.quick(); });
+    const saveSlots = computed(() => { void savesVersion.value; return progress.slots(); });
+
+    function afterSaveChange(): void {
+        savesVersion.value++;
+        readVersion.value++;
+    }
+
+    function quickSave(): SaveSlot | null {
+        const input = saveInput();
+        const result = input ? progress.quickSave(input) : null;
+        afterSaveChange();
+        notify(result?.ok ? `已快速存档：${slotLabel(result.slot)}` : '存档失败：当前没有可存的位置');
+        return result?.ok ? result.slot : null;
+    }
+
+    /** 存到新档位；key 给定时用当前位置覆盖那个档位 */
+    function saveToSlot(key?: string): SaveSlot | null {
+        const input = saveInput();
+        if (!input) { notify('存档失败：当前没有可存的位置'); return null; }
+        const result = progress.saveSlot(input, key);
+        afterSaveChange();
+        if (result.ok) notify(key ? `已覆盖：${result.slot.name || slotLabel(result.slot)}` : `已存档：${slotLabel(result.slot)}`);
+        else notify(result.reason === 'full' ? `档位已满（${SAVE_LIMIT_TEXT}），请覆盖或删除旧档` : '存档失败');
+        return result.ok ? result.slot : null;
+    }
+
+    function renameSlot(key: string, name: string): boolean {
+        const ok = progress.renameSlot(key, name);
+        afterSaveChange();
+        return ok;
+    }
+
+    function removeSlot(key: string): boolean {
+        const ok = progress.removeSlot(key);
+        afterSaveChange();
+        if (ok) notify('已删除存档');
+        return ok;
+    }
+
+    /** 读档 = 阅读：跳到存档位置，不改聊天。楼被删 / 文本变了按进度的找回规则；swipe 与当前不同只提示 */
+    function loadSlot(slot: SaveSlot | null): boolean {
+        if (!slot) { notify('还没有快速存档'); return false; }
+        const found = resolvePosition(steps.value, slot, floorTextOf, pagesByFloor.value);
+        if (found.index < 0) { notify('当前聊天没有可演出的内容'); return false; }
+        savePanelOpen.value = false;
+        go(found.index);
+        const notes: string[] = [];
+        if (found.reason !== 'exact') notes.push(RECOVERED_NOTICE);
+        const swipeNow = swipes.value.get(found.floor);
+        if (found.floor === slot.floor && slot.swipe != null && swipeNow != null && swipeNow !== slot.swipe) notes.push(SWIPE_NOTICE);
+        if (notes.length) notify(notes.join('；'));
+        return true;
+    }
+
+    function quickLoad(): boolean {
+        return loadSlot(progress.quick());
+    }
+
+    /** 缩略图引用 → 可显示的 URL（CG 与图包图按需从 IndexedDB 读，读完自动刷新） */
+    function thumbUrl(refValue: string): string | null {
+        if (!refValue) return null;
+        if (refValue.startsWith('cg:')) return cgImageUrl(refValue.slice(3));
+        return assets.imageUrl(refValue).url;
+    }
+
     function isStepRead(step: Step): boolean {
         void readVersion.value;
         const pages = pagesByFloor.value.get(step.floor);
@@ -337,6 +460,8 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         assets, looks, spriteUrl, backgroundUrl, cgView, generateCgAt,
         go, next, prev, prevTurn, nextTurn, firstPage, lastPage, jumpToEnd, setLayout, refresh,
         progress, readVersion, resumeOffer, acceptResume, dismissResume, flushProgress, isStepRead,
+        notice, notify, savePanelOpen, quickSlot, saveSlots, saveInput,
+        quickSave, quickLoad, saveToSlot, renameSlot, removeSlot, loadSlot, thumbUrl,
     };
 }
 
