@@ -1,4 +1,4 @@
-import { t as e } from "./chat.js";
+import { n as e } from "./chat.js";
 import { t } from "./events.js";
 import { A as n, C as r, D as i, E as a, F as o, M as s, N as c, O as l, P as u, S as d, T as f, _ as p, b as m, g as h, h as g, j as _, k as v, r as y, v as b, w as x, x as S, y as C } from "./settings.js";
 import { a as w, i as T, n as E } from "./directive-tags.js";

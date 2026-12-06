@@ -609,6 +609,103 @@
     font-family: var(--stgal-text-font);
 }
 
+/* 没读过的页：左边一道细线（已读的不加标记，回看保持安静） */
+#stgal-root .stgal-log-entry {
+    border-left: 2px solid transparent;
+}
+
+#stgal-root .stgal-log-entry-unread {
+    border-left-color: color-mix(in srgb, var(--stgal-accent) 70%, transparent);
+}
+
+/* ===== 续读提示（顶栏下方居中浮一条，不挡操作：只有提示本身接收点击） =====
+   参照旧版主界面「继续 · 18 楼 · 第 74 页」；底色与文字色用工具栏同一套跟随皮肤的变量 */
+#stgal-root .stgal-resume {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    z-index: 30;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: calc(100% - 24px);
+    padding: 5px 6px 5px 14px;
+    border: 1px solid color-mix(in srgb, var(--igs-bar-ink, var(--stgal-fg)) 18%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--igs-bar-plate, var(--stgal-bar)) 90%, transparent);
+    -webkit-backdrop-filter: var(--igs-bar-blur, blur(6px));
+    backdrop-filter: var(--igs-bar-blur, blur(6px));
+    color: var(--igs-bar-ink, var(--stgal-fg));
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+#stgal-root .stgal-resume-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0.86;
+}
+
+#stgal-root .stgal-resume-label b {
+    margin: 0 2px;
+    font-weight: 600;
+}
+
+#stgal-root .stgal-resume-btn {
+    flex: none;
+    min-height: 26px;
+    padding: 2px 12px;
+    border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+#stgal-root .stgal-resume-btn:hover,
+#stgal-root .stgal-resume-btn:focus-visible {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+#stgal-root .stgal-resume-go {
+    border-color: transparent;
+    background: var(--igs-bar-ink, var(--stgal-fg));
+    color: var(--igs-bar-plate, var(--stgal-bar));
+    font-weight: 600;
+}
+
+#stgal-root .stgal-resume-go:hover,
+#stgal-root .stgal-resume-go:focus-visible {
+    background: color-mix(in srgb, var(--igs-bar-ink, var(--stgal-fg)) 85%, transparent);
+}
+
+#stgal-root .stgal-resume-enter-active,
+#stgal-root .stgal-resume-leave-active {
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+#stgal-root .stgal-resume-enter-from,
+#stgal-root .stgal-resume-leave-to {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+}
+
+/* 手机：按钮加高到好点的尺寸；窄屏文字缩小 */
+@media (pointer: coarse) {
+    #stgal-root .stgal-resume { top: 8px; padding: 6px 6px 6px 12px; }
+    #stgal-root .stgal-resume-btn { min-height: 32px; }
+}
+
+@media (max-width: 380px) {
+    #stgal-root .stgal-resume { font-size: 12px; gap: 4px; padding-left: 10px; }
+    #stgal-root .stgal-resume-btn { padding: 2px 9px; }
+}
+
 /* ===== M3 素材：背景与立绘图 ===== */
 #stgal-root .stgal-adv-bg,
 #stgal-root .stgal-nvl-bg {

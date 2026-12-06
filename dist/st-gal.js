@@ -1,22 +1,22 @@
-import { $ as e, B as t, G as n, H as r, I as i, J as a, K as o, L as s, Q as c, R as l, U as u, W as d, X as f, Y as p, Z as m, a as h, c as g, et as _, i as v, n as y, o as b, q as x, r as S, s as ee, t as te, z as C } from "./modules/settings.js";
-import { T as w, et as T, m as E, p as ne, rt as D, tt as re, v as ie } from "./modules/reactivity.esm-bundler.js";
-import { o as ae } from "./modules/nai.js";
-import { _ as oe, c as O, d as se, h as ce, o as le, r as ue, t as de } from "./modules/store.js";
-import { i as fe, n as pe, o as k, r as A, t as me } from "./modules/runtime-dom.esm-bundler.js";
-import { S as j, _ as M, a as N, b as he, d as P, g as ge, h as _e, i as F, l as I, m as ve, o as L, p as ye, r as R, s as z, t as B, u as be, v as xe, x as V, y as H } from "./modules/runtime-core.esm-bundler.js";
-import { t as Se } from "./modules/chat.js";
-import { r as Ce } from "./modules/directive-tags.js";
-import { a as we, c as Te, d as Ee, f as De, h as Oe, i as ke, l as Ae, m as je, n as Me, p as Ne, r as Pe, s as Fe, t as Ie, u as Le } from "./modules/service.js";
-import { r as Re } from "./modules/character-hook.js";
-import { t as ze } from "./modules/events.js";
-import { t as Be } from "./modules/bgm-hook.js";
-import { n as Ve, t as He } from "./modules/item-hook.js";
-import { n as Ue, t as We } from "./modules/challenge-hook.js";
-import { n as Ge, t as Ke } from "./modules/mahjong-hook.js";
-import { t as qe } from "./modules/live2d-hook.js";
-import { t as Je } from "./modules/stats-hook.js";
+import { $ as e, B as t, G as n, H as r, I as i, J as a, K as o, L as s, Q as c, R as l, U as u, W as d, X as f, Y as p, Z as m, a as h, c as g, et as _, i as v, n as y, o as b, q as x, r as S, s as ee, t as te, z as ne } from "./modules/settings.js";
+import { T as C, et as w, m as T, p as E, rt as D, tt as O, v as re } from "./modules/reactivity.esm-bundler.js";
+import { o as ie } from "./modules/nai.js";
+import { _ as ae, c as k, d as oe, h as se, o as ce, r as le, t as ue } from "./modules/store.js";
+import { a as A, i as j, n as de, r as fe, s as M, t as pe } from "./modules/runtime-dom.esm-bundler.js";
+import { C as me, E as N, S as P, T as he, _ as ge, a as F, b as I, c as L, d as R, f as _e, g as ve, l as z, m as B, o as V, p as ye, r as H, s as U, v as be, w as W, x as xe, y as Se } from "./modules/runtime-core.esm-bundler.js";
+import { n as Ce, r as we, t as Te } from "./modules/chat.js";
+import { r as Ee } from "./modules/directive-tags.js";
+import { a as De, c as Oe, d as ke, f as Ae, h as je, i as Me, l as Ne, m as Pe, n as Fe, p as Ie, r as Le, s as Re, t as ze, u as Be } from "./modules/service.js";
+import { r as Ve } from "./modules/character-hook.js";
+import { t as He } from "./modules/events.js";
+import { t as Ue } from "./modules/bgm-hook.js";
+import { n as We, t as Ge } from "./modules/item-hook.js";
+import { n as Ke, t as qe } from "./modules/challenge-hook.js";
+import { n as Je, t as Ye } from "./modules/mahjong-hook.js";
+import { t as Xe } from "./modules/live2d-hook.js";
+import { t as Ze } from "./modules/stats-hook.js";
 // src/host/context.ts
-function Ye() {
+function Qe() {
 	let e = globalThis.SillyTavern;
 	if (typeof e?.getContext != "function") return { ok: !1 };
 	let t = globalThis.__TAURITAVERN__;
@@ -32,17 +32,17 @@ function Ye() {
 	};
 }
 // src/modules/registry.ts
-var Xe = /* @__PURE__ */ new Map();
-function U(e, t) {
-	Xe.has(e) || Xe.set(e, {
+var $e = /* @__PURE__ */ new Map();
+function G(e, t) {
+	$e.has(e) || $e.set(e, {
 		id: e,
 		load: t,
 		instance: null,
 		active: !1
 	});
 }
-async function W(e) {
-	for (let t of Xe.values()) {
+async function K(e) {
+	for (let t of $e.values()) {
 		let n = e.settings.enabled && e.settings.modules[t.id] === !0;
 		if (n && !t.active) try {
 			t.instance ??= (await t.load()).default, await t.instance.activate(e), t.active = !0;
@@ -57,52 +57,52 @@ async function W(e) {
 	}
 }
 // src/modules/manifest.ts
-function Ze() {
-	U("hello", () => import("./modules/hello.js")), U("state", () => import("./modules/state.js")), U("gallery", () => import("./modules/gallery.js")), U("items", () => import("./modules/items.js")), U("bgm", () => import("./modules/bgm.js")), U("profile", () => import("./modules/profile.js")), U("stats", () => import("./modules/stats.js")), U("live2d", () => import("./modules/live2d.js")), U("challenge", () => import("./modules/challenge.js")), U("mahjong", () => import("./modules/mahjong.js"));
+function et() {
+	G("hello", () => import("./modules/hello.js")), G("state", () => import("./modules/state.js")), G("gallery", () => import("./modules/gallery.js")), G("items", () => import("./modules/items.js")), G("bgm", () => import("./modules/bgm.js")), G("profile", () => import("./modules/profile.js")), G("stats", () => import("./modules/stats.js")), G("live2d", () => import("./modules/live2d.js")), G("challenge", () => import("./modules/challenge.js")), G("mahjong", () => import("./modules/mahjong.js"));
 }
 // src/ui/wand-entry.ts
-var Qe = "stgal-wand-entry";
-function $e(e, t, n) {
+var tt = "stgal-wand-entry";
+function nt(e, t, n) {
 	let r = document.getElementById("extensionsMenu");
 	if (!r) {
 		console.warn("[ST-GaL] 未找到 #extensionsMenu，跳过魔法棒入口。");
 		return;
 	}
-	if (document.getElementById(Qe)) return;
+	if (document.getElementById(tt)) return;
 	let i = document.createElement("div");
-	i.id = Qe, i.className = "list-group-item flex-container flexGap5 interactable", i.tabIndex = 0, i.innerHTML = "<div class=\"fa-solid fa-gamepad extensionsMenuExtensionButton\"></div><span>ST-Gal</span>", i.addEventListener("click", () => {
+	i.id = tt, i.className = "list-group-item flex-container flexGap5 interactable", i.tabIndex = 0, i.innerHTML = "<div class=\"fa-solid fa-gamepad extensionsMenuExtensionButton\"></div><span>ST-Gal</span>", i.addEventListener("click", () => {
 		n.openReader();
 		let e = document.getElementById("extensionsMenu");
 		e && (e.style.display = "none");
-	}), r.appendChild(i), et(t);
+	}), r.appendChild(i), rt(t);
 }
-function et(e) {
-	let t = document.getElementById(Qe);
+function rt(e) {
+	let t = document.getElementById(tt);
 	t && (t.style.display = e.entry.wand ? "" : "none");
 }
 // src/assets/card-pack.ts
-var tt = "igs-character-card", G = (e) => e && typeof e == "object" && !Array.isArray(e) ? e : {};
-function nt(e) {
-	let t = G(e), n = {};
-	for (let [e, r] of Object.entries(G(t.characters))) {
+var it = "igs-character-card", q = (e) => e && typeof e == "object" && !Array.isArray(e) ? e : {};
+function at(e) {
+	let t = q(e), n = {};
+	for (let [e, r] of Object.entries(q(t.characters))) {
 		let t = {};
-		for (let [e, n] of Object.entries(G(r))) typeof n == "string" && n.trim() && (t[e.trim()] = n.trim());
+		for (let [e, n] of Object.entries(q(r))) typeof n == "string" && n.trim() && (t[e.trim()] = n.trim());
 		n[e.trim()] = t;
 	}
 	let r = {};
-	for (let [e, n] of Object.entries(G(t.characterAliases))) Array.isArray(n) && (r[e] = n.map((e) => String(e ?? "").trim()).filter(Boolean));
+	for (let [e, n] of Object.entries(q(t.characterAliases))) Array.isArray(n) && (r[e] = n.map((e) => String(e ?? "").trim()).filter(Boolean));
 	let i = {};
-	for (let [e, n] of Object.entries(G(t.characterOutfits))) {
+	for (let [e, n] of Object.entries(q(t.characterOutfits))) {
 		let t = {};
-		for (let [e, r] of Object.entries(G(n))) {
+		for (let [e, r] of Object.entries(q(n))) {
 			let n = {};
-			for (let [e, t] of Object.entries(G(G(r).moods))) typeof t == "string" && t.trim() && (n[e.trim()] = t.trim());
+			for (let [e, t] of Object.entries(q(q(r).moods))) typeof t == "string" && t.trim() && (n[e.trim()] = t.trim());
 			t[e.trim()] = { moods: n };
 		}
 		i[e.trim()] = t;
 	}
 	let a = {};
-	for (let [e, n] of Object.entries(G(t.scenes))) typeof n == "string" ? a[e.trim()] = n.trim() : n && typeof n == "object" && (a[e.trim()] = n);
+	for (let [e, n] of Object.entries(q(t.scenes))) typeof n == "string" ? a[e.trim()] = n.trim() : n && typeof n == "object" && (a[e.trim()] = n);
 	return {
 		characters: n,
 		characterAliases: r,
@@ -110,7 +110,7 @@ function nt(e) {
 		scenes: a
 	};
 }
-function rt(e) {
+function ot(e) {
 	let t = /^data:([^;,]+);base64,([\s\S]*)$/i.exec(e);
 	if (!t) return null;
 	let n = atob(t[2].replace(/\s+/g, "")), r = new Uint8Array(n.length);
@@ -120,19 +120,19 @@ function rt(e) {
 		bytes: r
 	};
 }
-var it = [
+var st = [
 	"workingDataUrl",
 	"dataUrl",
 	"originalDataUrl"
 ];
-function at(e, t) {
+function ct(e, t) {
 	let n = [];
-	for (let r of Object.values(G(e))) {
-		let e = G(r), i = String(e.id ?? "").trim();
+	for (let r of Object.values(q(e))) {
+		let e = q(r), i = String(e.id ?? "").trim();
 		if (!i) continue;
-		let a = G(e.files), o = null;
-		for (let n of it) {
-			let r = G(a[n]), s = typeof r.name == "string" ? t.get(r.name) : void 0;
+		let a = q(e.files), o = null;
+		for (let n of st) {
+			let r = q(a[n]), s = typeof r.name == "string" ? t.get(r.name) : void 0;
 			if (s) {
 				o = {
 					id: i,
@@ -142,7 +142,7 @@ function at(e, t) {
 				break;
 			}
 			if (typeof e[n] == "string") {
-				let t = rt(e[n]);
+				let t = ot(e[n]);
 				if (t) {
 					o = {
 						id: i,
@@ -156,7 +156,7 @@ function at(e, t) {
 	}
 	return n;
 }
-function ot(e) {
+function lt(e) {
 	let t = e.find((e) => e.name === "pack.json");
 	if (!t) throw Error("图包缺少根目录 pack.json");
 	let n;
@@ -165,29 +165,29 @@ function ot(e) {
 	} catch {
 		throw Error("pack.json 不是有效 JSON");
 	}
-	if (n?.format !== "igs-character-card") throw Error(`只支持 ${tt} 图包`);
+	if (n?.format !== "igs-character-card") throw Error(`只支持 ${it} 图包`);
 	let r = String(n.characterName ?? "").trim();
 	if (!r) throw Error("图包未填写目标角色卡名（characterName）");
 	let i = new Map(e.map((e) => [e.name, e.bytes]));
 	return {
 		characterName: r,
-		library: nt(n.library),
-		images: at(n.images, i),
+		library: at(n.library),
+		images: ct(n.images, i),
 		moodGroups: d(n.moodGroups),
 		timeGroups: d(n.timeGroups),
 		weatherGroups: d(n.weatherGroups),
-		spriteLayouts: G(n.spriteLayouts),
+		spriteLayouts: q(n.spriteLayouts),
 		worldview: typeof n.worldview == "string" ? n.worldview : ""
 	};
 }
-function st(e) {
-	return ot(ae(e));
+function ut(e) {
+	return lt(ie(e));
 }
-function ct(e) {
+function dt(e) {
 	return e.startsWith("igs-gen:") ? e.slice(8) : null;
 }
 // src/assets/match.ts
-function lt(e, t) {
+function ft(e, t) {
 	let n = String(t ?? "").trim();
 	if (!n) return null;
 	let r = /* @__PURE__ */ new Set([...Object.keys(e.characters), ...Object.keys(e.characterOutfits)]);
@@ -195,7 +195,7 @@ function lt(e, t) {
 	for (let t of r) if ((e.characterAliases[t] ?? []).includes(n)) return t;
 	return null;
 }
-function ut(e, t, r, i) {
+function pt(e, t, r, i) {
 	if (!e) return null;
 	let a = String(t ?? "").trim();
 	if (a && e[a]) return {
@@ -231,8 +231,8 @@ function ut(e, t, r, i) {
 		quality: "any"
 	} : null;
 }
-function dt(e, t, n, r, i = "") {
-	let a = lt(e, n), o = {
+function mt(e, t, n, r, i = "") {
+	let a = ft(e, n), o = {
 		ref: null,
 		character: a ?? n,
 		slot: "",
@@ -242,21 +242,21 @@ function dt(e, t, n, r, i = "") {
 	if (!a) return o;
 	let s = String(i ?? "").trim();
 	if (s) {
-		let n = ut(e.characterOutfits[a]?.[s]?.moods, r, t.moodGroups, !1);
+		let n = pt(e.characterOutfits[a]?.[s]?.moods, r, t.moodGroups, !1);
 		if (n) return {
 			...n,
 			character: a,
 			outfit: s
 		};
 	}
-	let c = ut(e.characters[a], r, t.moodGroups, !0);
+	let c = pt(e.characters[a], r, t.moodGroups, !0);
 	return c ? {
 		...c,
 		character: a,
 		outfit: ""
 	} : o;
 }
-function ft(e, t, r) {
+function ht(e, t, r) {
 	let i = String(t ?? "").trim();
 	if (!i || !e) return null;
 	if (e[i] != null) return i;
@@ -266,23 +266,23 @@ function ft(e, t, r) {
 	}]);
 	return a && e[a] != null ? a : null;
 }
-function pt(e, t) {
+function gt(e, t) {
 	let n = String(t ?? "").trim();
 	if (!n) return null;
 	if (e.scenes[n] != null) return n;
 	for (let [t, r] of Object.entries(e.scenes)) if (typeof r == "object" && Array.isArray(r.words) && r.words.includes(n)) return t;
 	return null;
 }
-function mt(e, t, n) {
-	let r = pt(e, n.location), i = r ?? (e.scenes.默认 == null ? null : "默认");
+function _t(e, t, n) {
+	let r = gt(e, n.location), i = r ?? (e.scenes.默认 == null ? null : "默认");
 	if (!i) return {
 		ref: null,
 		scene: "",
 		quality: "none"
 	};
-	let a = e.scenes[i], o = typeof a == "string" ? { url: a } : a, s = r ? "exact" : "default", c = ft(o.times, n.time, t.timeGroups);
+	let a = e.scenes[i], o = typeof a == "string" ? { url: a } : a, s = r ? "exact" : "default", c = ht(o.times, n.time, t.timeGroups);
 	if (c && o.times) {
-		let e = o.times[c], r = typeof e == "string" ? { url: e } : e, a = ft(r.weathers, n.weather, t.weatherGroups);
+		let e = o.times[c], r = typeof e == "string" ? { url: e } : e, a = ht(r.weathers, n.weather, t.weatherGroups);
 		if (a && r.weathers) {
 			let e = r.weathers[a], t = typeof e == "string" ? e : e?.url;
 			if (t) return {
@@ -304,7 +304,7 @@ function mt(e, t, n) {
 	};
 }
 // src/assets/library.ts
-function ht(e) {
+function vt(e) {
 	let t = e.ctx(), n = Array.isArray(t.characters) ? t.characters : [];
 	if (t.groupId != null && Array.isArray(t.groups)) {
 		let e = t.groups.find((e) => e?.id === t.groupId);
@@ -313,8 +313,8 @@ function ht(e) {
 	let r = (t.characterId == null ? void 0 : n[Number(t.characterId)])?.name ?? (typeof t.name2 == "string" ? t.name2 : "");
 	return r ? [r] : [];
 }
-function gt() {
-	let e = E([]), t = E(0), n = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Set();
+function yt() {
+	let e = T([]), t = T(0), n = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Set();
 	function a() {
 		let t = [], n = [], i = [];
 		for (let a of e.value) t = r(t, a.moodGroups), n = r(n, a.timeGroups), i = r(i, a.weatherGroups);
@@ -327,14 +327,14 @@ function gt() {
 	async function o(t) {
 		let n = [];
 		for (let e of t) {
-			let t = await O(e);
+			let t = await k(e);
 			t && n.push(t);
 		}
 		e.value = n;
 	}
 	function s(e, r) {
 		t.value;
-		let a = ct(r);
+		let a = dt(r);
 		if (!a) return {
 			url: r,
 			pending: !1
@@ -343,7 +343,7 @@ function gt() {
 		return s ? {
 			url: s,
 			pending: !1
-		} : (i.has(o) || (i.add(o), le(e.characterName, a).then((e) => {
+		} : (i.has(o) || (i.add(o), ce(e.characterName, a).then((e) => {
 			e && n.set(o, URL.createObjectURL(e)), i.delete(o), t.value++;
 		})), {
 			url: null,
@@ -352,7 +352,7 @@ function gt() {
 	}
 	function c(t) {
 		for (let n of e.value) {
-			let e = lt(n.library, t);
+			let e = ft(n.library, t);
 			if (e) return e;
 		}
 		return t;
@@ -360,7 +360,7 @@ function gt() {
 	function l(t, n, r = "") {
 		let i = a();
 		for (let a of e.value) {
-			let e = dt(a.library, i, t, n, r);
+			let e = mt(a.library, i, t, n, r);
 			if (e.ref) return s(a, e.ref);
 		}
 		return {
@@ -375,7 +375,7 @@ function gt() {
 		};
 		let n = a();
 		for (let r of e.value) {
-			let e = mt(r.library, n, t);
+			let e = _t(r.library, n, t);
 			if (e.ref) return s(r, e.ref);
 		}
 		return {
@@ -398,58 +398,58 @@ function gt() {
 	};
 }
 // src/prompt/inject.ts
-var _t = "ST-GaL", vt = 1, yt = 0, bt = 40, xt = "【演出标签】正文中用以下标签标注演出，标签外的文字视为旁白：\n- 场景切换：[igs-scene:地点|时间|天气]（地点变化或时间推移时写，放在该段开头）\n- 角色台词：[igs-char:角色名|表情|台词]，换装时写 [igs-char:角色名|表情|服装|台词]\n- 内心独白：[igs-thought:角色名|表情|内容]\n每句台词单独一个标签；角色名保持一致；表情用一个简短情绪词。";
-function K(e) {
-	return e.length > bt ? `${e.slice(0, bt).join("、")}等` : e.join("、");
+var bt = "ST-GaL", xt = 1, St = 0, Ct = 40, wt = "【演出标签】正文中用以下标签标注演出，标签外的文字视为旁白：\n- 场景切换：[igs-scene:地点|时间|天气]（地点变化或时间推移时写，放在该段开头）\n- 角色台词：[igs-char:角色名|表情|台词]，换装时写 [igs-char:角色名|表情|服装|台词]\n- 内心独白：[igs-thought:角色名|表情|内容]\n每句台词单独一个标签；角色名保持一致；表情用一个简短情绪词。";
+function Tt(e) {
+	return e.length > Ct ? `${e.slice(0, Ct).join("、")}等` : e.join("、");
 }
-function St(e) {
+function Et(e) {
 	let t = [];
 	for (let n of e) {
 		let e = n.library;
 		for (let [n, r] of Object.entries(e.characters)) {
 			let i = Object.keys(r), a = Object.keys(e.characterOutfits[n] ?? {}), o = e.characterAliases[n] ?? [], s = `- ${n}`;
-			o.length && (s += `（又称${K(o)}）`), i.length && (s += `：表情 ${K(i)}`), a.length && (s += `；服装 ${K(a)}`), t.push(s);
+			o.length && (s += `（又称${Tt(o)}）`), i.length && (s += `：表情 ${Tt(i)}`), a.length && (s += `；服装 ${Tt(a)}`), t.push(s);
 		}
-		for (let [n, r] of Object.entries(e.characterOutfits)) e.characters[n] || t.push(`- ${n}：服装 ${K(Object.keys(r))}`);
+		for (let [n, r] of Object.entries(e.characterOutfits)) e.characters[n] || t.push(`- ${n}：服装 ${Tt(Object.keys(r))}`);
 	}
 	let n = [...new Set(e.flatMap((e) => Object.keys(e.library.scenes)).filter((e) => e !== "默认"))], r = [];
-	return t.length && r.push("可用角色立绘（优先使用列出的名字与表情）：", ...t), n.length && r.push(`可用场景：${K(n)}`), r.join("\n");
+	return t.length && r.push("可用角色立绘（优先使用列出的名字与表情）：", ...t), n.length && r.push(`可用场景：${Tt(n)}`), r.join("\n");
 }
-function Ct(e) {
-	let t = St(e);
-	return t ? `${xt}\n${t}` : xt;
+function Dt(e) {
+	let t = Et(e);
+	return t ? `${wt}\n${t}` : wt;
 }
-function wt(e, t, n) {
+function Ot(e, t, n) {
 	let r = e.ctx();
 	if (typeof r.setExtensionPrompt != "function") {
 		console.warn("[ST-GaL] 宿主不支持 setExtensionPrompt，跳过提示词注入。");
 		return;
 	}
-	let i = t.enabled && t.prompt.enabled ? Ct(n) : "";
-	r.setExtensionPrompt(_t, i, vt, t.prompt.depth, !1, yt);
+	let i = t.enabled && t.prompt.enabled ? Dt(n) : "";
+	r.setExtensionPrompt(bt, i, xt, t.prompt.depth, !1, St);
 }
 // src/prompt/sync.ts
-async function q(e, t) {
+async function J(e, t) {
 	let n = [];
-	for (let t of ht(e)) try {
-		let e = await O(t);
+	for (let t of vt(e)) try {
+		let e = await k(t);
 		e && n.push(e);
 	} catch (e) {
 		console.warn("[ST-GaL] 读取图包失败", t, e);
 	}
-	wt(e, t, n);
+	Ot(e, t, n);
 }
-function Tt(e, t) {
+function kt(e, t) {
 	let n = e.ctx(), r = n.eventTypes.CHAT_CHANGED;
-	r && n.eventSource.on(r, () => void q(e, t)), q(e, t);
+	r && n.eventSource.on(r, () => void J(e, t)), J(e, t);
 }
 // src/stage/script.ts
-var Et = Object.freeze({
+var At = Object.freeze({
 	location: "",
 	time: "",
 	weather: ""
 });
-function Dt(e) {
+function jt(e) {
 	let t = [];
 	for (let n of e) for (let e of n.events) t.push({
 		index: t.length,
@@ -460,43 +460,43 @@ function Dt(e) {
 	});
 	return t;
 }
-function Ot(e) {
+function Mt(e) {
 	return e.event.kind !== "scene" && e.event.kind !== "bgm";
 }
-function kt(e, t) {
-	let n = { ...Et }, r = Math.min(t, e.length - 1);
+function Nt(e, t) {
+	let n = { ...At }, r = Math.min(t, e.length - 1);
 	for (let t = 0; t <= r; t++) {
 		let r = e[t]?.event;
-		r?.kind === "scene" && (n = At(n, r));
+		r?.kind === "scene" && (n = Pt(n, r));
 	}
 	return n;
 }
-function At(e, t) {
+function Pt(e, t) {
 	return {
 		location: t.location || e.location,
 		time: t.time || e.time,
 		weather: t.weather || e.weather
 	};
 }
-function jt(e, t) {
+function Ft(e, t) {
 	for (let n = t + 1; n < e.length; n++) {
 		let t = e[n];
-		if (t && Ot(t)) return n;
+		if (t && Mt(t)) return n;
 	}
 	return -1;
 }
-function Mt(e, t) {
+function It(e, t) {
 	for (let n = t - 1; n >= 0; n--) {
 		let t = e[n];
-		if (t && Ot(t)) return n;
+		if (t && Mt(t)) return n;
 	}
 	return -1;
 }
-function Nt(e) {
-	return Mt(e, e.length);
+function Lt(e) {
+	return It(e, e.length);
 }
 // src/stage/slots.ts
-function Pt(e, t) {
+function Rt(e, t) {
 	let n = {
 		left: t?.left ?? null,
 		right: t?.right ?? null
@@ -516,144 +516,498 @@ function Pt(e, t) {
 	};
 }
 // src/cg/context.ts
-function Ft(e) {
+function zt(e) {
 	let t = e.event;
 	return t.kind === "say" ? `${t.character}：「${t.text}」` : t.kind === "thought" ? `${t.character}（心想）：${t.text}` : t.kind === "narration" ? t.text : "";
 }
-function It(e, t) {
+function Bt(e, t) {
 	let n = e[t];
 	if (!n || n.event.kind !== "image") throw Error("不是插图位");
 	let r = n.floor, i = [], a = [], o = /* @__PURE__ */ new Map();
 	for (let n of e) {
 		if (n.index > t && n.floor !== r) break;
 		let e = n.event;
-		n.index <= t && n.floor >= r - 1 && (e.kind === "say" || e.kind === "thought") && o.set(e.character, e.mood || o.get(e.character) || ""), n.floor === r ? n.index < t ? i.push(Ft(n)) : n.index > t && a.push(Ft(n)) : n.floor === r - 1 && n.index < t && i.push(Ft(n));
+		n.index <= t && n.floor >= r - 1 && (e.kind === "say" || e.kind === "thought") && o.set(e.character, e.mood || o.get(e.character) || ""), n.floor === r ? n.index < t ? i.push(zt(n)) : n.index > t && a.push(zt(n)) : n.floor === r - 1 && n.index < t && i.push(zt(n));
 	}
 	return {
 		before: i.filter(Boolean).join("\n"),
 		after: a.filter(Boolean).join("\n"),
-		scene: kt(e, t),
+		scene: Nt(e, t),
 		cast: [...o].map(([e, t]) => ({
 			name: e,
 			mood: t
 		}))
 	};
 }
+function Vt(e) {
+	return String(e ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, "").slice(0, 24);
+}
+function Ht(e) {
+	let t = String(e ?? ""), n = 0x811c9dc5;
+	for (let e = 0; e < t.length; e++) n ^= t.charCodeAt(e), n = Math.imul(n, 16777619);
+	return (n >>> 0).toString(36);
+}
+function Ut(e) {
+	let t = e.event;
+	switch (t.kind) {
+		case "say":
+		case "thought": return `${t.character}${t.text}`;
+		case "narration": return t.text;
+		case "image": return `[img:${t.ref}]`;
+		case "item": return `[item:${t.name}]`;
+		case "challenge": return `[challenge:${t.event}]`;
+		case "mahjong": return `[mahjong:${t.opponents.join("|")}]`;
+		default: return "";
+	}
+}
+function Wt(e) {
+	let t = /* @__PURE__ */ new Map();
+	for (let n of e) {
+		if (!Mt(n)) continue;
+		let e = t.get(n.floor);
+		e ? e.push(n.index) : t.set(n.floor, [n.index]);
+	}
+	return t;
+}
+function Gt(e, t, n, r = -1, i = Wt(e)) {
+	let a = e[t];
+	if (!a || !Mt(a)) return null;
+	let o = i.get(a.floor) ?? [], s = o.indexOf(t);
+	if (s < 0) return null;
+	let c = a.floor === r ? void 0 : n(a.floor);
+	return {
+		floor: a.floor,
+		page: s,
+		total: o.length,
+		head: Vt(Ut(a)),
+		hash: c === void 0 ? "" : Ht(c)
+	};
+}
+function Kt(e, t, n) {
+	let r = e.get(t);
+	return r?.length ? n === "first" ? r[0] : r[r.length - 1] : -1;
+}
+function qt(e, t, n, r = () => !1) {
+	let i = [...e.keys()].filter((e) => (n > 0 ? e > t : e < t) && !r(e));
+	return i.length ? n > 0 ? Math.min(...i) : Math.max(...i) : -1;
+}
+function Jt(e, t, n, r = Wt(e)) {
+	let i = [...r.keys()];
+	if (!t || i.length === 0) return {
+		index: -1,
+		floor: -1,
+		page: 0,
+		reason: "none"
+	};
+	let a = t.floor;
+	if (!r.has(a)) {
+		let e = i.filter((e) => e < t.floor);
+		return a = e.length ? e[e.length - 1] : i[0], {
+			index: r.get(a)[0],
+			floor: a,
+			page: 0,
+			reason: "missing"
+		};
+	}
+	let o = r.get(a), s = o.map((t) => Vt(Ut(e[t]))), c = o.length - 1, l = (e, t) => ({
+		index: o[e],
+		floor: a,
+		page: e,
+		reason: t
+	}), u = t.head ? s.indexOf(t.head) : -1, d = n(a);
+	if (d !== void 0 && t.hash && Ht(d) !== t.hash) return u >= 0 ? l(u, "head") : l(0, "changed");
+	let f = Math.min(Math.max(0, t.page), c);
+	return t.head ? s[f] === t.head ? l(f, "exact") : u >= 0 ? l(u, "head") : l(f, t.page > c ? "clamped" : "repaged") : l(f, t.page > c ? "clamped" : "exact");
+}
+// src/reading/progress.ts
+var Yt = "stgal.reading:", Xt = "stgal_reading";
+function Zt() {
+	return {
+		v: 1,
+		last: null,
+		far: null,
+		read: "",
+		partial: {}
+	};
+}
+function Qt(e) {
+	let t = [...new Set([...e].map(Number).filter(Number.isInteger))].sort((e, t) => e - t), n = [];
+	for (let e = 0; e < t.length; e++) {
+		let r = t[e], i = r;
+		for (; t[e + 1] === i + 1;) i++, e++;
+		n.push(r === i ? String(r) : `${r}-${i}`);
+	}
+	return n.join(",");
+}
+function $t(e) {
+	let t = /* @__PURE__ */ new Set();
+	for (let n of String(e ?? "").split(",")) {
+		if (!n.trim()) continue;
+		let [e, r] = n.split("-").map((e) => Number(e));
+		if (!Number.isInteger(e) || e < 0) continue;
+		let i = Number.isInteger(r) && r >= e && r - e < 1e5 ? r : e;
+		for (let n = e; n <= i; n++) t.add(n);
+	}
+	return t;
+}
+function en(e) {
+	if (!e || typeof e != "object") return null;
+	let t = e, n = Number(t.floor);
+	return !Number.isInteger(n) || n < 0 ? null : {
+		floor: n,
+		page: Math.max(0, Math.floor(Number(t.page) || 0)),
+		head: String(t.head ?? "").slice(0, 24),
+		hash: String(t.hash ?? ""),
+		at: Number(t.at) || 0
+	};
+}
+function tn(e) {
+	let t = Zt();
+	if (!e || typeof e != "object") return t;
+	let n = e;
+	t.last = en(n.last), t.far = en(n.far);
+	let r = $t(n.read);
+	t.read = Qt(r);
+	for (let [e, i] of Object.entries(n.partial ?? {})) {
+		let n = Number(i);
+		Number.isInteger(Number(e)) && Number(e) >= 0 && n >= 0 && !r.has(Number(e)) && (t.partial[e] = Math.floor(n));
+	}
+	return t;
+}
+var nn = (e, t) => e ? t && t.at > e.at ? t : e : t, rn = (e, t) => e ? t && (t.floor > e.floor || t.floor === e.floor && t.page > e.page) ? t : e : t;
+function an(e, t) {
+	let n = tn(e), r = tn(t), i = $t(n.read);
+	for (let e of $t(r.read)) i.add(e);
+	let a = { ...n.partial };
+	for (let [e, t] of Object.entries(r.partial)) a[e] = Math.max(a[e] ?? 0, t);
+	for (let e of i) delete a[e];
+	return {
+		v: 1,
+		last: nn(n.last, r.last),
+		far: rn(n.far, r.far),
+		read: Qt(i),
+		partial: a
+	};
+}
+function on(e = {}) {
+	let t = e.now ?? (() => Date.now()), n = e.delay ?? 800, r = e.setTimer ?? ((e, t) => setTimeout(e, t)), i = e.clearTimer ?? ((e) => clearTimeout(e)), a = () => {
+		try {
+			return e.storage?.() ?? null;
+		} catch {
+			return null;
+		}
+	}, o = {
+		localWrites: 0,
+		metadataWrites: 0
+	}, s = "", c = Zt(), l = /* @__PURE__ */ new Set(), u = "", d = null, f = 0;
+	function p() {
+		return c.read = Qt(l), JSON.parse(JSON.stringify(c));
+	}
+	function m() {
+		d != null && (i(d), d = null);
+		let t = a();
+		if (!s) return;
+		let n = p();
+		try {
+			e.metadata?.chatId() === s && e.metadata.mirror(n);
+		} catch {}
+		if (t) try {
+			t.setItem(Yt + s, JSON.stringify(n)), o.localWrites++;
+		} catch {}
+	}
+	function h(e, t) {
+		if (l.has(e)) return !0;
+		let n = c.partial[String(e)];
+		return n != null && t <= n;
+	}
+	function g() {
+		s && (m(), v());
+	}
+	function _() {
+		d ??= r(() => {
+			d = null, m();
+		}, n);
+	}
+	function v() {
+		let t = e.metadata;
+		if (!s || !t || t.chatId() !== s) return !1;
+		let n = p(), r = JSON.stringify(n);
+		return r === u || !t.write(n) ? !1 : (u = r, o.metadataWrites++, !0);
+	}
+	return {
+		stats: o,
+		get version() {
+			return f;
+		},
+		get chatId() {
+			return s;
+		},
+		open(t) {
+			let n = String(t ?? "");
+			if (n === s && n) return p();
+			if (g(), s = n, c = Zt(), u = "", s) {
+				let t = null;
+				try {
+					let e = a()?.getItem(Yt + s);
+					e && (t = JSON.parse(e));
+				} catch {
+					t = null;
+				}
+				let n = null;
+				try {
+					e.metadata?.chatId() === s && (n = e.metadata.read() ?? null);
+				} catch {
+					n = null;
+				}
+				c = an(t, n), n && (u = JSON.stringify(tn(n)));
+			}
+			return l = $t(c.read), f++, p();
+		},
+		note(e) {
+			if (!s || !Number.isInteger(e.floor) || e.floor < 0) return null;
+			let n = Math.max(1, e.total), r = Math.max(0, Math.min(n - 1, e.page)), i = {
+				floor: e.floor,
+				page: r,
+				head: e.head,
+				hash: e.streaming ? "" : e.hash,
+				at: t()
+			}, a = c.last;
+			if (a && a.floor === i.floor && a.page === i.page && a.head === i.head && a.hash === i.hash && (e.streaming || h(i.floor, r))) return a;
+			c.last = i;
+			let o = c.far;
+			(!o || i.floor > o.floor || i.floor === o.floor && r > o.page) && (c.far = i);
+			let u = !1;
+			if (!e.streaming) {
+				let e = String(i.floor);
+				r >= n - 1 ? (u = !l.has(i.floor), l.add(i.floor), delete c.partial[e]) : l.has(i.floor) || (c.partial[e] = Math.max(c.partial[e] ?? 0, r));
+			}
+			return f++, u ? m() : _(), i;
+		},
+		floorState(e) {
+			return l.has(e) ? "read" : c.partial[String(e)] == null ? "unread" : "partial";
+		},
+		isPageRead: h,
+		last: () => c.last,
+		far: () => c.far,
+		data: () => p(),
+		flush: g,
+		flushLocal() {
+			m();
+		}
+	};
+}
 // src/ui/reader-store.ts
-var Lt = /* @__PURE__ */ new Set([
+var sn = /* @__PURE__ */ new Set([
 	"image",
 	"item",
 	"challenge",
 	"mahjong"
 ]);
-function Rt(e) {
-	return !e || !Lt.has(e.kind);
+function cn(e) {
+	return !e || !sn.has(e.kind);
 }
-function zt(e, t) {
-	let n = ie([]), r = E(-1), i = E(t.layout), a = E(!0), o = gt(), s = ie(/* @__PURE__ */ new Map()), c = E(0), l = R(() => r.value >= 0 ? n.value[r.value] ?? null : null), u = R(() => kt(n.value, r.value)), d = R(() => jt(n.value, r.value) < 0), f = R(() => Mt(n.value, r.value) < 0), p = R(() => n.value.slice(0, r.value + 1).filter((e) => e.event.kind !== "scene")), m = R(() => {
-		let e = [];
-		for (let t = 0; t <= r.value && t < n.value.length; t++) {
-			let r = n.value[t]?.event;
-			r && e.push(r);
+function ln(e) {
+	return on({
+		storage: () => globalThis.localStorage,
+		metadata: {
+			chatId: () => Te(e),
+			read: () => e.ctx().chatMetadata?.[Xt],
+			mirror: (t) => {
+				let n = e.ctx().chatMetadata;
+				n && (n[Xt] = t);
+			},
+			write: (t) => {
+				let n = e.ctx();
+				return !n.chatMetadata || typeof n.saveMetadata != "function" ? !1 : (n.chatMetadata[Xt] = t, Promise.resolve(n.saveMetadata()).catch((e) => console.warn("[ST-GaL] 阅读进度写入聊天元数据失败", e)), !0);
+			}
 		}
-		return Pt(e).slots;
-	}), h = R(() => {
+	});
+}
+function un(e, t, n = ln(e)) {
+	let r = re([]), i = /* @__PURE__ */ new Map(), a = (e) => i.get(e), o = T(-1), s = T(t.layout), c = T(!0), l = yt(), u = re(/* @__PURE__ */ new Map()), d = T(0), f = T(0), p = T(null), m = !1, h = null, g = F(() => o.value >= 0 ? r.value[o.value] ?? null : null), _ = F(() => Wt(r.value)), v = F(() => Gt(r.value, o.value, a, -1, _.value)), y = F(() => new Set(r.value.filter((e) => e.isUser).map((e) => e.floor))), b = (e) => {
+		let t = v.value;
+		return t ? qt(_.value, t.floor, e, (e) => y.value.has(e)) : -1;
+	}, x = F(() => (v.value?.page ?? 0) <= 0), ee = F(() => !v.value || v.value.page >= v.value.total - 1), te = F(() => b(-1) >= 0), ne = F(() => b(1) >= 0);
+	function C() {
+		if (!m) return;
+		let t = Gt(r.value, o.value, a, we(e), _.value);
+		t && (n.note({
+			...t,
+			streaming: t.floor === we(e)
+		}), f.value++);
+	}
+	function w() {
+		m = !0;
+	}
+	let E = F(() => Nt(r.value, o.value)), D = F(() => Ft(r.value, o.value) < 0), O = F(() => It(r.value, o.value) < 0), ie = F(() => r.value.slice(0, o.value + 1).filter((e) => e.event.kind !== "scene")), ae = F(() => {
+		let e = [];
+		for (let t = 0; t <= o.value && t < r.value.length; t++) {
+			let n = r.value[t]?.event;
+			n && e.push(n);
+		}
+		return Rt(e).slots;
+	}), k = F(() => {
 		let e = /* @__PURE__ */ new Map();
-		for (let t = 0; t <= r.value && t < n.value.length; t++) {
-			let r = n.value[t]?.event;
-			if (r?.kind !== "say" && r?.kind !== "thought") continue;
-			let i = e.get(r.character);
-			e.set(r.character, {
-				mood: r.mood || i?.mood || "",
-				outfit: r.outfit || i?.outfit || Re(r.character)
+		for (let t = 0; t <= o.value && t < r.value.length; t++) {
+			let n = r.value[t]?.event;
+			if (n?.kind !== "say" && n?.kind !== "thought") continue;
+			let i = e.get(n.character);
+			e.set(n.character, {
+				mood: n.mood || i?.mood || "",
+				outfit: n.outfit || i?.outfit || Ve(n.character)
 			});
 		}
 		return e;
 	});
-	function g(e) {
+	function oe(e) {
 		if (!e) return null;
-		let t = h.value.get(e);
-		return o.sprite(e, t?.mood ?? "", t?.outfit ?? "").url;
+		let t = k.value.get(e);
+		return l.sprite(e, t?.mood ?? "", t?.outfit ?? "").url;
 	}
-	let _ = R(() => o.background(u.value).url);
-	function v(e) {
+	let se = F(() => l.background(E.value).url);
+	function ce(e) {
 		return e.event.kind === "image" ? {
 			floor: e.floor,
-			swipeId: s.value.get(e.floor) ?? 0,
+			swipeId: u.value.get(e.floor) ?? 0,
 			slot: e.event.ref
 		} : null;
 	}
-	function y(t) {
-		let n = v(t);
+	function le(t) {
+		let n = ce(t);
 		if (!n) return null;
-		c.value;
-		let r = Ie(e, n);
+		d.value;
+		let r = ze(e, n);
 		return {
 			target: n,
-			url: r ? Me(r.imageId) : null,
+			url: r ? Fe(r.imageId) : null,
 			prompt: r?.prompt ?? "",
-			job: Pe.get(we(n)) ?? null
+			job: Le.get(De(n)) ?? null
 		};
 	}
-	async function b(r) {
-		let i = v(r);
+	async function ue(n) {
+		let i = ce(n);
 		if (i) try {
-			await ke(e, t, i, It(n.value, r.index));
+			await Me(e, t, i, Bt(r.value, n.index));
 		} finally {
-			c.value++;
+			d.value++;
 		}
 	}
-	function x() {
-		let e = jt(n.value, r.value);
-		e >= 0 && (r.value = e), a.value = jt(n.value, r.value) < 0;
+	function A(e) {
+		e < 0 || e >= r.value.length || (w(), p.value = null, o.value = e, c.value = Ft(r.value, e) < 0, C());
 	}
-	function ee() {
-		let e = Mt(n.value, r.value);
-		e >= 0 && (r.value = e), a.value = !1;
+	function j() {
+		let e = Ft(r.value, o.value);
+		e >= 0 ? A(e) : (w(), c.value = !0);
 	}
-	function te() {
-		r.value = Nt(n.value), a.value = !0;
+	function de() {
+		let e = It(r.value, o.value);
+		e >= 0 && A(e), c.value = !1;
 	}
-	function C(n) {
-		i.value = n, t.layout = n, S(e);
+	function fe() {
+		let e = b(-1);
+		e >= 0 && A(Kt(_.value, e, "first"));
 	}
-	async function w() {
-		await o.load(ht(e));
-		let t = await Se(e);
-		s.value = new Map(t.map((e) => [e.index, e.swipeId])), c.value++;
-		let i = t.filter((e) => !e.isSystem).map((e) => {
-			let t = Ce(e.index, e.name, e.isUser, e.text);
-			for (let e of t.events) (e.kind === "say" || e.kind === "thought") && (e.character = o.canonicalName(e.character));
+	function M() {
+		let e = b(1);
+		e >= 0 && A(Kt(_.value, e, "first"));
+	}
+	function pe() {
+		let e = v.value;
+		e && A(Kt(_.value, e.floor, "first"));
+	}
+	function me() {
+		let e = v.value;
+		e && A(Kt(_.value, e.floor, "last"));
+	}
+	function N() {
+		A(Lt(r.value)), c.value = !0;
+	}
+	function P() {
+		let e = p.value;
+		e && A(e.index);
+	}
+	function he() {
+		p.value && (p.value = null, w(), C());
+	}
+	function ge(n) {
+		s.value = n, t.layout = n, S(e);
+	}
+	async function I() {
+		await l.load(vt(e));
+		let t = await Ce(e), s = c.value ? null : Gt(r.value, o.value, a, we(e), _.value), p = Te(e), g = p !== h;
+		u.value = new Map(t.map((e) => [e.index, e.swipeId])), i = new Map(t.filter((e) => !e.missing).map((e) => [e.index, e.text])), d.value++;
+		let v = jt(t.filter((e) => !e.isSystem).map((e) => {
+			let t = Ee(e.index, e.name, e.isUser, e.text);
+			for (let e of t.events) (e.kind === "say" || e.kind === "thought") && (e.character = l.canonicalName(e.character));
 			return t;
-		});
-		n.value = Dt(i), (a.value || r.value >= n.value.length) && (r.value = Nt(n.value));
+		}));
+		if (g) h = p, m = !1, c.value = !0, n.open(p), f.value++, r.value = v, o.value = Lt(v), L();
+		else if (r.value = v, c.value || o.value >= v.length) o.value = Lt(v), C();
+		else if (s) {
+			let e = Jt(v, s, a, _.value);
+			e.index >= 0 && (o.value = e.index);
+		}
+	}
+	function L() {
+		p.value = null;
+		let e = n.last(), t = Jt(r.value, e, a, _.value), i = v.value?.floor ?? -1;
+		t.index < 0 || i < 0 ? w() : t.floor >= i ? (o.value = t.index, c.value = Ft(r.value, t.index) < 0, w()) : p.value = {
+			floor: t.floor,
+			page: t.page,
+			index: t.index
+		};
+	}
+	function R() {
+		n.flush();
+	}
+	function _e(e) {
+		f.value;
+		let t = _.value.get(e.floor), r = t ? t.indexOf(e.index) : -1;
+		return r >= 0 && n.isPageRead(e.floor, r);
 	}
 	return {
-		steps: n,
-		cursor: r,
-		layout: i,
-		follow: a,
-		current: l,
-		scene: u,
-		slots: m,
-		visibleHistory: p,
-		atEnd: d,
-		atStart: f,
-		assets: o,
-		looks: h,
-		spriteUrl: g,
-		backgroundUrl: _,
-		cgView: y,
-		generateCgAt: b,
-		next: x,
-		prev: ee,
-		jumpToEnd: te,
-		setLayout: C,
-		refresh: w
+		steps: r,
+		cursor: o,
+		layout: s,
+		follow: c,
+		current: g,
+		scene: E,
+		slots: ae,
+		visibleHistory: ie,
+		atEnd: D,
+		atStart: O,
+		position: v,
+		atFloorStart: x,
+		atFloorEnd: ee,
+		hasPrevTurn: te,
+		hasNextTurn: ne,
+		assets: l,
+		looks: k,
+		spriteUrl: oe,
+		backgroundUrl: se,
+		cgView: le,
+		generateCgAt: ue,
+		go: A,
+		next: j,
+		prev: de,
+		prevTurn: fe,
+		nextTurn: M,
+		firstPage: pe,
+		lastPage: me,
+		jumpToEnd: N,
+		setLayout: ge,
+		refresh: I,
+		progress: n,
+		readVersion: f,
+		resumeOffer: p,
+		acceptResume: P,
+		dismissResume: he,
+		flushProgress: R,
+		isStepRead: _e
 	};
 }
 // src/ui/toolbar/icons.ts
-var J = Object.freeze({
+var Y = Object.freeze({
 	db: "<svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"display:block\"><ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5\"/><path d=\"M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3\"/></svg>",
 	prev: "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"display:block\"><polyline points=\"15 18 9 12 15 6\"/></svg>",
 	next: "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"display:block\"><polyline points=\"9 18 15 12 9 6\"/></svg>",
@@ -692,45 +1046,66 @@ var J = Object.freeze({
 	games: "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"display:block\"><path d=\"M6.5 8h11a4 4 0 0 1 3.9 3.1l1 4.6a2.4 2.4 0 0 1-4.1 2.1L16 15.5H8l-2.3 2.3a2.4 2.4 0 0 1-4.1-2.1l1-4.6A4 4 0 0 1 6.5 8z\"/><path d=\"M7 11v3M5.5 12.5h3\"/><circle cx=\"16\" cy=\"11.5\" r=\".6\" fill=\"currentColor\"/><circle cx=\"18\" cy=\"13.5\" r=\".6\" fill=\"currentColor\"/></svg>",
 	close: "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" style=\"display:block\"><line x1=\"18\" y1=\"6\" x2=\"6\" y2=\"18\"/><line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"18\"/></svg>",
 	spriteEdit: "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"display:block\"><polyline points=\"5 9 2 12 5 15\"/><polyline points=\"9 5 12 2 15 5\"/><polyline points=\"15 19 12 22 9 19\"/><polyline points=\"19 15 22 12 19 9\"/><line x1=\"2\" y1=\"12\" x2=\"22\" y2=\"12\"/><line x1=\"12\" y1=\"2\" x2=\"12\" y2=\"22\"/></svg>"
-}), Bt = Object.freeze({
+}), dn = Object.freeze({
 	cgGallery: "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"display:block\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg>",
 	fillItemImages: "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"display:block\"><path d=\"M4 8h16v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8z\"/><path d=\"M9 8V6a3 3 0 0 1 6 0v2\"/><path d=\"M12 12v5\"/><path d=\"M9.5 14.5h5\"/></svg>",
 	hideOn: "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"display:block\"><path d=\"M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94\"/><path d=\"M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19\"/><path d=\"M14.12 14.12a3 3 0 1 1-4.24-4.24\"/><line x1=\"1\" y1=\"1\" x2=\"23\" y2=\"23\"/></svg>",
 	skin: "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"display:block\"><path d=\"M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.3-4-7.7-9-7.7Z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1\"/><circle cx=\"10\" cy=\"7\" r=\"1\"/><circle cx=\"14.5\" cy=\"7\" r=\"1\"/><circle cx=\"17\" cy=\"10.5\" r=\"1\"/></svg>",
 	profile: "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"display:block\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><circle cx=\"9\" cy=\"10\" r=\"2.5\"/><path d=\"M5.5 16.5c.6-1.7 2-2.6 3.5-2.6s2.9.9 3.5 2.6\"/><path d=\"M15 9h3M15 13h3\"/></svg>"
-}), Y = (e) => () => e, X = (e) => () => e, Vt = [
+}), X = (e) => () => e, Z = (e) => () => e, fn = [
+	{
+		id: "prev-turn",
+		title: X("上一轮"),
+		icon: Z(Y.prevTurn),
+		disabled: ({ store: e }) => !e.hasPrevTurn.value,
+		run: ({ store: e }) => e.prevTurn()
+	},
+	{
+		id: "first-page",
+		title: X("第一页"),
+		icon: Z(Y.firstPage),
+		disabled: ({ store: e }) => e.atFloorStart.value,
+		run: ({ store: e }) => e.firstPage()
+	},
 	{
 		id: "prev",
-		title: Y("上一页"),
-		icon: X(J.prev),
+		title: X("上一页"),
+		icon: Z(Y.prev),
 		disabled: ({ store: e }) => e.atStart.value,
 		run: ({ store: e }) => e.prev()
 	},
 	{
 		id: "next",
-		title: Y("下一页"),
-		icon: X(J.next),
+		title: X("下一页"),
+		icon: Z(Y.next),
 		disabled: ({ store: e }) => e.atEnd.value,
 		run: ({ store: e }) => e.next()
 	},
 	{
 		id: "last-page",
-		title: Y("跳到最新"),
-		icon: X(J.lastPage),
-		disabled: ({ store: e }) => e.atEnd.value,
-		run: ({ store: e }) => e.jumpToEnd()
+		title: X("最后一页"),
+		icon: Z(Y.lastPage),
+		disabled: ({ store: e }) => e.atFloorEnd.value,
+		run: ({ store: e }) => e.lastPage()
+	},
+	{
+		id: "next-turn",
+		title: X("下一轮"),
+		icon: Z(Y.nextTurn),
+		disabled: ({ store: e }) => !e.hasNextTurn.value,
+		run: ({ store: e }) => e.nextTurn()
 	},
 	{
 		id: "cg-gallery",
-		title: Y("CG 图库"),
-		icon: X(Bt.cgGallery),
+		title: X("CG 图库"),
+		icon: Z(dn.cgGallery),
 		available: ({ settings: e }) => e.modules.gallery === !0,
 		run: ({ host: e }) => void import("./modules/gallery.js").then((t) => t.openGallery(e))
 	},
 	{
 		id: "hide",
 		title: ({ dialogHidden: e }) => e.value ? "显示对话框（点画面也可恢复）" : "隐藏对话框",
-		icon: ({ dialogHidden: e }) => e.value ? Bt.hideOn : J.hide,
+		icon: ({ dialogHidden: e }) => e.value ? dn.hideOn : Y.hide,
 		available: ({ hasDialog: e }) => e.value,
 		pressed: ({ dialogHidden: e }) => e.value,
 		run: ({ dialogHidden: e }) => {
@@ -740,47 +1115,47 @@ var J = Object.freeze({
 	{
 		id: "layout",
 		kind: "layout",
-		title: Y("演出布局"),
-		icon: Y("")
+		title: X("演出布局"),
+		icon: X("")
 	},
 	{
 		id: "skin",
 		kind: "skin",
-		title: Y("对话框皮肤"),
-		icon: X(Bt.skin)
+		title: X("对话框皮肤"),
+		icon: Z(dn.skin)
 	},
 	{
 		id: "profile",
-		title: Y("人物资料"),
-		icon: X(Bt.profile),
+		title: X("人物资料"),
+		icon: Z(dn.profile),
 		available: ({ settings: e }) => e.modules.profile === !0,
 		run: ({ host: e }) => void import("./modules/profile.js").then((t) => t.openProfile(e))
 	}
 ];
-for (let e of Vt) if (!v.includes(e.id)) throw Error(`工具栏按钮 ${e.id} 不在 TOOLBAR_ACTIONS 里`);
-var Ht = new Map(Vt.map((e) => [e.id, e]));
-function Ut(e, t) {
-	let n = Ht.get(e);
+for (let e of fn) if (!v.includes(e.id)) throw Error(`工具栏按钮 ${e.id} 不在 TOOLBAR_ACTIONS 里`);
+var pn = new Map(fn.map((e) => [e.id, e]));
+function mn(e, t) {
+	let n = pn.get(e);
 	return !!(n && (n.available?.(t) ?? !0));
 }
-var Wt = Symbol("stgal-toolbar");
+var hn = Symbol("stgal-toolbar");
 // src/ui/theme-panel.ts
-function Gt(e) {
+function gn(e) {
 	return e.replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`);
 }
-function Kt(e) {
-	let t = (t, n) => `<option value="${t}" ${t === e ? "selected" : ""}>${Gt(n)}</option>`;
+function _n(e) {
+	let t = (t, n) => `<option value="${t}" ${t === e ? "selected" : ""}>${gn(n)}</option>`;
 	return t(o, "跟随皮肤") + f.map((e) => t(e.key, e.label)).join("");
 }
-function qt(e) {
+function vn(e) {
 	let t = e.theme;
 	return `
         <b>外观</b>
         <div class="stgal-settings-row">
             <span>对话框皮肤</span>
-            <select class="text_pole" data-stgal-theme="skin">${m.map((e) => `<option value="${e.id}" ${e.id === t.skin ? "selected" : ""}>${Gt(e.name)}</option>`).join("")}</select>
+            <select class="text_pole" data-stgal-theme="skin">${m.map((e) => `<option value="${e.id}" ${e.id === t.skin ? "selected" : ""}>${gn(e.name)}</option>`).join("")}</select>
         </div>
-        <div class="stgal-settings-row stgal-skin-desc" data-stgal-theme-out="skinDesc">${Gt(c(t.skin).desc)}</div>
+        <div class="stgal-settings-row stgal-skin-desc" data-stgal-theme-out="skinDesc">${gn(c(t.skin).desc)}</div>
         <div class="stgal-settings-row">
             <span>皮肤缩放</span>
             <input type="range" min="0.7" max="1.3" step="0.05" data-stgal-theme="skinScale" value="${t.skinScale}">
@@ -794,11 +1169,11 @@ function qt(e) {
         </div>
         <div class="stgal-settings-row">
             <span>名牌字体</span>
-            <select class="text_pole" data-stgal-theme="nameFont">${Kt(t.nameFont)}</select>
+            <select class="text_pole" data-stgal-theme="nameFont">${_n(t.nameFont)}</select>
         </div>
         <div class="stgal-settings-row">
             <span>正文字体</span>
-            <select class="text_pole" data-stgal-theme="textFont" title="含心里话与旁白">${Kt(t.textFont)}</select>
+            <select class="text_pole" data-stgal-theme="textFont" title="含心里话与旁白">${_n(t.textFont)}</select>
         </div>
         <div class="stgal-settings-row">
             <span>文字大小</span>
@@ -812,18 +1187,18 @@ function qt(e) {
         </div>
         <details>
             <summary>自定义 CSS（作用于 #stgal-root 内，排在皮肤之后）</summary>
-            <textarea class="text_pole textarea_compact" rows="6" data-stgal-theme="customCss" placeholder="#stgal-root .igs-dialog .igs-speaker { letter-spacing: 0; }">${Gt(t.customCss)}</textarea>
+            <textarea class="text_pole textarea_compact" rows="6" data-stgal-theme="customCss" placeholder="#stgal-root .igs-dialog .igs-speaker { letter-spacing: 0; }">${gn(t.customCss)}</textarea>
         </details>
     `;
 }
-function Jt(e, t, n) {
+function yn(e, t, n) {
 	t.theme = p({
 		...t.theme,
 		...n
 	}), a(t.theme), S(e);
 }
-function Yt(e, t, n) {
-	let r = (e) => Jt(t, n, e), i = (t) => e.querySelector(`[data-stgal-theme="${t}"]`), a = (t, n) => {
+function bn(e, t, n) {
+	let r = (e) => yn(t, n, e), i = (t) => e.querySelector(`[data-stgal-theme="${t}"]`), a = (t, n) => {
 		let r = e.querySelector(`[data-stgal-theme-out="${t}"]`);
 		r && (r.textContent = n);
 	}, o = (e, t) => {
@@ -853,20 +1228,20 @@ function Yt(e, t, n) {
 	});
 }
 // src/ui/toolbar/ToolbarItem.vue?vue&type=script&setup=true&lang.ts
-var Xt = [
+var xn = [
 	"id",
 	"aria-label",
 	"data-act"
-], Zt = [
+], Sn = [
 	"title",
 	"aria-pressed",
 	"data-stgal-layout",
 	"onClick"
-], Qt = [
+], Cn = [
 	"id",
 	"title",
 	"data-act"
-], $t = ["innerHTML"], en = ["aria-label", "value"], tn = ["value", "title"], nn = [
+], wn = ["innerHTML"], Tn = ["aria-label", "value"], En = ["value", "title"], Dn = [
 	"id",
 	"data-act",
 	"title",
@@ -874,7 +1249,7 @@ var Xt = [
 	"aria-pressed",
 	"disabled",
 	"innerHTML"
-], rn = /* @__PURE__ */ P({
+], On = /* @__PURE__ */ B({
 	__name: "ToolbarItem",
 	props: {
 		id: {},
@@ -882,7 +1257,7 @@ var Xt = [
 		groupStart: { type: Boolean }
 	},
 	setup(e) {
-		let t = e, n = R(() => Ht.get(t.id)), r = R(() => n.value.title(t.ctx)), i = R(() => n.value.pressed?.(t.ctx)), a = R(() => n.value.disabled?.(t.ctx) ?? !1), o = [
+		let t = e, n = F(() => pn.get(t.id)), r = F(() => n.value.title(t.ctx)), i = F(() => n.value.pressed?.(t.ctx)), a = F(() => n.value.disabled?.(t.ctx) ?? !1), o = [
 			{
 				kind: "adv",
 				label: "ADV",
@@ -901,16 +1276,16 @@ var Xt = [
 		];
 		function s(e) {
 			let { host: n, settings: r } = t.ctx;
-			Jt(n, r, { skin: e.target.value });
+			yn(n, r, { skin: e.target.value });
 		}
-		return (t, c) => n.value.kind === "layout" ? (M(), z("div", {
+		return (t, c) => n.value.kind === "layout" ? (I(), z("div", {
 			key: 0,
 			id: `igs-btn-${e.id}`,
-			class: T(["igs-bar-seg", { "igs-group-start": e.groupStart }]),
+			class: w(["igs-bar-seg", { "igs-group-start": e.groupStart }]),
 			role: "group",
 			"aria-label": r.value,
 			"data-act": e.id
-		}, [(M(), z(B, null, H(o, (t) => F("button", {
+		}, [(I(), z(H, null, P(o, (t) => V("button", {
 			key: t.kind,
 			type: "button",
 			class: "igs-bar-seg-btn",
@@ -918,31 +1293,31 @@ var Xt = [
 			"aria-pressed": e.ctx.store.layout.value === t.kind,
 			"data-stgal-layout": t.kind,
 			onClick: (n) => e.ctx.store.setLayout(t.kind)
-		}, D(t.label), 9, Zt)), 64))], 10, Xt)) : n.value.kind === "skin" ? (M(), z("label", {
+		}, D(t.label), 9, Sn)), 64))], 10, xn)) : n.value.kind === "skin" ? (I(), z("label", {
 			key: 1,
 			id: `igs-btn-${e.id}`,
-			class: T(["igs-icon-btn igs-bar-skin", { "igs-group-start": e.groupStart }]),
+			class: w(["igs-icon-btn igs-bar-skin", { "igs-group-start": e.groupStart }]),
 			title: r.value,
 			"data-act": e.id
-		}, [F("span", {
+		}, [V("span", {
 			class: "igs-bar-icon",
 			"aria-hidden": "true",
 			innerHTML: n.value.icon(e.ctx)
-		}, null, 8, $t), F("select", {
+		}, null, 8, wn), V("select", {
 			class: "stgal-skin-switch",
 			"aria-label": r.value,
-			value: w(x),
+			value: C(x),
 			onChange: s,
-			onKeydown: c[0] ||= k(() => {}, ["stop"])
-		}, [(M(!0), z(B, null, H(w(m), (e) => (M(), z("option", {
+			onKeydown: c[0] ||= M(() => {}, ["stop"])
+		}, [(I(!0), z(H, null, P(C(m), (e) => (I(), z("option", {
 			key: e.id,
 			value: e.id,
 			title: e.desc
-		}, D(e.name), 9, tn))), 128))], 40, en)], 10, Qt)) : (M(), z("button", {
+		}, D(e.name), 9, En))), 128))], 40, Tn)], 10, Cn)) : (I(), z("button", {
 			key: 2,
 			id: `igs-btn-${e.id}`,
 			type: "button",
-			class: T(["igs-icon-btn", { "igs-group-start": e.groupStart }]),
+			class: w(["igs-icon-btn", { "igs-group-start": e.groupStart }]),
 			"data-act": e.id,
 			title: r.value,
 			"aria-label": r.value,
@@ -950,12 +1325,12 @@ var Xt = [
 			disabled: a.value,
 			onClick: c[1] ||= (t) => n.value.run?.(e.ctx),
 			innerHTML: n.value.icon(e.ctx)
-		}, null, 10, nn));
+		}, null, 10, Dn));
 	}
-}), an = ["data-stgal-cg-slot", "data-stgal-cg-state"], on = ["src", "title"], sn = {
+}), kn = ["data-stgal-cg-slot", "data-stgal-cg-state"], An = ["src", "title"], jn = {
 	key: 1,
 	class: "stgal-cg-status"
-}, cn = /* @__PURE__ */ P({
+}, Mn = /* @__PURE__ */ B({
 	__name: "CgSlot",
 	props: {
 		store: {},
@@ -963,10 +1338,10 @@ var Xt = [
 		variant: {}
 	},
 	setup(e) {
-		let t = e, n = E(""), r = R(() => t.store.cgView(t.step)), i = R(() => {
+		let t = e, n = T(""), r = F(() => t.store.cgView(t.step)), i = F(() => {
 			let e = r.value;
 			return e ? e.job && e.job.state !== "error" ? e.job.state : e.url ? "done" : e.job?.state === "error" ? "error" : "empty" : "empty";
-		}), a = R(() => {
+		}), a = F(() => {
 			switch (i.value) {
 				case "writing": return "正在写插图提示词…";
 				case "drawing": return "正在出图…";
@@ -982,51 +1357,51 @@ var Xt = [
 				n.value = e?.message ?? String(e);
 			}
 		}
-		return (t, n) => (M(), z("div", {
-			class: T(["stgal-cg", `stgal-cg-${e.variant}`]),
+		return (t, n) => (I(), z("div", {
+			class: w(["stgal-cg", `stgal-cg-${e.variant}`]),
 			"data-stgal-cg-slot": r.value?.target.slot,
 			"data-stgal-cg-state": i.value
-		}, [r.value?.url ? (M(), z("img", {
+		}, [r.value?.url ? (I(), z("img", {
 			key: 0,
 			class: "stgal-cg-img",
 			src: r.value.url,
 			title: r.value.prompt,
 			alt: "",
 			draggable: "false"
-		}, null, 8, on)) : L("", !0), i.value === "done" ? e.variant === "stage" ? (M(), z("button", {
+		}, null, 8, An)) : L("", !0), i.value === "done" ? e.variant === "stage" ? (I(), z("button", {
 			key: 2,
 			type: "button",
 			class: "stgal-cg-regenerate",
 			title: "重新生成",
 			"data-stgal-cg-regenerate": "",
-			onClick: k(o, ["stop"])
-		}, "↻")) : L("", !0) : (M(), z("div", sn, [F("span", null, D(a.value), 1), i.value === "empty" || i.value === "error" ? (M(), z("button", {
+			onClick: M(o, ["stop"])
+		}, "↻")) : L("", !0) : (I(), z("div", jn, [V("span", null, D(a.value), 1), i.value === "empty" || i.value === "error" ? (I(), z("button", {
 			key: 0,
 			type: "button",
 			class: "stgal-cg-generate",
 			"data-stgal-cg-generate": "",
-			onClick: k(o, ["stop"])
-		}, D(i.value === "error" ? "重试" : "生成插图"), 1)) : L("", !0)]))], 10, an));
+			onClick: M(o, ["stop"])
+		}, D(i.value === "error" ? "重试" : "生成插图"), 1)) : L("", !0)]))], 10, kn));
 	}
-}), ln = ["data-stgal-item"], un = { class: "stgal-item-icon" }, dn = ["src"], fn = { key: 1 }, pn = { class: "stgal-item-info" }, mn = { class: "stgal-item-title" }, hn = { key: 0 }, gn = {
+}), Nn = ["data-stgal-item"], Pn = { class: "stgal-item-icon" }, Fn = ["src"], In = { key: 1 }, Ln = { class: "stgal-item-info" }, Rn = { class: "stgal-item-title" }, zn = { key: 0 }, Bn = {
 	key: 0,
 	class: "stgal-item-note"
-}, _n = ["disabled"], vn = {
+}, Vn = ["disabled"], Hn = {
 	key: 2,
 	class: "stgal-item-error"
-}, yn = /* @__PURE__ */ P({
+}, Un = /* @__PURE__ */ B({
 	__name: "ItemCard",
 	props: {
 		item: {},
 		variant: {}
 	},
 	setup(e) {
-		let t = e, n = E(!1), r = E(""), i = R(() => (Ve.value, He.value?.url(t.item.name) ?? null)), a = R(() => !!He.value && !Ve.value[t.item.name]);
+		let t = e, n = T(!1), r = T(""), i = F(() => (We.value, Ge.value?.url(t.item.name) ?? null)), a = F(() => !!Ge.value && !We.value[t.item.name]);
 		async function o() {
-			if (He.value && !n.value) {
+			if (Ge.value && !n.value) {
 				n.value = !0, r.value = "";
 				try {
-					await He.value.draw(t.item.name, t.item.note);
+					await Ge.value.draw(t.item.name, t.item.note);
 				} catch (e) {
 					r.value = e?.message ?? String(e);
 				} finally {
@@ -1034,44 +1409,44 @@ var Xt = [
 				}
 			}
 		}
-		return (t, s) => (M(), z("div", {
-			class: T(["stgal-item-card", `stgal-item-card-${e.variant}`]),
+		return (t, s) => (I(), z("div", {
+			class: w(["stgal-item-card", `stgal-item-card-${e.variant}`]),
 			"data-stgal-item": e.item.name
-		}, [F("div", un, [i.value ? (M(), z("img", {
+		}, [V("div", Pn, [i.value ? (I(), z("img", {
 			key: 0,
 			src: i.value,
 			alt: "",
 			draggable: "false"
-		}, null, 8, dn)) : (M(), z("span", fn, "🎁"))]), F("div", pn, [
-			F("div", mn, [
-				s[0] ||= I("获得 ", -1),
-				F("b", null, D(e.item.name), 1),
-				s[1] ||= I(),
-				e.item.count > 1 ? (M(), z("span", hn, "×" + D(e.item.count), 1)) : L("", !0)
+		}, null, 8, Fn)) : (I(), z("span", In, "🎁"))]), V("div", Ln, [
+			V("div", Rn, [
+				s[0] ||= R("获得 ", -1),
+				V("b", null, D(e.item.name), 1),
+				s[1] ||= R(),
+				e.item.count > 1 ? (I(), z("span", zn, "×" + D(e.item.count), 1)) : L("", !0)
 			]),
-			e.item.note ? (M(), z("div", gn, D(e.item.note), 1)) : L("", !0),
-			a.value ? (M(), z("button", {
+			e.item.note ? (I(), z("div", Bn, D(e.item.note), 1)) : L("", !0),
+			a.value ? (I(), z("button", {
 				key: 1,
 				type: "button",
 				class: "stgal-item-draw",
 				disabled: n.value,
 				"data-stgal-item-draw": "",
-				onClick: k(o, ["stop"])
-			}, D(n.value ? "正在画…" : "画物品图"), 9, _n)) : L("", !0),
-			r.value ? (M(), z("div", vn, "出图失败：" + D(r.value), 1)) : L("", !0)
-		])], 10, ln));
+				onClick: M(o, ["stop"])
+			}, D(n.value ? "正在画…" : "画物品图"), 9, Vn)) : L("", !0),
+			r.value ? (I(), z("div", Hn, "出图失败：" + D(r.value), 1)) : L("", !0)
+		])], 10, Nn));
 	}
-}), bn = ["data-stgal-challenge", "data-phase"], xn = { class: "stgal-challenge-info" }, Sn = { class: "stgal-challenge-title" }, Cn = { class: "stgal-challenge-meta" }, wn = { key: 0 }, Tn = { key: 1 }, En = {
+}), Wn = ["data-stgal-challenge", "data-phase"], Gn = { class: "stgal-challenge-info" }, Kn = { class: "stgal-challenge-title" }, qn = { class: "stgal-challenge-meta" }, Jn = { key: 0 }, Yn = { key: 1 }, Xn = {
 	key: 0,
 	class: "stgal-challenge-outcome",
 	"data-stgal-challenge-outcome": ""
-}, Dn = {
+}, Zn = {
 	key: 1,
 	class: "stgal-challenge-outcome"
-}, On = {
+}, Qn = {
 	key: 2,
 	class: "stgal-challenge-outcome"
-}, kn = /* @__PURE__ */ P({
+}, $n = /* @__PURE__ */ B({
 	__name: "ChallengeCard",
 	props: {
 		challenge: {},
@@ -1079,46 +1454,46 @@ var Xt = [
 		variant: {}
 	},
 	setup(e) {
-		let t = e, n = R(() => (Ue.value, We.value?.status(t.floor, t.challenge) ?? null)), r = {
+		let t = e, n = F(() => (Ke.value, qe.value?.status(t.floor, t.challenge) ?? null)), r = {
 			new: "应战",
 			playing: "继续挑战",
 			pending: "查看结果",
 			stale: "重新挑战"
-		}, i = R(() => n.value && n.value.phase !== "settled" ? r[n.value.phase] : "");
+		}, i = F(() => n.value && n.value.phase !== "settled" ? r[n.value.phase] : "");
 		function a() {
-			We.value?.open(t.floor, t.challenge);
+			qe.value?.open(t.floor, t.challenge);
 		}
-		return (t, r) => (M(), z("div", {
-			class: T(["stgal-challenge-card", `stgal-challenge-card-${e.variant}`]),
+		return (t, r) => (I(), z("div", {
+			class: w(["stgal-challenge-card", `stgal-challenge-card-${e.variant}`]),
 			"data-stgal-challenge": e.challenge.event,
 			"data-phase": n.value?.phase ?? "off"
-		}, [r[1] ||= F("div", { class: "stgal-challenge-icon" }, "⚔", -1), F("div", xn, [
-			F("div", Sn, [r[0] ||= I("挑战 ", -1), F("b", null, D(e.challenge.event), 1)]),
-			F("div", Cn, [e.challenge.domain ? (M(), z("span", wn, D(e.challenge.domain), 1)) : L("", !0), e.challenge.difficulty ? (M(), z("span", Tn, "难度：" + D(e.challenge.difficulty), 1)) : L("", !0)]),
-			n.value?.phase === "settled" ? (M(), z("div", En, "结果：" + D(n.value.outcome), 1)) : n.value?.phase === "pending" ? (M(), z("div", Dn, "已打完（" + D(n.value.outcome) + "），结果会随下一条消息发出", 1)) : n.value?.phase === "stale" ? (M(), z("div", On, "扩展更新后这局无法继续，只能重打")) : L("", !0),
-			i.value ? (M(), z("button", {
+		}, [r[1] ||= V("div", { class: "stgal-challenge-icon" }, "⚔", -1), V("div", Gn, [
+			V("div", Kn, [r[0] ||= R("挑战 ", -1), V("b", null, D(e.challenge.event), 1)]),
+			V("div", qn, [e.challenge.domain ? (I(), z("span", Jn, D(e.challenge.domain), 1)) : L("", !0), e.challenge.difficulty ? (I(), z("span", Yn, "难度：" + D(e.challenge.difficulty), 1)) : L("", !0)]),
+			n.value?.phase === "settled" ? (I(), z("div", Xn, "结果：" + D(n.value.outcome), 1)) : n.value?.phase === "pending" ? (I(), z("div", Zn, "已打完（" + D(n.value.outcome) + "），结果会随下一条消息发出", 1)) : n.value?.phase === "stale" ? (I(), z("div", Qn, "扩展更新后这局无法继续，只能重打")) : L("", !0),
+			i.value ? (I(), z("button", {
 				key: 3,
 				type: "button",
 				class: "stgal-challenge-go",
 				"data-stgal-challenge-go": "",
-				onClick: k(a, ["stop"])
+				onClick: M(a, ["stop"])
 			}, D(i.value), 1)) : L("", !0)
-		])], 10, bn));
+		])], 10, Wn));
 	}
-}), An = ["data-phase"], jn = { class: "stgal-challenge-info" }, Mn = { class: "stgal-challenge-meta" }, Nn = {
+}), er = ["data-phase"], tr = { class: "stgal-challenge-info" }, nr = { class: "stgal-challenge-meta" }, rr = {
 	key: 0,
 	class: "stgal-challenge-outcome",
 	"data-stgal-mahjong-outcome": ""
-}, Pn = {
+}, ir = {
 	key: 1,
 	class: "stgal-challenge-outcome"
-}, Fn = {
+}, ar = {
 	key: 2,
 	class: "stgal-challenge-outcome"
-}, In = {
+}, or = {
 	key: 3,
 	class: "stgal-challenge-outcome"
-}, Ln = /* @__PURE__ */ P({
+}, sr = /* @__PURE__ */ B({
 	__name: "MahjongCard",
 	props: {
 		mahjong: {},
@@ -1126,38 +1501,38 @@ var Xt = [
 		variant: {}
 	},
 	setup(e) {
-		let t = e, n = R(() => (Ge.value, Ke.value?.status(t.floor) ?? null)), r = {
+		let t = e, n = F(() => (Je.value, Ye.value?.status(t.floor) ?? null)), r = {
 			new: "开局",
 			playing: "继续牌局",
 			pending: "查看结果",
 			stale: "重新开局"
-		}, i = R(() => n.value && n.value.phase !== "settled" ? r[n.value.phase] : ""), a = R(() => t.mahjong.opponents.join("、") || "三位对手");
+		}, i = F(() => n.value && n.value.phase !== "settled" ? r[n.value.phase] : ""), a = F(() => t.mahjong.opponents.join("、") || "三位对手");
 		function o() {
-			Ke.value?.open(t.floor, t.mahjong);
+			Ye.value?.open(t.floor, t.mahjong);
 		}
-		return (t, r) => (M(), z("div", {
-			class: T(["stgal-challenge-card stgal-mahjong-card", `stgal-challenge-card-${e.variant}`]),
+		return (t, r) => (I(), z("div", {
+			class: w(["stgal-challenge-card stgal-mahjong-card", `stgal-challenge-card-${e.variant}`]),
 			"data-stgal-mahjong": "",
 			"data-phase": n.value?.phase ?? "off"
-		}, [r[1] ||= F("div", { class: "stgal-challenge-icon" }, "🀄", -1), F("div", jn, [
-			r[0] ||= F("div", { class: "stgal-challenge-title" }, "立直麻将 · 东风战", -1),
-			F("div", Mn, [F("span", null, "对手：" + D(a.value), 1)]),
-			n.value?.phase === "settled" ? (M(), z("div", Nn, "结果：" + D(n.value.note), 1)) : n.value?.phase === "pending" ? (M(), z("div", Pn, "已打完（" + D(n.value.note) + "），结果会随下一条消息发出", 1)) : n.value?.phase === "playing" && n.value.note ? (M(), z("div", Fn, D(n.value.note), 1)) : n.value?.phase === "stale" ? (M(), z("div", In, "扩展更新后这局无法继续，只能重开")) : L("", !0),
-			i.value ? (M(), z("button", {
+		}, [r[1] ||= V("div", { class: "stgal-challenge-icon" }, "🀄", -1), V("div", tr, [
+			r[0] ||= V("div", { class: "stgal-challenge-title" }, "立直麻将 · 东风战", -1),
+			V("div", nr, [V("span", null, "对手：" + D(a.value), 1)]),
+			n.value?.phase === "settled" ? (I(), z("div", rr, "结果：" + D(n.value.note), 1)) : n.value?.phase === "pending" ? (I(), z("div", ir, "已打完（" + D(n.value.note) + "），结果会随下一条消息发出", 1)) : n.value?.phase === "playing" && n.value.note ? (I(), z("div", ar, D(n.value.note), 1)) : n.value?.phase === "stale" ? (I(), z("div", or, "扩展更新后这局无法继续，只能重开")) : L("", !0),
+			i.value ? (I(), z("button", {
 				key: 4,
 				type: "button",
 				class: "stgal-challenge-go",
 				"data-stgal-mahjong-go": "",
-				onClick: k(o, ["stop"])
+				onClick: M(o, ["stop"])
 			}, D(i.value), 1)) : L("", !0)
-		])], 10, An));
+		])], 10, er));
 	}
 });
 // src/modules/live2d/frame.ts
-function Rn(e) {
-	return "<!doctype html><meta charset=\"utf-8\"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}canvas{display:block}</style><script>(" + zn.toString() + ")(" + JSON.stringify(e) + ")<\/script>";
+function cr(e) {
+	return "<!doctype html><meta charset=\"utf-8\"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}canvas{display:block}</style><script>(" + lr.toString() + ")(" + JSON.stringify(e) + ")<\/script>";
 }
-function zn(e) {
+function lr(e) {
 	let t = window, n = null, r = null, i = null, a = !1, o = !1, s = "", c = 0, l = !1, u = [], d = (t, n = {}) => parent.postMessage({
 		channel: e,
 		type: t,
@@ -1279,7 +1654,7 @@ function zn(e) {
 	}), d("boot");
 }
 // src/ui/Live2dStage.vue?vue&type=script&setup=true&lang.ts
-var Bn = ["srcdoc", "data-stgal-live2d-ready"], Vn = 45e3, Hn = /* @__PURE__ */ P({
+var ur = ["srcdoc", "data-stgal-live2d-ready"], dr = 45e3, fr = /* @__PURE__ */ B({
 	__name: "Live2dStage",
 	props: {
 		binding: {},
@@ -1290,7 +1665,7 @@ var Bn = ["srcdoc", "data-stgal-live2d-ready"], Vn = 45e3, Hn = /* @__PURE__ */ 
 	},
 	emits: ["fail", "ready"],
 	setup(e, { emit: t }) {
-		let n = e, r = t, i = E(null), a = E(!1), o = "stgal-live2d-" + (crypto.randomUUID?.() ?? Math.random().toString(36).slice(2)), s = Rn(o), c = !1, l = null, u = !1, d = !1, f = 0;
+		let n = e, r = t, i = T(null), a = T(!1), o = "stgal-live2d-" + (crypto.randomUUID?.() ?? Math.random().toString(36).slice(2)), s = cr(o), c = !1, l = null, u = !1, d = !1, f = 0;
 		function p(e) {
 			d || (d = !0, window.clearTimeout(f), r("fail", e));
 		}
@@ -1321,83 +1696,83 @@ var Bn = ["srcdoc", "data-stgal-live2d-ready"], Vn = 45e3, Hn = /* @__PURE__ */ 
 			let t = e.data;
 			t.type === "boot" ? (c = !0, m()) : t.type === "ready" ? (window.clearTimeout(f), a.value = !0, r("ready")) : t.type === "error" && p(t.message ?? "Live2D 加载失败");
 		}
-		return ge(() => {
-			window.addEventListener("message", h), document.addEventListener("visibilitychange", m), f = window.setTimeout(() => p("加载超过 45 秒，请检查网络与运行库地址"), Vn), n.load(n.binding.modelId).then((e) => {
+		return Se(() => {
+			window.addEventListener("message", h), document.addEventListener("visibilitychange", m), f = window.setTimeout(() => p("加载超过 45 秒，请检查网络与运行库地址"), dr), n.load(n.binding.modelId).then((e) => {
 				l = e, m();
 			}).catch((e) => p(String(e?.message ?? e)));
-		}), V(() => [
+		}), W(() => [
 			n.action,
 			n.paused,
 			n.binding.scale,
 			n.binding.posX,
 			n.binding.posY
-		], m, { deep: !0 }), _e(() => {
+		], m, { deep: !0 }), be(() => {
 			d = !0, window.clearTimeout(f), window.removeEventListener("message", h), document.removeEventListener("visibilitychange", m);
-		}), (e, t) => (M(), z("iframe", {
+		}), (e, t) => (I(), z("iframe", {
 			ref_key: "frame",
 			ref: i,
-			class: T(["stgal-live2d-frame", { "stgal-live2d-ready": a.value }]),
+			class: w(["stgal-live2d-frame", { "stgal-live2d-ready": a.value }]),
 			title: "Live2D 角色立绘",
 			sandbox: "allow-scripts",
 			"aria-hidden": "true",
 			tabindex: "-1",
-			srcdoc: w(s),
+			srcdoc: C(s),
 			"data-stgal-live2d": "",
 			"data-stgal-live2d-ready": a.value ? "1" : "0"
-		}, null, 10, Bn));
+		}, null, 10, ur));
 	}
 });
 // src/skins/slice-scale.ts
-function Un(e) {
+function pr(e) {
 	let t = getComputedStyle(e), n = (e) => parseFloat(t.getPropertyValue(e)), r = n("--igs-skin-scale") > 0 ? n("--igs-skin-scale") : 1, i = n("--igs-slice-h") * r, a = n("--igs-slice-w") * r, o = e.offsetHeight, s = e.offsetWidth, c = 1;
 	i > 0 && o > 0 && (c = Math.max(.3, o / i), c > 1 && a > 0 && s > 0 && (c = Math.max(1, Math.min(c, s * .5 / a))));
 	let l = Math.abs(c - 1) < .005 ? "" : c.toFixed(3);
 	e.style.getPropertyValue("--igs-slice-k") !== l && (l ? e.style.setProperty("--igs-slice-k", l) : e.style.removeProperty("--igs-slice-k"));
 }
-function Wn(e) {
-	let t = () => Un(e), n = typeof ResizeObserver == "function" ? new ResizeObserver(t) : null;
+function mr(e) {
+	let t = () => pr(e), n = typeof ResizeObserver == "function" ? new ResizeObserver(t) : null;
 	return n?.observe(e), t(), {
 		refresh: t,
 		stop: () => n?.disconnect()
 	};
 }
 // src/ui/layouts/AdvLayout.vue?vue&type=script&setup=true&lang.ts
-var Gn = {
+var hr = {
 	key: 1,
 	class: "stgal-adv-scene"
-}, Kn = { class: "stgal-adv-cast" }, qn = ["data-stgal-actor"], Jn = ["src", "alt"], Yn = { key: 2 }, Xn = {
+}, gr = { class: "stgal-adv-cast" }, _r = ["data-stgal-actor"], vr = ["src", "alt"], yr = { key: 2 }, br = {
 	key: 6,
 	class: "igs-dialog-layer"
-}, Zn = [
+}, xr = [
 	"data-igs-dialog-skin",
 	"data-igs-has-speaker",
 	"data-igs-kind"
-], Qn = {
+], Sr = {
 	key: 0,
 	class: "igs-speaker"
-}, $n = ["data-igs-wait"], er = ["data-igs-align"], tr = /* @__PURE__ */ P({
+}, Cr = ["data-igs-wait"], wr = ["data-igs-align"], Tr = /* @__PURE__ */ B({
 	__name: "AdvLayout",
 	props: { store: {} },
 	setup(e) {
-		let t = e, n = ye(Wt), r = n.ctx.dialogHidden, i = R(() => n.placement.value.dialog), a = R(() => n.align.value === "auto" ? void 0 : n.align.value);
+		let t = e, n = ve(hn), r = n.ctx.dialogHidden, i = F(() => n.placement.value.dialog), a = F(() => n.align.value === "auto" ? void 0 : n.align.value);
 		function o() {
 			r.value ? r.value = !1 : t.store.next();
 		}
-		let s = R(() => t.store.current.value), c = R(() => t.store.slots.value), l = R(() => t.store.scene.value), u = R(() => {
+		let s = F(() => t.store.current.value), c = F(() => t.store.slots.value), l = F(() => t.store.scene.value), u = F(() => {
 			let e = s.value;
 			if (!e) return "";
 			let t = e.event;
 			return t.kind === "say" || t.kind === "thought" ? t.character : "";
-		}), d = R(() => {
+		}), d = F(() => {
 			let e = s.value;
 			if (!e) return "";
 			let t = e.event;
 			return t.kind === "say" || t.kind === "thought" || t.kind === "narration" ? t.text : (t.kind, "");
-		}), f = R(() => x.value), p = E(null);
-		V([p, f], ([e], t, n) => {
-			e && n(Wn(e).stop);
+		}), f = F(() => x.value), p = T(null);
+		W([p, f], ([e], t, n) => {
+			e && n(mr(e).stop);
 		}, { flush: "post" });
-		let m = R(() => {
+		let m = F(() => {
 			let e = s.value;
 			if (!e) return null;
 			let t = e.event;
@@ -1411,12 +1786,12 @@ var Gn = {
 				e.weather
 			].filter(Boolean).join(" · ");
 		}
-		let g = E(/* @__PURE__ */ new Set()), _ = E(null), v = R(() => {
+		let g = T(/* @__PURE__ */ new Set()), _ = T(null), v = F(() => {
 			let e = s.value?.event;
 			return e && (e.kind === "say" || e.kind === "thought") && (_.value = e.character), _.value;
 		});
 		function y(e) {
-			let n = qe.value;
+			let n = Xe.value;
 			if (!n || !e || e !== v.value || g.value.has(e)) return null;
 			let r = n.binding(e);
 			return r ? {
@@ -1426,26 +1801,26 @@ var Gn = {
 			} : null;
 		}
 		function b(e, t) {
-			g.value = /* @__PURE__ */ new Set([...g.value, e]), qe.value?.markFailed(e, t);
+			g.value = /* @__PURE__ */ new Set([...g.value, e]), Xe.value?.markFailed(e, t);
 		}
-		return (t, l) => (M(), z("div", {
+		return (t, l) => (I(), z("div", {
 			class: "stgal-adv",
 			onClick: o
 		}, [
-			e.store.backgroundUrl.value ? (M(), z("div", {
+			e.store.backgroundUrl.value ? (I(), z("div", {
 				key: 0,
 				class: "stgal-adv-bg",
-				style: re({ backgroundImage: `url("${e.store.backgroundUrl.value}")` })
+				style: O({ backgroundImage: `url("${e.store.backgroundUrl.value}")` })
 			}, null, 4)) : L("", !0),
-			h() ? (M(), z("div", Gn, D(h()), 1)) : L("", !0),
-			F("div", Kn, [(M(), z(B, null, H(["left", "right"], (t) => (M(), z(B, { key: t }, [c.value[t] ? (M(), z("div", {
+			h() ? (I(), z("div", hr, D(h()), 1)) : L("", !0),
+			V("div", gr, [(I(), z(H, null, P(["left", "right"], (t) => (I(), z(H, { key: t }, [c.value[t] ? (I(), z("div", {
 				key: 0,
-				class: T(["stgal-adv-sprite", [`stgal-adv-sprite-${t}`, {
+				class: w(["stgal-adv-sprite", [`stgal-adv-sprite-${t}`, {
 					"stgal-adv-sprite-active": m.value === t,
 					"stgal-adv-sprite-has-img": !!e.store.spriteUrl(c.value[t])
 				}]]),
 				"data-stgal-actor": c.value[t]
-			}, [y(c.value[t]) ? (M(), N(Hn, {
+			}, [y(c.value[t]) ? (I(), U(fr, {
 				key: y(c.value[t]).binding.modelId,
 				binding: y(c.value[t]).binding,
 				action: y(c.value[t]).action,
@@ -1458,34 +1833,34 @@ var Gn = {
 				"runtime",
 				"load",
 				"onFail"
-			])) : e.store.spriteUrl(c.value[t]) ? (M(), z("img", {
+			])) : e.store.spriteUrl(c.value[t]) ? (I(), z("img", {
 				key: 1,
 				class: "stgal-sprite-img",
 				src: e.store.spriteUrl(c.value[t]),
 				alt: c.value[t],
 				draggable: "false"
-			}, null, 8, Jn)) : (M(), z("span", Yn, D(c.value[t]), 1))], 10, qn)) : L("", !0)], 64))), 64))]),
-			s.value?.event.kind === "image" ? (M(), N(cn, {
+			}, null, 8, vr)) : (I(), z("span", yr, D(c.value[t]), 1))], 10, _r)) : L("", !0)], 64))), 64))]),
+			s.value?.event.kind === "image" ? (I(), U(Mn, {
 				key: 2,
 				store: e.store,
 				step: s.value,
 				variant: "stage"
-			}, null, 8, ["store", "step"])) : s.value?.event.kind === "item" ? (M(), N(yn, {
+			}, null, 8, ["store", "step"])) : s.value?.event.kind === "item" ? (I(), U(Un, {
 				key: s.value.index,
 				item: s.value.event,
 				variant: "stage"
-			}, null, 8, ["item"])) : s.value?.event.kind === "challenge" ? (M(), N(kn, {
+			}, null, 8, ["item"])) : s.value?.event.kind === "challenge" ? (I(), U($n, {
 				key: s.value.index,
 				challenge: s.value.event,
 				floor: s.value.floor,
 				variant: "stage"
-			}, null, 8, ["challenge", "floor"])) : s.value?.event.kind === "mahjong" ? (M(), N(Ln, {
+			}, null, 8, ["challenge", "floor"])) : s.value?.event.kind === "mahjong" ? (I(), U(sr, {
 				key: s.value.index,
 				mahjong: s.value.event,
 				floor: s.value.floor,
 				variant: "stage"
 			}, null, 8, ["mahjong", "floor"])) : L("", !0),
-			w(Rt)(s.value?.event) && !w(r) ? (M(), z("div", Xn, [l[2] ||= F("div", { class: "igs-dialog-gradient-veil" }, null, -1), F("div", {
+			C(cn)(s.value?.event) && !C(r) ? (I(), z("div", br, [l[2] ||= V("div", { class: "igs-dialog-gradient-veil" }, null, -1), V("div", {
 				ref_key: "dialogEl",
 				ref: p,
 				class: "igs-dialog",
@@ -1493,49 +1868,49 @@ var Gn = {
 				"data-igs-has-speaker": u.value ? "1" : void 0,
 				"data-igs-kind": s.value?.event.kind === "say" || s.value?.event.kind === "thought" || s.value?.event.kind === "narration" ? s.value.event.kind : void 0
 			}, [
-				u.value ? (M(), z("div", Qn, D(u.value), 1)) : L("", !0),
-				F("div", {
+				u.value ? (I(), z("div", Sr, D(u.value), 1)) : L("", !0),
+				V("div", {
 					class: "igs-text",
 					"data-igs-wait": e.store.atEnd.value ? void 0 : ""
-				}, D(d.value), 9, $n),
-				l[1] ||= F("div", { class: "igs-controls" }, null, -1),
-				i.value.length ? (M(), z("div", {
+				}, D(d.value), 9, Cr),
+				l[1] ||= V("div", { class: "igs-controls" }, null, -1),
+				i.value.length ? (I(), z("div", {
 					key: 1,
 					id: "igs-dialog-bar",
 					class: "igs-dialog-bar",
 					role: "toolbar",
 					"aria-label": "快捷操作",
 					"data-igs-align": a.value,
-					onClick: l[0] ||= k(() => {}, ["stop"])
-				}, [(M(!0), z(B, null, H(i.value, (e) => (M(), N(rn, {
+					onClick: l[0] ||= M(() => {}, ["stop"])
+				}, [(I(!0), z(H, null, P(i.value, (e) => (I(), U(On, {
 					id: e.id,
 					key: e.id,
-					ctx: w(n).ctx,
+					ctx: C(n).ctx,
 					"group-start": e.groupStart
 				}, null, 8, [
 					"id",
 					"ctx",
 					"group-start"
-				]))), 128))], 8, er)) : L("", !0)
-			], 8, Zn)])) : L("", !0)
+				]))), 128))], 8, wr)) : L("", !0)
+			], 8, xr)])) : L("", !0)
 		]));
 	}
-}), nr = { class: "stgal-nvl-side stgal-nvl-side-left" }, rr = ["data-stgal-actor"], ir = ["src", "alt"], ar = { key: 1 }, or = {
+}), Er = { class: "stgal-nvl-side stgal-nvl-side-left" }, Dr = ["data-stgal-actor"], Or = ["src", "alt"], kr = { key: 1 }, Ar = {
 	key: 0,
 	class: "stgal-nvl-name"
-}, sr = {
+}, jr = {
 	key: 5,
 	class: "stgal-nvl-text"
-}, cr = { class: "stgal-nvl-side stgal-nvl-side-right" }, lr = ["data-stgal-actor"], ur = ["src", "alt"], dr = { key: 1 }, fr = /* @__PURE__ */ P({
+}, Mr = { class: "stgal-nvl-side stgal-nvl-side-right" }, Nr = ["data-stgal-actor"], Pr = ["src", "alt"], Fr = { key: 1 }, Ir = /* @__PURE__ */ B({
 	__name: "NvlLayout",
 	props: { store: {} },
 	setup(e) {
-		let t = e, n = R(() => t.store.slots.value), r = R(() => t.store.visibleHistory.value), i = R(() => t.store.current.value), a = R(() => {
+		let t = e, n = F(() => t.store.slots.value), r = F(() => t.store.visibleHistory.value), i = F(() => t.store.current.value), a = F(() => {
 			let e = i.value?.event;
 			return e && (e.kind === "say" || e.kind === "thought") ? e.character : null;
-		}), o = E(null);
-		V(() => t.store.cursor.value, async () => {
-			await ve(), o.value?.scrollTo({ top: o.value.scrollHeight });
+		}), o = T(null);
+		W(() => t.store.cursor.value, async () => {
+			await ge(), o.value?.scrollTo({ top: o.value.scrollHeight });
 		});
 		function s(e) {
 			let t = e.event;
@@ -1545,87 +1920,87 @@ var Gn = {
 			let t = e.event;
 			return t.kind === "say" || t.kind === "thought" || t.kind === "narration" ? t.text : (t.kind, "");
 		}
-		return (t, i) => (M(), z("div", {
+		return (t, i) => (I(), z("div", {
 			class: "stgal-nvl",
 			onClick: i[0] ||= (t) => e.store.next()
 		}, [
-			e.store.backgroundUrl.value ? (M(), z("div", {
+			e.store.backgroundUrl.value ? (I(), z("div", {
 				key: 0,
 				class: "stgal-nvl-bg",
-				style: re({ backgroundImage: `url("${e.store.backgroundUrl.value}")` })
+				style: O({ backgroundImage: `url("${e.store.backgroundUrl.value}")` })
 			}, null, 4)) : L("", !0),
-			F("div", nr, [n.value.left ? (M(), z("div", {
+			V("div", Er, [n.value.left ? (I(), z("div", {
 				key: 0,
-				class: T(["stgal-nvl-sprite", {
+				class: w(["stgal-nvl-sprite", {
 					"stgal-nvl-sprite-active": a.value === n.value.left,
 					"stgal-nvl-sprite-has-img": !!e.store.spriteUrl(n.value.left)
 				}]),
 				"data-stgal-actor": n.value.left
-			}, [e.store.spriteUrl(n.value.left) ? (M(), z("img", {
+			}, [e.store.spriteUrl(n.value.left) ? (I(), z("img", {
 				key: 0,
 				class: "stgal-sprite-img",
 				src: e.store.spriteUrl(n.value.left),
 				alt: n.value.left,
 				draggable: "false"
-			}, null, 8, ir)) : (M(), z("span", ar, D(n.value.left), 1))], 10, rr)) : L("", !0)]),
-			F("div", {
+			}, null, 8, Or)) : (I(), z("span", kr, D(n.value.left), 1))], 10, Dr)) : L("", !0)]),
+			V("div", {
 				ref_key: "streamRef",
 				ref: o,
 				class: "stgal-nvl-stream"
-			}, [(M(!0), z(B, null, H(r.value, (t) => (M(), z("div", {
+			}, [(I(!0), z(H, null, P(r.value, (t) => (I(), z("div", {
 				key: t.index,
-				class: T(["stgal-nvl-entry", {
+				class: w(["stgal-nvl-entry", {
 					"stgal-nvl-entry-current": t.index === e.store.cursor.value,
 					"stgal-nvl-entry-narration": t.event.kind === "narration",
 					"stgal-nvl-entry-thought": t.event.kind === "thought"
 				}])
-			}, [s(t) ? (M(), z("span", or, D(s(t)), 1)) : L("", !0), t.event.kind === "image" ? (M(), N(cn, {
+			}, [s(t) ? (I(), z("span", Ar, D(s(t)), 1)) : L("", !0), t.event.kind === "image" ? (I(), U(Mn, {
 				key: 1,
 				store: e.store,
 				step: t,
 				variant: "inline"
-			}, null, 8, ["store", "step"])) : t.event.kind === "item" ? (M(), N(yn, {
+			}, null, 8, ["store", "step"])) : t.event.kind === "item" ? (I(), U(Un, {
 				key: 2,
 				item: t.event,
 				variant: "inline"
-			}, null, 8, ["item"])) : t.event.kind === "challenge" ? (M(), N(kn, {
+			}, null, 8, ["item"])) : t.event.kind === "challenge" ? (I(), U($n, {
 				key: 3,
 				challenge: t.event,
 				floor: t.floor,
 				variant: "inline"
-			}, null, 8, ["challenge", "floor"])) : t.event.kind === "mahjong" ? (M(), N(Ln, {
+			}, null, 8, ["challenge", "floor"])) : t.event.kind === "mahjong" ? (I(), U(sr, {
 				key: 4,
 				mahjong: t.event,
 				floor: t.floor,
 				variant: "inline"
-			}, null, 8, ["mahjong", "floor"])) : (M(), z("span", sr, D(c(t)), 1))], 2))), 128))], 512),
-			F("div", cr, [n.value.right ? (M(), z("div", {
+			}, null, 8, ["mahjong", "floor"])) : (I(), z("span", jr, D(c(t)), 1))], 2))), 128))], 512),
+			V("div", Mr, [n.value.right ? (I(), z("div", {
 				key: 0,
-				class: T(["stgal-nvl-sprite", {
+				class: w(["stgal-nvl-sprite", {
 					"stgal-nvl-sprite-active": a.value === n.value.right,
 					"stgal-nvl-sprite-has-img": !!e.store.spriteUrl(n.value.right)
 				}]),
 				"data-stgal-actor": n.value.right
-			}, [e.store.spriteUrl(n.value.right) ? (M(), z("img", {
+			}, [e.store.spriteUrl(n.value.right) ? (I(), z("img", {
 				key: 0,
 				class: "stgal-sprite-img",
 				src: e.store.spriteUrl(n.value.right),
 				alt: n.value.right,
 				draggable: "false"
-			}, null, 8, ur)) : (M(), z("span", dr, D(n.value.right), 1))], 10, lr)) : L("", !0)])
+			}, null, 8, Pr)) : (I(), z("span", Fr, D(n.value.right), 1))], 10, Nr)) : L("", !0)])
 		]));
 	}
-}), pr = { class: "stgal-log" }, mr = ["onClick"], hr = {
+}), Lr = { class: "stgal-log" }, Rr = ["data-read", "onClick"], zr = {
 	key: 0,
 	class: "stgal-log-name"
-}, gr = {
+}, Br = {
 	key: 5,
 	class: "stgal-log-text"
-}, _r = /* @__PURE__ */ P({
+}, Vr = /* @__PURE__ */ B({
 	__name: "LogLayout",
 	props: { store: {} },
 	setup(e) {
-		let t = e, n = R(() => t.store.steps.value.filter(Ot));
+		let t = e, n = F(() => t.store.steps.value.filter(Mt));
 		function r(e) {
 			let t = e.event;
 			return t.kind === "say" || t.kind === "thought" ? t.character : "";
@@ -1635,57 +2010,103 @@ var Gn = {
 			return t.kind === "say" || t.kind === "thought" || t.kind === "narration" ? t.text : (t.kind, "");
 		}
 		function a(e) {
-			t.store.cursor.value = e, t.store.follow.value = !1;
+			t.store.go(e);
 		}
-		return (t, o) => (M(), z("div", pr, [(M(!0), z(B, null, H(n.value, (t) => (M(), z("div", {
+		return (t, o) => (I(), z("div", Lr, [(I(!0), z(H, null, P(n.value, (t) => (I(), z("div", {
 			key: t.index,
-			class: T(["stgal-log-entry", {
+			class: w(["stgal-log-entry", {
 				"stgal-log-entry-current": t.index === e.store.cursor.value,
-				"stgal-log-entry-narration": t.event.kind === "narration"
+				"stgal-log-entry-narration": t.event.kind === "narration",
+				"stgal-log-entry-unread": !e.store.isStepRead(t)
 			}]),
+			"data-read": e.store.isStepRead(t) ? "1" : "0",
 			onClick: (e) => a(t.index)
-		}, [r(t) ? (M(), z("span", hr, D(r(t)), 1)) : L("", !0), t.event.kind === "image" ? (M(), N(cn, {
+		}, [r(t) ? (I(), z("span", zr, D(r(t)), 1)) : L("", !0), t.event.kind === "image" ? (I(), U(Mn, {
 			key: 1,
 			store: e.store,
 			step: t,
 			variant: "inline"
-		}, null, 8, ["store", "step"])) : t.event.kind === "item" ? (M(), N(yn, {
+		}, null, 8, ["store", "step"])) : t.event.kind === "item" ? (I(), U(Un, {
 			key: 2,
 			item: t.event,
 			variant: "inline"
-		}, null, 8, ["item"])) : t.event.kind === "challenge" ? (M(), N(kn, {
+		}, null, 8, ["item"])) : t.event.kind === "challenge" ? (I(), U($n, {
 			key: 3,
 			challenge: t.event,
 			floor: t.floor,
 			variant: "inline"
-		}, null, 8, ["challenge", "floor"])) : t.event.kind === "mahjong" ? (M(), N(Ln, {
+		}, null, 8, ["challenge", "floor"])) : t.event.kind === "mahjong" ? (I(), U(sr, {
 			key: 4,
 			mahjong: t.event,
 			floor: t.floor,
 			variant: "inline"
-		}, null, 8, ["mahjong", "floor"])) : (M(), z("span", gr, D(i(t)), 1))], 10, mr))), 128))]));
+		}, null, 8, ["mahjong", "floor"])) : (I(), z("span", Br, D(i(t)), 1))], 10, Rr))), 128))]));
 	}
-}), vr = {
+}), Hr = { class: "stgal-resume-label" }, Ur = 8e3, Wr = /* @__PURE__ */ B({
+	__name: "ResumeToast",
+	props: { store: {} },
+	setup(e) {
+		let t = e, n = F(() => t.store.resumeOffer.value), r = T(null), i = null;
+		function a() {
+			i && clearTimeout(i), i = null, document.removeEventListener("pointerdown", o, !0);
+		}
+		function o(e) {
+			r.value && e.target instanceof Node && r.value.contains(e.target) || t.store.dismissResume();
+		}
+		return W(n, (e) => {
+			a(), e && (i = setTimeout(() => t.store.dismissResume(), Ur), document.addEventListener("pointerdown", o, !0));
+		}, { immediate: !0 }), be(a), (t, i) => (I(), U(pe, { name: "stgal-resume" }, {
+			default: he(() => [n.value ? (I(), z("div", {
+				key: 0,
+				ref_key: "el",
+				ref: r,
+				class: "stgal-resume",
+				role: "status",
+				"aria-live": "polite",
+				onClick: i[2] ||= M(() => {}, ["stop"])
+			}, [
+				V("span", Hr, [
+					i[3] ||= R("上次读到", -1),
+					V("b", null, "第 " + D(n.value.floor) + " 楼", 1),
+					n.value.page > 0 ? (I(), z(H, { key: 0 }, [R(" · 第 " + D(n.value.page + 1) + " 页", 1)], 64)) : L("", !0)
+				]),
+				V("button", {
+					type: "button",
+					class: "stgal-resume-btn stgal-resume-go",
+					"data-stgal-resume": "continue",
+					onClick: i[0] ||= (t) => e.store.acceptResume()
+				}, "继续"),
+				V("button", {
+					type: "button",
+					class: "stgal-resume-btn",
+					"data-stgal-resume": "latest",
+					onClick: i[1] ||= (t) => e.store.jumpToEnd()
+				}, "从最新开始")
+			], 512)) : L("", !0)]),
+			_: 1
+		}));
+	}
+}), Gr = {
 	class: "stgal-overlay",
 	role: "dialog",
 	"aria-label": "ST-GaL"
-}, yr = ["data-igs-dialog-skin", "data-igs-dread"], br = { class: "stgal-stage-bar" }, xr = {
+}, Kr = ["data-igs-dialog-skin", "data-igs-dread"], qr = { class: "stgal-stage-bar" }, Jr = {
 	id: "igs-ctrl-bar",
 	class: "igs-ctrl-bar igs-toolbar",
 	role: "toolbar",
 	"aria-label": "阅读器工具栏"
-}, Sr = { id: "igs-bar-btns" }, Cr = { id: "igs-bar-pinned" }, wr = [
+}, Yr = { id: "igs-bar-btns" }, Xr = { id: "igs-bar-pinned" }, Zr = [
 	"title",
 	"aria-label",
 	"aria-expanded",
 	"innerHTML"
-], Tr = ["innerHTML"], Er = { class: "stgal-stage-body" }, Dr = {
+], Qr = ["innerHTML"], $r = { class: "stgal-stage-body" }, ei = {
 	key: 1,
 	class: "stgal-empty"
-}, Or = {
+}, ti = {
 	class: "stgal-bar-probe",
 	"aria-hidden": "true"
-}, kr = ["data-igs-dialog-skin"], Ar = /* @__PURE__ */ P({
+}, ni = ["data-igs-dialog-skin"], ri = /* @__PURE__ */ B({
 	__name: "ReaderShell",
 	props: {
 		host: {},
@@ -1693,20 +2114,20 @@ var Gn = {
 	},
 	emits: ["close"],
 	setup(e, { emit: t }) {
-		let n = e, r = t, i = zt(n.host, n.settings), a = be(() => import("./modules/HudBar.js")), o = n.settings.modules.hud === !0, s = R(() => [i.slots.value.left, i.slots.value.right]);
-		V([
+		let n = e, r = t, i = un(n.host, n.settings), a = ye(() => import("./modules/HudBar.js")), o = n.settings.modules.hud === !0, s = F(() => [i.slots.value.left, i.slots.value.right]);
+		W([
 			i.steps,
 			i.cursor,
-			Be
-		], () => Be.value?.update(i.steps.value, i.cursor.value), { immediate: !0 });
-		let l = R(() => c(x.value)), u = E(null);
-		V([u, () => l.value.id], ([e], t, n) => {
+			Ue
+		], () => Ue.value?.update(i.steps.value, i.cursor.value), { immediate: !0 });
+		let l = F(() => c(x.value)), u = T(null);
+		W([u, () => l.value.id], ([e], t, n) => {
 			e && n(_(e, document.getElementById("stgal-skin")?.textContent ?? ""));
 		}, { flush: "post" });
-		let d = R(() => l.value.dread === void 0 ? void 0 : String(l.value.dread)), f = E(b());
-		V(f, (e) => g(e));
-		let p = E(!1), m = R(() => i.layout.value === "adv");
-		V(() => i.layout.value, () => {
+		let d = F(() => l.value.dread === void 0 ? void 0 : String(l.value.dread)), f = T(b());
+		W(f, (e) => g(e));
+		let p = T(!1), m = F(() => i.layout.value === "adv");
+		W(() => i.layout.value, () => {
 			p.value = !1;
 		});
 		let v = {
@@ -1715,62 +2136,65 @@ var Gn = {
 			store: i,
 			dialogHidden: p,
 			hasDialog: m
-		}, y = R(() => ee({
+		}, y = F(() => ee({
 			settings: n.settings.toolbar,
-			available: (e) => Ut(e, v),
-			dialogShown: m.value && !p.value && Rt(i.current.value?.event)
+			available: (e) => mn(e, v),
+			dialogShown: m.value && !p.value && cn(i.current.value?.event)
 		}));
-		xe(Wt, {
+		xe(hn, {
 			ctx: v,
 			placement: y,
-			align: R(() => n.settings.toolbar.dialogBarAlign)
+			align: F(() => n.settings.toolbar.dialogBarAlign)
 		});
-		let S = E(null);
+		let S = T(null);
 		function te() {
 			let e = u.value, t = S.value, n = t?.querySelector(".igs-text");
 			if (!e || !t || !n) return;
 			let r = getComputedStyle(t), i = h(getComputedStyle(n).color, r.backgroundColor, r.backdropFilter || r.getPropertyValue("-webkit-backdrop-filter"));
 			e.style.setProperty("--igs-bar-ink", i.ink), e.style.setProperty("--igs-bar-plate", i.plate), e.style.setProperty("--igs-bar-blur", i.blur);
 		}
-		V([u, () => l.value.id], () => void ve(te), { flush: "post" });
-		let C = R(() => {
+		W([u, () => l.value.id], () => void ge(te), { flush: "post" });
+		let ne = F(() => {
 			switch (i.layout.value) {
-				case "nvl": return fr;
-				case "log": return _r;
-				default: return tr;
+				case "nvl": return Ir;
+				case "log": return Vr;
+				default: return Tr;
 			}
 		});
-		function ne(e) {
+		function E(e) {
 			document.querySelector(".stgal-gallery-overlay") || (e.key === "Escape" ? r("close") : e.key === "ArrowRight" || e.key === " " || e.key === "Enter" ? (e.preventDefault(), p.value ? p.value = !1 : i.next()) : e.key === "ArrowLeft" ? (e.preventDefault(), i.prev()) : e.key === "End" && (e.preventDefault(), i.jumpToEnd()));
 		}
 		let D = null;
-		return ge(() => {
-			i.refresh(), D = ze(n.host, () => void i.refresh()), document.addEventListener("keydown", ne);
-		}), _e(() => {
-			Be.value?.stop(), D?.(), document.removeEventListener("keydown", ne);
-		}), (e, t) => (M(), z("div", vr, [F("div", {
+		function O() {
+			document.visibilityState === "hidden" && i.flushProgress();
+		}
+		return Se(() => {
+			i.refresh(), D = He(n.host, () => void i.refresh()), document.addEventListener("keydown", E), document.addEventListener("visibilitychange", O), window.addEventListener("pagehide", i.flushProgress);
+		}), be(() => {
+			i.flushProgress(), Ue.value?.stop(), D?.(), document.removeEventListener("keydown", E), document.removeEventListener("visibilitychange", O), window.removeEventListener("pagehide", i.flushProgress);
+		}), (e, t) => (I(), z("div", Gr, [V("div", {
 			ref_key: "stageEl",
 			ref: u,
-			class: T(["stgal-stage igs-toolbar-top", {
+			class: w(["stgal-stage igs-toolbar-top", {
 				"igs-toolbar-expanded": !f.value,
 				"igs-dialog-hidden": p.value
 			}]),
 			"data-igs-dialog-skin": l.value.id,
 			"data-igs-dread": d.value
-		}, [F("header", br, [t[2] ||= F("span", { class: "stgal-stage-title" }, "ST-GaL", -1), F("div", xr, [
-			j(F("div", Sr, [(M(!0), z(B, null, H(y.value.top, (e) => (M(), N(rn, {
+		}, [V("header", qr, [t[2] ||= V("span", { class: "stgal-stage-title" }, "ST-GaL", -1), V("div", Jr, [
+			N(V("div", Yr, [(I(!0), z(H, null, P(y.value.top, (e) => (I(), U(On, {
 				id: e.id,
 				key: e.id,
 				ctx: v,
 				"group-start": e.groupStart
-			}, null, 8, ["id", "group-start"]))), 128))], 512), [[fe, !f.value]]),
-			F("div", Cr, [(M(!0), z(B, null, H(y.value.pinned, (e) => (M(), N(rn, {
+			}, null, 8, ["id", "group-start"]))), 128))], 512), [[A, !f.value]]),
+			V("div", Xr, [(I(!0), z(H, null, P(y.value.pinned, (e) => (I(), U(On, {
 				id: e.id,
 				key: e.id,
 				ctx: v,
 				"group-start": e.groupStart
 			}, null, 8, ["id", "group-start"]))), 128))]),
-			F("button", {
+			V("button", {
 				type: "button",
 				class: "igs-icon-btn",
 				"data-act": "toggle-bar",
@@ -1778,85 +2202,86 @@ var Gn = {
 				"aria-label": f.value ? "展开工具栏" : "收起工具栏",
 				"aria-expanded": !f.value,
 				onClick: t[0] ||= (e) => f.value = !f.value,
-				innerHTML: w(J).toggleBar
-			}, null, 8, wr),
-			F("button", {
+				innerHTML: C(Y).toggleBar
+			}, null, 8, Zr),
+			V("button", {
 				type: "button",
 				class: "igs-icon-btn",
 				"data-act": "close",
 				title: "退出",
 				"aria-label": "退出",
 				onClick: t[1] ||= (e) => r("close"),
-				innerHTML: w(J).close
-			}, null, 8, Tr)
-		])]), F("main", Er, [
-			t[4] ||= F("div", {
+				innerHTML: C(Y).close
+			}, null, 8, Qr)
+		])]), V("main", $r, [
+			t[4] ||= V("div", {
 				class: "igs-click-layer",
 				"aria-hidden": "true"
 			}, null, -1),
-			o ? (M(), N(w(a), {
+			o ? (I(), U(C(a), {
 				key: 0,
-				scene: w(i).scene.value,
+				scene: C(i).scene.value,
 				cast: s.value
 			}, null, 8, ["scene", "cast"])) : L("", !0),
-			(M(), N(he(C.value), { store: w(i) }, null, 8, ["store"])),
-			w(i).steps.value.length ? L("", !0) : (M(), z("div", Dr, "当前聊天没有可演出的内容。")),
-			F("div", Or, [F("div", {
+			(I(), U(me(ne.value), { store: C(i) }, null, 8, ["store"])),
+			_e(Wr, { store: C(i) }, null, 8, ["store"]),
+			C(i).steps.value.length ? L("", !0) : (I(), z("div", ei, "当前聊天没有可演出的内容。")),
+			V("div", ti, [V("div", {
 				ref_key: "probeEl",
 				ref: S,
 				class: "igs-dialog",
 				"data-igs-dialog-skin": l.value.id
-			}, [...t[3] ||= [F("div", { class: "igs-text" }, "　", -1)]], 8, kr)])
-		])], 10, yr)]));
+			}, [...t[3] ||= [V("div", { class: "igs-text" }, "　", -1)]], 8, ni)])
+		])], 10, Kr)]));
 	}
-}), jr = "stgal-root", Mr = null;
-function Nr(e, t) {
-	if (document.getElementById(jr)) return;
+}), ii = "stgal-root", ai = null;
+function oi(e, t) {
+	if (document.getElementById(ii)) return;
 	let n = document.createElement("div");
-	n.id = jr, document.body.appendChild(n), Mr = me(Ar, {
+	n.id = ii, document.body.appendChild(n), ai = de(ri, {
 		host: e,
 		settings: t,
-		onClose: () => Pr()
-	}), Mr.mount(n);
+		onClose: () => si()
+	}), ai.mount(n);
 }
-function Pr() {
-	Mr &&= (Mr.unmount(), null), document.getElementById(jr)?.remove();
+function si() {
+	ai &&= (ai.unmount(), null), document.getElementById(ii)?.remove();
 }
 // src/host/power.ts
-var Fr = /* @__PURE__ */ new Set();
-function Ir(e) {
-	return Fr.add(e), () => Fr.delete(e);
+var ci = /* @__PURE__ */ new Set();
+function li(e) {
+	return ci.add(e), () => ci.delete(e);
 }
-async function Lr(e, t, n) {
+async function ui(e, t, n) {
 	if (t.enabled !== n) {
-		t.enabled = n, S(e), n || Pr();
-		for (let e of Fr) e(n);
-		await q(e, t), await W({
+		t.enabled = n, S(e), n || si();
+		for (let e of ci) e(n);
+		await J(e, t), await K({
 			host: e,
 			settings: t
 		});
 	}
 }
 // src/ui/qr-entry.ts
-var Rr = "stgal-qr", zr = "ST-Gal", Br = null, Vr = null;
-function Hr() {
-	Vr?.remove(), Vr = null;
+var di = "stgal-qr", fi = "ST-Gal", pi = null, mi = null;
+function hi() {
+	mi?.remove(), mi = null;
 }
-function Ur(e, t) {
-	Hr();
+function gi(e, t) {
+	hi();
 	let n = document.createElement("div");
-	n.className = "ctx-blocker", n.dataset.stgal = "qr-menu", n.addEventListener("click", Hr);
+	n.className = "ctx-blocker", n.dataset.stgal = "qr-menu", n.addEventListener("click", hi);
 	let r = document.createElement("ul");
 	r.className = "list-group ctx-menu", r.style.bottom = `${window.innerHeight - e.clientY}px`, r.style.left = `${e.clientX}px`;
 	for (let e of t) {
 		let t = document.createElement("li");
 		t.className = "list-group-item ctx-item", t.dataset.stgalQrItem = e.key, t.innerHTML = `<div class="qr--button-icon fa-solid ${e.icon}"></div><div class="qr--button-label"></div>`, t.querySelector(".qr--button-label").textContent = e.label, t.addEventListener("click", (t) => {
-			t.stopPropagation(), Hr(), e.run();
+			t.stopPropagation(), hi(), e.run();
 		}), r.append(t);
 	}
-	n.append(r), document.body.append(n), Vr = n;
+	n.append(r), document.body.append(n), mi = n;
 }
-function Wr() {
+function _i() {
 	let e = document.getElementById("extensions-settings-button")?.querySelector(".drawer-toggle"), t = document.getElementById("rm_extensions_block");
 	e && t && !t.classList.contains("openDrawer") && e.click();
 	let n = document.getElementById("stgal-settings-panel"), r = n?.querySelector(".inline-drawer-content");
@@ -1865,15 +2290,15 @@ function Wr() {
 		block: "start"
 	}), 300);
 }
-function Gr() {
+function vi() {
 	let e = document.getElementById("qr--bar") ?? document.querySelector("#qr--popout .qr--body");
 	return e ? e.querySelector(":scope > .qr--buttons") ?? e : null;
 }
-function Kr(e, t, n) {
+function yi(e, t, n) {
 	let r = document.createElement("div");
-	r.id = Rr, r.className = "qr--buttons";
+	r.id = di, r.className = "qr--buttons";
 	let i = document.createElement("div");
-	i.className = "qr--button menu_button qr--hasCtx interactable", i.tabIndex = 0, i.setAttribute("role", "button"), i.dataset.stgal = "qr-button", i.innerHTML = `<div class="qr--button-icon fa-solid qr--hidden"></div><div class="qr--button-label">${zr}</div><div class="qr--button-expander" title="ST-Gal 菜单" data-stgal="qr-expander">⋮</div>`;
+	i.className = "qr--button menu_button qr--hasCtx interactable", i.tabIndex = 0, i.setAttribute("role", "button"), i.dataset.stgal = "qr-button", i.innerHTML = `<div class="qr--button-icon fa-solid qr--hidden"></div><div class="qr--button-label">${fi}</div><div class="qr--button-expander" title="ST-Gal 菜单" data-stgal="qr-expander">⋮</div>`;
 	let a = () => {
 		i.classList.toggle("stgal-qr-off", !t.enabled), i.title = t.enabled ? "ST-Gal：打开演出（⋮ 更多）" : "ST-Gal 已关闭（点击打开菜单）";
 	};
@@ -1883,12 +2308,12 @@ function Kr(e, t, n) {
 			key: "off",
 			icon: "fa-power-off",
 			label: "关闭 GAL",
-			run: () => void Lr(e, t, !1)
+			run: () => void ui(e, t, !1)
 		} : {
 			key: "on",
 			icon: "fa-power-off",
 			label: "启用 GAL",
-			run: () => void Lr(e, t, !0)
+			run: () => void ui(e, t, !0)
 		},
 		...t.enabled ? [{
 			key: "open",
@@ -1900,44 +2325,44 @@ function Kr(e, t, n) {
 			key: "settings",
 			icon: "fa-gear",
 			label: "设置",
-			run: Wr
+			run: _i
 		}
 	];
 	return i.addEventListener("click", (e) => {
-		t.enabled ? n.openReader() : Ur(e, o());
+		t.enabled ? n.openReader() : gi(e, o());
 	}), i.addEventListener("contextmenu", (e) => {
-		e.preventDefault(), e.stopPropagation(), Ur(e, o());
+		e.preventDefault(), e.stopPropagation(), gi(e, o());
 	}), i.querySelector(".qr--button-expander").addEventListener("click", (e) => {
-		e.preventDefault(), e.stopPropagation(), Ur(e, o());
+		e.preventDefault(), e.stopPropagation(), gi(e, o());
 	}), r.stgalSync = a, r.append(i), r;
 }
-function qr(e, t, n) {
-	let r = document.getElementById(Rr);
+function bi(e, t, n) {
+	let r = document.getElementById(di);
 	if (!t.entry.qr) {
 		r?.remove();
 		return;
 	}
-	let i = Gr();
-	i && (r && r.parentElement === i || (r?.remove(), i.append(Kr(e, t, n))));
+	let i = vi();
+	i && (r && r.parentElement === i || (r?.remove(), i.append(yi(e, t, n))));
 }
-function Jr(e, t, n) {
-	if (Br) return;
-	let r = () => qr(e, t, n);
-	Br = new MutationObserver(r);
+function xi(e, t, n) {
+	if (pi) return;
+	let r = () => bi(e, t, n);
+	pi = new MutationObserver(r);
 	let i = document.getElementById("send_form");
-	i && Br.observe(i, {
+	i && pi.observe(i, {
 		childList: !0,
 		subtree: !0
-	}), Br.observe(document.body, { childList: !0 }), Ir(() => document.getElementById(Rr)?.stgalSync?.()), r();
+	}), pi.observe(document.body, { childList: !0 }), li(() => document.getElementById(di)?.stgalSync?.()), r();
 }
-function Yr(e, t, n) {
-	qr(e, t, n);
+function Si(e, t, n) {
+	bi(e, t, n);
 }
 // src/ui/draw-panel.ts
-function Z(e) {
+function Q(e) {
 	return e.replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`);
 }
-function Xr(e) {
+function Ci(e) {
 	let t = e.draw, n = (e, n) => `<option value="${e}" ${t.channel === e ? "selected" : ""}>${n}</option>`;
 	return `
         <b>出图</b>
@@ -1957,11 +2382,11 @@ function Xr(e) {
         <details>
             <summary>NovelAI 兼容端点</summary>
             <div class="stgal-settings-row"><span>端点</span>
-                <input type="text" class="text_pole" data-stgal-draw="nai.endpoint" value="${Z(t.nai.endpoint)}" placeholder="https://image.novelai.net"></div>
+                <input type="text" class="text_pole" data-stgal-draw="nai.endpoint" value="${Q(t.nai.endpoint)}" placeholder="https://image.novelai.net"></div>
             <div class="stgal-settings-row"><span>密钥</span>
-                <input type="password" class="text_pole" autocomplete="off" data-stgal-draw="nai.key" value="${Z(t.nai.key)}" placeholder="pst-… / nai_…"></div>
+                <input type="password" class="text_pole" autocomplete="off" data-stgal-draw="nai.key" value="${Q(t.nai.key)}" placeholder="pst-… / nai_…"></div>
             <div class="stgal-settings-row"><span>模型</span>
-                <input type="text" class="text_pole" data-stgal-draw="nai.model" value="${Z(t.nai.model)}"></div>
+                <input type="text" class="text_pole" data-stgal-draw="nai.model" value="${Q(t.nai.model)}"></div>
             <small>密钥保存在本机酒馆设置中。浏览器直连要求端点开放跨域（CORS）。</small>
         </details>
         <div class="stgal-settings-row">
@@ -1979,31 +2404,31 @@ function Xr(e) {
             <input type="number" class="text_pole" step="64" min="256" max="2048" data-stgal-cg="height" value="${e.cg.height}">
         </div>
         <div class="stgal-settings-row"><span>负面词</span>
-            <input type="text" class="text_pole" data-stgal-cg="negativePrompt" value="${Z(e.cg.negativePrompt)}"></div>
+            <input type="text" class="text_pole" data-stgal-cg="negativePrompt" value="${Q(e.cg.negativePrompt)}"></div>
         <small>插图提示词由当前连接的模型根据前后剧情写出；也可在阅读器插图位点「生成插图」。</small>
     `;
 }
-function Zr(e, t, n) {
+function wi(e, t, n) {
 	let r = (t) => e.querySelector(`[data-stgal-draw="${t}"]`), i = e.querySelector("[data-stgal-draw-out=\"status\"]"), a = e.querySelector("[data-stgal-draw-out=\"result\"]");
 	async function o() {
 		let e = [];
-		for (let t of Te()) {
+		for (let t of Oe()) {
 			let n = await t.status();
-			e.push(`${t.label}：${n.ok ? "可用" : Z(n.reason ?? "不可用")}`);
+			e.push(`${t.label}：${n.ok ? "可用" : Q(n.reason ?? "不可用")}`);
 		}
 		let r = "";
 		if (t.kind === "sillytavern") {
-			let e = Ne();
+			let e = Ie();
 			if (!e) r = "<small data-stgal-draw-forward=\"absent\">转发：未安装 stgal-server（NAI 兼容端点将直连，需端点开放 CORS）</small>";
 			else {
-				let t = Oe(e, n.draw.nai.endpoint);
-				r = `<small data-stgal-draw-forward="${t ? "ready" : "blocked"}">转发：stgal-server v${Z(e.version)} 可用 · 白名单 ${Z(e.sites.map((e) => e.host).join("、") || "（空）")}</small>` + (t ? "" : " <button type=\"button\" class=\"menu_button\" data-stgal-draw=\"allow\">加入转发白名单</button>");
+				let t = je(e, n.draw.nai.endpoint);
+				r = `<small data-stgal-draw-forward="${t ? "ready" : "blocked"}">转发：stgal-server v${Q(e.version)} 可用 · 白名单 ${Q(e.sites.map((e) => e.host).join("、") || "（空）")}</small>` + (t ? "" : " <button type=\"button\" class=\"menu_button\" data-stgal-draw=\"allow\">加入转发白名单</button>");
 			}
 		}
 		i.innerHTML = `<small data-stgal-draw-status>${e.join(" · ")}</small>${r ? `<br>${r}` : ""}`;
 	}
 	i.addEventListener("click", async (e) => {
-		let r = e.target.closest("[data-stgal-draw=\"allow\"]"), i = Ne();
+		let r = e.target.closest("[data-stgal-draw=\"allow\"]"), i = Ie();
 		if (!r || !i) return;
 		let s = "";
 		try {
@@ -2014,13 +2439,13 @@ function Zr(e, t, n) {
 		r.disabled = !0;
 		try {
 			let e = i.sites.filter((e) => e.host !== s);
-			await je(t, [...e, {
+			await Pe(t, [...e, {
 				host: s,
 				insecure: !1,
 				allowHttp: !1
-			}]), await De(t);
+			}]), await Ae(t);
 		} catch (e) {
-			a.innerHTML = `<small data-stgal-draw-state="error">加入白名单失败：${Z(e.message)}</small>`;
+			a.innerHTML = `<small data-stgal-draw-state="error">加入白名单失败：${Q(e.message)}</small>`;
 		}
 		await o();
 	});
@@ -2050,19 +2475,19 @@ function Zr(e, t, n) {
 		u.disabled = !0, a.innerHTML = "<small data-stgal-draw-state=\"running\">出图中…</small>";
 		let i = Date.now();
 		try {
-			let r = await Le(t, n, {
+			let r = await Be(t, n, {
 				prompt: e,
 				negativePrompt: "lowres, bad anatomy, bad hands"
 			}, { chatScoped: !1 });
-			c && URL.revokeObjectURL(c), l && de(l), c = URL.createObjectURL(r.blob), l = r.id, a.innerHTML = `
+			c && URL.revokeObjectURL(c), l && ue(l), c = URL.createObjectURL(r.blob), l = r.id, a.innerHTML = `
                 <small data-stgal-draw-state="done">完成：${r.channel} · 种子 ${r.seed} · ${r.width}×${r.height} · ${((Date.now() - i) / 1e3).toFixed(1)}s</small>
                 <img class="stgal-draw-preview" src="${c}" alt="测试出图" data-stgal-draw-id="${r.id}">`;
 		} catch (e) {
-			a.innerHTML = `<small data-stgal-draw-state="error">失败：${Z(e.message)}</small>`;
+			a.innerHTML = `<small data-stgal-draw-state="error">失败：${Q(e.message)}</small>`;
 		} finally {
 			u.disabled = !1;
 		}
-	}), De(t).then(o);
+	}), Ae(t).then(o);
 	let d = (t) => e.querySelector(`[data-stgal-cg="${t}"]`), f = () => {
 		n.cg = y({
 			...n,
@@ -2080,11 +2505,11 @@ function Zr(e, t, n) {
 	});
 }
 // src/studio/cutout.ts
-var Qr = {
+var Ti = {
 	tolerance: 40,
 	feather: !0
 };
-function $r(e, t, n) {
+function Ei(e, t, n) {
 	let r = [], i = [], a = [], o = [
 		[0, 0],
 		[t - 4, 0],
@@ -2102,8 +2527,8 @@ function $r(e, t, n) {
 		s(a)
 	];
 }
-function ei(e, t, n, r = Qr) {
-	let [i, a, o] = $r(e, t, n), s = r.tolerance * r.tolerance, c = (t) => {
+function Di(e, t, n, r = Ti) {
+	let [i, a, o] = Ei(e, t, n), s = r.tolerance * r.tolerance, c = (t) => {
 		let n = t * 4, r = e[n] - i, s = e[n + 1] - a, c = e[n + 2] - o;
 		return r * r + s * s + c * c;
 	}, l = new Uint8Array(t * n), u = new Int32Array(t * n), d = 0, f = 0, p = (e) => {
@@ -2132,21 +2557,21 @@ function ei(e, t, n, r = Qr) {
 	}
 	return h;
 }
-async function ti(e, t = Qr) {
+async function Oi(e, t = Ti) {
 	let n = await createImageBitmap(e), r = document.createElement("canvas");
 	r.width = n.width, r.height = n.height;
 	let i = r.getContext("2d", { willReadFrequently: !0 });
 	if (!i) throw Error("无法创建画布");
 	i.drawImage(n, 0, 0), n.close?.();
 	let a = i.getImageData(0, 0, r.width, r.height);
-	return ei(a.data, r.width, r.height, t), i.putImageData(a, 0, 0), new Promise((e, t) => r.toBlob((n) => n ? e(n) : t(/* @__PURE__ */ Error("导出 PNG 失败")), "image/png"));
+	return Di(a.data, r.width, r.height, t), i.putImageData(a, 0, 0), new Promise((e, t) => r.toBlob((n) => n ? e(n) : t(/* @__PURE__ */ Error("导出 PNG 失败")), "image/png"));
 }
 // src/studio/runner.ts
-function ni(e) {
+function ki(e) {
 	return `${e.width}x${e.height}|${e.seed}|${e.appearance.trim()}|${e.negativePrompt.trim()}`;
 }
-async function ri(e, n, r, i, a, o, c) {
-	let l = s(n, r), u = await Ae(e, {
+async function Ai(e, n, r, i, a, o, c) {
+	let l = s(n, r), u = await Ne(e, {
 		prompt: l,
 		negativePrompt: n.negativePrompt,
 		width: n.width,
@@ -2160,7 +2585,7 @@ async function ri(e, n, r, i, a, o, c) {
 		signal: o
 	});
 	return {
-		blob: a ? await ti(u.blob, a) : u.blob,
+		blob: a ? await Oi(u.blob, a) : u.blob,
 		raw: u.blob,
 		seed: u.seed,
 		prompt: l,
@@ -2168,17 +2593,17 @@ async function ri(e, n, r, i, a, o, c) {
 	};
 }
 // src/ui/studio/StudioPanel.vue?vue&type=script&setup=true&lang.ts
-var ii = {
+var ji = {
 	class: "stgal-studio",
 	"data-stgal-studio": ""
-}, ai = { class: "stgal-studio-head" }, oi = { class: "stgal-studio-card" }, si = { class: "stgal-studio-form" }, ci = { class: "stgal-studio-row" }, li = ["value"], ui = ["value"], di = { class: "stgal-studio-row" }, fi = { class: "stgal-studio-row stgal-studio-row-top" }, pi = { class: "stgal-studio-row" }, mi = { class: "stgal-studio-row" }, hi = ["disabled"], gi = { class: "stgal-studio-row" }, _i = ["disabled"], vi = { class: "stgal-studio-moods" }, yi = ["value"], bi = { class: "stgal-studio-actions" }, xi = ["disabled"], Si = ["disabled"], Ci = ["disabled"], wi = { "data-stgal-studio-mode": "" }, Ti = {
+}, Mi = { class: "stgal-studio-head" }, Ni = { class: "stgal-studio-card" }, Pi = { class: "stgal-studio-form" }, Fi = { class: "stgal-studio-row" }, Ii = ["value"], Li = ["value"], Ri = { class: "stgal-studio-row" }, zi = { class: "stgal-studio-row stgal-studio-row-top" }, Bi = { class: "stgal-studio-row" }, Vi = { class: "stgal-studio-row" }, Hi = ["disabled"], Ui = { class: "stgal-studio-row" }, Wi = ["disabled"], Gi = { class: "stgal-studio-moods" }, Ki = ["value"], qi = { class: "stgal-studio-actions" }, Ji = ["disabled"], Yi = ["disabled"], Xi = ["disabled"], Zi = { "data-stgal-studio-mode": "" }, Qi = {
 	key: 0,
 	class: "stgal-studio-message",
 	"data-stgal-studio-message": ""
-}, Ei = { class: "stgal-studio-grid" }, Di = ["data-stgal-studio-cell", "data-stgal-studio-state"], Oi = { class: "stgal-studio-thumb" }, ki = ["src", "alt"], Ai = { key: 1 }, ji = {
+}, $i = { class: "stgal-studio-grid" }, ea = ["data-stgal-studio-cell", "data-stgal-studio-state"], ta = { class: "stgal-studio-thumb" }, na = ["src", "alt"], ra = { key: 1 }, ia = {
 	key: 2,
 	class: "stgal-studio-error"
-}, Mi = { key: 3 }, Ni = { class: "stgal-studio-cell-bar" }, Pi = { key: 0 }, Fi = ["onUpdate:modelValue"], Ii = ["disabled", "onClick"], Q = "平和", Li = /* @__PURE__ */ P({
+}, aa = { key: 3 }, oa = { class: "stgal-studio-cell-bar" }, sa = { key: 0 }, ca = ["onUpdate:modelValue"], la = ["disabled", "onClick"], $ = "平和", ua = /* @__PURE__ */ B({
 	__name: "StudioPanel",
 	props: {
 		host: {},
@@ -2186,7 +2611,7 @@ var ii = {
 	},
 	emits: ["close"],
 	setup(e, { emit: t }) {
-		let n = e, r = t, a = ht(n.host)[0] ?? "", o = n.settings.studio, s = E(o.dna[0]?.name ?? ""), c = ne(structuredClone(o.dna[0] ?? l(""))), u = E([...o.moods]), d = ne(/* @__PURE__ */ new Map()), f = E(!1), p = E(""), m = E(null), h = E(""), g = null, _ = (e) => {
+		let n = e, r = t, a = vt(n.host)[0] ?? "", o = n.settings.studio, s = T(o.dna[0]?.name ?? ""), c = E(structuredClone(o.dna[0] ?? l(""))), u = T([...o.moods]), d = E(/* @__PURE__ */ new Map()), f = T(!1), p = T(""), m = T(null), h = T(""), g = null, _ = (e) => {
 			let t = d.get(e);
 			return t || (t = {
 				state: "idle",
@@ -2199,9 +2624,9 @@ var ii = {
 				keep: !0,
 				error: ""
 			}, d.set(e, t)), t;
-		}, v = R(() => [...d].filter(([, e]) => e.state === "done" && e.keep && e.blob)), y = R(() => !f.value && !!c.name.trim() && !!c.appearance.trim());
+		}, v = F(() => [...d].filter(([, e]) => e.state === "done" && e.keep && e.blob)), y = F(() => !f.value && !!c.name.trim() && !!c.appearance.trim());
 		function b() {
-			let e = C(c);
+			let e = ne(c);
 			if (!e) return;
 			let t = o.dna.findIndex((t) => t.name === (s.value || e.name));
 			t >= 0 ? o.dna.splice(t, 1, e) : o.dna.push(e), s.value = e.name, o.moods = [...u.value], S(n.host);
@@ -2217,36 +2642,36 @@ var ii = {
 		function te() {
 			c.seed = Math.floor(Math.random() * 0xffffffff);
 		}
-		async function T() {
-			let e = await Fe(n.settings);
+		async function w() {
+			let e = await Re(n.settings);
 			m.value = e ? e.img2img : null, h.value = e?.label ?? "";
 		}
-		let re = R(() => m.value === null ? "没有可用的出图通道" : m.value ? `图生图差分（${h.value}）：先画底图，其余表情在底图上只改表情，脸、发型、服装、构图保持不变。` : `同种子换词（${h.value} 不支持图生图）：服装和构图可能漂移，建议改用 NovelAI 兼容端点。`);
-		function ie(e) {
-			let t = d.get(Q);
-			return t?.state === "done" && t.raw && t.key === ni(e) ? t.raw : null;
+		let O = F(() => m.value === null ? "没有可用的出图通道" : m.value ? `图生图差分（${h.value}）：先画底图，其余表情在底图上只改表情，脸、发型、服装、构图保持不变。` : `同种子换词（${h.value} 不支持图生图）：服装和构图可能漂移，建议改用 NovelAI 兼容端点。`);
+		function re(e) {
+			let t = d.get($);
+			return t?.state === "done" && t.raw && t.key === ki(e) ? t.raw : null;
 		}
-		async function ae(e, t) {
+		async function ie(e, t) {
 			let r = _(e);
 			r.state = "running", r.error = "";
 			try {
-				let i = C(c);
+				let i = ne(c);
 				if (!i) throw Error("请先填写角色名");
 				let a = o.cutout ? {
 					tolerance: o.tolerance,
 					feather: !0
-				} : null, s = e !== Q && m.value ? ie(i) : null;
-				if (e !== Q && m.value && !s) throw Error("请先画底图（平和）");
+				} : null, s = e !== $ && m.value ? re(i) : null;
+				if (e !== $ && m.value && !s) throw Error("请先画底图（平和）");
 				let l = s ? {
 					blob: s,
 					strength: o.strength
-				} : void 0, u = await ri(n.settings, i, e, t, a, g?.signal, l);
+				} : void 0, u = await Ai(n.settings, i, e, t, a, g?.signal, l);
 				r.url && URL.revokeObjectURL(r.url), Object.assign(r, {
 					state: "done",
 					url: URL.createObjectURL(u.blob),
 					blob: u.blob,
 					raw: u.raw,
-					key: ni(i),
+					key: ki(i),
 					seed: u.seed,
 					attempt: t
 				});
@@ -2254,27 +2679,27 @@ var ii = {
 				r.state = "error", r.error = e?.message ?? String(e);
 			}
 		}
-		async function O(e, t) {
+		async function k(e, t) {
 			if (y.value) {
 				b(), f.value = !0, p.value = "", g = new AbortController();
 				try {
-					await T();
-					for (let n of e) if (g.signal.aborted || (await ae(n, t(n)), n === Q && m.value && _(n).state !== "done")) break;
+					await w();
+					for (let n of e) if (g.signal.aborted || (await ie(n, t(n)), n === $ && m.value && _(n).state !== "done")) break;
 				} finally {
 					f.value = !1, g = null;
 				}
 			}
 		}
-		let se = () => O([Q], () => 0);
-		function ce() {
-			let e = C(c), t = u.value.filter((e) => e !== Q && _(e).state !== "done");
-			return O(!e || !ie(e) || u.value.includes(Q) && _(Q).state !== "done" ? [Q, ...t] : t, () => 0);
+		let oe = () => k([$], () => 0);
+		function se() {
+			let e = ne(c), t = u.value.filter((e) => e !== $ && _(e).state !== "done");
+			return k(!e || !re(e) || u.value.includes($) && _($).state !== "done" ? [$, ...t] : t, () => 0);
 		}
-		async function le(e) {
-			await O([e], () => _(e).attempt + 1), e === Q && m.value && [...d].some(([e, t]) => e !== Q && t.state === "done") && (p.value = "底图已换，其他表情仍基于旧底图，建议逐张重画。");
+		async function ce(e) {
+			await k([e], () => _(e).attempt + 1), e === $ && m.value && [...d].some(([e, t]) => e !== $ && t.state === "done") && (p.value = "底图已换，其他表情仍基于旧底图，建议逐张重画。");
 		}
-		let ue = () => g?.abort();
-		async function de() {
+		let le = () => g?.abort();
+		async function ue() {
 			if (!f.value && a && v.value.length) {
 				b(), f.value = !0;
 				try {
@@ -2282,7 +2707,7 @@ var ii = {
 						mood: e,
 						blob: t.blob
 					}));
-					await oe(a, c.name.trim(), e), window.dispatchEvent(new CustomEvent("stgal:packs-changed", { detail: { cardName: a } })), p.value = `已写入「${a}」图包：${c.name} 的 ${e.length} 张表情（${e.map((e) => e.mood).join("、")}）`;
+					await ae(a, c.name.trim(), e), window.dispatchEvent(new CustomEvent("stgal:packs-changed", { detail: { cardName: a } })), p.value = `已写入「${a}」图包：${c.name} 的 ${e.length} 张表情（${e.map((e) => e.mood).join("、")}）`;
 				} catch (e) {
 					p.value = `写入失败：${e?.message ?? e}`;
 				} finally {
@@ -2290,50 +2715,50 @@ var ii = {
 				}
 			}
 		}
-		return V(u, () => {
+		return W(u, () => {
 			o.moods = [...u.value], S(n.host);
-		}), ge(() => void T()), _e(() => {
+		}), Se(() => void w()), be(() => {
 			g?.abort(), x();
-		}), (t, n) => (M(), z("div", ii, [
-			F("header", ai, [
-				n[15] ||= F("b", null, "立绘工坊", -1),
-				F("span", oi, "写入角色卡：" + D(w(a) || "（未打开角色聊天）"), 1),
-				F("button", {
+		}), (t, n) => (I(), z("div", ji, [
+			V("header", Mi, [
+				n[15] ||= V("b", null, "立绘工坊", -1),
+				V("span", Ni, "写入角色卡：" + D(C(a) || "（未打开角色聊天）"), 1),
+				V("button", {
 					type: "button",
 					class: "stgal-studio-close",
 					title: "关闭",
 					onClick: n[0] ||= (e) => r("close")
 				}, "✕")
 			]),
-			F("section", si, [
-				F("div", ci, [n[17] ||= F("label", null, "已存角色", -1), F("select", {
+			V("section", Pi, [
+				V("div", Fi, [n[17] ||= V("label", null, "已存角色", -1), V("select", {
 					value: s.value,
 					"data-stgal-studio-field": "pick",
 					onChange: n[1] ||= (e) => ee(e.target.value)
-				}, [n[16] ||= F("option", { value: "" }, "（新角色）", -1), (M(!0), z(B, null, H(w(o).dna, (e) => (M(), z("option", {
+				}, [n[16] ||= V("option", { value: "" }, "（新角色）", -1), (I(!0), z(H, null, P(C(o).dna, (e) => (I(), z("option", {
 					key: e.name,
 					value: e.name
-				}, D(e.name), 9, ui))), 128))], 40, li)]),
-				F("div", di, [n[18] ||= F("label", null, "角色名", -1), j(F("input", {
+				}, D(e.name), 9, Li))), 128))], 40, Ii)]),
+				V("div", Ri, [n[18] ||= V("label", null, "角色名", -1), N(V("input", {
 					"onUpdate:modelValue": n[2] ||= (e) => c.name = e,
 					type: "text",
 					placeholder: "与 [igs-char:名|…] 中一致",
 					"data-stgal-studio-field": "name"
-				}, null, 512), [[A, c.name]])]),
-				F("div", fi, [n[19] ||= F("label", null, "外观标签", -1), j(F("textarea", {
+				}, null, 512), [[j, c.name]])]),
+				V("div", zi, [n[19] ||= V("label", null, "外观标签", -1), N(V("textarea", {
 					"onUpdate:modelValue": n[3] ||= (e) => c.appearance = e,
 					rows: "3",
 					placeholder: "1girl, silver hair, long hair, blue eyes, school uniform, …",
 					"data-stgal-studio-field": "appearance"
-				}, null, 512), [[A, c.appearance]])]),
-				F("div", pi, [n[20] ||= F("label", null, "负面词", -1), j(F("input", {
+				}, null, 512), [[j, c.appearance]])]),
+				V("div", Bi, [n[20] ||= V("label", null, "负面词", -1), N(V("input", {
 					"onUpdate:modelValue": n[4] ||= (e) => c.negativePrompt = e,
 					type: "text",
 					"data-stgal-studio-field": "negative"
-				}, null, 512), [[A, c.negativePrompt]])]),
-				F("div", mi, [
-					n[21] ||= F("label", null, "尺寸", -1),
-					j(F("input", {
+				}, null, 512), [[j, c.negativePrompt]])]),
+				V("div", Vi, [
+					n[21] ||= V("label", null, "尺寸", -1),
+					N(V("input", {
 						"onUpdate:modelValue": n[5] ||= (e) => c.width = e,
 						type: "number",
 						step: "64",
@@ -2341,13 +2766,13 @@ var ii = {
 						max: "2048",
 						"data-stgal-studio-field": "width"
 					}, null, 512), [[
-						A,
+						j,
 						c.width,
 						void 0,
 						{ number: !0 }
 					]]),
-					n[22] ||= F("span", null, "×", -1),
-					j(F("input", {
+					n[22] ||= V("span", null, "×", -1),
+					N(V("input", {
 						"onUpdate:modelValue": n[6] ||= (e) => c.height = e,
 						type: "number",
 						step: "64",
@@ -2355,52 +2780,52 @@ var ii = {
 						max: "2048",
 						"data-stgal-studio-field": "height"
 					}, null, 512), [[
-						A,
+						j,
 						c.height,
 						void 0,
 						{ number: !0 }
 					]]),
-					n[23] ||= F("label", null, "种子", -1),
-					j(F("input", {
+					n[23] ||= V("label", null, "种子", -1),
+					N(V("input", {
 						"onUpdate:modelValue": n[7] ||= (e) => c.seed = e,
 						type: "number",
 						class: "stgal-studio-seed",
 						"data-stgal-studio-field": "seed"
 					}, null, 512), [[
-						A,
+						j,
 						c.seed,
 						void 0,
 						{ number: !0 }
 					]]),
-					F("button", {
+					V("button", {
 						type: "button",
 						title: "换一个种子",
 						disabled: f.value,
 						onClick: te
-					}, "🎲", 8, hi)
+					}, "🎲", 8, Hi)
 				]),
-				F("div", gi, [
-					F("label", null, [j(F("input", {
-						"onUpdate:modelValue": n[8] ||= (e) => w(o).cutout = e,
+				V("div", Ui, [
+					V("label", null, [N(V("input", {
+						"onUpdate:modelValue": n[8] ||= (e) => C(o).cutout = e,
 						type: "checkbox",
-						onChange: n[9] ||= (t) => w(S)(e.host)
-					}, null, 544), [[pe, w(o).cutout]]), n[24] ||= I(" 抠除纯色背景", -1)]),
-					n[25] ||= F("label", null, "容差", -1),
-					j(F("input", {
-						"onUpdate:modelValue": n[10] ||= (e) => w(o).tolerance = e,
+						onChange: n[9] ||= (t) => C(S)(e.host)
+					}, null, 544), [[fe, C(o).cutout]]), n[24] ||= R(" 抠除纯色背景", -1)]),
+					n[25] ||= V("label", null, "容差", -1),
+					N(V("input", {
+						"onUpdate:modelValue": n[10] ||= (e) => C(o).tolerance = e,
 						type: "number",
 						min: "0",
 						max: "160",
-						onChange: n[11] ||= (t) => w(S)(e.host)
+						onChange: n[11] ||= (t) => C(S)(e.host)
 					}, null, 544), [[
-						A,
-						w(o).tolerance,
+						j,
+						C(o).tolerance,
 						void 0,
 						{ number: !0 }
 					]]),
-					n[26] ||= F("label", null, "差分强度", -1),
-					j(F("input", {
-						"onUpdate:modelValue": n[12] ||= (e) => w(o).strength = e,
+					n[26] ||= V("label", null, "差分强度", -1),
+					N(V("input", {
+						"onUpdate:modelValue": n[12] ||= (e) => C(o).strength = e,
 						type: "number",
 						min: "0.1",
 						max: "0.9",
@@ -2408,106 +2833,106 @@ var ii = {
 						title: "越大表情变化越明显，但越容易偏离底图；0.5 左右合适",
 						disabled: m.value === !1,
 						"data-stgal-studio-field": "strength",
-						onChange: n[13] ||= (t) => w(S)(e.host)
-					}, null, 40, _i), [[
-						A,
-						w(o).strength,
+						onChange: n[13] ||= (t) => C(S)(e.host)
+					}, null, 40, Wi), [[
+						j,
+						C(o).strength,
 						void 0,
 						{ number: !0 }
 					]])
 				]),
-				F("div", vi, [(M(!0), z(B, null, H(w(i), (e) => (M(), z("label", { key: e }, [j(F("input", {
+				V("div", Gi, [(I(!0), z(H, null, P(C(i), (e) => (I(), z("label", { key: e }, [N(V("input", {
 					"onUpdate:modelValue": n[14] ||= (e) => u.value = e,
 					type: "checkbox",
 					value: e
-				}, null, 8, yi), [[pe, u.value]]), I(" " + D(e), 1)]))), 128))]),
-				F("div", bi, [
-					F("button", {
+				}, null, 8, Ki), [[fe, u.value]]), R(" " + D(e), 1)]))), 128))]),
+				V("div", qi, [
+					V("button", {
 						type: "button",
 						disabled: !y.value,
 						"data-stgal-studio-action": "base",
-						onClick: se
-					}, "试画底图（平和）", 8, xi),
-					F("button", {
+						onClick: oe
+					}, "试画底图（平和）", 8, Ji),
+					V("button", {
 						type: "button",
 						disabled: !y.value,
 						"data-stgal-studio-action": "all",
-						onClick: ce
-					}, "批量生成所选表情", 8, Si),
-					f.value ? (M(), z("button", {
+						onClick: se
+					}, "批量生成所选表情", 8, Yi),
+					f.value ? (I(), z("button", {
 						key: 0,
 						type: "button",
 						"data-stgal-studio-action": "stop",
-						onClick: ue
+						onClick: le
 					}, "停止")) : L("", !0),
-					F("button", {
+					V("button", {
 						type: "button",
-						disabled: f.value || !w(a) || !v.value.length,
+						disabled: f.value || !C(a) || !v.value.length,
 						"data-stgal-studio-action": "commit",
-						onClick: de
-					}, " 写入图包（" + D(v.value.length) + "） ", 9, Ci)
+						onClick: ue
+					}, " 写入图包（" + D(v.value.length) + "） ", 9, Xi)
 				]),
-				F("small", wi, D(re.value), 1),
-				p.value ? (M(), z("div", Ti, D(p.value), 1)) : L("", !0)
+				V("small", Zi, D(O.value), 1),
+				p.value ? (I(), z("div", Qi, D(p.value), 1)) : L("", !0)
 			]),
-			F("section", Ei, [(M(!0), z(B, null, H(u.value, (e) => (M(), z("div", {
+			V("section", $i, [(I(!0), z(H, null, P(u.value, (e) => (I(), z("div", {
 				key: e,
 				class: "stgal-studio-cell",
 				"data-stgal-studio-cell": e,
 				"data-stgal-studio-state": _(e).state
-			}, [F("div", Oi, [_(e).url ? (M(), z("img", {
+			}, [V("div", ta, [_(e).url ? (I(), z("img", {
 				key: 0,
 				src: _(e).url,
 				alt: e
-			}, null, 8, ki)) : _(e).state === "running" ? (M(), z("span", Ai, "出图中…")) : _(e).state === "error" ? (M(), z("span", ji, D(_(e).error), 1)) : (M(), z("span", Mi, "未生成"))]), F("div", Ni, [
-				F("b", null, D(e), 1),
-				_(e).state === "done" ? (M(), z("label", Pi, [j(F("input", {
+			}, null, 8, na)) : _(e).state === "running" ? (I(), z("span", ra, "出图中…")) : _(e).state === "error" ? (I(), z("span", ia, D(_(e).error), 1)) : (I(), z("span", aa, "未生成"))]), V("div", oa, [
+				V("b", null, D(e), 1),
+				_(e).state === "done" ? (I(), z("label", sa, [N(V("input", {
 					"onUpdate:modelValue": (t) => _(e).keep = t,
 					type: "checkbox"
-				}, null, 8, Fi), [[pe, _(e).keep]]), n[27] ||= I(" 保留", -1)])) : L("", !0),
-				F("button", {
+				}, null, 8, ca), [[fe, _(e).keep]]), n[27] ||= R(" 保留", -1)])) : L("", !0),
+				V("button", {
 					type: "button",
 					disabled: !y.value,
 					title: "换种子重画这一张",
-					onClick: (t) => le(e)
-				}, "↻", 8, Ii)
-			])], 8, Di))), 128))])
+					onClick: (t) => ce(e)
+				}, "↻", 8, la)
+			])], 8, ea))), 128))])
 		]));
 	}
-}), Ri = "stgal-studio-root", $ = null;
-function zi(e, t) {
-	if ($) return;
+}), da = "stgal-studio-root", fa = null;
+function pa(e, t) {
+	if (fa) return;
 	let n = document.createElement("div");
-	n.id = Ri, n.className = "stgal-studio-overlay", document.body.appendChild(n), $ = me(Li, {
+	n.id = da, n.className = "stgal-studio-overlay", document.body.appendChild(n), fa = de(ua, {
 		host: e,
 		settings: t,
-		onClose: Bi
-	}), $.mount(n);
+		onClose: ma
+	}), fa.mount(n);
 }
-function Bi() {
-	$?.unmount(), $ = null, document.getElementById(Ri)?.remove();
+function ma() {
+	fa?.unmount(), fa = null, document.getElementById(da)?.remove();
 }
 // src/ui/settings-panel.ts
-var Vi = "stgal-settings-panel";
-function Hi(e) {
+var ha = "stgal-settings-panel";
+function ga(e) {
 	return e.replace(/[&<>"']/g, (e) => `&#${e.charCodeAt(0)};`);
 }
-function Ui(e) {
+function _a(e) {
 	return e >= 1048576 ? `${(e / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(e / 1024))} KB`;
 }
-function Wi(e, t) {
+function va(e, t) {
 	let n = globalThis.toastr;
 	n?.[e] ? n[e](t, "ST-GaL") : console.info(`[ST-GaL] ${t}`);
 }
-function Gi(e, t, n) {
+function ya(e, t, n) {
 	let r = document.getElementById("extensions_settings2") ?? document.getElementById("extensions_settings");
 	if (!r) {
 		console.warn("[ST-GaL] 未找到扩展设置容器，跳过设置面板。");
 		return;
 	}
-	if (document.getElementById(Vi)) return;
+	if (document.getElementById(ha)) return;
 	let i = document.createElement("div");
-	i.id = Vi, i.innerHTML = `
+	i.id = ha, i.innerHTML = `
         <div class="inline-drawer">
             <div class="inline-drawer-toggle inline-drawer-header">
                 <b>ST-GaL</b>
@@ -2535,9 +2960,9 @@ function Gi(e, t, n) {
                     <input type="number" class="text_pole" min="0" max="100" data-stgal="depth" value="${t.prompt.depth}">
                 </div>
                 <hr>
-                <div data-stgal="theme">${qt(t)}</div>
+                <div data-stgal="theme">${vn(t)}</div>
                 <hr>
-                <div data-stgal="draw">${Xr(t)}</div>
+                <div data-stgal="draw">${Ci(t)}</div>
                 <hr>
                 <b>角色图包（igs-character-card）</b>
                 <div class="stgal-pack-list" data-stgal="packs"><small>读取中…</small></div>
@@ -2612,68 +3037,68 @@ function Gi(e, t, n) {
     `;
 	let a = (e) => i.querySelector(`[data-stgal="${e}"]`);
 	a("enabled").addEventListener("change", (n) => {
-		Lr(e, t, n.target.checked);
-	}), Ir((e) => {
+		ui(e, t, n.target.checked);
+	}), li((e) => {
 		a("enabled").checked = e;
 	}), a("qr").addEventListener("change", (r) => {
-		t.entry.qr = r.target.checked, S(e), Yr(e, t, n);
+		t.entry.qr = r.target.checked, S(e), Si(e, t, n);
 	}), a("wand").addEventListener("change", (n) => {
-		t.entry.wand = n.target.checked, et(t), S(e);
+		t.entry.wand = n.target.checked, rt(t), S(e);
 	}), a("prompt").addEventListener("change", (n) => {
-		t.prompt.enabled = n.target.checked, S(e), q(e, t);
+		t.prompt.enabled = n.target.checked, S(e), J(e, t);
 	}), a("depth").addEventListener("change", (n) => {
 		let r = Number(n.target.value);
-		t.prompt.depth = Number.isInteger(r) && r >= 0 && r <= 100 ? r : 1, n.target.value = String(t.prompt.depth), S(e), q(e, t);
+		t.prompt.depth = Number.isInteger(r) && r >= 0 && r <= 100 ? r : 1, n.target.value = String(t.prompt.depth), S(e), J(e, t);
 	}), a("open").addEventListener("click", () => n.openReader()), a("mod-hud").addEventListener("change", (n) => {
 		t.modules.hud = n.target.checked, S(e);
 	}), a("mod-stats").addEventListener("change", (n) => {
-		t.modules.stats = n.target.checked, S(e), W({
+		t.modules.stats = n.target.checked, S(e), K({
 			host: e,
 			settings: t
 		});
 	}), a("mod-shop").addEventListener("change", (n) => {
-		t.modules.shop = n.target.checked, S(e), Je.value?.refresh();
+		t.modules.shop = n.target.checked, S(e), Ze.value?.refresh();
 	}), a("mod-live2d").addEventListener("change", (n) => {
-		t.modules.live2d = n.target.checked, S(e), W({
+		t.modules.live2d = n.target.checked, S(e), K({
 			host: e,
 			settings: t
 		});
 	}), a("mod-challenge").addEventListener("change", (n) => {
-		t.modules.challenge = n.target.checked, S(e), W({
+		t.modules.challenge = n.target.checked, S(e), K({
 			host: e,
 			settings: t
 		});
 	}), a("mod-mahjong").addEventListener("change", (n) => {
-		t.modules.mahjong = n.target.checked, S(e), W({
+		t.modules.mahjong = n.target.checked, S(e), K({
 			host: e,
 			settings: t
 		});
 	}), a("mod-profile").addEventListener("change", (n) => {
-		t.modules.profile = n.target.checked, S(e), W({
+		t.modules.profile = n.target.checked, S(e), K({
 			host: e,
 			settings: t
 		});
 	}), a("mod-bgm").addEventListener("change", (n) => {
-		t.modules.bgm = n.target.checked, S(e), W({
+		t.modules.bgm = n.target.checked, S(e), K({
 			host: e,
 			settings: t
 		});
 	}), a("mod-items").addEventListener("change", (n) => {
-		t.modules.items = n.target.checked, S(e), W({
+		t.modules.items = n.target.checked, S(e), K({
 			host: e,
 			settings: t
 		});
 	}), a("mod-gallery").addEventListener("change", (n) => {
-		t.modules.gallery = n.target.checked, S(e), W({
+		t.modules.gallery = n.target.checked, S(e), K({
 			host: e,
 			settings: t
 		});
 	}), a("mod-state").addEventListener("change", (n) => {
-		t.modules.state = n.target.checked, S(e), W({
+		t.modules.state = n.target.checked, S(e), K({
 			host: e,
 			settings: t
 		});
-	}), a("studio").addEventListener("click", () => zi(e, t)), Yt(a("theme"), e, t), Zr(a("draw"), e, t), a("export-settings").addEventListener("click", () => {
+	}), a("studio").addEventListener("click", () => pa(e, t)), bn(a("theme"), e, t), wi(a("draw"), e, t), a("export-settings").addEventListener("click", () => {
 		let e = new Blob([JSON.stringify({
 			format: "st-gal-settings",
 			settings: t
@@ -2686,9 +3111,9 @@ function Gi(e, t, n) {
 		if (o.value = "", r) try {
 			let a = JSON.parse(await r.text());
 			if (a?.format !== "st-gal-settings") throw Error("不是 ST-GaL 设置文件");
-			qi(e, t, a.settings), Wi("success", "设置已导入。"), i.remove(), Gi(e, t, n), document.querySelector("#stgal-settings-panel .inline-drawer-toggle")?.dispatchEvent(new MouseEvent("click", { bubbles: !0 }));
+			xa(e, t, a.settings), va("success", "设置已导入。"), i.remove(), ya(e, t, n), document.querySelector("#stgal-settings-panel .inline-drawer-toggle")?.dispatchEvent(new MouseEvent("click", { bubbles: !0 }));
 		} catch (e) {
-			Wi("error", `导入失败：${e.message}`);
+			va("error", `导入失败：${e.message}`);
 		}
 	});
 	let s = a("file");
@@ -2696,11 +3121,11 @@ function Gi(e, t, n) {
 		let n = s.files?.[0];
 		if (s.value = "", n) {
 			try {
-				Wi("success", `已导入角色卡「${await Ji(n)}」的图包，打开同名角色卡即可使用。`);
+				va("success", `已导入角色卡「${await Sa(n)}」的图包，打开同名角色卡即可使用。`);
 			} catch (e) {
-				Wi("error", `导入失败：${e.message}`);
+				va("error", `导入失败：${e.message}`);
 			}
-			await l(), q(e, t);
+			await l(), J(e, t);
 		}
 	});
 	let c = a("packs");
@@ -2708,44 +3133,44 @@ function Gi(e, t, n) {
 		let r = n.target.closest("[data-stgal-delete]");
 		if (!r) return;
 		let i = r.dataset.stgalDelete ?? "";
-		confirm(`删除角色卡「${i}」的图包？`) && (await ue(i), await l(), q(e, t));
+		confirm(`删除角色卡「${i}」的图包？`) && (await le(i), await l(), J(e, t));
 	});
 	async function l() {
 		try {
-			let e = await se();
+			let e = await oe();
 			c.innerHTML = e.length ? e.map((e) => `
                     <div class="stgal-pack-item">
-                        <span>${Hi(e.characterName)}
-                            <span class="stgal-pack-meta">${Object.keys(e.library.characters).length} 角色 · ${Object.keys(e.library.scenes).length} 场景 · ${e.imageIds.length} 图 · ${Ui(e.bytes)}</span>
+                        <span>${ga(e.characterName)}
+                            <span class="stgal-pack-meta">${Object.keys(e.library.characters).length} 角色 · ${Object.keys(e.library.scenes).length} 场景 · ${e.imageIds.length} 图 · ${_a(e.bytes)}</span>
                         </span>
-                        <button type="button" class="menu_button" data-stgal-delete="${Hi(e.characterName)}">删除</button>
+                        <button type="button" class="menu_button" data-stgal-delete="${ga(e.characterName)}">删除</button>
                     </div>`).join("") : "<small>尚未导入图包。</small>";
 		} catch (e) {
-			c.innerHTML = `<small>素材库不可用：${Hi(String(e?.message ?? e))}</small>`;
+			c.innerHTML = `<small>素材库不可用：${ga(String(e?.message ?? e))}</small>`;
 		}
 	}
-	r.appendChild(i), l(), Ki && window.removeEventListener("stgal:packs-changed", Ki), Ki = () => {
-		l(), q(e, t);
-	}, window.addEventListener("stgal:packs-changed", Ki);
+	r.appendChild(i), l(), ba && window.removeEventListener("stgal:packs-changed", ba), ba = () => {
+		l(), J(e, t);
+	}, window.addEventListener("stgal:packs-changed", ba);
 }
-var Ki = null;
-function qi(e, t, n) {
-	Object.assign(t, y(n)), S(e), a(t.theme), et(t), q(e, t);
+var ba = null;
+function xa(e, t, n) {
+	Object.assign(t, y(n)), S(e), a(t.theme), rt(t), J(e, t);
 }
-async function Ji(e) {
-	let t = st(new Uint8Array(await e.arrayBuffer()));
-	return await ce(t), t.characterName;
+async function Sa(e) {
+	let t = ut(new Uint8Array(await e.arrayBuffer()));
+	return await se(t), t.characterName;
 }
 // src/cg/auto.ts
-var Yi = !1;
-async function Xi(e, t) {
-	if (Yi) return 0;
-	Yi = !0;
+var Ca = !1;
+async function wa(e, t) {
+	if (Ca) return 0;
+	Ca = !0;
 	let n = 0;
 	try {
-		let r = (await Se(e)).filter((e) => !e.isSystem), i = r[r.length - 1];
+		let r = (await Ce(e)).filter((e) => !e.isSystem), i = r[r.length - 1];
 		if (!i || i.isUser) return 0;
-		let a = Dt(r.map((e) => Ce(e.index, e.name, e.isUser, e.text)));
+		let a = jt(r.map((e) => Ee(e.index, e.name, e.isUser, e.text)));
 		for (let r of a) {
 			if (r.floor !== i.index || r.event.kind !== "image") continue;
 			let o = {
@@ -2753,28 +3178,28 @@ async function Xi(e, t) {
 				swipeId: i.swipeId,
 				slot: r.event.ref
 			};
-			if (!Ie(e, o)) try {
-				await ke(e, t, o, It(a, r.index)), n++;
+			if (!ze(e, o)) try {
+				await Me(e, t, o, Bt(a, r.index)), n++;
 			} catch (e) {
 				console.warn("[ST-GaL] 自动插图失败", e);
 			}
 		}
 	} finally {
-		Yi = !1;
+		Ca = !1;
 	}
 	return n;
 }
-function Zi(e, t) {
+function Ta(e, t) {
 	let { eventSource: n, eventTypes: r } = e.ctx(), i = r.MESSAGE_RECEIVED;
 	i && n.on(i, () => {
-		t.enabled && t.cg.auto && Xi(e, t);
+		t.enabled && t.cg.auto && wa(e, t);
 	});
 }
 // src/main.ts
-async function Qi() {
+async function Ea() {
 	if (globalThis.__ST_GAL_LOADED__) return;
 	globalThis.__ST_GAL_LOADED__ = !0;
-	let t = Ye();
+	let t = Qe();
 	if (!t.ok) {
 		console.error("[ST-GaL] 未找到宿主 SillyTavern.getContext，插件停用。");
 		return;
@@ -2784,24 +3209,24 @@ async function Qi() {
 		/* @vite-ignore */
 		"../",
 		import.meta.url
-	).href), a(n.theme), Ee(t, n);
+	).href), a(n.theme), ke(t, n);
 	let r = {
 		openReader: () => {
-			n.enabled && Nr(t, n);
+			n.enabled && oi(t, n);
 		},
-		closeReader: () => Pr()
+		closeReader: () => si()
 	};
-	$e(t, n, r), Jr(t, n, r), Gi(t, n, r), Tt(t, n), Zi(t, n), Ze(), await W({
+	nt(t, n, r), xi(t, n, r), ya(t, n, r), kt(t, n), Ta(t, n), et(), await K({
 		host: t,
 		settings: n
 	}), console.info(`[ST-GaL] v0.1.0 已加载（宿主：${t.kind}）`);
 }
-function $i() {
-	Qi();
+function Da() {
+	Ea();
 }
 try {
 	let e = globalThis.SillyTavern?.getContext?.();
-	e?.eventSource && e?.eventTypes?.APP_READY ? e.eventSource.on(e.eventTypes.APP_READY, $i) : document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", $i, { once: !0 }) : $i();
+	e?.eventSource && e?.eventTypes?.APP_READY ? e.eventSource.on(e.eventTypes.APP_READY, Da) : document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", Da, { once: !0 }) : Da();
 } catch (e) {
 	console.error("[ST-GaL] 启动失败", e);
 }

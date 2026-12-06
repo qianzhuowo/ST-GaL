@@ -37,6 +37,20 @@ const icon = (svg: string) => () => svg;
 
 const DEFS: ToolbarButtonDef[] = [
     {
+        id: 'prev-turn',
+        title: fixed('上一轮'),
+        icon: icon(READER_ICONS.prevTurn),
+        disabled: ({ store }) => !store.hasPrevTurn.value,
+        run: ({ store }) => store.prevTurn(),
+    },
+    {
+        id: 'first-page',
+        title: fixed('第一页'),
+        icon: icon(READER_ICONS.firstPage),
+        disabled: ({ store }) => store.atFloorStart.value,
+        run: ({ store }) => store.firstPage(),
+    },
+    {
         id: 'prev',
         title: fixed('上一页'),
         icon: icon(READER_ICONS.prev),
@@ -52,10 +66,17 @@ const DEFS: ToolbarButtonDef[] = [
     },
     {
         id: 'last-page',
-        title: fixed('跳到最新'),
+        title: fixed('最后一页'),
         icon: icon(READER_ICONS.lastPage),
-        disabled: ({ store }) => store.atEnd.value,
-        run: ({ store }) => store.jumpToEnd(),
+        disabled: ({ store }) => store.atFloorEnd.value,
+        run: ({ store }) => store.lastPage(),
+    },
+    {
+        id: 'next-turn',
+        title: fixed('下一轮'),
+        icon: icon(READER_ICONS.nextTurn),
+        disabled: ({ store }) => !store.hasNextTurn.value,
+        run: ({ store }) => store.nextTurn(),
     },
     {
         id: 'cg-gallery',

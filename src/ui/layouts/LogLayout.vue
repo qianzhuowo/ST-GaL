@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 日志布局：纵向全量回看，可点击任意条目把游标跳到该步。
+// 日志布局：纵向全量回看，可点击任意条目把游标跳到该步。没读过的页左边一道细线（L5「跳过已读」用同一份记录）。
 import { computed } from 'vue';
 import type { ReaderStore } from '@/ui/reader-store';
 import CgSlot from '@/ui/CgSlot.vue';
@@ -26,8 +26,7 @@ function text(step: (typeof entries.value)[number]): string {
 }
 
 function jump(index: number): void {
-    props.store.cursor.value = index;
-    props.store.follow.value = false;
+    props.store.go(index);
 }
 </script>
 
@@ -40,7 +39,9 @@ function jump(index: number): void {
             :class="{
                 'stgal-log-entry-current': step.index === store.cursor.value,
                 'stgal-log-entry-narration': step.event.kind === 'narration',
+                'stgal-log-entry-unread': !store.isStepRead(step),
             }"
+            :data-read="store.isStepRead(step) ? '1' : '0'"
             @click="jump(step.index)"
         >
             <span v-if="label(step)" class="stgal-log-name">{{ label(step) }}</span>

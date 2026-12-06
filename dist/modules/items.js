@@ -1,4 +1,4 @@
-import { t as e } from "./chat.js";
+import { n as e } from "./chat.js";
 import { t } from "./events.js";
 import { n, t as r } from "./directive-tags.js";
 import { r as i, s as a } from "./chat-state.js";

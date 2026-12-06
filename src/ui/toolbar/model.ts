@@ -16,7 +16,7 @@ export const TOOLBAR_ACTIONS: ReadonlyArray<readonly [string, ToolbarGroup, stri
     ['first-page', 'nav', '第一页'],
     ['prev', 'nav', '上一页'],
     ['next', 'nav', '下一页'],
-    ['last-page', 'nav', '跳到最新'],
+    ['last-page', 'nav', '最后一页'],
     ['next-turn', 'nav', '下一轮'],
     ['auto-play', 'nav', '自动播放'],
     ['tts-replay', 'nav', '重听这句'],
@@ -61,7 +61,7 @@ export type ToolbarSplit = (typeof TOOLBAR_SPLIT_MODES)[number];
 /** 对话框下快捷栏对齐：auto 为手机居中、电脑靠左 */
 export const DIALOG_BAR_ALIGNS = Object.freeze(['auto', 'left', 'center', 'right'] as const);
 export type DialogBarAlign = (typeof DIALOG_BAR_ALIGNS)[number];
-/** 「顶栏 + 对话框下」时放进快捷栏的按钮（旧版默认 8 键；ST-GaL 现有的是上一页、下一页） */
+/** 「顶栏 + 对话框下」时放进快捷栏的按钮（旧版默认 8 键；ST-GaL 现有的是上一轮、上一页、下一页、下一轮） */
 export const DEFAULT_DIALOG_BAR_BUTTONS = Object.freeze(['first-turn', 'prev-turn', 'prev', 'auto-play', 'next', 'next-turn', 'quick-save', 'quick-load']);
 /** 只在快捷栏出现的按钮：选「只用顶栏」时不挤进顶栏 */
 export const DIALOG_ONLY_BUTTONS = Object.freeze(['quick-save', 'quick-load']);

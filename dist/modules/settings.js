@@ -4984,7 +4984,7 @@ var Uf = Object.freeze([
 	[
 		"last-page",
 		"nav",
-		"跳到最新"
+		"最后一页"
 	],
 	[
 		"next-turn",

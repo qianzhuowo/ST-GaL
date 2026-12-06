@@ -1,7 +1,7 @@
-import { o as e, t } from "./runtime-dom.esm-bundler.js";
-import { _ as n, d as r, f as i, i as a, o, r as s, s as c, t as l, y as u } from "./runtime-core.esm-bundler.js";
+import { n as e, s as t } from "./runtime-dom.esm-bundler.js";
+import { S as n, a as r, b as i, c as a, h as o, l as s, m as c, o as l, r as u } from "./runtime-core.esm-bundler.js";
 import { T as d, et as ee, rt as f, tt as te, v as p } from "./reactivity.esm-bundler.js";
-import { t as m } from "./chat.js";
+import { n as m } from "./chat.js";
 import { t as h } from "./events.js";
 import { a as ne, i as g, t as _ } from "./directive-tags.js";
 import { r as v, s as y } from "./chat-state.js";
@@ -1330,7 +1330,7 @@ var Zt = { class: "stgal-challenge-panel" }, Qt = { class: "stgal-challenge-head
 ], bn = { class: "stgal-challenge-cost" }, xn = { class: "stgal-challenge-actions" }, Sn = {
 	class: "stgal-challenge-log",
 	"data-stgal-challenge-log": ""
-}, Cn = /* @__PURE__ */ r({
+}, Cn = /* @__PURE__ */ c({
 	__name: "ChallengePanel",
 	props: {
 		state: {},
@@ -1344,88 +1344,88 @@ var Zt = { class: "stgal-challenge-panel" }, Qt = { class: "stgal-challenge-head
 		"retry",
 		"send"
 	],
-	setup(t, { emit: r }) {
-		let i = t, p = r, m = s(() => ct(i.state.units.hero)), h = s(() => ct(i.state.units.foe)), ne = s(() => i.state.units.hero.energy), g = s(() => ut(i.state)), _ = s(() => at(i.state)), v = s(() => new Set(Pt(i.state).flatMap((e) => e.type === "play" ? [e.inst] : []))), y = (e) => `${Math.max(0, Math.round(e.hp / Math.max(1, e.maxHp) * 100))}%`, b = s(() => i.state.setup);
+	setup(e, { emit: o }) {
+		let c = e, p = o, m = r(() => ct(c.state.units.hero)), h = r(() => ct(c.state.units.foe)), ne = r(() => c.state.units.hero.energy), g = r(() => ut(c.state)), _ = r(() => at(c.state)), v = r(() => new Set(Pt(c.state).flatMap((e) => e.type === "play" ? [e.inst] : []))), y = (e) => `${Math.max(0, Math.round(e.hp / Math.max(1, e.maxHp) * 100))}%`, b = r(() => c.state.setup);
 		function x(e) {
-			!i.outcome && v.value.has(e) && p("act", {
+			!c.outcome && v.value.has(e) && p("act", {
 				type: "play",
 				inst: e
 			});
 		}
-		return (r, i) => (n(), c("div", {
+		return (r, o) => (i(), s("div", {
 			class: "stgal-challenge-mask",
 			"data-stgal": "challenge-panel",
-			onClick: i[5] ||= e((e) => p("close"), ["self"])
-		}, [a("div", Zt, [
-			a("header", Qt, [
-				a("b", null, f(b.value.event), 1),
-				a("span", null, f(b.value.domain) + " · " + f(b.value.difficulty) + " · 第 " + f(t.state.turn) + " " + f(d(z).turn), 1),
-				a("button", {
+			onClick: o[5] ||= t((e) => p("close"), ["self"])
+		}, [l("div", Zt, [
+			l("header", Qt, [
+				l("b", null, f(b.value.event), 1),
+				l("span", null, f(b.value.domain) + " · " + f(b.value.difficulty) + " · 第 " + f(e.state.turn) + " " + f(d(z).turn), 1),
+				l("button", {
 					type: "button",
 					class: "stgal-challenge-x",
 					title: "关闭（进度会保留）",
 					"data-stgal-challenge-close": "",
-					onClick: i[0] ||= (e) => p("close")
+					onClick: o[0] ||= (e) => p("close")
 				}, "×")
 			]),
-			a("section", $t, [
-				a("div", en, f(d(z).enemy) + "：" + f(h.value.name), 1),
-				a("div", tn, [a("i", { style: te({ width: y(h.value) }) }, null, 4), a("span", null, f(d(z).foeHp) + " " + f(h.value.hp) + "/" + f(h.value.maxHp), 1)]),
-				a("div", nn, [h.value.block ? (n(), c("span", rn, "🛡 " + f(h.value.block), 1)) : o("", !0), (n(!0), c(l, null, u(h.value.statuses, (e) => (n(), c("span", {
+			l("section", $t, [
+				l("div", en, f(d(z).enemy) + "：" + f(h.value.name), 1),
+				l("div", tn, [l("i", { style: te({ width: y(h.value) }) }, null, 4), l("span", null, f(d(z).foeHp) + " " + f(h.value.hp) + "/" + f(h.value.maxHp), 1)]),
+				l("div", nn, [h.value.block ? (i(), s("span", rn, "🛡 " + f(h.value.block), 1)) : a("", !0), (i(!0), s(u, null, n(h.value.statuses, (e) => (i(), s("span", {
 					key: e.status,
 					title: e.description
 				}, f(e.name) + " " + f(e.stacks), 9, an))), 128))]),
-				g.value && !t.outcome ? (n(), c("div", on, "下一步（" + f(g.value.label) + "）：" + f(g.value.text), 1)) : o("", !0)
+				g.value && !e.outcome ? (i(), s("div", on, "下一步（" + f(g.value.label) + "）：" + f(g.value.text), 1)) : a("", !0)
 			]),
-			a("section", sn, [
-				a("div", cn, f(m.value.name), 1),
-				a("div", ln, [a("i", { style: te({ width: y(m.value) }) }, null, 4), a("span", null, f(d(z).hp) + " " + f(m.value.hp) + "/" + f(m.value.maxHp), 1)]),
-				a("div", un, [
-					a("span", dn, f(d(z).energy) + " " + f(ne.value), 1),
-					m.value.block ? (n(), c("span", fn, "🛡 " + f(m.value.block), 1)) : o("", !0),
-					(n(!0), c(l, null, u(m.value.statuses, (e) => (n(), c("span", {
+			l("section", sn, [
+				l("div", cn, f(m.value.name), 1),
+				l("div", ln, [l("i", { style: te({ width: y(m.value) }) }, null, 4), l("span", null, f(d(z).hp) + " " + f(m.value.hp) + "/" + f(m.value.maxHp), 1)]),
+				l("div", un, [
+					l("span", dn, f(d(z).energy) + " " + f(ne.value), 1),
+					m.value.block ? (i(), s("span", fn, "🛡 " + f(m.value.block), 1)) : a("", !0),
+					(i(!0), s(u, null, n(m.value.statuses, (e) => (i(), s("span", {
 						key: e.status,
 						title: e.description
 					}, f(e.name) + " " + f(e.stacks), 9, pn))), 128))
 				])
 			]),
-			t.outcome ? (n(), c("div", mn, [
-				a("div", hn, "结果：" + f(t.outcome), 1),
-				t.sent ? (n(), c("small", gn, "结果已填进输入框，发送下一条消息后生效。")) : o("", !0),
-				a("div", _n, [a("button", {
+			e.outcome ? (i(), s("div", mn, [
+				l("div", hn, "结果：" + f(e.outcome), 1),
+				e.sent ? (i(), s("small", gn, "结果已填进输入框，发送下一条消息后生效。")) : a("", !0),
+				l("div", _n, [l("button", {
 					type: "button",
 					class: "menu_button",
 					"data-stgal-challenge-send": "",
-					onClick: i[1] ||= (e) => p("send")
-				}, f(t.sent ? "再填一次" : "填进输入框"), 1), a("button", {
+					onClick: o[1] ||= (e) => p("send")
+				}, f(e.sent ? "再填一次" : "填进输入框"), 1), l("button", {
 					type: "button",
 					class: "menu_button",
 					"data-stgal-challenge-retry": "",
-					onClick: i[2] ||= (e) => p("retry")
+					onClick: o[2] ||= (e) => p("retry")
 				}, "重新挑战")])
-			])) : (n(), c(l, { key: 1 }, [a("div", vn, [(n(!0), c(l, null, u(_.value, (e) => (n(), c("button", {
-				key: e.inst,
+			])) : (i(), s(u, { key: 1 }, [l("div", vn, [(i(!0), s(u, null, n(_.value, (t) => (i(), s("button", {
+				key: t.inst,
 				type: "button",
-				class: ee(["stgal-challenge-cardbtn", { "is-off": !d(ot)(t.state, e) }]),
-				disabled: !v.value.has(e.inst),
-				"data-stgal-challenge-play": e.inst,
-				onClick: (t) => x(e.inst)
+				class: ee(["stgal-challenge-cardbtn", { "is-off": !d(ot)(e.state, t) }]),
+				disabled: !v.value.has(t.inst),
+				"data-stgal-challenge-play": t.inst,
+				onClick: (e) => x(t.inst)
 			}, [
-				a("span", bn, f(e.cost), 1),
-				a("b", null, f(e.name), 1),
-				a("small", null, f(e.text), 1)
-			], 10, yn))), 128))]), a("div", xn, [a("button", {
+				l("span", bn, f(t.cost), 1),
+				l("b", null, f(t.name), 1),
+				l("small", null, f(t.text), 1)
+			], 10, yn))), 128))]), l("div", xn, [l("button", {
 				type: "button",
 				class: "menu_button",
 				"data-stgal-challenge-end": "",
-				onClick: i[3] ||= (e) => p("act", { type: "end-turn" })
-			}, "结束" + f(d(z).turn), 1), a("button", {
+				onClick: o[3] ||= (e) => p("act", { type: "end-turn" })
+			}, "结束" + f(d(z).turn), 1), l("button", {
 				type: "button",
 				class: "menu_button",
 				"data-stgal-challenge-escape": "",
-				onClick: i[4] ||= (e) => p("act", { type: "escape" })
+				onClick: o[4] ||= (e) => p("act", { type: "escape" })
 			}, f(d(z).escape), 1)])], 64)),
-			a("ol", Sn, [(n(!0), c(l, null, u(t.log, (e, t) => (n(), c("li", { key: t }, f(e), 1))), 128))])
+			l("ol", Sn, [(i(!0), s(u, null, n(e.log, (e, t) => (i(), s("li", { key: t }, f(e), 1))), 128))])
 		])]));
 	}
 }), wn = 1, Tn = 0, W = null, G = null, K = [], q = { sessions: {} }, J = /* @__PURE__ */ new Map(), En = (e) => String(e.ctx().getCurrentChatId?.() ?? ""), Dn = () => {
@@ -1516,9 +1516,9 @@ function Ln() {
 	Z?.unmount(), Q?.remove(), Z = null, Q = null, X.value = null;
 }
 function Rn() {
-	Z || (Q = document.createElement("div"), Q.className = "stgal-challenge-root", document.body.appendChild(Q), Z = t({ render: () => {
+	Z || (Q = document.createElement("div"), Q.className = "stgal-challenge-root", document.body.appendChild(Q), Z = e({ render: () => {
 		let e = X.value;
-		return e ? i(Cn, {
+		return e ? o(Cn, {
 			state: e.state,
 			outcome: e.outcome,
 			log: e.log,

@@ -45,6 +45,20 @@ export async function readFloors(host: Host): Promise<Floor[]> {
     return readFloorsViaTt(host, chat.length);
 }
 
+/** 当前聊天 id（没打开聊天时为空串） */
+export function currentChatId(host: Host): string {
+    const ctx = host.ctx() as Record<string, any>;
+    return String(ctx.getCurrentChatId?.() ?? '');
+}
+
+/** 正在流式生成的楼号；没有在生成时为 -1（ST 与 tt 的 getContext().streamingProcessor 同形） */
+export function streamingFloor(host: Host): number {
+    const sp = (host.ctx() as Record<string, any>).streamingProcessor;
+    if (!sp || sp.isFinished) return -1;
+    const id = Number(sp.messageId);
+    return Number.isInteger(id) && id >= 0 ? id : -1;
+}
+
 /** 读取最后一个非系统楼层 */
 export async function readLastFloor(host: Host): Promise<Floor | null> {
     const floors = await readFloors(host);

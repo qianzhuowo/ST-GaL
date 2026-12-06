@@ -17,6 +17,7 @@ import { isButtonAvailable, TOOLBAR_KEY, type ToolbarContext } from '@/ui/toolba
 import { barColors, loadToolbarCollapsed, placeButtons, saveToolbarCollapsed } from '@/ui/toolbar/model';
 import { READER_ICONS } from '@/ui/toolbar/icons';
 import ToolbarItem from '@/ui/toolbar/ToolbarItem.vue';
+import ResumeToast from '@/ui/ResumeToast.vue';
 
 const props = defineProps<{
     host: Host;
@@ -105,16 +106,26 @@ function onKeydown(event: KeyboardEvent): void {
 
 let unsubscribe: (() => void) | null = null;
 
+// 阅读进度写回聊天元数据的时机：关闭演出（卸载）、页面隐藏（切后台、关标签页、手机锁屏）；切换聊天在 store.refresh 里换进度时处理
+function onVisibility(): void {
+    if (document.visibilityState === 'hidden') store.flushProgress();
+}
+
 onMounted(() => {
     void store.refresh();
     unsubscribe = subscribeChatUpdates(props.host, () => void store.refresh());
     document.addEventListener('keydown', onKeydown);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', store.flushProgress);
 });
 
 onBeforeUnmount(() => {
+    store.flushProgress();
     bgmController.value?.stop();
     unsubscribe?.();
     document.removeEventListener('keydown', onKeydown);
+    document.removeEventListener('visibilitychange', onVisibility);
+    window.removeEventListener('pagehide', store.flushProgress);
 });
 </script>
 
@@ -154,6 +165,7 @@ onBeforeUnmount(() => {
                 <div class="igs-click-layer" aria-hidden="true"></div>
                 <HudBar v-if="showHud" :scene="store.scene.value" :cast="cast" />
                 <component :is="layoutComponent" :store="store" />
+                <ResumeToast :store="store" />
                 <div v-if="!store.steps.value.length" class="stgal-empty">当前聊天没有可演出的内容。</div>
                 <!-- 取色探针：不可见、不占位、不接事件 -->
                 <div class="stgal-bar-probe" aria-hidden="true">
