@@ -5,7 +5,7 @@
 // 结束时删掉测试楼层、恢复原来的进度与元数据并保存聊天。
 // 用法：node scripts/verify-saves.mjs [--tt]
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { openSession, createChecker, isTT } from './lib/session.mjs';
+import { openSession, createChecker, isTT, viewportOf } from './lib/session.mjs';
 
 const OUT = new URL('./.out/saves/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -77,7 +77,7 @@ const state = () => page.evaluate(() => {
     return {
         text: root?.querySelector('.igs-dialog-layer .igs-text')?.textContent?.trim() ?? null,
         notice: root?.querySelector('[data-stgal-notice]')?.textContent?.trim() ?? null,
-        panel: Boolean(root?.querySelector('[data-stgal-save-panel]')),
+        panel: Boolean(root?.querySelector('[data-stgal-index]')),
         dialogBar: [...(root?.querySelectorAll('#igs-dialog-bar [data-act]') ?? [])].map((b) => b.getAttribute('data-act')),
         count: root?.querySelector('[data-stgal-save-count]')?.textContent ?? null,
         items: [...(root?.querySelectorAll('.stgal-saves-item') ?? [])].map((b) => ({ key: b.getAttribute('data-stgal-slot'), text: b.textContent.replace(/\s+/g, ' ').trim() })),
@@ -98,15 +98,12 @@ const openReader = async () => {
     await sleep(200);
 };
 const closeReader = async () => { await act('close'); await sleep(600); };
+// 存档在目录的「存档」页签：点目录按钮（默认在快捷栏），再切到存档页签
 const openPanel = async () => {
-    // 顶栏可能收起：先展开
-    await page.evaluate(() => {
-        const t = document.querySelector('#stgal-root [data-act="toggle-bar"]');
-        if (t?.getAttribute('aria-expanded') === 'false') t.click();
-    });
-    await sleep(150);
-    await clickIn('#igs-ctrl-bar [data-act="save-panel"]');
-    await page.waitForSelector('#stgal-root [data-stgal-save-panel]', { timeout: 5000 });
+    await clickIn('[data-act="first-turn"]');
+    await page.waitForSelector('#stgal-root [data-stgal-index]', { timeout: 5000 });
+    await clickIn('[data-stgal-tab="saves"]');
+    await page.waitForSelector('#stgal-root [data-stgal-saves]', { timeout: 5000 });
     await sleep(200);
 };
 const setEnabled = (on) => page.evaluate((v) => {
@@ -150,7 +147,7 @@ try {
     // 1. 快捷栏 6 键；没有快速档时快读给提示
     await openReader();
     let s = await state();
-    check('快捷栏默认：上一轮、上一页、下一页、下一轮、快速存档、快速读档', JSON.stringify(s.dialogBar) === '["prev-turn","prev","next","next-turn","quick-save","quick-load"]', JSON.stringify(s.dialogBar));
+    check('快捷栏默认：目录、上一轮、上一页、下一页、下一轮、快速存档、快速读档', JSON.stringify(s.dialogBar) === '["first-turn","prev-turn","prev","next","next-turn","quick-save","quick-load"]', JSON.stringify(s.dialogBar));
     await clickBar('quick-load');
     s = await state();
     check('没有快速档：快读提示「还没有快速存档」，不跳转', s.notice === '还没有快速存档' && s.text === '五楼第三句', JSON.stringify({ n: s.notice, t: s.text }));
@@ -281,15 +278,14 @@ try {
     const writesNow = await metaWrites();
 
     // 6. 窄屏 390：上下排列、不溢出
-    // tt 经 CDP 连到 WebView2 时 viewportSize() 为 null，改用页面实际尺寸
-const wide = page.viewportSize() ?? await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+const wide = await viewportOf(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await sleep(400);
     await openPanel();
     await clickIn(`[data-stgal-slot="${editedKey}"]`);
     await sleep(200);
     const narrow = await page.evaluate(() => {
-        const panel = document.querySelector('#stgal-root .stgal-save-panel').getBoundingClientRect();
+        const panel = document.querySelector('#stgal-root .stgal-ix-panel').getBoundingClientRect();
         const stage = document.querySelector('#stgal-root .stgal-stage').getBoundingClientRect();
         const side = document.querySelector('#stgal-root .stgal-saves-side').getBoundingClientRect();
         const detail = document.querySelector('#stgal-root .stgal-saves-detail').getBoundingClientRect();

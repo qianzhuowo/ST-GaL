@@ -38,6 +38,11 @@ export async function openSession(baseUrl = local.stUrl) {
     return { page, close: () => browser.close().catch(() => {}) };
 }
 
+/** 当前视口尺寸。tt 经 CDP 连到 WebView2 时 page.viewportSize() 为 null，回退到页面实际的 innerWidth / innerHeight */
+export async function viewportOf(page) {
+    return page.viewportSize() ?? await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+}
+
 export function createChecker() {
     let ok = true;
     return {

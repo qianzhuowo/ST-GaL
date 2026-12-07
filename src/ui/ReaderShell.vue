@@ -19,7 +19,7 @@ import { READER_ICONS } from '@/ui/toolbar/icons';
 import ToolbarItem from '@/ui/toolbar/ToolbarItem.vue';
 import ResumeToast from '@/ui/ResumeToast.vue';
 import ReaderNotice from '@/ui/ReaderNotice.vue';
-import SavePanel from '@/ui/saves/SavePanel.vue';
+import IndexPanel from '@/ui/index/IndexPanel.vue';
 
 const props = defineProps<{
     host: Host;
@@ -90,9 +90,9 @@ const layoutComponent = computed(() => {
 function onKeydown(event: KeyboardEvent): void {
     // 从工具栏打开的图库 / 资料浮层盖在演出上面时，按键不推进、不关闭背后的演出
     if (document.querySelector('.stgal-gallery-overlay')) return;
-    // 存档浮层开着：只有 Esc（关浮层），其余按键不推进
-    if (store.savePanelOpen.value) {
-        if (event.key === 'Escape') { event.preventDefault(); store.savePanelOpen.value = false; }
+    // 目录浮层开着：只有 Esc（关目录），其余按键不推进
+    if (store.indexTab.value) {
+        if (event.key === 'Escape') { event.preventDefault(); store.closeIndex(); }
         return;
     }
     if (event.key === 'Escape') {
@@ -174,7 +174,7 @@ onBeforeUnmount(() => {
                 <component :is="layoutComponent" :store="store" />
                 <ResumeToast :store="store" />
                 <ReaderNotice :store="store" />
-                <SavePanel v-if="store.savePanelOpen.value" :store="store" />
+                <IndexPanel v-if="store.indexTab.value" :store="store" />
                 <div v-if="!store.steps.value.length" class="stgal-empty">当前聊天没有可演出的内容。</div>
                 <!-- 取色探针：不可见、不占位、不接事件 -->
                 <div class="stgal-bar-probe" aria-hidden="true">

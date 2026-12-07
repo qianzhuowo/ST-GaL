@@ -14,6 +14,7 @@ import { cgEntryOf, cgImageUrl, cgJobs, generateCg, jobKey, type CgJobState, typ
 import { stateOutfit } from '@/state/character-hook';
 import { adjacentFloor, floorEdge, floorPages, positionAt, resolvePosition, type ResolvedPosition } from '@/reading/position';
 import { createReadingProgress, SAVE_SLOT_LIMIT, READING_METADATA_KEY, type ReadingData, type ReadingProgress, type SaveInput, type SaveSlot } from '@/reading/progress';
+import { farthestUnread, sendDay, stepLine, type IndexFloor } from '@/reading/turn-index';
 
 export interface CgView {
     target: CgTarget;
@@ -72,6 +73,26 @@ export function slotLabel(slot: Pick<SaveSlot, 'floor' | 'page'>): string {
     return slot.page > 0 ? `第 ${slot.floor} 楼 · 第 ${slot.page + 1} 页` : `第 ${slot.floor} 楼`;
 }
 
+/** 目录浮层的页签；空串 = 目录没开 */
+export type IndexTab = '' | 'floors' | 'saves';
+
+/** 目录楼层列表一行的摘要（按需算、按楼缓存） */
+export interface FloorSummary {
+    speaker: string;
+    text: string;
+}
+
+/** 目录「回想」里的一句：所在页（楼内第几个可见步）+ 全局下标 */
+export interface RecallLine {
+    index: number;
+    page: number;
+    label: string;
+    text: string;
+    kind: StageEvent['kind'];
+}
+
+export const SUMMARY_LENGTH = 48;
+
 export const SWIPE_NOTICE = '该存档对应另一个版本（swipe），重来功能后续提供';
 export const RECOVERED_NOTICE = '已找回最接近的位置';
 const SAVE_LIMIT_TEXT = `${SAVE_SLOT_LIMIT}/${SAVE_SLOT_LIMIT}`;
@@ -85,6 +106,8 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     const steps = shallowRef<Step[]>([]);
     /** 楼号 → 楼的原始正文（算楼文本哈希）；tt 没取到的楼不在表里 */
     let floorTexts = new Map<number, string>();
+    /** 楼号 → 发送日期（本地 YYYY-MM-DD）；目录按日期分组用 */
+    let floorDays = new Map<number, string>();
     const floorTextOf = (floor: number) => floorTexts.get(floor);
     const cursor = ref(-1);
     const layout = ref<LayoutKind>(settings.layout);
@@ -286,6 +309,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         const chatChanged = chatId !== openedChat;
         swipes.value = new Map(floors.map((f) => [f.index, f.swipeId]));
         floorTexts = new Map(floors.filter((f) => !f.missing).map((f) => [f.index, f.text]));
+        floorDays = new Map(floors.map((f) => [f.index, sendDay(f.sendDate)]));
         stateVersion.value++;
         const scripts = floors
             .filter((f) => !f.isSystem)
@@ -347,8 +371,20 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     function notify(text: string): void {
         notice.value = { id: ++noticeId, text };
     }
-    /** 存档面板开关（独立浮层；L4 目录做好后改为目录的「存档」页签） */
-    const savePanelOpen = ref(false);
+    /** 目录浮层：开着时是哪个页签（存档在目录的「存档」页签里） */
+    const indexTab = ref<IndexTab>('');
+    function openIndex(tab: Exclude<IndexTab, ''> = 'floors'): void {
+        indexTab.value = tab;
+    }
+    function closeIndex(): void {
+        indexTab.value = '';
+    }
+    /** 从目录跳到某一步：关目录再走 go（算一次用户导航） */
+    function jumpTo(index: number): void {
+        if (index < 0) return;
+        closeIndex();
+        go(index);
+    }
 
     /** 当前页的缩略图引用：本楼游标前最近一张已生成的 CG，否则当前背景；都没有为空 */
     function currentThumb(): string {
@@ -425,8 +461,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         if (!slot) { notify('还没有快速存档'); return false; }
         const found = resolvePosition(steps.value, slot, floorTextOf, pagesByFloor.value);
         if (found.index < 0) { notify('当前聊天没有可演出的内容'); return false; }
-        savePanelOpen.value = false;
-        go(found.index);
+        jumpTo(found.index);
         const notes: string[] = [];
         if (found.reason !== 'exact') notes.push(RECOVERED_NOTICE);
         const swipeNow = swipes.value.get(found.floor);
@@ -446,6 +481,94 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         return assets.imageUrl(refValue).url;
     }
 
+    // ===== 目录（L4） =====
+    /** 目录里的楼：有可见内容的楼，带楼开头的地点与发送日期。一遍扫过脚本步（不解析文本），上千楼也只是一次线性遍历 */
+    const indexFloors = computed<IndexFloor[]>(() => {
+        const list: IndexFloor[] = [];
+        let place = '';
+        let last = -1;
+        for (const step of steps.value) {
+            if (step.event.kind === 'scene') { if (step.event.location) place = step.event.location; continue; }
+            if (step.event.kind === 'bgm' || step.floor === last) continue;
+            last = step.floor;
+            list.push({ floor: step.floor, isUser: step.isUser, place, day: floorDays.get(step.floor) ?? '' });
+        }
+        return list;
+    });
+
+    /** 摘要按需算、按楼缓存；脚本重建（楼被编辑 / 新楼）后整表作废 */
+    let summaryFor: Step[] | null = null;
+    const summaries = new Map<number, FloorSummary>();
+    function floorSummary(floor: number): FloorSummary {
+        if (summaryFor !== steps.value) { summaries.clear(); summaryFor = steps.value; }
+        const hit = summaries.get(floor);
+        if (hit) return hit;
+        const pages = pagesByFloor.value.get(floor) ?? [];
+        let speaker = '';
+        let text = '';
+        for (const i of pages) {
+            const line = stepLine(steps.value[i]!);
+            if (!speaker && line.label) speaker = line.label;
+            if (!text && line.text) text = line.text;
+            if (speaker && text) break;
+        }
+        const first = pages.length ? steps.value[pages[0]!] : undefined;
+        const value = { speaker: speaker || first?.speaker || '', text: text.replace(/\s+/g, ' ').trim().slice(0, SUMMARY_LENGTH) };
+        summaries.set(floor, value);
+        return value;
+    }
+
+    /** 回想：所选楼的逐句（和 ADV 同一份分页） */
+    function recallLines(floor: number): RecallLine[] {
+        const pages = pagesByFloor.value.get(floor) ?? [];
+        return pages.map((index, page) => {
+            const step = steps.value[index]!;
+            return { index, page, kind: step.event.kind, ...stepLine(step) };
+        });
+    }
+
+    function floorState(floor: number) {
+        void readVersion.value;
+        return progress.floorState(floor);
+    }
+
+    /** 楼里第一个没读过的页（全读过 / 没有页时为第 1 页） */
+    function firstUnreadPage(floor: number): number {
+        void readVersion.value;
+        const pages = pagesByFloor.value.get(floor) ?? [];
+        const page = pages.findIndex((_, p) => !progress.isPageRead(floor, p));
+        return page < 0 ? 0 : page;
+    }
+
+    /** 最远未读：最远读到的楼（含）起第一个没读完的 AI 楼 */
+    const farUnreadFloor = computed(() => {
+        void readVersion.value;
+        return farthestUnread(indexFloors.value, progress.far()?.floor ?? null, (f) => progress.floorState(f));
+    });
+
+    function floorStart(floor: number, page = 0): number {
+        const pages = pagesByFloor.value.get(floor);
+        if (!pages?.length) return -1;
+        return pages[Math.min(Math.max(0, page), pages.length - 1)]!;
+    }
+
+    /** 目录快捷跳转：续读 / 第一楼 / 最远未读 / 最新 */
+    function indexJump(kind: 'resume' | 'first' | 'unread' | 'latest'): boolean {
+        const floors = indexFloors.value;
+        let index = -1;
+        // 续读：打开演出时有续读提示（上次读到更早的楼）就去提示的位置，否则去上次读到的位置
+        if (kind === 'resume') index = resumeOffer.value?.index ?? resolvePosition(steps.value, progress.last(), floorTextOf, pagesByFloor.value).index;
+        else if (kind === 'first') index = floors.length ? floorStart(floors[0]!.floor) : -1;
+        else if (kind === 'latest') index = floors.length ? floorStart(floors[floors.length - 1]!.floor) : -1;
+        else {
+            const floor = farUnreadFloor.value;
+            if (floor != null) index = floorStart(floor, firstUnreadPage(floor));
+        }
+        if (index < 0) return false;
+        jumpTo(index);
+        return true;
+    }
+
     function isStepRead(step: Step): boolean {
         void readVersion.value;
         const pages = pagesByFloor.value.get(step.floor);
@@ -460,7 +583,8 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         assets, looks, spriteUrl, backgroundUrl, cgView, generateCgAt,
         go, next, prev, prevTurn, nextTurn, firstPage, lastPage, jumpToEnd, setLayout, refresh,
         progress, readVersion, resumeOffer, acceptResume, dismissResume, flushProgress, isStepRead,
-        notice, notify, savePanelOpen, quickSlot, saveSlots, saveInput,
+        notice, notify, indexTab, openIndex, closeIndex, jumpTo, quickSlot, saveSlots, saveInput,
+        indexFloors, floorSummary, recallLines, floorState, farUnreadFloor, floorStart, indexJump, pagesByFloor,
         quickSave, quickLoad, saveToSlot, renameSlot, removeSlot, loadSlot, thumbUrl,
     };
 }

@@ -8,7 +8,8 @@ function e(e, t) {
 		isSystem: !!e?.is_system,
 		text: String(e?.mes ?? ""),
 		swipeId: Number.isInteger(n) && n >= 0 ? n : 0,
-		missing: !e
+		missing: !e,
+		sendDate: e?.send_date == null ? "" : String(e.send_date)
 	};
 }
 async function t(t) {

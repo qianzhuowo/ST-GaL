@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // 存档页内容：左栏快速存档 + 存到新档位（x/10）+ 档位列表；右栏大缩略图、位置、地点、时间与 阅读 / 改名 / 覆盖 / 删除。
-// 移植自旧版 turn-index-panel.js 的 slotsHtml（「存档」页签）。只是内容，不含浮层外壳：
-// 现在由 SavePanel.vue 套一层独立浮层；L4 目录做好后直接放进目录的「存档」页签，不另做一套。
+// 移植自旧版 turn-index-panel.js 的 slotsHtml（「存档」页签）。只是内容，外壳是目录浮层（ui/index/IndexPanel.vue）。
 // 「重来」（从存档处分支新聊天）在 L6 做，这里先不放按钮。
 import { computed, nextTick, ref, watch } from 'vue';
 import { slotLabel, type ReaderStore } from '@/ui/reader-store';
@@ -84,7 +83,7 @@ function commitRename(slot: Entry): void {
 }
 
 function onRenameKey(event: KeyboardEvent, slot: Entry): void {
-    // 浮层的 Esc 关闭在外壳上：改名时 Esc 只取消改名
+    // 目录的 Esc 关闭在 ReaderShell 的 keydown 上：改名时 Esc 只取消改名
     if (event.key === 'Escape') { event.stopPropagation(); renaming.value = false; }
     else if (event.key === 'Enter') { event.preventDefault(); commitRename(slot); }
 }

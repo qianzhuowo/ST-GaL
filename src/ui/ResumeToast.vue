@@ -22,10 +22,14 @@ function clear(): void {
 
 function onOutside(event: PointerEvent): void {
     if (el.value && event.target instanceof Node && el.value.contains(event.target)) return;
+    // 点目录按钮不算收起：提示留着，目录里的「续读」跳到它说的那个位置
+    if (event.target instanceof Element && event.target.closest('[data-act="first-turn"]')) return;
     props.store.dismissResume();
 }
 
-watch(offer, (value) => {
+// 目录开着时提示先藏起、不计时；目录关了（没跳转）再重新计时
+const shown = computed(() => (props.store.indexTab.value ? null : offer.value));
+watch(shown, (value) => {
     clear();
     if (!value) return;
     timer = setTimeout(() => props.store.dismissResume(), AUTO_DISMISS);
@@ -37,8 +41,8 @@ onBeforeUnmount(clear);
 
 <template>
     <Transition name="stgal-resume">
-        <div v-if="offer" ref="el" class="stgal-resume" role="status" aria-live="polite" @click.stop>
-            <span class="stgal-resume-label">上次读到<b>第 {{ offer.floor }} 楼</b><template v-if="offer.page > 0"> · 第 {{ offer.page + 1 }} 页</template></span>
+        <div v-if="shown" ref="el" class="stgal-resume" role="status" aria-live="polite" @click.stop>
+            <span class="stgal-resume-label">上次读到<b>第 {{ shown.floor }} 楼</b><template v-if="shown.page > 0"> · 第 {{ shown.page + 1 }} 页</template></span>
             <button type="button" class="stgal-resume-btn stgal-resume-go" data-stgal-resume="continue" @click="store.acceptResume()">继续</button>
             <button type="button" class="stgal-resume-btn" data-stgal-resume="latest" @click="store.jumpToEnd()">从最新开始</button>
         </div>

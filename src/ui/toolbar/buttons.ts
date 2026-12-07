@@ -37,6 +37,14 @@ const icon = (svg: string) => () => svg;
 
 const DEFS: ToolbarButtonDef[] = [
     {
+        // 旧版 id：功能是打开目录（楼层 / 存档页签）；用户的排序、固定、快捷栏设置记的是 id
+        id: 'first-turn',
+        title: fixed('目录（续读、跳到某楼、回想、存档）'),
+        icon: icon(READER_ICONS.firstTurn),
+        pressed: ({ store }) => store.indexTab.value !== '',
+        run: ({ store }) => { if (store.indexTab.value) store.closeIndex(); else store.openIndex('floors'); },
+    },
+    {
         id: 'prev-turn',
         title: fixed('上一轮'),
         icon: icon(READER_ICONS.prevTurn),
@@ -90,13 +98,6 @@ const DEFS: ToolbarButtonDef[] = [
         title: ({ store }) => (store.quickSlot.value ? '快速读档' : '快速读档（还没有快速存档）'),
         icon: icon(READER_ICONS.quickLoad),
         run: ({ store }) => void store.quickLoad(),
-    },
-    {
-        id: 'save-panel',
-        title: fixed('存档'),
-        icon: icon(EXTRA_ICONS.savePanel),
-        pressed: ({ store }) => store.savePanelOpen.value,
-        run: ({ store }) => { store.savePanelOpen.value = !store.savePanelOpen.value; },
     },
     {
         id: 'cg-gallery',

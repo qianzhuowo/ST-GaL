@@ -14,6 +14,8 @@ export interface Floor {
     swipeId: number;
     /** tt 分页读取时没取到的占位楼层（正文为空，不代表楼层真的是空的） */
     missing: boolean;
+    /** 楼层的 send_date 原值（ST 新楼是 ISO 串，老聊天可能是本地化串 / 时间戳；目录按日期分组用） */
+    sendDate: string;
 }
 
 interface RawMessage {
@@ -22,6 +24,7 @@ interface RawMessage {
     is_system?: boolean;
     mes?: string;
     swipe_id?: number;
+    send_date?: string | number;
 }
 
 function toFloor(raw: RawMessage | null | undefined, index: number): Floor {
@@ -34,6 +37,7 @@ function toFloor(raw: RawMessage | null | undefined, index: number): Floor {
         text: String(raw?.mes ?? ''),
         swipeId: Number.isInteger(swipe) && swipe >= 0 ? swipe : 0,
         missing: !raw,
+        sendDate: raw?.send_date == null ? '' : String(raw.send_date),
     };
 }
 

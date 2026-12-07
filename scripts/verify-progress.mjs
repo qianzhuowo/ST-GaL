@@ -5,7 +5,7 @@
 // 截图到 scripts/.out/progress/。结束时删掉测试楼层、恢复原来的进度与元数据并保存聊天。
 // 用法：node scripts/verify-progress.mjs [--tt]
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { openSession, createChecker, isTT } from './lib/session.mjs';
+import { openSession, createChecker, isTT, viewportOf } from './lib/session.mjs';
 
 const OUT = new URL('./.out/progress/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -141,7 +141,7 @@ try {
     await openReader();
     let s = await state();
     check('没有进度：停在最新一句、不出续读提示', s.text === '五楼第三句' && s.resume === null, JSON.stringify({ text: s.text, resume: s.resume }));
-    check('快捷栏默认：上一轮、上一页、下一页、下一轮、快速存档、快速读档', JSON.stringify(s.dialogBar) === '["prev-turn","prev","next","next-turn","quick-save","quick-load"]', JSON.stringify(s.dialogBar));
+    check('快捷栏默认：目录、上一轮、上一页、下一页、下一轮、快速存档、快速读档', JSON.stringify(s.dialogBar) === '["first-turn","prev-turn","prev","next","next-turn","quick-save","quick-load"]', JSON.stringify(s.dialogBar));
     check('在最新楼：下一轮禁用、最后一页禁用', s.disabled['next-turn'] === true && s.disabled['last-page'] === true, JSON.stringify(s.disabled));
 
     // 2. 上一轮 / 下一轮跳过用户楼，落在 AI 楼第一页；第一页 / 最后一页在本楼内
@@ -281,8 +281,7 @@ try {
     // 9. 窄屏 390：提示在舞台内、按钮可点
     await clickBar('prev-turn');
     await closeReader();
-    // tt 经 CDP 连到 WebView2 时 viewportSize() 为 null，改用页面实际尺寸
-const wide = page.viewportSize() ?? await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+const wide = await viewportOf(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await openReader();
     const narrow = await page.evaluate(() => {

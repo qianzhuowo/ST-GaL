@@ -266,16 +266,16 @@ describe('存档面板', () => {
         app.unmount();
     });
 
-    it('阅读：跳到存档位置并关闭面板；快速档在列表最前', async () => {
+    it('阅读：跳到存档位置并关闭目录；快速档在列表最前', async () => {
         const { el, app, store, click } = await mountPane();
         store.prevTurn();
         await click('[data-stgal-save="quick"]');
         store.jumpToEnd();
-        store.savePanelOpen.value = true;
+        store.openIndex('saves');
         expect(el.querySelector('.stgal-saves-item')!.getAttribute('data-stgal-slot')).toBe(QUICK_SLOT_KEY);
         await click('[data-stgal-act="read"]');
         expect(text(store)).toBe('三1');
-        expect(store.savePanelOpen.value).toBe(false);
+        expect(store.indexTab.value).toBe('');
         app.unmount();
     });
 });

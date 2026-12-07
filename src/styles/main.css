@@ -1261,13 +1261,14 @@
     transform: translate(-50%, -6px);
 }
 
-/* ===== 存档浮层：盖在舞台上；底色 / 文字色 / 毛玻璃跟随皮肤（工具栏同一套 --igs-bar-*），强调色用皮肤正文色反色 =====
-   宽屏左右两栏（左：快速存档、新档位、列表；右：详情），窄屏上下排列。 */
-#stgal-root .stgal-save-overlay {
-    --save-ink: var(--igs-bar-ink, var(--stgal-fg));
-    --save-plate: var(--igs-bar-plate, var(--stgal-bar));
-    --save-line: color-mix(in srgb, var(--save-ink) 16%, transparent);
-    --save-soft: color-mix(in srgb, var(--save-ink) 7%, transparent);
+/* ===== 目录浮层（楼层 / 存档页签）：盖在舞台上；底色 / 文字色 / 毛玻璃跟随皮肤（工具栏同一套 --igs-bar-*），强调色用正文色反色 =====
+   宽屏左右两栏；楼层页窄屏（面板 ≤ 640px，.is-narrow）左栏收成抽屉，存档页窄屏上下排列。 */
+#stgal-root .stgal-ix-overlay {
+    --ix-ink: var(--igs-bar-ink, var(--stgal-fg));
+    --ix-plate: var(--igs-bar-plate, var(--stgal-bar));
+    --ix-line: color-mix(in srgb, var(--ix-ink) 16%, transparent);
+    --ix-soft: color-mix(in srgb, var(--ix-ink) 7%, transparent);
+    --ix-accent: var(--stgal-accent, var(--ix-ink));
     position: absolute;
     inset: 0;
     z-index: 40;
@@ -1278,34 +1279,67 @@
     background: rgba(0, 0, 0, 0.32);
 }
 
-#stgal-root .stgal-save-panel {
+#stgal-root .stgal-ix-panel {
+    position: relative;
     display: flex;
     flex-direction: column;
-    width: min(860px, 100%);
-    height: min(560px, 100%);
-    border: 1px solid var(--save-line);
+    width: min(1000px, 100%);
+    height: min(680px, 100%);
+    border: 1px solid var(--ix-line);
     border-radius: 14px;
-    background: color-mix(in srgb, var(--save-plate) 94%, transparent);
+    background: color-mix(in srgb, var(--ix-plate) 94%, transparent);
     -webkit-backdrop-filter: var(--igs-bar-blur, blur(6px));
     backdrop-filter: var(--igs-bar-blur, blur(6px));
-    color: var(--save-ink);
+    color: var(--ix-ink);
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
     overflow: hidden;
     outline: none;
 }
 
-#stgal-root .stgal-save-bar {
+#stgal-root .stgal-ix-bar {
     display: flex;
     flex: none;
     align-items: center;
-    gap: 8px;
-    padding: 10px 10px 10px 18px;
-    border-bottom: 1px solid var(--save-line);
+    gap: 12px;
+    padding: 8px 10px 8px 18px;
+    border-bottom: 1px solid var(--ix-line);
+}
+
+#stgal-root .stgal-ix-title {
     font-size: 15px;
     letter-spacing: 0.08em;
 }
 
-#stgal-root .stgal-save-close {
+#stgal-root .stgal-ix-tabs {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--ix-soft);
+}
+
+#stgal-root .stgal-ix-tab {
+    min-height: 28px;
+    padding: 2px 16px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    opacity: 0.75;
+    cursor: pointer;
+    transition: background-color 0.15s, opacity 0.15s;
+}
+
+#stgal-root .stgal-ix-tab[aria-selected="true"] {
+    background: var(--ix-ink);
+    color: var(--ix-plate);
+    font-weight: 600;
+    opacity: 1;
+}
+
+#stgal-root .stgal-ix-close {
     margin-left: auto;
     width: 32px;
     height: 32px;
@@ -1318,11 +1352,427 @@
     cursor: pointer;
 }
 
-#stgal-root .stgal-save-close:hover,
-#stgal-root .stgal-save-close:focus-visible {
-    background: var(--save-soft);
+#stgal-root .stgal-ix-close:hover,
+#stgal-root .stgal-ix-close:focus-visible,
+#stgal-root .stgal-ix-tab:hover:not([aria-selected="true"]) {
+    background: var(--ix-soft);
+    opacity: 1;
 }
 
+#stgal-root .stgal-ix-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 30px;
+    padding: 3px 12px;
+    border: 1px solid var(--ix-line);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 12.5px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s, opacity 0.15s;
+}
+
+#stgal-root .stgal-ix-chip:hover:not(:disabled),
+#stgal-root .stgal-ix-chip:focus-visible { background: var(--ix-soft); }
+#stgal-root .stgal-ix-chip:disabled { opacity: 0.4; cursor: default; }
+
+#stgal-root .stgal-ix-primary {
+    border-color: transparent;
+    background: var(--ix-ink);
+    color: var(--ix-plate);
+    font-weight: 600;
+}
+
+#stgal-root .stgal-ix-primary:hover:not(:disabled),
+#stgal-root .stgal-ix-primary:focus-visible { background: color-mix(in srgb, var(--ix-ink) 85%, transparent); }
+
+#stgal-root .stgal-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* ----- 楼层页 ----- */
+#stgal-root .stgal-floors {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(260px, 330px) 1fr;
+    flex: 1;
+    min-height: 0;
+}
+
+#stgal-root .stgal-floors-side {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    padding: 12px 10px 10px 12px;
+    border-right: 1px solid var(--ix-line);
+}
+
+#stgal-root .stgal-floors-summary {
+    margin: 0;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+#stgal-root .stgal-floors-quick {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+
+#stgal-root .stgal-floors-quick .stgal-ix-chip { padding: 3px 4px; }
+
+#stgal-root .stgal-floors-tools {
+    display: flex;
+    gap: 6px;
+}
+
+#stgal-root .stgal-floors-goto {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 0 10px;
+    border: 1px solid var(--ix-line);
+    border-radius: 999px;
+    opacity: 0.9;
+}
+
+#stgal-root .stgal-floors-goto input {
+    flex: 1;
+    min-width: 0;
+    height: 30px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 12.5px;
+    -moz-appearance: textfield;
+}
+
+#stgal-root .stgal-floors-goto input::-webkit-inner-spin-button,
+#stgal-root .stgal-floors-goto input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+#stgal-root .stgal-floors-goto input::placeholder { color: inherit; opacity: 0.5; }
+
+#stgal-root .stgal-floors-group select {
+    height: 32px;
+    margin: 0;
+    padding: 0 26px 0 12px;
+    border: 1px solid var(--ix-line);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+}
+
+#stgal-root .stgal-floors-group option { background: var(--ix-plate); color: var(--ix-ink); }
+
+#stgal-root .stgal-floors-notice {
+    margin: 0;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--ix-soft);
+    font-size: 12px;
+}
+
+#stgal-root .stgal-floors-list {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin-right: -4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+#stgal-root .stgal-floors-inner { position: relative; }
+
+#stgal-root .stgal-floors-row {
+    position: absolute;
+    left: 0;
+    right: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+#stgal-root .stgal-floors-chapter {
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    opacity: 0.8;
+}
+
+#stgal-root .stgal-floors-chapter-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#stgal-root .stgal-floors-chapter small { font-weight: 400; opacity: 0.65; }
+#stgal-root .stgal-floors-chapter i { margin-left: auto; font-style: normal; opacity: 0.7; }
+
+#stgal-root .stgal-floors-floor:hover,
+#stgal-root .stgal-floors-chapter:hover { background: var(--ix-soft); }
+
+#stgal-root .stgal-floors-floor[aria-current="true"] {
+    background: color-mix(in srgb, var(--ix-ink) 12%, transparent);
+    box-shadow: inset 0 0 0 1px var(--ix-line);
+}
+
+#stgal-root .stgal-floors-no {
+    flex: none;
+    min-width: 2.6em;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    opacity: 0.6;
+}
+
+#stgal-root .stgal-floors-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+#stgal-root .stgal-floors-who {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12.5px;
+}
+
+#stgal-root .stgal-floors-who b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+#stgal-root .stgal-floors-floor.is-user .stgal-floors-who b { opacity: 0.7; font-weight: 500; }
+
+#stgal-root .stgal-floors-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--stgal-text-font);
+    font-size: 12.5px;
+    opacity: 0.72;
+}
+
+#stgal-root .stgal-floors-floor.is-read .stgal-floors-text { opacity: 0.55; }
+
+#stgal-root .stgal-floors-mark {
+    flex: none;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: var(--ix-soft);
+    font-size: 10.5px;
+    line-height: 16px;
+}
+
+#stgal-root .stgal-floors-mark.is-current { background: var(--ix-ink); color: var(--ix-plate); }
+
+#stgal-root .stgal-floors-dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ix-accent);
+}
+
+/* 读到一半：半实心 */
+#stgal-root .stgal-floors-dot.is-partial {
+    background: linear-gradient(90deg, var(--ix-accent) 50%, transparent 50%);
+    box-shadow: inset 0 0 0 1px var(--ix-accent);
+}
+
+#stgal-root .stgal-floors-empty {
+    margin: 24px 0;
+    opacity: 0.6;
+    font-size: 13px;
+    text-align: center;
+}
+
+#stgal-root .stgal-floors-detail {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+#stgal-root .stgal-floors-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px 10px;
+    border-bottom: 1px solid var(--ix-line);
+}
+
+#stgal-root .stgal-floors-meta {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    min-width: 0;
+    margin: 0;
+    font-size: 12.5px;
+    opacity: 0.75;
+}
+
+#stgal-root .stgal-floors-meta > span:first-child { font-weight: 600; opacity: 1; }
+#stgal-root .stgal-floors-meta .is-unread,
+#stgal-root .stgal-floors-meta .is-partial { color: var(--ix-accent); opacity: 1; }
+
+#stgal-root .stgal-recall {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 10px 12px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+}
+
+#stgal-root .stgal-recall-line {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    padding: 8px 12px 8px 14px;
+    border: 0;
+    border-left: 2px solid transparent;
+    border-radius: 0 8px 8px 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+#stgal-root .stgal-recall-line:hover,
+#stgal-root .stgal-recall-line:focus-visible { background: var(--ix-soft); }
+#stgal-root .stgal-recall-line.is-unread { border-left-color: color-mix(in srgb, var(--ix-accent) 70%, transparent); }
+#stgal-root .stgal-recall-line[aria-current="true"] { background: color-mix(in srgb, var(--ix-ink) 12%, transparent); }
+
+#stgal-root .stgal-recall-name {
+    font-family: var(--stgal-name-font);
+    font-size: 12.5px;
+    font-weight: 600;
+    opacity: 0.85;
+}
+
+#stgal-root .stgal-recall-text {
+    font-family: var(--stgal-text-font);
+    font-size: 14.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+#stgal-root .stgal-recall-line.is-narration .stgal-recall-text { opacity: 0.82; }
+
+#stgal-root .stgal-floors-nav {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--ix-line);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+#stgal-root .stgal-floors-nav > span { opacity: 0.65; }
+
+#stgal-root .stgal-floors-overview {
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 24px;
+    text-align: center;
+}
+
+#stgal-root .stgal-floors-overview h3 { margin: 0; font-size: 22px; font-variant-numeric: tabular-nums; }
+#stgal-root .stgal-floors-overview p { margin: 0; font-size: 13px; opacity: 0.7; }
+
+/* 楼层页窄屏：左栏成抽屉（从左滑入），遮罩点一下收起 */
+#stgal-root .stgal-floors.is-narrow { display: block; }
+#stgal-root .stgal-floors.is-narrow .stgal-floors-detail { height: 100%; }
+#stgal-root .stgal-floors.is-narrow .stgal-floors-head { flex-wrap: wrap; padding: 10px 12px 8px; }
+#stgal-root .stgal-floors.is-narrow .stgal-floors-meta { order: 3; flex-basis: 100%; }
+#stgal-root .stgal-floors.is-narrow .stgal-floors-head .stgal-ix-primary { margin-left: auto; }
+#stgal-root .stgal-floors.is-narrow .stgal-recall { padding: 6px 6px 12px; }
+
+#stgal-root .stgal-floors.is-narrow .stgal-floors-side {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 3;
+    width: min(86%, 340px);
+    box-sizing: border-box;
+    border-right: 1px solid var(--ix-line);
+    background: var(--ix-plate);
+    box-shadow: 8px 0 28px rgba(0, 0, 0, 0.3);
+    transform: translateX(-104%);
+    visibility: hidden;
+    transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.26s;
+}
+
+#stgal-root .stgal-floors.is-drawer-open .stgal-floors-side {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#stgal-root .stgal-floors-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: rgba(0, 0, 0, 0.28);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+
+#stgal-root .stgal-floors.is-drawer-open .stgal-floors-scrim { opacity: 1; pointer-events: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+    #stgal-root .stgal-floors.is-narrow .stgal-floors-side { transition: none; }
+}
+
+/* ----- 存档页（SaveSlotsPane） ----- */
 #stgal-root .stgal-saves {
     display: grid;
     grid-template-columns: minmax(240px, 320px) 1fr;
@@ -1336,7 +1786,7 @@
     gap: 10px;
     min-height: 0;
     padding: 12px;
-    border-right: 1px solid var(--save-line);
+    border-right: 1px solid var(--ix-line);
 }
 
 #stgal-root .stgal-saves-tools {
@@ -1353,7 +1803,7 @@
     gap: 6px;
     min-height: 32px;
     padding: 4px 14px;
-    border: 1px solid var(--save-line);
+    border: 1px solid var(--ix-line);
     border-radius: 999px;
     background: transparent;
     color: inherit;
@@ -1373,7 +1823,7 @@
 
 #stgal-root :is(.stgal-saves-chip, .stgal-saves-btn):hover:not(:disabled),
 #stgal-root :is(.stgal-saves-chip, .stgal-saves-btn):focus-visible {
-    background: var(--save-soft);
+    background: var(--ix-soft);
 }
 
 #stgal-root :is(.stgal-saves-chip, .stgal-saves-btn):disabled {
@@ -1383,14 +1833,14 @@
 
 #stgal-root .stgal-saves-primary {
     border-color: transparent;
-    background: var(--save-ink);
-    color: var(--save-plate);
+    background: var(--ix-ink);
+    color: var(--ix-plate);
     font-weight: 600;
 }
 
 #stgal-root .stgal-saves-primary:hover:not(:disabled),
 #stgal-root .stgal-saves-primary:focus-visible {
-    background: color-mix(in srgb, var(--save-ink) 85%, transparent);
+    background: color-mix(in srgb, var(--ix-ink) 85%, transparent);
 }
 
 #stgal-root .stgal-saves-danger {
@@ -1431,12 +1881,12 @@
 
 #stgal-root .stgal-saves-item:hover,
 #stgal-root .stgal-saves-item:focus-visible {
-    background: var(--save-soft);
+    background: var(--ix-soft);
 }
 
 #stgal-root .stgal-saves-item[aria-current='true'] {
-    border-color: color-mix(in srgb, var(--save-ink) 40%, transparent);
-    background: var(--save-soft);
+    border-color: color-mix(in srgb, var(--ix-ink) 40%, transparent);
+    background: var(--ix-soft);
 }
 
 #stgal-root .stgal-saves-thumb {
@@ -1450,8 +1900,8 @@
 #stgal-root .stgal-saves-blank {
     display: block;
     background:
-        linear-gradient(135deg, transparent 46%, var(--save-line) 46% 54%, transparent 54%) center / 14px 14px,
-        var(--save-soft);
+        linear-gradient(135deg, transparent 46%, var(--ix-line) 46% 54%, transparent 54%) center / 14px 14px,
+        var(--ix-soft);
 }
 
 #stgal-root .stgal-saves-copy {
@@ -1475,8 +1925,8 @@
     margin-right: 6px;
     padding: 0 6px;
     border-radius: 4px;
-    background: var(--save-ink);
-    color: var(--save-plate);
+    background: var(--ix-ink);
+    color: var(--ix-plate);
     font-size: 11px;
     font-style: normal;
     font-weight: 600;
@@ -1504,7 +1954,7 @@
     max-height: 46%;
     border-radius: 10px;
     overflow: hidden;
-    background: var(--save-soft);
+    background: var(--ix-soft);
 }
 
 #stgal-root .stgal-saves-hero img,
@@ -1542,7 +1992,7 @@
 #stgal-root .stgal-saves-head {
     margin: 0;
     padding-left: 10px;
-    border-left: 2px solid var(--save-line);
+    border-left: 2px solid var(--ix-line);
     font-family: var(--stgal-text-font);
     font-size: 13px;
     opacity: 0.8;
@@ -1576,12 +2026,13 @@
     border-radius: 8px;
 }
 
-/* 窄屏：上下排列；列表限高，详情在下 */
+/* 窄屏：存档页上下排列（列表限高，详情在下）；目录浮层贴满舞台 */
 @media (max-width: 640px) {
-    #stgal-root .stgal-save-overlay { padding: 48px 8px 8px; align-items: stretch; }
-    #stgal-root .stgal-save-panel { height: auto; max-height: 100%; }
+    #stgal-root .stgal-ix-overlay { padding: 48px 8px 8px; }
+    #stgal-root .stgal-ix-panel { height: 100%; }
+    #stgal-root .stgal-ix-bar { gap: 8px; padding: 6px 6px 6px 14px; }
     #stgal-root .stgal-saves { display: flex; flex-direction: column; overflow-y: auto; }
-    #stgal-root .stgal-saves-side { flex: none; border-right: 0; border-bottom: 1px solid var(--save-line); }
+    #stgal-root .stgal-saves-side { flex: none; border-right: 0; border-bottom: 1px solid var(--ix-line); }
     #stgal-root .stgal-saves-list { flex: none; max-height: 34vh; }
     #stgal-root .stgal-saves-detail { flex: none; overflow: visible; padding: 12px; }
     #stgal-root .stgal-saves-hero { max-height: none; }
@@ -1590,7 +2041,8 @@
 }
 
 @media (pointer: coarse) {
-    #stgal-root :is(.stgal-saves-chip, .stgal-saves-btn) { min-height: 40px; }
+    #stgal-root :is(.stgal-saves-chip, .stgal-saves-btn, .stgal-ix-chip, .stgal-ix-tab) { min-height: 40px; }
+    #stgal-root .stgal-floors-goto input, #stgal-root .stgal-floors-group select { height: 40px; }
     #stgal-root .stgal-saves-item { padding: 8px 6px; }
-    #stgal-root .stgal-save-close { width: 40px; height: 40px; }
+    #stgal-root .stgal-ix-close { width: 40px; height: 40px; }
 }

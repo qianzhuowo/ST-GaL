@@ -4959,7 +4959,7 @@ var Uf = Object.freeze([
 	[
 		"first-turn",
 		"nav",
-		"目录 / 续读"
+		"目录"
 	],
 	[
 		"prev-turn",
@@ -5020,11 +5020,6 @@ var Uf = Object.freeze([
 		"quick-load",
 		"nav",
 		"快速读档"
-	],
-	[
-		"save-panel",
-		"nav",
-		"存档"
 	],
 	[
 		"regen",

@@ -3,7 +3,7 @@
 // 舞台没有挂素材回退属性。结束时恢复原皮肤。
 // 用法：node scripts/verify-skins.mjs [--tt] [--only=id1,id2]（只截指定皮肤）
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { openSession, createChecker, isTT } from './lib/session.mjs';
+import { openSession, createChecker, isTT, viewportOf } from './lib/session.mjs';
 
 const OUT = new URL('./.out/skins/', import.meta.url);
 const ONLY = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',').filter(Boolean) ?? null;
@@ -110,8 +110,7 @@ try {
         sel.value = v;
         sel.dispatchEvent(new Event('change', { bubbles: true }));
     }, id);
-    // tt 经 CDP 连到 WebView2 时 viewportSize() 为 null，改用页面实际尺寸
-    const wide = page.viewportSize() ?? await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+    const wide = await viewportOf(page);
     for (const id of ONLY ? s0.skins.filter((x) => ONLY.includes(x)) : s0.skins) {
         await page.setViewportSize(wide);
         await pick(id);
