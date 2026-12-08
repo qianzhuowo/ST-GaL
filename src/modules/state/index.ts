@@ -2,8 +2,8 @@
 // - 正文 [igs-state:…] 从演出里剥离，按楼层记录变化，切换 swipe、删楼后自动跟着变；
 // - 当前状态每轮注入给模型（独立的 extension prompt，不和素材清单混在一起）；
 // - 当前服装作为演出层选立绘的默认服装；
-// - 设置面板显示本聊天的角色状态，可手动修改或撤销手动修改。
-import type { StGalModule, ModuleContext } from '@/modules/registry';
+// - 设置浮层「模块」页显示本聊天的角色状态，可手动修改或撤销手动修改。
+import { modulePanel, type StGalModule, type ModuleContext } from '@/modules/registry';
 import type { Host } from '@/host/context';
 import { readFloors } from '@/host/chat';
 import { subscribeChatUpdates } from '@/host/events';
@@ -115,12 +115,12 @@ async function refreshNow(): Promise<void> {
     render();
 }
 
-// ---- 设置面板 ----
+// ---- 设置浮层「模块」页 ----
 
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 function slot(): HTMLElement | null {
-    return document.querySelector<HTMLElement>('#stgal-settings-panel [data-stgal="state-panel"]');
+    return modulePanel('state');
 }
 
 function render(): void {
@@ -190,6 +190,9 @@ async function undoManual(): Promise<void> {
 
 const stateModule: StGalModule = {
     id: 'state',
+    renderPanel() {
+        render();
+    },
     async activate(context) {
         ctx = context;
         chatId = '';

@@ -9,7 +9,8 @@ import { syncModules } from '@/modules/registry';
 import { mountWandEntry } from '@/ui/wand-entry';
 import { mountQrEntry } from '@/ui/qr-entry';
 import { mountSettingsPanel } from '@/ui/settings-panel';
-import { openReader, closeReader } from '@/ui/reader-root';
+import { openReader, closeReader, isReaderOpen } from '@/ui/reader-root';
+import { openSettingsOverlay } from '@/ui/settings/state';
 import { watchPromptSync } from '@/prompt/sync';
 import { applyTheme } from '@/theme/theme';
 import { setExtensionRoot } from '@/skins/assets';
@@ -44,6 +45,12 @@ async function initialize(): Promise<void> {
             if (settings.enabled) openReader(host, settings);
         },
         closeReader: () => closeReader(),
+        // 「打开设置」：设置浮层画在演出舞台里。演出没开就先打开（不论 GaL 是否启用、入口是否关掉），关设置时一并关演出
+        openSettings: () => {
+            const wasOpen = isReaderOpen();
+            if (!wasOpen) openReader(host, settings);
+            openSettingsOverlay({ closeReader: !wasOpen });
+        },
     };
 
     mountWandEntry(host, settings, entry);

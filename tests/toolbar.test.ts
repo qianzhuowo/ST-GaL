@@ -88,11 +88,11 @@ describe('工具栏收起状态（存浏览器本地）', () => {
 describe('按钮注册表', () => {
     it('注册的按钮都在全集里，只放已有功能', () => {
         for (const id of TOOLBAR_BUTTONS.keys()) expect(TOOLBAR_IDS).toContain(id);
-        expect([...TOOLBAR_BUTTONS.keys()].sort()).toEqual(['auto-play', 'cg-gallery', 'first-page', 'first-turn', 'hide', 'last-page', 'layout', 'next', 'next-turn', 'prev', 'prev-turn', 'profile', 'quick-load', 'quick-save', 'skin', 'skip-read']);
+        expect([...TOOLBAR_BUTTONS.keys()].sort()).toEqual(['auto-play', 'cg-gallery', 'first-page', 'first-turn', 'hide', 'last-page', 'layout', 'next', 'next-turn', 'prev', 'prev-turn', 'profile', 'quick-load', 'quick-save', 'settings', 'skin', 'skip-read']);
     });
 
     it('旧版未实现的功能留了位置但不渲染', () => {
-        for (const id of ['regen', 'settings', 'tts-replay']) {
+        for (const id of ['regen', 'tts-replay']) {
             expect(TOOLBAR_IDS).toContain(id);
             expect(TOOLBAR_BUTTONS.has(id)).toBe(false);
         }
@@ -120,7 +120,8 @@ describe('按钮分配', () => {
         const p = placeButtons({ settings: settings(), available: avail, dialogShown: true });
         expect(ids(p.dialog)).toEqual(['first-turn', 'prev-turn', 'prev', 'next', 'next-turn', 'auto-play', 'quick-save', 'quick-load']);
         expect(ids(p.top)).toEqual(['first-page', 'last-page', 'skip-read', 'cg-gallery', 'hide', 'layout', 'skin', 'profile']);
-        expect(p.pinned).toEqual([]);
+        // 设置键（L6）总在固定区
+        expect(ids(p.pinned)).toEqual(['settings']);
     });
 
     it('top：全在顶栏；dialog：全在快捷栏', () => {
@@ -144,7 +145,7 @@ describe('按钮分配', () => {
             settings: settings({ pinnedBtns: ['next', 'skin'], hiddenBtns: ['profile'], btnOrder: normalizeToolbarSettings({ btnOrder: ['skin'] }).btnOrder }),
             available: avail, dialogShown: true,
         });
-        expect(ids(p.pinned)).toEqual(['skin', 'next']);
+        expect(ids(p.pinned)).toEqual(['skin', 'next', 'settings']);
         expect(ids(p.dialog)).toEqual(['first-turn', 'prev-turn', 'prev', 'next-turn', 'auto-play', 'quick-save', 'quick-load']);
         expect(ids(p.top)).not.toContain('profile');
     });

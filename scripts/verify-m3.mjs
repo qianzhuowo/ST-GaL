@@ -8,6 +8,7 @@ import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
 import { local, need } from './lib/local-config.mjs';
 import { zipStore } from './lib/zip-store.mjs';
+import { openSettings, closeSettings } from './lib/session.mjs';
 
 const TT = process.argv.includes('--tt');
 const BASE_URL = process.argv.find((a, i) => i >= 2 && !a.startsWith('--')) ?? local.stUrl;
@@ -89,11 +90,12 @@ try {
     check('取得当前角色卡名', Boolean(cardName), cardName);
 
     // 经设置面板文件框导入
-    await page.setInputFiles('#stgal-settings-panel [data-stgal="file"]', {
+    await openSettings(page, 'assets');
+    await page.setInputFiles('#stgal-settings [data-stgal="file"]', {
         name: 'test-pack.zip', mimeType: 'application/zip', buffer: buildPack(cardName),
     });
     const listed = await page.waitForFunction((name) => {
-        const list = document.querySelector('#stgal-settings-panel [data-stgal="packs"]');
+        const list = document.querySelector('#stgal-settings [data-stgal="packs"]');
         return list?.textContent?.includes(name) ? list.textContent.replace(/\s+/g, ' ').trim() : false;
     }, cardName, { timeout: 8000 }).then((h) => h.jsonValue()).catch(() => '');
     check('图包导入并出现在列表', Boolean(listed), String(listed).slice(0, 80));
@@ -113,6 +115,7 @@ try {
             mes: '[igs-scene:放学后的教室|黄昏|晴][igs-char:小雪|开心|你来啦！][igs-char:阿玲|平和|嗯。][igs-char:小雪|脸红|那个……]',
         });
     });
+    await closeSettings(page);
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
     await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 5000 });
     await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
@@ -151,10 +154,13 @@ try {
     await page.screenshot({ path: TT ? 'scripts/.verify-m3-tt.png' : 'scripts/.verify-m3.png' });
     await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 
-    // 删除图包
+    // 删除图包（图包管理在设置浮层「素材」页）
+    await page.waitForTimeout(500);
+    await openSettings(page, 'assets');
+    await page.waitForFunction((n) => Boolean(document.querySelector(`#stgal-settings [data-stgal-delete="${n}"]`)), cardName, { timeout: 5000 }).catch(() => {});
     page.once('dialog', (d) => d.accept());
     await page.evaluate((name) => {
-        document.querySelector(`#stgal-settings-panel [data-stgal-delete="${name}"]`)
+        document.querySelector(`#stgal-settings [data-stgal-delete="${name}"]`)
             ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     }, cardName);
     const cleared = await page.waitForFunction(() => {

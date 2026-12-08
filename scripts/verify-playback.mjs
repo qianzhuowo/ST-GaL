@@ -7,7 +7,7 @@
 // 截图到 scripts/.out/playback/。结束时删掉测试楼层，恢复播放设置、阅读进度与元数据。
 // 用法：node scripts/verify-playback.mjs [--tt]
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { openSession, createChecker, isTT, viewportOf } from './lib/session.mjs';
+import { openSession, createChecker, isTT, viewportOf, openSettings, closeSettings } from './lib/session.mjs';
 
 const OUT = new URL('./.out/playback/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -96,13 +96,20 @@ const state = () => page.evaluate(() => {
     };
 });
 const act = (id) => page.evaluate((v) => document.querySelector(`#stgal-root [data-act="${v}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), id);
-const setPlay = (field, value) => page.evaluate(({ field, value }) => {
-    const sel = document.querySelector(`#stgal-settings-panel [data-stgal-play="${field}"]`);
-    if (!sel) return false;
-    sel.value = value;
-    sel.dispatchEvent(new Event('change', { bubbles: true }));
-    return true;
-}, { field, value });
+// 播放设置在设置浮层「播放」页；改完总是关浮层：演出原本开着时只关浮层（按键回到演出），
+// 演出是为设置才打开的（收尾时演出已关）则一并关掉——否则 tt 复用同一页面时，浮层会留给下一个脚本挡住点击
+const setPlay = async (field, value) => {
+    await openSettings(page, 'play');
+    const ok = await page.evaluate(({ field, value }) => {
+        const sel = document.querySelector(`#stgal-settings [data-stgal-play="${field}"]`);
+        if (!sel) return false;
+        sel.value = value;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
+    }, { field, value });
+    await closeSettings(page);
+    return ok;
+};
 const key = async (k) => { await page.keyboard.press(k); await sleep(120); };
 /** 等到条件成立，返回用时（ms）；超时返回 -1 */
 const waitUntil = async (fn, timeout) => {
@@ -114,6 +121,7 @@ const waitUntil = async (fn, timeout) => {
     return -1;
 };
 const openReader = async () => {
+    await closeSettings(page);
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
     await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 10000 });
     await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
@@ -156,13 +164,14 @@ try {
     }, { tag: TAG, floors: FLOORS });
     await sleep(1200);
 
+    await openSettings(page, 'play');
     // 0. 设置面板：三项设置都在，默认瞬间 / 中 / 只跳已读
     const panel = await page.evaluate(() => Object.fromEntries(['typeSpeed', 'autoSpeed', 'skipMode'].map((f) => {
-        const sel = document.querySelector(`#stgal-settings-panel [data-stgal-play="${f}"]`);
+        const sel = document.querySelector(`#stgal-settings [data-stgal-play="${f}"]`);
         return [f, sel ? [...sel.options].map((o) => o.value).join(',') : null];
     })));
     check('设置面板有打字速度、自动播放速度、跳过三项', panel.typeSpeed === 'instant,fast,medium,slow' && panel.autoSpeed === 'fast,medium,slow' && panel.skipMode === 'read,all', JSON.stringify(panel));
-    const keysTable = await page.evaluate(() => document.querySelectorAll('#stgal-settings-panel .stgal-shortcut-table tr').length);
+    const keysTable = await page.evaluate(() => document.querySelectorAll('#stgal-settings .stgal-shortcut-table tr').length);
     check('设置面板列出快捷键', keysTable >= 15, String(keysTable));
     await setPlay('typeSpeed', 'slow');
     await setPlay('autoSpeed', 'medium');
@@ -304,7 +313,7 @@ try {
         check(`${label}：角标不与场景标签、续读提示、轻提示、宿主浮层相交`, bad.length === 0, `相交：${bad.join('、') || '无'}；宿主浮层 ${r.host.map((h) => h.name).join('、') || '无'}`);
         const pairs = [['场景标签', r.scene, '续读提示', r.resume], ['场景标签', r.scene, '轻提示', r.notice], ['续读提示', r.resume, '轻提示', r.notice]];
         const badPairs = pairs.filter(([, a, , b]) => hit(a, b)).map(([x, , y]) => `${x}×${y}`);
-        check(`${label}：场景标签、续读提示、轻提示两两不相交`, badPairs.length === 0, badPairs.join('、') || JSON.stringify({ scene: r.scene, resume: r.resume, notice: r.notice }));
+        check(`${label}：场景标签、续读提示、轻提示两两不相交`, badPairs.length === 0, `${badPairs.join('、') || '无'} ${JSON.stringify({ scene: r.scene, resume: r.resume, notice: r.notice })}`);
         await shot(file);
         await act('auto-play');
         await sleep(200);

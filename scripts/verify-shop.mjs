@@ -3,7 +3,7 @@
 //   → 切换 swipe 后这些操作标灰、切回恢复 → 写入元数据 → 撤销 → 关闭随身系统后积分不再计入。
 // 结束时删除测试楼层、恢复原聊天状态与原设置并保存。
 // 用法：node scripts/verify-shop.mjs [--tt]
-import { openSession, createChecker, isTT } from './lib/session.mjs';
+import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
 
 const checker = createChecker();
 const { check } = checker;
@@ -18,7 +18,7 @@ const click = (sel) => page.evaluate((s) => document.querySelector(s)?.dispatchE
 const settle = () => sleep(1200);
 const promptText = () => page.evaluate(() => globalThis.SillyTavern.getContext().extensionPrompts?.['ST-GaL-stats']?.value ?? '');
 const snap = () => page.evaluate(() => {
-    const p = document.querySelector('#stgal-settings-panel [data-stgal="stats-panel"]');
+    const p = document.querySelector('#stgal-settings [data-stgal="stats-panel"]');
     if (!p?.innerHTML.trim()) return null;
     const v = (id) => Number(p.querySelector(`input[data-stgal-stats-set="${id}"]`)?.value ?? NaN);
     const row = [...p.querySelectorAll('tr[data-stgal-stats-item]')].find((r) => r.dataset.stgalStatsItem === '回复药');
@@ -71,11 +71,14 @@ try {
     check('随身系统默认关闭', original.modules?.shop !== true, fmt(original.modules ?? {}));
 
     await setBox('mod-stats', true);
+    await openSettings(page, 'modules');
     await setBox('mod-items', true);
+    await openSettings(page, 'modules');
     await sleep(1500);
     await setBox('mod-shop', true);
+    await openSettings(page, 'modules');
     await settle();
-    check('开启后面板出现随身系统、注入积分写法', await page.evaluate(() => Boolean(document.querySelector('#stgal-settings-panel [data-stgal-shop]'))) && (await promptText()).includes('[igs-points:'), await promptText());
+    check('开启后面板出现随身系统、注入积分写法', await page.evaluate(() => Boolean(document.querySelector('#stgal-settings [data-stgal-shop]'))) && (await promptText()).includes('[igs-points:'), await promptText());
 
     const s0 = '[igs-points:+20|扶老人过马路][igs-points:+20|捡到钱包交公][igs-points:+50|见义勇为]做了很多好事。';
     const s1 = '[igs-points:+5|帮忙]普通的一天。';
@@ -83,6 +86,7 @@ try {
     await settle();
     check('[igs-points] 单笔最多 20 计入积分', (await snap())?.points === 60, fmt(await snap()));
 
+    await closeSettings(page);
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
     await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 8000 }).catch(() => {});
     await page.evaluate(() => document.querySelector('[data-stgal-layout="log"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
@@ -90,22 +94,24 @@ try {
     const readerText = await page.evaluate(() => document.querySelector('#stgal-root')?.textContent ?? '');
     check('阅读器剥离 [igs-points]', readerText.includes('做了很多好事') && !/igs-points/i.test(readerText), readerText.slice(-80));
     await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await page.waitForTimeout(500);
+    await openSettings(page, 'modules');
 
-    await click('#stgal-settings-panel [data-stgal-shop-buy="回复药"]');
+    await click('#stgal-settings [data-stgal-shop-buy="回复药"]');
     await settle();
     const bought = await snap();
     check('购买：扣积分、物品进背包', bought?.points === 40 && bought?.potion >= 1, fmt(bought));
     check('注入告诉模型刚买了什么', (await promptText()).includes('购买了 回复药'), await promptText());
 
-    await click('#stgal-settings-panel [data-stgal-shop="draw"]');
+    await click('#stgal-settings [data-stgal-shop="draw"]');
     await settle();
     check('抽奖：扣积分并记下结果', (await snap())?.points === 30 && (await promptText()).includes('抽奖，抽中'), fmt(await snap()));
 
     await page.evaluate(() => {
-        const input = document.querySelector('#stgal-settings-panel [data-stgal-shop="exchange-amount"]');
+        const input = document.querySelector('#stgal-settings [data-stgal-shop="exchange-amount"]');
         input.value = '10';
     });
-    await click('#stgal-settings-panel [data-stgal-shop="exchange"]');
+    await click('#stgal-settings [data-stgal-shop="exchange"]');
     await settle();
     check('兑换：10 积分换 100 金钱', fmt([(await snap())?.points, (await snap())?.money]) === fmt([20, 100]), fmt(await snap()));
 
@@ -125,13 +131,13 @@ try {
     });
     check('操作写入 chat_metadata（含抽奖种子）', saved === 'buy,draw,exchange', saved);
 
-    await click('#stgal-settings-panel [data-stgal-stats="undo-manual"]');
+    await click('#stgal-settings [data-stgal-stats="undo-manual"]');
     await settle();
     check('撤销后回到只有正文积分', fmt(await snap()) === fmt({ points: 60, money: 0, potion: 0, log: '' }), fmt(await snap()));
 
     await setBox('mod-shop', false);
     await settle();
-    check('关闭随身系统后面板与积分注入消失', !(await page.evaluate(() => Boolean(document.querySelector('#stgal-settings-panel [data-stgal-shop]')))) && !(await promptText()).includes('积分'), await promptText());
+    check('关闭随身系统后面板与积分注入消失', !(await page.evaluate(() => Boolean(document.querySelector('#stgal-settings [data-stgal-shop]')))) && !(await promptText()).includes('积分'), await promptText());
     await setBox('mod-stats', false);
     await sleep(800);
 

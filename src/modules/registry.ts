@@ -9,6 +9,8 @@ export interface StGalModule {
     activate(ctx: ModuleContext): void | Promise<void>;
     /** 关闭或卸载时调用 */
     deactivate?(): void | Promise<void>;
+    /** 把自己的设置子面板画进游戏内设置浮层的「模块」页（modulePanel(id)）；浮层没开时什么都不做 */
+    renderPanel?(): void;
 }
 
 export interface ModuleContext {
@@ -39,6 +41,23 @@ export function listModules(): string[] {
 
 export function isModuleActive(id: string): boolean {
     return registry.get(id)?.active ?? false;
+}
+
+/** 设置浮层里某个模块子面板的容器；浮层没开（或不在「模块」页）时为 null */
+export function modulePanel(id: string): HTMLElement | null {
+    return document.querySelector<HTMLElement>(`#stgal-settings [data-stgal="${id}-panel"]`);
+}
+
+/** 设置浮层的「模块」页挂好后调用：已启用的模块把各自的子面板画进去 */
+export function renderModulePanels(): void {
+    for (const entry of registry.values()) {
+        if (!entry.active) continue;
+        try {
+            entry.instance?.renderPanel?.();
+        } catch (error) {
+            console.error(`[ST-GaL] 模块 ${entry.id} 面板渲染失败`, error);
+        }
+    }
 }
 
 /** 按设置同步模块状态：开启的加载并激活，关闭的停用；总开关关闭时全部停用 */

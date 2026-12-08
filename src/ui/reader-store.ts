@@ -14,6 +14,7 @@ import { cgEntryOf, cgImageUrl, cgJobs, generateCg, jobKey, type CgJobState, typ
 import { stateOutfit } from '@/state/character-hook';
 import { adjacentFloor, floorEdge, floorPages, positionAt, resolvePosition, type ResolvedPosition } from '@/reading/position';
 import { createReadingProgress, SAVE_SLOT_LIMIT, READING_METADATA_KEY, type ReadingData, type ReadingProgress, type SaveInput, type SaveSlot } from '@/reading/progress';
+import { REWIND_NOTICE, rewindFrom, takeRewindPending, type RewindResult, type RewindTarget } from '@/reading/rewind';
 import { farthestUnread, sendDay, stepLine, type IndexFloor } from '@/reading/turn-index';
 
 export interface CgView {
@@ -93,7 +94,7 @@ export interface RecallLine {
 
 export const SUMMARY_LENGTH = 48;
 
-export const SWIPE_NOTICE = '该存档对应另一个版本（swipe），重来功能后续提供';
+export const SWIPE_NOTICE = '该存档对应另一个版本（swipe），可以用「重来」从这里开新分支';
 export const RECOVERED_NOTICE = '已找回最接近的位置';
 const SAVE_LIMIT_TEXT = `${SAVE_SLOT_LIMIT}/${SAVE_SLOT_LIMIT}`;
 
@@ -326,10 +327,20 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
             armed = false;
             follow.value = true;
             progress.open(chatId);
+            // 重来切过来的新分支：酒馆把原聊天的进度整份复制进了分支，用截到目标楼的进度整体替换，再停到目标页
+            const rewound = takeRewindPending(chatId);
+            if (rewound) progress.replace(rewound.seed);
             readVersion.value++;
             savesVersion.value++;
             steps.value = built;
             cursor.value = lastVisibleIndex(built);
+            if (rewound) {
+                const found = resolvePosition(built, rewound.pos, floorTextOf, pagesByFloor.value);
+                if (found.index >= 0) go(found.index);
+                else arm();
+                notify(REWIND_NOTICE);
+                return;
+            }
             placeOnOpen();
             return;
         }
@@ -474,6 +485,25 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         return loadSlot(progress.quick());
     }
 
+    // ===== 重来（L6） =====
+    /** 从某楼第一页或某个存档开新分支；分支打开后 refresh 里取走待办并定位。
+     *  这里不主动写原聊天（不 flush）：重来前后原聊天的进度与存档保持原样，进度照常在换聊天时落本机 */
+    const rewinding = ref(false);
+    async function rewind(target: RewindTarget, useCurrentSwipe = false): Promise<RewindResult> {
+        rewinding.value = true;
+        try {
+            const result = await rewindFrom(target, { host, data: () => progress.data(), useCurrentSwipe });
+            if (result.ok) closeIndex();
+            return result;
+        } finally {
+            rewinding.value = false;
+        }
+    }
+    /** 某楼第一页的重来目标（用当前版本） */
+    function floorRewindTarget(floor: number): RewindTarget {
+        return { floor, page: 0, head: '', hash: '', swipe: null };
+    }
+
     /** 缩略图引用 → 可显示的 URL（CG 与图包图按需从 IndexedDB 读，读完自动刷新） */
     function thumbUrl(refValue: string): string | null {
         if (!refValue) return null;
@@ -586,6 +616,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         notice, notify, indexTab, openIndex, closeIndex, jumpTo, quickSlot, saveSlots, saveInput,
         indexFloors, floorSummary, recallLines, floorState, farUnreadFloor, floorStart, indexJump, pagesByFloor,
         quickSave, quickLoad, saveToSlot, renameSlot, removeSlot, loadSlot, thumbUrl,
+        rewind, rewinding, floorRewindTarget,
     };
 }
 

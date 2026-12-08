@@ -9,6 +9,8 @@ const ENTRY_ID = 'stgal-wand-entry';
 export interface EntryActions {
     openReader(): void;
     closeReader(): void;
+    /** 打开游戏内设置浮层：演出没开就先打开演出，关设置时一并关演出 */
+    openSettings(): void;
 }
 
 export function mountWandEntry(host: Host, settings: StGalSettings, actions: EntryActions): void {

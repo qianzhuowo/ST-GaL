@@ -4,7 +4,7 @@
 // 无头浏览器可能拦截自动播放：选曲以面板记录的「当前曲目」为准，是否真的出声单独报告。
 // 结束时删除测试曲目与测试楼层、恢复原设置。
 // 用法：node scripts/verify-bgm.mjs [--tt]
-import { openSession, createChecker, isTT } from './lib/session.mjs';
+import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
 
 const checker = createChecker();
 const { check } = checker;
@@ -22,11 +22,12 @@ const toggle = (on) => page.evaluate((v) => {
     box.checked = v;
     box.dispatchEvent(new Event('change', { bubbles: true }));
 }, on);
-const now = () => page.evaluate(() => {
-    const el = document.querySelector('#stgal-settings-panel [data-stgal-bgm-now]');
+// 曲目状态在设置浮层「模块」页；演出开着时浮层盖在演出上，读完关浮层（演出不关）
+const now = async () => { await openSettings(page, 'modules'); await sleep(200); const r = await page.evaluate(() => {
+    const el = document.querySelector('#stgal-settings [data-stgal-bgm-now]');
     return el ? { id: el.dataset.stgalBgmNow ?? '', blocked: el.dataset.stgalBgmBlocked === 'true', text: el.textContent } : null;
-});
-const trackIds = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#stgal-settings-panel [data-stgal-bgm-row]')].map((r) => [r.cells[0].textContent, r.dataset.stgalBgmRow])));
+}); if (await page.evaluate(() => Boolean(document.querySelector('#stgal-root .stgal-overlay')))) await closeSettings(page); return r; };
+const trackIds = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#stgal-settings [data-stgal-bgm-row]')].map((r) => [r.cells[0].textContent, r.dataset.stgalBgmRow])));
 const pushFloor = (mes) => page.evaluate(async ([text, tag]) => {
     const ctx = globalThis.SillyTavern.getContext();
     ctx.chat.push({ name: 'test', is_user: false, is_system: false, mes: text, extra: { stgalTest: tag } });
@@ -34,6 +35,7 @@ const pushFloor = (mes) => page.evaluate(async ([text, tag]) => {
 }, [mes, TAG]);
 const toEnd = () => page.evaluate(() => document.querySelector('#stgal-root [data-act="last-page"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 const openReader = async () => {
+    await closeSettings(page);
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
     await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 8000 }).catch(() => {});
     await toEnd();
@@ -55,8 +57,9 @@ try {
     check('BGM 模块默认关闭', original.modules?.bgm !== true, JSON.stringify(original.modules ?? {}));
 
     await toggle(true);
-    await page.waitForSelector('#stgal-settings-panel [data-stgal-bgm="import"]', { timeout: 10000 }).catch(() => {});
-    check('开启后出现曲目管理', await page.evaluate(() => Boolean(document.querySelector('#stgal-settings-panel [data-stgal-bgm="import"]'))));
+    await openSettings(page, 'modules');
+    await page.waitForSelector('#stgal-settings [data-stgal-bgm="import"]', { timeout: 10000 }).catch(() => {});
+    check('开启后出现曲目管理', await page.evaluate(() => Boolean(document.querySelector('#stgal-settings [data-stgal-bgm="import"]'))));
 
     // 合成两段 1 秒正弦 WAV，经文件选择框导入
     await page.evaluate(([a, b]) => {
@@ -75,7 +78,7 @@ try {
         const dt = new DataTransfer();
         dt.items.add(new File([wav(440)], `${a}.wav`, { type: 'audio/wav' }));
         dt.items.add(new File([wav(660)], `${b}.wav`, { type: 'audio/wav' }));
-        const input = document.querySelector('#stgal-settings-panel [data-stgal-bgm="file"]');
+        const input = document.querySelector('#stgal-settings [data-stgal-bgm="file"]');
         input.files = dt.files;
         input.dispatchEvent(new Event('change', { bubbles: true }));
     }, [A, B]);
@@ -89,7 +92,7 @@ try {
 
     // 给 A 填关键词「放学后的教室」
     await page.evaluate((id) => {
-        const input = document.querySelector(`#stgal-settings-panel [data-stgal-bgm-keywords="${id}"]`);
+        const input = document.querySelector(`#stgal-settings [data-stgal-bgm-keywords="${id}"]`);
         input.value = 'STGAL教室, 黄昏';
         input.dispatchEvent(new Event('change', { bubbles: true }));
     }, ids[A]);
@@ -100,7 +103,7 @@ try {
     await openReader();
     const n1 = await now();
     check('按场景关键词自动选曲', n1?.id === ids[A], JSON.stringify(n1));
-    const audible = await page.waitForFunction(() => document.querySelector('#stgal-settings-panel [data-stgal-bgm-now]')?.dataset.stgalBgmBlocked === 'false', null, { timeout: 3000 }).then(() => true).catch(() => false);
+    const audible = await page.waitForFunction(() => document.querySelector('#stgal-settings [data-stgal-bgm-now]')?.dataset.stgalBgmBlocked === 'false', null, { timeout: 3000 }).then(() => true).catch(() => false);
     console.log(`  （实际出声：${audible ? '是' : '否，宿主拦截了自动播放，需用户点击一次'}）`);
 
     await pushFloor(`[igs-bgm:${B}]夜深了。`);
@@ -123,15 +126,19 @@ try {
     await sleep(600);
     check('后退游标后恢复对应曲目', (await now())?.id === ids[B], JSON.stringify(await now()));
     await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await page.waitForTimeout(500);
+    await openSettings(page, 'modules');
     await sleep(600);
     check('关闭演出后停止', (await now())?.id === '', JSON.stringify(await now()));
 
     // 音量、静音写入设置
+    await openSettings(page, 'modules');
+    await sleep(300);
     await page.evaluate(() => {
-        const vol = document.querySelector('#stgal-settings-panel [data-stgal-bgm="volume"]');
+        const vol = document.querySelector('#stgal-settings [data-stgal-bgm="volume"]');
         vol.value = '0.3';
         vol.dispatchEvent(new Event('input', { bubbles: true }));
-        const m = document.querySelector('#stgal-settings-panel [data-stgal-bgm="muted"]');
+        const m = document.querySelector('#stgal-settings [data-stgal-bgm="muted"]');
         m.checked = true;
         m.dispatchEvent(new Event('change', { bubbles: true }));
     });
@@ -140,7 +147,7 @@ try {
 
     // 删除曲目
     for (const id of [ids[A], ids[B]]) {
-        await page.evaluate((x) => document.querySelector(`#stgal-settings-panel [data-stgal-bgm-delete="${x}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), id);
+        await page.evaluate((x) => document.querySelector(`#stgal-settings [data-stgal-bgm-delete="${x}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), id);
         await sleep(600);
     }
     const left = await trackIds();
@@ -149,7 +156,7 @@ try {
     await toggle(false);
     await sleep(600);
     check('关闭模块后面板收起、注入清空', await page.evaluate(() =>
-        (document.querySelector('#stgal-settings-panel [data-stgal="bgm-panel"]')?.innerHTML ?? '') === ''
+        (document.querySelector('#stgal-settings [data-stgal="bgm-panel"]')?.innerHTML ?? '') === ''
         && !globalThis.SillyTavern.getContext().extensionPrompts?.['ST-GaL-bgm']?.value));
 
     const relevant = errors.filter((e) => /stgal|st-gal/i.test(e));

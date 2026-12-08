@@ -1,8 +1,8 @@
 // 可选模块 3：场景 BGM。默认关闭，开启后：
-// - 设置面板导入自己的曲目（存 IndexedDB，不内置、不提供下载：魔王魂规约禁止把曲目当素材再配布），可编辑匹配关键词；
+// - 设置浮层「模块」页导入自己的曲目（存 IndexedDB，不内置、不提供下载：魔王魂规约禁止把曲目当素材再配布），可编辑匹配关键词；
 // - 演出时按当前场景自动选曲，正文 [igs-bgm:曲名] 可指定，[igs-bgm:停] 停止；切换时淡入淡出；
 // - 音量、静音、仅前台播放；导入了曲目才注入说明（ST-GaL-bgm）。
-import type { StGalModule, ModuleContext } from '@/modules/registry';
+import { modulePanel, type StGalModule, type ModuleContext } from '@/modules/registry';
 import type { Host } from '@/host/context';
 import { saveSettings } from '@/host/settings';
 import { enableDirective } from '@/parse/directive-tags';
@@ -22,7 +22,7 @@ let tracks: AudioTrack[] = [];
 let notice = '';
 
 function panel(): HTMLElement | null {
-    return document.querySelector<HTMLElement>('#stgal-settings-panel [data-stgal="bgm-panel"]');
+    return modulePanel('bgm');
 }
 
 const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -137,6 +137,9 @@ async function removeTrack(id: string): Promise<void> {
 
 const bgm: StGalModule = {
     id: 'bgm',
+    renderPanel() {
+        render();
+    },
     async activate(context) {
         ctx = context;
         enableDirective('bgm', true);

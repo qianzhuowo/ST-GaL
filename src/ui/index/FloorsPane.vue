@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // 目录「楼层」页：左栏 阅读概况 + 快捷跳转（续读 / 第一楼 / 最远未读 / 最新）+ 楼号跳转 + 分组方式 + 分组后的楼层列表（虚拟滚动）；
 // 右栏「回想」：所选楼的逐句（与 ADV 同一份分页），点一句跳到那一页并关闭目录。
-// 移植自旧版 turn-index-panel.js 的 floorsHtml / floorDetailHtml / rowHtml / paintRows / setDrawer / onTouchStart（朗读、重来不做）。
+// 移植自旧版 turn-index-panel.js 的 floorsHtml / floorDetailHtml / rowHtml / paintRows / setDrawer / onTouchStart（朗读不做）。
+// 右栏「重来」：从所选楼第一页开新分支（L6，见 reading/rewind.ts）。
 // 窄屏（面板宽 ≤ 640px）左栏收成抽屉：打开目录时抽屉开着，选一楼后收起看回想；可从左缘右滑拉出、左滑收起。
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { ReaderStore } from '@/ui/reader-store';
@@ -9,6 +10,7 @@ import {
     buildIndexRows, chapterKeyOf, dayLabel, gotoFloor, INDEX_GROUPS, loadIndexGroup, localDay, rowIndexOf, rowOffsets,
     ROW_HEIGHTS, saveIndexGroup, visibleWindow, type IndexGroup, type IndexRow,
 } from '@/reading/turn-index';
+import RewindConfirm from '@/ui/index/RewindConfirm.vue';
 
 const props = defineProps<{ store: ReaderStore; narrow: boolean }>();
 const store = props.store;
@@ -123,6 +125,10 @@ function select(floor: number): void {
     notice.value = '';
     if (props.narrow) drawerOpen.value = false;
 }
+
+/** 右栏「重来」的确认条开着（换楼就收起） */
+const rewindOpen = ref(false);
+watch(selected, () => { rewindOpen.value = false; });
 
 const gotoValue = ref<string | number>('');
 function submitGoto(): void {
@@ -268,7 +274,9 @@ watch(selected, () => void nextTick(() => {
                     <span :class="`is-${detail.state}`">{{ STATE_LABEL[detail.state] }}</span>
                 </p>
                 <button type="button" class="stgal-ix-chip stgal-ix-primary" data-stgal-read-floor @click="store.jumpTo(store.floorStart(detail.floor))">阅读</button>
+                <button type="button" class="stgal-ix-chip" data-stgal-rewind-floor :aria-expanded="rewindOpen" title="从这一楼开一个新分支聊天，原聊天不变" @click="rewindOpen = !rewindOpen">重来</button>
             </header>
+            <RewindConfirm v-if="rewindOpen" :store="store" :target="store.floorRewindTarget(detail.floor)" @done="rewindOpen = false" />
             <ol v-if="detail.lines.length" ref="recallEl" class="stgal-recall" aria-label="回想" data-stgal-recall>
                 <li v-for="line in detail.lines" :key="line.index">
                     <button

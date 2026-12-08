@@ -1,10 +1,10 @@
 // 可选模块 7：Live2D 立绘。默认关闭，开启后：
-// - 设置面板导入本地模型 zip（Cubism 3/4/5），校验路径、大小与引用文件后存进 IndexedDB；
+// - 设置浮层「模块」页导入本地模型 zip（Cubism 3/4/5），校验路径、大小与引用文件后存进 IndexedDB；
 // - 给角色绑定模型，配置「表情 → expression / motion」（查找顺序：精确表情 → 情绪组 → * → 默认，不新增标签）；
 // - ADV 演出里最近说话的角色换成沙箱 iframe 里的 Live2D，另一侧照旧静态立绘；加载失败、超时、WebGL 丢失时退回静态立绘；
 // - 运行库（pixi.js、Cubism Core、pixi-live2d-display）运行时从可配置地址懒加载，不打进 dist。
 import { unzipSync } from 'fflate';
-import type { StGalModule, ModuleContext } from '@/modules/registry';
+import { modulePanel, type StGalModule, type ModuleContext } from '@/modules/registry';
 import type { Host } from '@/host/context';
 import { saveSettings } from '@/host/settings';
 import { DEFAULT_MOOD_GROUPS } from '@/assets/mood-groups';
@@ -26,7 +26,7 @@ let models: Array<Omit<Live2dPackage, 'files'>> = [];
 let status = '';
 
 const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-const panel = () => document.querySelector<HTMLElement>('#stgal-settings-panel [data-stgal="live2d-panel"]');
+const panel = () => modulePanel('live2d');
 
 /** 把 zip 解压、校验并存进 IndexedDB；返回模型 id */
 export async function importLive2dZip(name: string, bytes: Uint8Array): Promise<string> {
@@ -163,6 +163,9 @@ function bind(el: HTMLElement, host: Host): void {
 
 const live2d: StGalModule = {
     id: 'live2d',
+    renderPanel() {
+        if (ctx) render(ctx.host);
+    },
     async activate(context) {
         ctx = context;
         const host = context.host;

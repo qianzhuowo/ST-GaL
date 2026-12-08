@@ -4,7 +4,7 @@
 //   → 关闭模块后注入清空。
 // 结束时删除测试楼层、恢复原聊天状态与原设置并保存。
 // 用法：node scripts/verify-state.mjs [--tt]
-import { openSession, createChecker, isTT } from './lib/session.mjs';
+import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
 
 const checker = createChecker();
 const { check } = checker;
@@ -20,12 +20,12 @@ const click = (sel) => page.evaluate((s) => document.querySelector(s)?.dispatchE
 /** 等模块刷新（事件节流 400ms + 读楼层） */
 const settle = () => sleep(1200);
 const promptText = () => page.evaluate(() => globalThis.SillyTavern.getContext().extensionPrompts?.['ST-GaL-state']?.value ?? '');
-const row = (name) => page.evaluate((n) => {
-    const tr = [...document.querySelectorAll('#stgal-settings-panel tr[data-stgal-state-row]')].find((r) => r.cells[0]?.textContent === n);
+const row = async (name) => (await openSettings(page, 'modules'), await page.waitForTimeout(200), page.evaluate((n) => {
+    const tr = [...document.querySelectorAll('#stgal-settings tr[data-stgal-state-row]')].find((r) => r.cells[0]?.textContent === n);
     if (!tr) return null;
     const v = (f) => tr.querySelector(`input[data-field="${f}"]`)?.value ?? '';
     return { favor: Number(v('favor')), outfit: v('outfit'), mood: v('mood') };
-}, name);
+}, name))
 /** 追加一条测试楼层并发出宿主事件 */
 const pushFloor = (mes, swipes) => page.evaluate(async ([text, list, tag]) => {
     const ctx = globalThis.SillyTavern.getContext();
@@ -75,6 +75,7 @@ try {
     check('第二楼累加好感', (await row(NAME))?.favor === 25, JSON.stringify(await row(NAME)));
 
     // 阅读器：标签不出现在演出正文
+    await closeSettings(page);
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
     await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 8000 }).catch(() => {});
     await page.evaluate(() => document.querySelector('[data-stgal-layout="log"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
@@ -82,6 +83,8 @@ try {
     const readerText = await page.evaluate(() => document.querySelector('#stgal-root')?.textContent ?? '');
     check('阅读器剥离 [igs-state] 标签', readerText.includes('谢谢你') && !/igs-state/i.test(readerText), readerText.slice(-120));
     await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await page.waitForTimeout(500);
+    await openSettings(page, 'modules');
 
     // 切换到 1 号 swipe
     await page.evaluate(async () => {
@@ -102,8 +105,9 @@ try {
         msg.mes = msg.swipes[n];
         await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_SWIPED, ctx.chat.length - 1);
     }, id);
+    await openSettings(page, 'modules');
     await page.evaluate((name) => {
-        const tr = [...document.querySelectorAll('#stgal-settings-panel tr[data-stgal-state-row]')].find((r) => r.cells[0]?.textContent === name);
+        const tr = [...document.querySelectorAll('#stgal-settings tr[data-stgal-state-row]')].find((r) => r.cells[0]?.textContent === name);
         const input = tr.querySelector('input[data-field="mood"]');
         input.value = '委屈';
         input.dispatchEvent(new Event('change', { bubbles: true }));
@@ -137,14 +141,14 @@ try {
 
     // 手动修改与撤销
     await page.evaluate((name) => {
-        const tr = [...document.querySelectorAll('#stgal-settings-panel tr[data-stgal-state-row]')].find((r) => r.cells[0]?.textContent === name);
+        const tr = [...document.querySelectorAll('#stgal-settings tr[data-stgal-state-row]')].find((r) => r.cells[0]?.textContent === name);
         const input = tr.querySelector('input[data-field="outfit"]');
         input.value = '睡衣';
         input.dispatchEvent(new Event('change', { bubbles: true }));
     }, NAME);
     await settle();
     check('手动修改服装', (await row(NAME))?.outfit === '睡衣' && (await promptText()).includes('服装 睡衣'), JSON.stringify(await row(NAME)));
-    await click('#stgal-settings-panel [data-stgal-state="undo-manual"]');
+    await click('#stgal-settings [data-stgal-state="undo-manual"]');
     await settle();
     check('撤销手动修改', (await row(NAME))?.outfit === '校服', JSON.stringify(await row(NAME)));
 

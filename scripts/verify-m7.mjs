@@ -4,7 +4,7 @@
 //   tt：无出图通道 → 格子显示失败原因，写入按钮不可用。
 // 结束时删除测试角色的图与 DNA，恢复原设置；测试楼层只在内存，不保存。
 // 用法：node scripts/verify-m7.mjs [--tt] [--nai]
-import { openSession, createChecker, isTT } from './lib/session.mjs';
+import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
 import { local } from './lib/local-config.mjs';
 
 const checker = createChecker();
@@ -67,7 +67,8 @@ try {
         req.onerror = () => resolve(false);
     }), cardName);
 
-    await click('#stgal-settings-panel [data-stgal="studio"]');
+    await openSettings(page, 'assets');
+    await click('#stgal-settings [data-stgal="studio"]');
     await page.waitForSelector('[data-stgal-studio]', { timeout: 5000 });
     check('立绘工坊打开', true);
     await setField('name', NAME);
@@ -125,7 +126,7 @@ try {
         check('图包记录两个表情槽', Boolean(stored?.['平和']?.startsWith('igs-gen:studio-') && stored?.['喜悦']), JSON.stringify(stored));
         const dnaSaved = await page.evaluate((name) => globalThis.SillyTavern.getContext().extensionSettings.stgal.studio.dna.some((d) => d.name === name && d.seed === 20261203), NAME);
         check('DNA 保存到设置（含固定种子）', dnaSaved);
-        const listed = await page.evaluate((card) => document.querySelector('#stgal-settings-panel [data-stgal="packs"]')?.textContent.includes(card), cardName);
+        const listed = await page.evaluate((card) => document.querySelector('#stgal-settings [data-stgal="packs"]')?.textContent.includes(card), cardName);
         check('设置面板图包列表已刷新', listed);
         await click('.stgal-studio-close');
 
@@ -134,6 +135,7 @@ try {
             globalThis.SillyTavern.getContext().chat.push({ name: 'test', is_user: false, is_system: false, mes: `[igs-char:${name}|开心|测试台词]`, extra: { stgalTest: 'M7' } });
         }, NAME);
         pushed = true;
+        await closeSettings(page);
         await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
         await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 8000 });
         await page.evaluate(() => document.querySelector('[data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));

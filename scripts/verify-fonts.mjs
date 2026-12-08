@@ -6,7 +6,7 @@
 // 5. 对照图：5 套字体 × 常用字 / GB2312 以外的字 / 英文数字。
 // 截图在 scripts/.out/fonts/。用法：node scripts/verify-fonts.mjs [--tt]
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { openSession, createChecker, isTT } from './lib/session.mjs';
+import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
 
 const OUT = new URL('./.out/fonts/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -115,11 +115,11 @@ const skinFamilies = () => page.evaluate((fams) => {
     return Object.entries(fams).filter(([, f]) => css.includes(`"${f}"`) || css.includes(`'${f}'`)).map(([k]) => k);
 }, FAMILIES);
 
-const setTheme = (key, value) => page.evaluate(({ k, v }) => {
-    const el = document.querySelector(`#stgal-settings-panel [data-stgal-theme="${k}"]`);
+const setTheme = async (key, value) => (await openSettings(page, 'look'), page.evaluate(({ k, v }) => {
+    const el = document.querySelector(`#stgal-settings [data-stgal-theme="${k}"]`);
     el.value = v;
     el.dispatchEvent(new Event('change', { bubbles: true }));
-}, { k: key, v: value });
+}, { k: key, v: value }))
 const pick = (id) => setTheme('skin', id);
 
 const prepare = async () => {
@@ -150,6 +150,7 @@ const prepare = async () => {
     await sleep(1200);
 };
 const openReader = async () => {
+    await closeSettings(page);
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
     await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 10000 });
     await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
@@ -222,7 +223,7 @@ try {
     console.log(`INFO 首次打开（复古日式一句台词 + 工具栏）字体下载 ${(firstOpen / 1024).toFixed(1)} KB：${JSON.stringify(t1)}`);
 
     // ---- 3. 逐套皮肤 ----
-    const skins = await page.evaluate(() => [...document.querySelectorAll('#stgal-settings-panel [data-stgal-theme="skin"] option')].map((o) => o.value));
+    const skins = await page.evaluate(() => [...document.querySelectorAll('#stgal-settings [data-stgal-theme="skin"] option')].map((o) => o.value));
     check('设置面板列出 24 套皮肤', skins.length === 24, String(skins.length));
     const seenLinks = new Set((await state()).links);
     const perSkin = [];

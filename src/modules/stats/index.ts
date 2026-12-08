@@ -1,9 +1,9 @@
 // 可选模块 8：数值、货币与背包。默认关闭，开启后：
 // - 正文 [igs-stat] / [igs-money] / [igs-use] 从演出正文剥离，由这里按楼层当前回复结算（切换回复、删楼自动回退）；
 // - 注入标签写法与当前数值、余额、背包（独立 extension prompt ST-GaL-stats）；
-// - 状态栏显示数值条与余额；设置面板可配数值条与货币，可对背包物品「使用 / 丢弃」、直接修正数值，并可撤销。
+// - 状态栏显示数值条与余额；设置浮层「模块」页可配数值条与货币，可对背包物品「使用 / 丢弃」、直接修正数值，并可撤销。
 // 背包的获得来自模块 4「物品」：模块 4 未开启时不显示背包。
-import type { StGalModule, ModuleContext } from '@/modules/registry';
+import { modulePanel, type StGalModule, type ModuleContext } from '@/modules/registry';
 import type { Host } from '@/host/context';
 import { readFloors } from '@/host/chat';
 import { subscribeChatUpdates } from '@/host/events';
@@ -76,7 +76,7 @@ function inject(host: Host, text: string): void {
 }
 
 function panel(): HTMLElement | null {
-    return document.querySelector<HTMLElement>('#stgal-settings-panel [data-stgal="stats-panel"]');
+    return modulePanel('stats');
 }
 
 function recompute(host: Host): void {
@@ -306,6 +306,9 @@ function bind(el: HTMLElement, host: Host): void {
 
 const stats: StGalModule = {
     id: 'stats',
+    renderPanel() {
+        if (ctx) render(ctx.host);
+    },
     async activate(context) {
         ctx = context;
         const host = context.host;

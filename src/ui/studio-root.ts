@@ -3,9 +3,11 @@ import { createApp, type App } from 'vue';
 import type { Host } from '@/host/context';
 import type { StGalSettings } from '@/host/settings';
 import StudioPanel from '@/ui/studio/StudioPanel.vue';
+import { installFormControls } from '@/ui/controls/form-controls';
 
 const ROOT_ID = 'stgal-studio-root';
 let app: App | null = null;
+let uninstallControls: (() => void) | null = null;
 
 export function openStudio(host: Host, settings: StGalSettings): void {
     if (app) return;
@@ -15,9 +17,12 @@ export function openStudio(host: Host, settings: StGalSettings): void {
     document.body.appendChild(el);
     app = createApp(StudioPanel, { host, settings, onClose: closeStudio });
     app.mount(el);
+    uninstallControls = installFormControls(el);
 }
 
 export function closeStudio(): void {
+    uninstallControls?.();
+    uninstallControls = null;
     app?.unmount();
     app = null;
     document.getElementById(ROOT_ID)?.remove();

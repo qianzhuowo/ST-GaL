@@ -6,7 +6,7 @@
 // 结束时删掉测试楼层、恢复原来的进度、元数据与分组设置并保存聊天。
 // 用法：node scripts/verify-index.mjs [--tt]
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { openSession, createChecker, isTT, viewportOf } from './lib/session.mjs';
+import { openSession, createChecker, isTT, viewportOf, isolateHostHiding } from './lib/session.mjs';
 
 const OUT = new URL('./.out/index/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -171,6 +171,7 @@ const setEnabled = (on) => page.evaluate((v) => {
 }, on);
 
 let original = null;
+let restoreHiding = async () => {};
 let base = -1;
 const F = (i) => base + i;
 const timings = {};
@@ -189,6 +190,7 @@ try {
     });
     check('已打开一个聊天', Boolean(original.chatId), original.chatId);
     if (!original.enabled) { await setEnabled(true); await sleep(1500); }
+    restoreHiding = await isolateHostHiding(page);
     await page.evaluate((chatId) => {
         const ctx = globalThis.SillyTavern.getContext();
         delete ctx.chatMetadata.stgal_reading;
@@ -393,6 +395,7 @@ try {
 } finally {
     await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.click()).catch(() => {});
     await restoreGetContext().catch(() => {});
+    await restoreHiding();
     if (original) {
         await page.evaluate(async ({ tag, orig }) => {
             const ctx = globalThis.SillyTavern.getContext();

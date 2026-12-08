@@ -1,14 +1,15 @@
-// 可选模块 5：CG 图库。开启后在设置面板放一个「打开 CG 图库」按钮；点开时才挂载界面。
+// 可选模块 5：CG 图库。开启后在设置浮层「模块」页放一个「打开 CG 图库」按钮；点开时才挂载界面。
 import { createApp, type App as VueApp } from 'vue';
 import type { Host } from '@/host/context';
-import type { StGalModule } from '@/modules/registry';
+import { modulePanel, type StGalModule } from '@/modules/registry';
 import GalleryOverlay from '@/modules/gallery/GalleryOverlay.vue';
 
 const ROOT_ID = 'stgal-gallery-root';
 let app: VueApp | null = null;
+let activeHost: Host | null = null;
 
 function panel(): HTMLElement | null {
-    return document.querySelector<HTMLElement>('#stgal-settings-panel [data-stgal="gallery-panel"]');
+    return modulePanel('gallery');
 }
 
 export function openGallery(host: Host): void {
@@ -29,12 +30,18 @@ export function closeGallery(): void {
 const gallery: StGalModule = {
     id: 'gallery',
     activate({ host }) {
+        activeHost = host;
+        this.renderPanel?.();
+    },
+    renderPanel() {
         const el = panel();
-        if (!el) return;
+        const host = activeHost;
+        if (!el || !host) return;
         el.innerHTML = '<button type="button" class="menu_button" data-stgal-gallery-open>打开 CG 图库</button>';
         el.querySelector('[data-stgal-gallery-open]')?.addEventListener('click', () => openGallery(host));
     },
     deactivate() {
+        activeHost = null;
         closeGallery();
         const el = panel();
         if (el) el.innerHTML = '';

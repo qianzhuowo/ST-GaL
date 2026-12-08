@@ -4,7 +4,7 @@
 //   → 导出所选 ZIP（拦截下载检查内容）→ 删除所选 → 清空全部 → 关闭模块后按钮消失。
 // 结束时删除测试图片、恢复原聊天状态与原设置并保存。
 // 用法：node scripts/verify-gallery.mjs [--tt]
-import { openSession, createChecker, isTT } from './lib/session.mjs';
+import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
 
 const checker = createChecker();
 const { check } = checker;
@@ -88,8 +88,9 @@ try {
     check('图库默认关闭', original.modules?.gallery !== true, JSON.stringify(original.modules ?? {}));
 
     await toggle(true);
-    await page.waitForSelector('#stgal-settings-panel [data-stgal-gallery-open]', { timeout: 10000 }).catch(() => {});
-    check('开启后出现「打开 CG 图库」', await page.evaluate(() => Boolean(document.querySelector('#stgal-settings-panel [data-stgal-gallery-open]'))));
+    await openSettings(page, 'modules');
+    await page.waitForSelector('#stgal-settings [data-stgal-gallery-open]', { timeout: 10000 }).catch(() => {});
+    check('开启后出现「打开 CG 图库」', await page.evaluate(() => Boolean(document.querySelector('#stgal-settings [data-stgal-gallery-open]'))));
 
     // 测试数据：当前楼层插图位 1 = c（历史 b、a）；已删楼层 9999 上的过期 CG；无人引用的过期图
     const now = Date.now();
@@ -110,7 +111,7 @@ try {
         await ctx.saveMetadata();
     }, [floor, { ...v('stgaltest-c', now - 1000), history: [v('stgaltest-b', now - 2000), v('stgaltest-a', now - 3000)] }, { ...v('stgaltest-stale', 0), history: [] }]);
 
-    await click('#stgal-settings-panel [data-stgal-gallery-open]');
+    await click('#stgal-settings [data-stgal-gallery-open]');
     await page.waitForSelector('#stgal-gallery-root [data-stgal-gallery]', { timeout: 8000 }).catch(() => {});
     await sleep(1500);
     const item = `${floor}:0#stgaltest`;
@@ -188,7 +189,7 @@ try {
     if (realIds.length) {
         check('清空全部（跳过：当前聊天有真实 CG，避免误删）', true, `${realIds.length} 张`);
     } else {
-        await click('#stgal-settings-panel [data-stgal-gallery-open]');
+        await click('#stgal-settings [data-stgal-gallery-open]');
         await sleep(1200);
         await click('#stgal-gallery-root [data-stgal-gallery-act="clear"]');
         await sleep(1500);
@@ -200,7 +201,7 @@ try {
 
     await toggle(false);
     await sleep(800);
-    check('关闭模块后按钮消失', await page.evaluate(() => !document.querySelector('#stgal-settings-panel [data-stgal-gallery-open]') && !document.getElementById('stgal-gallery-root')));
+    check('关闭模块后按钮消失', await page.evaluate(() => !document.querySelector('#stgal-settings [data-stgal-gallery-open]') && !document.getElementById('stgal-gallery-root')));
 
     const relevant = errors.filter((e) => /stgal|st-gal/i.test(e));
     check('无 ST-GaL 页面错误', relevant.length === 0, relevant.join(' | '));

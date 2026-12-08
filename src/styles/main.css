@@ -31,7 +31,8 @@
 }
 
 /* ===== 设置面板 ===== */
-#stgal-settings-panel .stgal-settings-actions {
+#stgal-settings-panel .stgal-settings-actions,
+#stgal-settings .stgal-settings-actions {
     display: flex;
     gap: 8px;
     margin-top: 8px;
@@ -171,8 +172,7 @@
     background: color-mix(in srgb, currentColor 10%, transparent);
 }
 
-#stgal-root #igs-ctrl-bar .igs-icon-btn:focus-visible,
-#stgal-root #igs-ctrl-bar .igs-bar-skin:has(select:focus-visible) {
+#stgal-root #igs-ctrl-bar .igs-icon-btn:focus-visible {
     outline: 1px solid currentColor;
     outline-offset: -1px;
 }
@@ -259,19 +259,7 @@
     outline-offset: -1px;
 }
 
-/* 皮肤：图标按钮外观，原生下拉盖在上面（透明），手机上弹系统选择器 */
-#stgal-root .igs-bar-skin select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    opacity: 0;
-    font-size: 16px;
-    cursor: pointer;
-}
+/* 皮肤：图标按钮外观，透明的自绘下拉触发按钮盖在上面（见末尾「下拉框」） */
 
 #stgal-root .igs-bar-icon {
     display: contents;
@@ -344,11 +332,6 @@
         position: absolute;
         left: 0;
         right: 0;
-        top: 50%;
-        height: max(100%, 44px);
-        transform: translateY(-50%);
-    }
-    #stgal-root .igs-bar-skin select {
         top: 50%;
         height: max(100%, 44px);
         transform: translateY(-50%);
@@ -784,7 +767,7 @@
 .stgal-studio-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .stgal-studio-row-top { align-items: flex-start; }
 .stgal-studio-row > label:first-child { width: 64px; flex: none; opacity: 0.8; }
-.stgal-studio input[type="text"], .stgal-studio textarea, .stgal-studio select { flex: 1; min-width: 160px; background: rgba(0,0,0,.25); color: inherit; border: 1px solid var(--SmartThemeBorderColor, #555); border-radius: 6px; padding: 4px 8px; }
+.stgal-studio input[type="text"], .stgal-studio textarea { flex: 1; min-width: 160px; background: rgba(0,0,0,.25); color: inherit; border: 1px solid var(--SmartThemeBorderColor, #555); border-radius: 6px; padding: 4px 8px; }
 .stgal-studio input[type="number"] { width: 72px; background: rgba(0,0,0,.25); color: inherit; border: 1px solid var(--SmartThemeBorderColor, #555); border-radius: 6px; padding: 4px 6px; }
 .stgal-studio input.stgal-studio-seed { width: 120px; }
 .stgal-studio-moods { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.9em; }
@@ -1069,29 +1052,29 @@
 }
 
 /* 设置面板里的物品记录表 */
-#stgal-settings-panel .stgal-items-table {
+#stgal-settings .stgal-items-table {
     width: 100%;
     border-collapse: collapse;
 }
 
-#stgal-settings-panel .stgal-items-table td {
+#stgal-settings .stgal-items-table td {
     padding: 2px 4px;
 }
 
 /* ===== 设置面板：场景 BGM（modules/bgm/index.ts） ===== */
-#stgal-settings-panel .stgal-bgm-controls {
+#stgal-settings .stgal-bgm-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
 }
 
-#stgal-settings-panel .stgal-bgm-table {
+#stgal-settings .stgal-bgm-table {
     width: 100%;
     border-collapse: collapse;
 }
 
-#stgal-settings-panel .stgal-bgm-table td {
+#stgal-settings .stgal-bgm-table td {
     padding: 2px 4px;
 }
 
@@ -1156,14 +1139,14 @@
     opacity: 0.7;
 }
 /* 模块 8/9：数值面板与随身系统 */
-#stgal-settings-panel .stgal-stats-panel textarea { width: 100%; }
-#stgal-settings-panel .stgal-stats-log { margin: 4px 0; padding-left: 18px; font-size: 0.9em; }
-#stgal-settings-panel .stgal-stats-log-gray { opacity: 0.45; text-decoration: line-through; }
+#stgal-settings .stgal-stats-panel textarea { width: 100%; }
+#stgal-settings .stgal-stats-log { margin: 4px 0; padding-left: 18px; font-size: 0.9em; }
+#stgal-settings .stgal-stats-log-gray { opacity: 0.45; text-decoration: line-through; }
 
 /* 模块 7：Live2D 立绘位（iframe 铺满立绘席位，加载完成前隐藏） */
 .stgal-adv-sprite .stgal-live2d-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; pointer-events: none; visibility: hidden; }
 .stgal-adv-sprite .stgal-live2d-frame.stgal-live2d-ready { visibility: visible; }
-#stgal-settings-panel .stgal-live2d-panel textarea { width: 100%; }
+#stgal-settings .stgal-live2d-panel textarea { width: 100%; }
 
 /* ---- 模块 10 日常挑战 ---- */
 .stgal-challenge-card { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 10px; background: rgba(30, 26, 44, 0.92); border: 1px solid rgba(255, 190, 120, 0.45); color: #f2ecff; }
@@ -1468,20 +1451,7 @@
 #stgal-root .stgal-floors-goto input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 #stgal-root .stgal-floors-goto input::placeholder { color: inherit; opacity: 0.5; }
 
-#stgal-root .stgal-floors-group select {
-    height: 32px;
-    margin: 0;
-    padding: 0 26px 0 12px;
-    border: 1px solid var(--ix-line);
-    border-radius: 999px;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-size: 12.5px;
-    cursor: pointer;
-}
 
-#stgal-root .stgal-floors-group option { background: var(--ix-plate); color: var(--ix-ink); }
 
 #stgal-root .stgal-floors-notice {
     margin: 0;
@@ -1731,7 +1701,7 @@
 #stgal-root .stgal-floors.is-narrow .stgal-floors-detail { height: 100%; }
 #stgal-root .stgal-floors.is-narrow .stgal-floors-head { flex-wrap: wrap; padding: 10px 12px 8px; }
 #stgal-root .stgal-floors.is-narrow .stgal-floors-meta { order: 3; flex-basis: 100%; }
-#stgal-root .stgal-floors.is-narrow .stgal-floors-head .stgal-ix-primary { margin-left: auto; }
+#stgal-root .stgal-floors.is-narrow .stgal-floors-head [data-stgal-read-floor] { margin-left: auto; }
 #stgal-root .stgal-floors.is-narrow .stgal-recall { padding: 6px 6px 12px; }
 
 #stgal-root .stgal-floors.is-narrow .stgal-floors-side {
@@ -2042,7 +2012,7 @@
 
 @media (pointer: coarse) {
     #stgal-root :is(.stgal-saves-chip, .stgal-saves-btn, .stgal-ix-chip, .stgal-ix-tab) { min-height: 40px; }
-    #stgal-root .stgal-floors-goto input, #stgal-root .stgal-floors-group select { height: 40px; }
+    #stgal-root .stgal-floors-goto input { height: 40px; }
     #stgal-root .stgal-saves-item { padding: 8px 6px; }
     #stgal-root .stgal-ix-close { width: 40px; height: 40px; }
 }
@@ -2076,10 +2046,407 @@
 }
 /* 窄屏：场景标签（左上）、续读提示、轻提示从上往下排开，互不重叠。
    宽屏时场景标签在左、续读提示居中，横向分开；舞台窄到二者可能相碰时（约 680px 以下）改成上下排 */
-@media (max-width: 680px) {
-    #stgal-root .stgal-resume { top: 40px; }
-    #stgal-root .stgal-notice { top: 92px; }
+#stgal-settings .stgal-shortcut-table { width: 100%; border-collapse: collapse; margin: 4px 0; font-size: .9em; }
+#stgal-settings .stgal-shortcut-table td { padding: 2px 6px; border-bottom: 1px solid var(--SmartThemeBorderColor, rgba(128,128,128,.3)); vertical-align: top; }
+#stgal-settings .stgal-shortcut-table td:first-child { white-space: nowrap; opacity: .85; }
+
+/* ===== 重来确认条（目录楼层页 / 存档页右栏共用，L6） ===== */
+#stgal-root .stgal-rewind {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 10px 18px 0;
+    padding: 10px 12px;
+    border: 1px solid var(--ix-line);
+    border-radius: 10px;
+    background: var(--ix-soft);
 }
-#stgal-settings-panel .stgal-shortcut-table { width: 100%; border-collapse: collapse; margin: 4px 0; font-size: .9em; }
-#stgal-settings-panel .stgal-shortcut-table td { padding: 2px 6px; border-bottom: 1px solid var(--SmartThemeBorderColor, rgba(128,128,128,.3)); vertical-align: top; }
-#stgal-settings-panel .stgal-shortcut-table td:first-child { white-space: nowrap; opacity: .85; }
+#stgal-root .stgal-saves-detail .stgal-rewind { margin: 4px 0 0; }
+#stgal-root .stgal-rewind-text { flex: 1 1 260px; margin: 0; font-size: 13px; line-height: 1.6; }
+#stgal-root .stgal-rewind[data-stage="failed"] .stgal-rewind-text { color: #e0625e; }
+#stgal-root .stgal-rewind-actions { display: flex; gap: 6px; margin-left: auto; }
+#stgal-root .stgal-floors.is-narrow .stgal-rewind { margin: 8px 12px 0; }
+
+/* ===== 游戏内设置浮层（L6）：盖在舞台上，与目录浮层同一套 --ix-* 变量（跟随皮肤）=====
+   宽屏左侧竖排分区；窄屏（面板 ≤ 640px，.is-narrow）分区变成顶部横向页签，可左右滑。 */
+#stgal-root .stgal-set-overlay { z-index: 45; }
+#stgal-root .stgal-set-panel { width: min(860px, 100%); }
+#stgal-root .stgal-set-main { display: flex; flex: 1; min-height: 0; }
+#stgal-root .stgal-set-tabs {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 2px;
+    width: 132px;
+    padding: 10px 8px;
+    border-right: 1px solid var(--ix-line);
+    overflow-y: auto;
+}
+#stgal-root .stgal-set-tab {
+    margin: 0;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13.5px;
+    text-align: left;
+    opacity: 0.75;
+    cursor: pointer;
+}
+#stgal-root .stgal-set-tab:hover,
+#stgal-root .stgal-set-tab:focus-visible { background: var(--ix-soft); opacity: 1; outline: none; }
+#stgal-root .stgal-set-tab[aria-selected="true"] { background: var(--ix-ink); color: var(--ix-plate); opacity: 1; font-weight: 600; }
+#stgal-root .stgal-set-body {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 20px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-size: 13.5px;
+    line-height: 1.6;
+}
+#stgal-root .stgal-set-panel.is-narrow .stgal-set-main { flex-direction: column; }
+#stgal-root .stgal-set-panel.is-narrow .stgal-set-tabs {
+    flex-direction: row;
+    width: auto;
+    padding: 6px 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--ix-line);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+#stgal-root .stgal-set-panel.is-narrow .stgal-set-tabs::-webkit-scrollbar { display: none; }
+#stgal-root .stgal-set-panel.is-narrow .stgal-set-tab { flex: none; padding: 6px 12px; text-align: center; }
+#stgal-root .stgal-set-panel.is-narrow .stgal-set-body { padding: 12px 14px 20px; }
+@media (pointer: coarse) {
+    #stgal-root .stgal-set-tab { min-height: 40px; }
+}
+
+/* 浮层里的宿主控件（menu_button / text_pole / checkbox_label）改为跟随皮肤，不用酒馆主题色 */
+#stgal-settings b { display: block; margin: 10px 0 6px; font-size: 14px; }
+#stgal-settings > * b:first-child { margin-top: 0; }
+#stgal-settings hr { margin: 14px 0; border: 0; border-top: 1px solid var(--ix-line); }
+#stgal-settings small { display: block; opacity: 0.7; font-size: 12px; line-height: 1.55; }
+#stgal-settings .stgal-settings-row { flex-wrap: wrap; margin: 6px 0; }
+#stgal-settings .stgal-settings-row > span:first-child { min-width: 7.5em; opacity: 0.85; }
+#stgal-settings .stgal-settings-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#stgal-settings .stgal-settings-head b { margin: 0; }
+#stgal-settings .stgal-settings-hint { opacity: 0.65; font-size: 12px; }
+#stgal-settings .stgal-settings-actions { flex-wrap: wrap; }
+#stgal-settings .stgal-set-module { padding: 10px 0; border-bottom: 1px solid var(--ix-line); }
+#stgal-settings .stgal-set-module:last-child { border-bottom: 0; }
+/* 模块开着（子面板有内容）时不显示「未开启」：开关在扩展面板里切换，浮层不用重画 */
+#stgal-settings .stgal-set-module > div:not(:empty) + .stgal-set-module-off { display: none; }
+#stgal-settings .menu_button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-height: 30px;
+    margin: 0;
+    padding: 4px 12px;
+    border: 1px solid var(--ix-line);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 12.5px;
+    filter: none;
+    opacity: 1;
+    cursor: pointer;
+}
+#stgal-settings .menu_button:hover:not(:disabled),
+#stgal-settings .menu_button:focus-visible { background: var(--ix-soft); }
+#stgal-settings .menu_button:disabled { opacity: 0.4; cursor: default; }
+#stgal-settings :is(input[type="text"], input[type="number"], input:not([type]), textarea) {
+    box-sizing: border-box;
+    max-width: 100%;
+    margin: 0;
+    padding: 4px 10px;
+    border: 1px solid var(--ix-line);
+    border-radius: 8px;
+    background: var(--ix-soft);
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+}
+#stgal-settings :is(input[type="text"], input:not([type]), textarea) { width: 100%; }
+#stgal-settings textarea { min-height: 72px; resize: vertical; }
+#stgal-settings :is(input, textarea):focus-visible { outline: 1px solid var(--ix-ink); outline-offset: 0; }
+#stgal-settings input[type="range"] { flex: 1 1 140px; min-width: 100px; }
+#stgal-settings input[type="checkbox"] { accent-color: var(--ix-ink); }
+#stgal-settings input[type="color"] { width: 36px; height: 26px; padding: 0; border: 1px solid var(--ix-line); border-radius: 6px; background: transparent; cursor: pointer; }
+#stgal-settings input[type="color"][data-unset] { opacity: 0.45; }
+#stgal-settings details { margin: 8px 0; }
+#stgal-settings summary { cursor: pointer; opacity: 0.85; }
+#stgal-settings table { width: 100%; border-collapse: collapse; }
+#stgal-settings .stgal-shortcut-table td { border-bottom-color: var(--ix-line); }
+#stgal-settings .stgal-draw-preview { max-width: 100%; border-radius: 8px; }
+@media (pointer: coarse) {
+    #stgal-settings .menu_button { min-height: 40px; }
+    #stgal-settings :is(input[type="text"], input[type="number"]) { min-height: 40px; font-size: 16px; }
+}
+
+/* ===== 顶栏底板（L6，旧版 TOOLBAR_PLATE_MODES）：作用在顶栏 .stgal-stage-bar =====
+   solid（默认）：实色条，占自己的一行；blur：毛玻璃、off：透明，两者都浮在画面上，
+   画面里贴顶的元素（场景标签、状态栏、续读提示、日志 / 舞台布局的内容）让出顶栏高度。 */
+#stgal-root .stgal-stage { position: relative; --stgal-bar-inset: 0px; }
+#stgal-root .stgal-stage:is([data-igs-bar-plate="blur"], [data-igs-bar-plate="off"]) { --stgal-bar-inset: 36px; }
+#stgal-root .stgal-stage:is([data-igs-bar-plate="blur"], [data-igs-bar-plate="off"]) .stgal-stage-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+}
+#stgal-root .stgal-stage[data-igs-bar-plate="blur"] .stgal-stage-bar {
+    background: color-mix(in srgb, var(--igs-bar-plate, var(--stgal-bar)) 5%, transparent);
+    -webkit-backdrop-filter: var(--igs-bar-blur, blur(6px));
+    backdrop-filter: var(--igs-bar-blur, blur(6px));
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+}
+#stgal-root .stgal-stage[data-igs-bar-plate="off"] .stgal-stage-bar { background: transparent; }
+#stgal-root .stgal-stage[data-igs-bar-plate="solid"] .stgal-stage-bar {
+    background: color-mix(in srgb, var(--igs-bar-plate, var(--stgal-bar)) 88%, transparent);
+}
+#stgal-root .stgal-adv-scene { top: calc(10px + var(--stgal-bar-inset)); }
+#stgal-root .stgal-hud { top: calc(8px + var(--stgal-bar-inset)); }
+#stgal-root .stgal-resume { top: calc(10px + var(--stgal-bar-inset)); }
+#stgal-root .stgal-notice { top: calc(52px + var(--stgal-bar-inset)); }
+#stgal-root .stgal-log { padding-top: calc(14px + var(--stgal-bar-inset)); }
+#stgal-root .stgal-nvl { padding-top: var(--stgal-bar-inset); }
+/* 窄屏上下排开（同上面 680px 那段），也要让出顶栏：放在这里才不被上面的让位规则盖掉 */
+@media (max-width: 680px) {
+    #stgal-root .stgal-resume { top: calc(40px + var(--stgal-bar-inset)); }
+    #stgal-root .stgal-notice { top: calc(92px + var(--stgal-bar-inset)); }
+}
+
+/* ===== 滚动条与下拉框统一（L6）=====
+   演出、设置浮层、图库 / 资料 / 立绘工坊里的滚动区都用细滚动条，颜色跟随正文色；
+   下拉框去掉系统外观，统一圆角描边 + 自绘箭头，展开的选项用面板底色。皮肤图标上那层透明下拉不受影响。 */
+:is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) {
+    --stgal-scroll-thumb: color-mix(in srgb, var(--igs-bar-ink, currentColor) 28%, transparent);
+}
+:is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--stgal-scroll-thumb) transparent;
+}
+:is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) ::-webkit-scrollbar { width: 8px; height: 8px; }
+:is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) ::-webkit-scrollbar-track { background: transparent; }
+:is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: var(--stgal-scroll-thumb) padding-box;
+}
+:is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--igs-bar-ink, currentColor) 45%, transparent) padding-box;
+}
+:is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) ::-webkit-scrollbar-corner { background: transparent; }
+
+/* ----- 下拉框：原生 <select> 隐藏（仍是值来源），旁边的 .stgal-select-btn 是看得见的触发按钮，展开列表 .stgal-select-pop
+   由 src/ui/controls/form-controls.ts 画。按钮外观与输入框一致：圆角描边 + 淡底 + 自绘箭头；列表底色 = 面板底色（--ix-plate，
+   即皮肤对话框底色）叠在皮肤底色上，文字色 = 按钮文字色，所以深色 / 亮色皮肤下都不会出现系统白底列表。 ----- */
+[data-stgal-select-native] {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    -webkit-appearance: none;
+    appearance: none;
+}
+.stgal-select-btn {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    max-width: 100%;
+    min-width: 8em;
+    min-height: 30px;
+    margin: 0;
+    padding: 3px 10px 3px 12px;
+    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    border-radius: 8px;
+    background: color-mix(in srgb, currentColor 7%, transparent);
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+.stgal-select-btn:hover:not(:disabled) { background: color-mix(in srgb, currentColor 12%, transparent); }
+.stgal-select-btn:focus-visible { outline: 1px solid currentColor; outline-offset: 0; }
+.stgal-select-btn[aria-expanded="true"] { border-color: color-mix(in srgb, currentColor 45%, transparent); }
+.stgal-select-btn:disabled { opacity: 0.45; cursor: default; }
+.stgal-select-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stgal-select-chevron { display: inline-flex; flex: none; opacity: 0.7; transition: transform 0.15s; }
+.stgal-select-btn[aria-expanded="true"] .stgal-select-chevron { transform: rotate(180deg); }
+#stgal-settings .stgal-select-btn { border-color: var(--ix-line); background: var(--ix-soft); }
+#stgal-settings .stgal-select-btn:focus-visible { outline-color: var(--ix-ink); }
+/* 目录「楼层分组」：胶囊形，与楼号输入框同高 */
+#stgal-root .stgal-floors-group .stgal-select-btn { height: 32px; min-height: 0; min-width: 0; padding: 0 10px 0 12px; border-color: var(--ix-line); border-radius: 999px; background: transparent; font-size: 12.5px; }
+/* 立绘工坊：与同一行的输入框一样占满 */
+.stgal-studio .stgal-select-btn { flex: 1; min-width: 160px; border-color: var(--SmartThemeBorderColor, #555); border-radius: 6px; background: rgba(0, 0, 0, 0.25); }
+/* 工具栏皮肤快切：按钮透明盖在图标上（图标仍是看得见的那个） */
+#stgal-root .igs-bar-skin .stgal-select-btn-icon {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    opacity: 0;
+}
+#stgal-root #igs-ctrl-bar .igs-bar-skin:has(.stgal-select-btn:focus-visible) { opacity: 1; outline: 1px solid currentColor; outline-offset: -1px; }
+@media (pointer: coarse) {
+    #stgal-settings .stgal-select-btn { min-height: 40px; font-size: 16px; }
+    #stgal-root .stgal-floors-group .stgal-select-btn { height: 40px; }
+    #stgal-root .igs-bar-skin .stgal-select-btn-icon { top: 50%; bottom: auto; height: max(100%, 44px); transform: translateY(-50%); }
+}
+
+.stgal-select-pop {
+    position: fixed;
+    z-index: 100000;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    max-width: min(360px, calc(100vw - 16px));
+    max-height: min(320px, 60vh);
+    padding: 4px;
+    border: 1px solid color-mix(in srgb, var(--sx-ink) 18%, transparent);
+    border-radius: 10px;
+    background: linear-gradient(var(--sx-plate), var(--sx-plate)), var(--sx-base);
+    color: var(--sx-ink);
+    font-size: 13px;
+    line-height: 1.4;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+    animation: stgal-select-in 0.12s ease-out;
+}
+@keyframes stgal-select-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.stgal-select-list {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--sx-ink) 28%, transparent) transparent;
+}
+.stgal-select-list::-webkit-scrollbar { width: 8px; }
+.stgal-select-list::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--sx-ink) 28%, transparent) padding-box; }
+.stgal-select-option {
+    position: relative;
+    padding: 6px 28px 6px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    user-select: none;
+}
+.stgal-select-option:hover,
+.stgal-select-option.is-active { background: color-mix(in srgb, var(--sx-ink) 10%, transparent); }
+.stgal-select-option[aria-selected="true"] { font-weight: 600; }
+.stgal-select-option[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    width: 4px;
+    height: 8px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-65%) rotate(45deg);
+}
+.stgal-select-option[aria-disabled="true"] { opacity: 0.4; cursor: default; background: none; }
+/* 窄屏：底部抽屉，选项加高到手指好点 */
+.stgal-select-backdrop { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 99999; background: rgba(0, 0, 0, 0.35); }
+.stgal-select-pop.is-sheet {
+    max-width: none;
+    max-height: 60vh;
+    padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    border-width: 1px 0 0;
+    border-radius: 14px 14px 0 0;
+    font-size: 15px;
+    animation-name: stgal-sheet-in;
+}
+@keyframes stgal-sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.stgal-select-sheet-title { padding: 6px 10px 8px; font-size: 13px; font-weight: 600; opacity: 0.7; }
+.stgal-select-pop.is-sheet .stgal-select-option { padding: 12px 36px 12px 12px; white-space: normal; }
+
+/* ----- 滑条：轨道细、已填充段与滑块取正文色（--ix-ink / --igs-bar-ink），未填充段为正文色淡色；
+   填充比例由 form-controls.ts 写进 --stgal-range-pct（Firefox 用 ::-moz-range-progress）。 ----- */
+:is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) input[type="range"] {
+    --rg-ink: var(--ix-ink, var(--igs-bar-ink, currentColor));
+    --rg-plate: var(--ix-plate, var(--igs-bar-plate, var(--stgal-bar, #26262e)));
+    -webkit-appearance: none;
+    appearance: none;
+    height: 22px;
+    margin: 0;
+    padding: 0;
+    /* 宿主（ST 本体与主题扩展）给全局 range 加了底色 / 内阴影 / 滤镜，这里整体压掉，只留下面画的轨道 */
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    filter: none !important;
+    cursor: pointer;
+}
+:is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(to right,
+        color-mix(in srgb, var(--rg-ink) 85%, transparent) var(--stgal-range-pct, 50%),
+        color-mix(in srgb, var(--rg-ink) 18%, transparent) var(--stgal-range-pct, 50%));
+}
+:is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border: 2px solid var(--rg-plate);
+    border-radius: 50%;
+    background: var(--rg-ink);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--rg-ink) 35%, transparent), 0 1px 3px rgba(0, 0, 0, 0.3);
+    transition: transform 0.12s;
+}
+:is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--rg-ink) 18%, transparent);
+}
+:is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) input[type="range"]::-moz-range-progress {
+    height: 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--rg-ink) 85%, transparent);
+}
+:is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) input[type="range"]::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--rg-plate);
+    border-radius: 50%;
+    background: var(--rg-ink);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--rg-ink) 35%, transparent);
+}
+:is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) input[type="range"]:hover::-webkit-slider-thumb,
+:is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) input[type="range"]:focus-visible::-webkit-slider-thumb { transform: scale(1.15); }
+:is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) input[type="range"]:focus-visible { outline: none; }
+:is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) input[type="range"]:focus-visible::-webkit-slider-runnable-track { box-shadow: 0 0 0 2px color-mix(in srgb, var(--rg-ink) 30%, transparent); }
+@media (pointer: coarse) {
+    :is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) input[type="range"] { height: 36px; }
+    :is(#stgal-root, #stgal-gallery-root, #stgal-profile-root, .stgal-studio-overlay) input[type="range"]::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -8px; }
+}

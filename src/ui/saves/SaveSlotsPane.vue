@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // 存档页内容：左栏快速存档 + 存到新档位（x/10）+ 档位列表；右栏大缩略图、位置、地点、时间与 阅读 / 改名 / 覆盖 / 删除。
 // 移植自旧版 turn-index-panel.js 的 slotsHtml（「存档」页签）。只是内容，外壳是目录浮层（ui/index/IndexPanel.vue）。
-// 「重来」（从存档处分支新聊天）在 L6 做，这里先不放按钮。
+// 「重来」（从存档处分支新聊天，L6）在右栏操作里，确认条与楼层页共用 RewindConfirm。
 import { computed, nextTick, ref, watch } from 'vue';
 import { slotLabel, type ReaderStore } from '@/ui/reader-store';
 import { QUICK_SLOT_KEY, SAVE_SLOT_LIMIT, type SaveSlot } from '@/reading/progress';
+import RewindConfirm from '@/ui/index/RewindConfirm.vue';
 
 const props = defineProps<{ store: ReaderStore }>();
 
@@ -29,7 +30,7 @@ const chosen = computed(() => entries.value.find((e) => e.key === selected.value
 watch(entries, (list) => { if (selected.value && !list.some((e) => e.key === selected.value)) selected.value = ''; });
 
 /** 改名 / 覆盖 / 删除的就地确认状态（不用 window.confirm：手机上也一致） */
-const confirming = ref<'' | 'overwrite' | 'delete'>('');
+const confirming = ref<'' | 'overwrite' | 'delete' | 'rewind'>('');
 const renaming = ref(false);
 const draft = ref('');
 const renameInput = ref<HTMLInputElement | null>(null);
@@ -153,7 +154,13 @@ function confirmAction(slot: Entry): void {
             <h3 v-else class="stgal-saves-title">{{ titleOf(chosen) }}</h3>
             <p v-if="chosen.head" class="stgal-saves-head">{{ chosen.head }}</p>
 
-            <div v-if="confirming" class="stgal-saves-actions stgal-saves-confirm" role="group">
+            <RewindConfirm
+                v-if="confirming === 'rewind'"
+                :store="store"
+                :target="{ floor: chosen.floor, page: chosen.page, head: chosen.head, hash: chosen.hash, swipe: chosen.swipe }"
+                @done="confirming = ''"
+            />
+            <div v-else-if="confirming" class="stgal-saves-actions stgal-saves-confirm" role="group">
                 <span>{{ confirming === 'delete' ? '删除这个存档？' : '用当前位置覆盖这个存档？' }}</span>
                 <button type="button" class="stgal-saves-btn" :class="confirming === 'delete' ? 'stgal-saves-danger' : 'stgal-saves-primary'" data-stgal-act="confirm" @click="confirmAction(chosen)">
                     {{ confirming === 'delete' ? '删除' : '覆盖' }}
@@ -162,6 +169,7 @@ function confirmAction(slot: Entry): void {
             </div>
             <div v-else class="stgal-saves-actions">
                 <button type="button" class="stgal-saves-btn stgal-saves-primary" data-stgal-act="read" @click="read(chosen)">阅读</button>
+                <button type="button" class="stgal-saves-btn" data-stgal-act="rewind" title="从这个存档开一个新分支聊天，原聊天不变" @click="confirming = 'rewind'">重来</button>
                 <button type="button" class="stgal-saves-btn" data-stgal-act="rename" @click="startRename(chosen)">改名</button>
                 <button type="button" class="stgal-saves-btn" data-stgal-act="overwrite" :disabled="!canSave" @click="confirming = 'overwrite'">覆盖</button>
                 <button type="button" class="stgal-saves-btn stgal-saves-danger" data-stgal-act="delete" @click="confirming = 'delete'">删除</button>

@@ -169,6 +169,23 @@ export function mergeReadingData(a: unknown, b: unknown): ReadingData {
     };
 }
 
+/** 重来用：把进度截到目标楼为止，作为新分支聊天的起始进度（同旧版 reading-progress.js truncateReadingData）。
+ *  last = 目标位置；far 在目标楼以内就保留、否则 = 目标位置；已读、读一半、存档、快速档只留 ≤ 目标楼的。只读入参 */
+export function truncateReadingData(raw: unknown, upTo: number, target: ReadingPosition): ReadingData {
+    const data = normalizeReadingData(raw);
+    const within = <T extends { floor: number }>(item: T | null): item is T => Boolean(item && item.floor <= upTo);
+    const read = [...decodeIdSet(data.read)].filter((id) => id <= upTo);
+    return {
+        v: 1,
+        last: { ...target },
+        far: within(data.far) ? data.far : { ...target },
+        read: encodeIdSet(read),
+        partial: Object.fromEntries(Object.entries(data.partial).filter(([id]) => Number(id) <= upTo)),
+        quick: within(data.quick) ? data.quick : null,
+        slots: data.slots.filter(within),
+    };
+}
+
 export interface NoteInput {
     floor: number;
     page: number;
@@ -410,6 +427,13 @@ export function createReadingProgress(options: ReadingProgressOptions = {}) {
             }
             commit();
             return true;
+        },
+        /** 整体替换这份聊天的进度（重来：新分支里换成截断后的进度），立即写本机与元数据 */
+        replace(next: unknown): void {
+            if (!chatId) return;
+            data = normalizeReadingData(next);
+            readSet = decodeIdSet(data.read);
+            commit();
         },
         last: () => data.last,
         far: () => data.far,

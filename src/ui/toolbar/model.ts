@@ -69,6 +69,10 @@ export const DEFAULT_DIALOG_BAR_BUTTONS = Object.freeze(['first-turn', 'prev-tur
 export const DIALOG_ONLY_BUTTONS = Object.freeze(['quick-save', 'quick-load']);
 /** Live2D 是少数人用的实验功能，按钮默认隐藏 */
 export const DEFAULT_HIDDEN_BUTTONS = Object.freeze(['live2d-settings']);
+/** 顶栏底板（旧版 TOOLBAR_PLATE_MODES）：solid 实色、blur 毛玻璃浮在画面上、off 透明浮在画面上。
+ *  默认 solid：保持 L1–L5 的顶栏外观（旧版默认 off） */
+export const TOOLBAR_PLATE_MODES = Object.freeze(['solid', 'blur', 'off'] as const);
+export type ToolbarPlate = (typeof TOOLBAR_PLATE_MODES)[number];
 
 export interface ToolbarSettings {
     split: ToolbarSplit;
@@ -81,6 +85,12 @@ export interface ToolbarSettings {
     hiddenBtns: string[];
     /** 完整排序（缺的按规范顺序补在末尾） */
     btnOrder: string[];
+    /** 顶栏底板 */
+    plate: ToolbarPlate;
+    /** 顶栏按钮颜色 `#rrggbb`；空 = 跟随皮肤 */
+    toolbarColor: string;
+    /** 对话框下快捷栏按钮颜色 `#rrggbb`；空 = 跟随工具栏颜色，再跟随皮肤 */
+    dialogBarColor: string;
 }
 
 export function defaultToolbarSettings(): ToolbarSettings {
@@ -91,7 +101,16 @@ export function defaultToolbarSettings(): ToolbarSettings {
         pinnedBtns: [],
         hiddenBtns: [...DEFAULT_HIDDEN_BUTTONS],
         btnOrder: [...TOOLBAR_IDS],
+        plate: 'solid',
+        toolbarColor: '',
+        dialogBarColor: '',
     };
+}
+
+/** 只收 `#rrggbb`（同旧版 settings-host-normalize.js），其余为空 */
+export function normalizeHexColor(value: unknown): string {
+    const text = String(value ?? '').trim().toLowerCase();
+    return /^#[0-9a-f]{6}$/.test(text) ? text : '';
 }
 
 const KNOWN = new Set(TOOLBAR_IDS);
@@ -119,10 +138,19 @@ export function normalizeToolbarSettings(raw: unknown): ToolbarSettings {
         dialogBarBtns: Array.isArray(src.dialogBarBtns) ? idList(src.dialogBarBtns, ['settings']) : base.dialogBarBtns,
         dialogBarAlign: DIALOG_BAR_ALIGNS.includes(src.dialogBarAlign as DialogBarAlign) ? (src.dialogBarAlign as DialogBarAlign) : base.dialogBarAlign,
         pinnedBtns: idList(src.pinnedBtns),
-        hiddenBtns: Array.isArray(src.hiddenBtns) ? idList(src.hiddenBtns) : base.hiddenBtns,
+        hiddenBtns: Array.isArray(src.hiddenBtns) ? idList(src.hiddenBtns, ['settings']) : base.hiddenBtns,
         // 旧存档可能缺后来新增的按钮：补在末尾，否则新按钮既不能隐藏也不进排序
         btnOrder: saved.concat(TOOLBAR_IDS.filter((id) => !saved.includes(id))),
+        plate: TOOLBAR_PLATE_MODES.includes(src.plate as ToolbarPlate) ? (src.plate as ToolbarPlate) : base.plate,
+        toolbarColor: normalizeHexColor(src.toolbarColor),
+        dialogBarColor: normalizeHexColor(src.dialogBarColor),
     };
+}
+
+/** 按钮颜色写到舞台上的变量：快捷栏没设时跟随工具栏颜色；都没设为空（跟随皮肤） */
+export function barButtonColors(settings: Pick<ToolbarSettings, 'toolbarColor' | 'dialogBarColor'>): { top: string; dialog: string } {
+    const top = normalizeHexColor(settings.toolbarColor);
+    return { top, dialog: normalizeHexColor(settings.dialogBarColor) || top };
 }
 
 // 工具栏收起 / 展开：只存这台浏览器（localStorage），不进 extensionSettings、不随账号同步。

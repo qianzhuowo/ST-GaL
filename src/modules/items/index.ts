@@ -3,7 +3,7 @@
 // - 物品记录由各楼层当前回复推出，切换或删除楼层时自动回退（不另存，避免和正文不一致）；
 // - 注入标签说明与已获得物品（独立 extension prompt ST-GaL-items）；
 // - 物品图：卡片上点「画物品图」才出图（不自动扣费），按物品名缓存在本聊天，同一物品不重复画。
-import type { StGalModule, ModuleContext } from '@/modules/registry';
+import { modulePanel, type StGalModule, type ModuleContext } from '@/modules/registry';
 import type { Host } from '@/host/context';
 import { readFloors } from '@/host/chat';
 import { subscribeChatUpdates } from '@/host/events';
@@ -44,7 +44,7 @@ function inject(host: Host, text: string): void {
 }
 
 function panel(): HTMLElement | null {
-    return document.querySelector<HTMLElement>('#stgal-settings-panel [data-stgal="items-panel"]');
+    return modulePanel('items');
 }
 
 const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -119,6 +119,9 @@ async function drawItem(host: Host, name: string, note: string): Promise<void> {
 
 const items_: StGalModule = {
     id: 'items',
+    renderPanel() {
+        render();
+    },
     async activate(context) {
         ctx = context;
         const host = context.host;

@@ -9,6 +9,7 @@ import type { Playback } from '@/ui/playback';
 import { playbackSettings } from '@/reading/playback';
 import { EXTRA_ICONS, READER_ICONS } from '@/ui/toolbar/icons';
 import { TOOLBAR_IDS, type DialogBarAlign, type Placement } from '@/ui/toolbar/model';
+import { closeSettingsOverlay, openSettingsOverlay, settingsOverlay } from '@/ui/settings/state';
 
 export interface ToolbarContext {
     host: Host;
@@ -155,6 +156,14 @@ const DEFS: ToolbarButtonDef[] = [
         icon: icon(EXTRA_ICONS.profile),
         available: ({ settings }) => settings.modules.profile === true,
         run: ({ host }) => void import('@/modules/profile').then((m) => m.openProfile(host)),
+    },
+    {
+        // 游戏内设置浮层（L6）：总在固定区
+        id: 'settings',
+        title: fixed('设置'),
+        icon: icon(READER_ICONS.settings),
+        pressed: () => settingsOverlay.value.open,
+        run: () => (settingsOverlay.value.open ? void closeSettingsOverlay() : openSettingsOverlay()),
     },
 ];
 

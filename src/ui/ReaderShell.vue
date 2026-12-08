@@ -16,7 +16,9 @@ import { getSkin } from '@/skins/catalog';
 import { activeSkinId } from '@/theme/theme';
 import { watchSkinAssets } from '@/skins/assets';
 import { isButtonAvailable, TOOLBAR_BUTTONS, TOOLBAR_KEY, type ToolbarContext } from '@/ui/toolbar/buttons';
-import { barColors, loadToolbarCollapsed, placeButtons, saveToolbarCollapsed } from '@/ui/toolbar/model';
+import { barButtonColors, barColors, loadToolbarCollapsed, placeButtons, saveToolbarCollapsed } from '@/ui/toolbar/model';
+import SettingsOverlay from '@/ui/settings/SettingsOverlay.vue';
+import { closeSettingsOverlay, settingsOverlay, toolbarVersion } from '@/ui/settings/state';
 import { READER_ICONS } from '@/ui/toolbar/icons';
 import ToolbarItem from '@/ui/toolbar/ToolbarItem.vue';
 import ResumeToast from '@/ui/ResumeToast.vue';
@@ -63,7 +65,7 @@ const playback = createPlayback({
     host: props.host,
     store,
     dialogHidden,
-    overlayOpen: () => store.indexTab.value !== '' || galleryOpen(),
+    overlayOpen: () => store.indexTab.value !== '' || settingsOverlay.value.open || galleryOpen(),
     pageActive: () => document.visibilityState !== 'hidden',
 });
 const ctx: ToolbarContext = { host: props.host, settings: props.settings, store, dialogHidden, hasDialog, playback };
@@ -73,12 +75,26 @@ const playLabel = computed(() => {
     if (!playback.auto.value) return '';
     return playback.pause.value ? `自动播放 · ${PAUSE_LABELS[playback.pause.value]}` : '自动播放';
 });
-const placement = computed(() => placeButtons({
+const placement = computed(() => (void toolbarVersion.value, placeButtons({
     settings: props.settings.toolbar,
     available: (id) => isButtonAvailable(id, ctx),
     dialogShown: hasDialog.value && !dialogHidden.value && showsDialog(store.current.value?.event),
-}));
-provide(TOOLBAR_KEY, { ctx, placement, align: computed(() => props.settings.toolbar.dialogBarAlign) });
+})));
+provide(TOOLBAR_KEY, { ctx, placement, align: computed(() => (void toolbarVersion.value, props.settings.toolbar.dialogBarAlign)) });
+
+// 顶栏底板（data-igs-bar-plate）与按钮颜色（--igs-bar-color / --igs-dialog-bar-color）：设置浮层改动时 toolbarVersion 自增
+const barPlate = computed(() => (void toolbarVersion.value, props.settings.toolbar.plate));
+const barStyle = computed(() => {
+    void toolbarVersion.value;
+    const c = barButtonColors(props.settings.toolbar);
+    return { '--igs-bar-color': c.top || undefined, '--igs-dialog-bar-color': c.dialog || undefined };
+});
+
+/** 关设置浮层；演出是为设置才打开的就一并关演出 */
+function closeSettings(): void {
+    if (closeSettingsOverlay()) emit('close');
+    else overlayEl.value?.focus({ preventScroll: true });
+}
 
 // 底色跟随皮肤：从当前皮肤对话框的计算样式取正文色、底色与毛玻璃，写到舞台上（--igs-bar-ink / --igs-bar-plate / --igs-bar-blur）。
 // 用舞台里一块不可见的探针对话框取色，舞台布局、日志布局没有对话框时也能跟随。
@@ -134,6 +150,11 @@ function onKeydown(event: KeyboardEvent): void {
     if (galleryOpen()) return;
     const action = shortcutAction(event, overlayEl.value);
     if (!action) return;
+    // 设置浮层开着：只有 Esc（关设置），其余按键归浮层里的控件
+    if (settingsOverlay.value.open) {
+        if (action === 'close') { event.preventDefault(); closeSettings(); }
+        return;
+    }
     // 目录浮层开着：只有 Esc（关目录），其余按键不推进
     if (store.indexTab.value) {
         if (action === 'close') { event.preventDefault(); store.closeIndex(); }
@@ -161,6 +182,8 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+    // 演出关了，浮层也不再开着（下次打开演出不自动弹设置）
+    if (settingsOverlay.value.open) closeSettingsOverlay();
     playback.dispose();
     store.flushProgress();
     bgmController.value?.stop();
@@ -179,6 +202,8 @@ onBeforeUnmount(() => {
             :class="{ 'igs-toolbar-expanded': !collapsed, 'igs-dialog-hidden': dialogHidden }"
             :data-igs-dialog-skin="skin.id"
             :data-igs-dread="dread"
+            :data-igs-bar-plate="barPlate"
+            :style="barStyle"
             :data-stgal-auto="playback.auto.value ? '1' : undefined"
             :data-stgal-skip="playback.skip.value || undefined"
             :data-stgal-pause="playback.pause.value || undefined"
@@ -216,6 +241,7 @@ onBeforeUnmount(() => {
                 <ResumeToast :store="store" />
                 <ReaderNotice :store="store" />
                 <IndexPanel v-if="store.indexTab.value" :store="store" />
+                <SettingsOverlay v-if="settingsOverlay.open" :host="host" :settings="settings" :store="store" @close="closeSettings" />
                 <div v-if="!store.steps.value.length" class="stgal-empty">当前聊天没有可演出的内容。</div>
                 <!-- 取色探针：不可见、不占位、不接事件 -->
                 <div class="stgal-bar-probe" aria-hidden="true">

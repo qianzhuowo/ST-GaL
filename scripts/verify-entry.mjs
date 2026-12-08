@@ -3,7 +3,7 @@
 //   按钮变暗且点击只出菜单、魔法棒也打不开演出 → 「启用 GAL」后注入与模块恢复 → QR 栏重建后按钮补回
 //   → 「设置」展开设置抽屉 → 设置面板总开关与 QR 菜单双向同步 → 取消「在 QR 栏显示」后按钮消失。
 // 结束时恢复原设置。用法：node scripts/verify-entry.mjs [--tt]
-import { openSession, createChecker, isTT } from './lib/session.mjs';
+import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
 
 const checker = createChecker();
 const { check } = checker;
@@ -93,7 +93,7 @@ try {
     const offState = await page.evaluate(() => ({
         enabled: globalThis.SillyTavern.getContext().extensionSettings.stgal.enabled,
         box: document.querySelector('#stgal-settings-panel [data-stgal="enabled"]').checked,
-        statsPanel: document.querySelector('#stgal-settings-panel [data-stgal="stats-panel"]')?.innerHTML.trim() ?? '',
+        statsPanel: document.querySelector('#stgal-settings [data-stgal="stats-panel"]')?.innerHTML.trim() ?? '',
     }));
     check('关闭 GAL 后所有 ST-GaL 注入清空', Object.values(off).every((v) => v === false), JSON.stringify(off));
     check('关闭后设置写入、设置面板总开关同步取消、模块面板收起', offState.enabled === false && offState.box === false && !offState.statsPanel, JSON.stringify({ ...offState, statsPanel: offState.statsPanel.length }));
@@ -104,6 +104,7 @@ try {
     const offItems = await menuItems();
     check('关闭时点按钮只出菜单（启用 GAL、设置），不打开演出', offItems.join(',') === 'on,settings' && !(await readerOpen()), offItems.join(','));
     await click('[data-stgal="qr-menu"]');
+    await closeSettings(page);
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
     await sleep(600);
     check('关闭时魔法棒入口也打不开演出', !(await readerOpen()));
@@ -128,11 +129,12 @@ try {
     check('QR 栏重建后按钮自动补回', (await button())?.inBar === true, JSON.stringify(await button()));
 
     await pickMenu('settings');
-    const shown = await page.evaluate(() => {
-        const c = document.querySelector('#stgal-settings-panel .inline-drawer-content');
-        return Boolean(c && getComputedStyle(c).display !== 'none' && c.getBoundingClientRect().height > 0);
-    });
-    check('「设置」展开 ST-GaL 设置抽屉', shown);
+    await page.waitForSelector('#stgal-settings', { timeout: 10000 }).catch(() => {});
+    const shown = await page.evaluate(() => Boolean(document.querySelector('#stgal-settings')) && Boolean(document.querySelector('#stgal-root .stgal-overlay')));
+    check('「设置」打开演出里的设置浮层（L6）', shown);
+    await closeSettings(page);
+    await sleep(400);
+    check('关设置时一并关掉为设置打开的演出', !(await readerOpen()));
 
     await setBox('enabled', false);
     await sleep(1500);

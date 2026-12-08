@@ -7,7 +7,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, basename } from 'node:path';
 import { zipSync } from 'fflate';
-import { openSession, createChecker, isTT } from './lib/session.mjs';
+import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
 import { local, need } from './lib/local-config.mjs';
 
 const modelDir = need('live2dModelDir', local.live2dModelDir);
@@ -25,15 +25,16 @@ const NAME = 'STGAL立绘测试L2D';
 
 const sleep = (ms) => page.waitForTimeout(ms);
 const click = (sel) => page.evaluate((s) => document.querySelector(s)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), sel);
-const status = () => page.evaluate(() => document.querySelector('#stgal-settings-panel [data-stgal-live2d-status]')?.textContent ?? '');
+const status = () => page.evaluate(() => document.querySelector('#stgal-settings [data-stgal-live2d-status]')?.textContent ?? '');
 const setBox = (key, on) => page.evaluate(([k, v]) => {
     const box = document.querySelector(`#stgal-settings-panel [data-stgal="${k}"]`);
     if (box.checked === v) return;
     box.checked = v;
     box.dispatchEvent(new Event('change', { bubbles: true }));
 }, [key, on]);
-const upload = (name, buffer) => page.setInputFiles('#stgal-settings-panel [data-stgal-live2d="file"]', { name, mimeType: 'application/zip', buffer: Buffer.from(buffer) });
+const upload = (name, buffer) => page.setInputFiles('#stgal-settings [data-stgal-live2d="file"]', { name, mimeType: 'application/zip', buffer: Buffer.from(buffer) });
 const openReader = async () => {
+    await closeSettings(page);
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
     await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 8000 }).catch(() => {});
     await page.evaluate(() => document.querySelector('[data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
@@ -63,23 +64,24 @@ try {
     check('模块默认关闭', original.modules?.live2d !== true, JSON.stringify(original.modules ?? {}));
 
     await setBox('mod-live2d', true);
-    await page.waitForSelector('#stgal-settings-panel [data-stgal-live2d="file"]', { state: 'attached', timeout: 10000 });
+    await openSettings(page, 'modules');
+    await page.waitForSelector('#stgal-settings [data-stgal-live2d="file"]', { state: 'attached', timeout: 10000 });
     check('开启后出现导入面板', true);
 
     await upload('bad.zip', zipSync({ 'readme.txt': new TextEncoder().encode('no model') }));
-    await page.waitForFunction(() => /导入失败/.test(document.querySelector('#stgal-settings-panel [data-stgal-live2d-status]')?.textContent ?? ''), null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => /导入失败/.test(document.querySelector('#stgal-settings [data-stgal-live2d-status]')?.textContent ?? ''), null, { timeout: 15000 }).catch(() => {});
     check('坏 zip 给出中文错误', (await status()).includes('没有 model3.json'), await status());
 
     await upload('test-model.zip', zipBytes);
-    await page.waitForFunction(() => /已导入|导入失败/.test(document.querySelector('#stgal-settings-panel [data-stgal-live2d-status]')?.textContent ?? '') && !/正在/.test(document.querySelector('#stgal-settings-panel [data-stgal-live2d-status]')?.textContent ?? ''), null, { timeout: 60000 }).catch(() => {});
-    const models = await page.evaluate(() => document.querySelectorAll('#stgal-settings-panel tr[data-stgal-live2d-model]').length);
+    await page.waitForFunction(() => /已导入|导入失败/.test(document.querySelector('#stgal-settings [data-stgal-live2d-status]')?.textContent ?? '') && !/正在/.test(document.querySelector('#stgal-settings [data-stgal-live2d-status]')?.textContent ?? ''), null, { timeout: 60000 }).catch(() => {});
+    const models = await page.evaluate(() => document.querySelectorAll('#stgal-settings tr[data-stgal-live2d-model]').length);
     check(`导入本机模型 zip（${(zipBytes.length / 1024 / 1024).toFixed(1)}MB）`, (await status()).includes('已导入') && models === 1, `${await status()} 模型数=${models}`);
 
     await page.evaluate((n) => {
-        const set = (k, v) => { document.querySelector(`#stgal-settings-panel [data-stgal-live2d-form="${k}"]`).value = v; };
+        const set = (k, v) => { document.querySelector(`#stgal-settings [data-stgal-live2d-form="${k}"]`).value = v; };
         set('name', n);
         set('moods', '默认=motion:Idle:0');
-        document.querySelector('#stgal-settings-panel [data-stgal-live2d="bind"]').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        document.querySelector('#stgal-settings [data-stgal-live2d="bind"]').dispatchEvent(new MouseEvent('click', { bubbles: true }));
     }, NAME);
     await sleep(500);
     check('绑定写进设置', await page.evaluate((n) => Boolean(globalThis.SillyTavern.getContext().extensionSettings.stgal.live2d.bindings[n]?.modelId), NAME));
@@ -107,10 +109,11 @@ try {
         if (shot) console.log(`截图：scripts/.out/live2d-${isTT ? 'tt' : 'st'}.png`);
     }
     await closeReader();
+    await openSettings(page, 'modules');
 
     // 运行库不可用 → 退回静态立绘
     await page.evaluate(() => {
-        const input = document.querySelector('#stgal-settings-panel [data-stgal-live2d-runtime="core"]');
+        const input = document.querySelector('#stgal-settings [data-stgal-live2d-runtime="core"]');
         input.value = 'https://stgal-unreachable.invalid/core.js';
         input.dispatchEvent(new Event('change', { bubbles: true }));
     });
@@ -126,19 +129,20 @@ try {
     const fallback = await frameState();
     check('运行库加载失败时退回静态立绘', fallback.seat && !fallback.frame, JSON.stringify(fallback));
     await closeReader();
-    check('面板标出上次加载失败', await page.evaluate(() => /上次加载失败/.test(document.querySelector('#stgal-settings-panel [data-stgal="live2d-panel"]')?.textContent ?? '')));
+    await openSettings(page, 'modules');
+    check('面板标出上次加载失败', await page.evaluate(() => /上次加载失败/.test(document.querySelector('#stgal-settings [data-stgal="live2d-panel"]')?.textContent ?? '')));
 
-    await click('#stgal-settings-panel [data-stgal-live2d-delete]');
+    await click('#stgal-settings [data-stgal-live2d-delete]');
     await sleep(1000);
     const left = await page.evaluate((n) => ({
-        rows: document.querySelectorAll('#stgal-settings-panel tr[data-stgal-live2d-model]').length,
+        rows: document.querySelectorAll('#stgal-settings tr[data-stgal-live2d-model]').length,
         bound: Boolean(globalThis.SillyTavern.getContext().extensionSettings.stgal.live2d.bindings[n]),
     }), NAME);
     check('删除模型同时解除绑定', left.rows === 0 && !left.bound, JSON.stringify(left));
 
     await setBox('mod-live2d', false);
     await sleep(800);
-    check('关闭模块后面板收起', await page.evaluate(() => !document.querySelector('#stgal-settings-panel [data-stgal="live2d-panel"]')?.innerHTML.trim()));
+    check('关闭模块后面板收起', await page.evaluate(() => !document.querySelector('#stgal-settings [data-stgal="live2d-panel"]')?.innerHTML.trim()));
 
     const relevant = errors.filter((e) => /stgal|st-gal/i.test(e));
     check('无 ST-GaL 页面错误', relevant.length === 0, relevant.join(' | '));

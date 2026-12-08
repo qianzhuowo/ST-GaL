@@ -14,6 +14,7 @@ export async function openSession(baseUrl = local.stUrl) {
         const page = await browser.newPage({ httpCredentials: AUTH, viewport: { width: 1280, height: 800 } });
         await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
         await page.waitForFunction(() => globalThis.__ST_GAL_LOADED__ === true, null, { timeout: 60000 });
+        await resetUi(page);
         return { page, close: () => browser.close() };
     }
     const child = spawn(need('ttExe', local.ttExe), [], {
@@ -35,7 +36,25 @@ export async function openSession(baseUrl = local.stUrl) {
     }
     if (!page) throw new Error('未找到 tt 页面');
     await page.waitForFunction(() => globalThis.__ST_GAL_LOADED__ === true, null, { timeout: 90000 });
+    await resetUi(page);
     return { page, close: () => browser.close().catch(() => {}) };
+}
+
+/** 脚本开始前清场：tt 复用同一个 WebView 页面，上一个脚本留下的设置浮层 / 演出 / 图库 / 资料页 / 立绘工坊会挡住点击。
+ *  逐个按各自的关闭键关掉，等到 DOM 里一个都不剩；关不掉就直接报错（不带着残留往下跑）。 */
+export async function resetUi(page) {
+    const LEFT = '#stgal-settings, #stgal-root, #stgal-gallery-root, #stgal-profile-root, #stgal-studio-root';
+    await page.evaluate(() => {
+        document.querySelector('#stgal-settings [data-stgal-settings-close]')?.click();
+        document.querySelector('#stgal-root [data-act="close"]')?.click();
+        document.querySelector('#stgal-gallery-root .stgal-gallery-close')?.click();
+        document.querySelector('#stgal-profile-root .stgal-gallery-close')?.click();
+        document.querySelector('#stgal-studio-root .stgal-studio-close')?.click();
+    });
+    await page.waitForFunction((sel) => !document.querySelector(sel), LEFT, { timeout: 5000 }).catch(async () => {
+        const left = await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((e) => e.id || e.className), LEFT);
+        throw new Error(`清场失败，仍有残留：${left.join(', ')}`);
+    });
 }
 
 /** 当前视口尺寸。tt 经 CDP 连到 WebView2 时 page.viewportSize() 为 null，回退到页面实际的 innerWidth / innerHeight */
@@ -54,4 +73,48 @@ export function createChecker() {
             return ok;
         },
     };
+}
+
+/** 小白X「剧情总结」会把已总结范围内的楼自动隐藏（is_system = true）；它记在聊天元数据里的边界可能来自之前的测试楼，
+ *  一堆测试楼推进去后前面的楼会被它藏掉（ST-GaL 照宿主语义跳过隐藏楼）。测试期间用它自己的「本聊天关闭剧情总结」开关
+ *  （chatMetadata.extensions.LittleWhiteBox.storySummaryEnabled = false，关闭后它不再管理本聊天的隐藏），只改内存；
+ *  返回恢复函数。没装小白X时也无害。 */
+export async function isolateHostHiding(page) {
+    const saved = await page.evaluate(() => {
+        const meta = globalThis.SillyTavern.getContext().chatMetadata;
+        if (!meta) return { skip: true };
+        meta.extensions ??= {};
+        const ext = (meta.extensions.LittleWhiteBox ??= {});
+        const had = Object.hasOwn(ext, 'storySummaryEnabled');
+        const was = ext.storySummaryEnabled;
+        ext.storySummaryEnabled = false;
+        return { skip: false, had, was };
+    });
+    return async () => {
+        if (saved.skip) return;
+        await page.evaluate((s) => {
+            const ext = globalThis.SillyTavern.getContext().chatMetadata?.extensions?.LittleWhiteBox;
+            if (!ext) return;
+            if (s.had) ext.storySummaryEnabled = s.was;
+            else delete ext.storySummaryEnabled;
+        }, saved).catch(() => {});
+    };
+}
+
+/** 打开游戏内设置浮层（L6）并切到某个分区：走扩展面板的「打开设置」（演出没开时先打开演出，关设置时一并关演出）。
+ *  分区：look 外观 / play 播放 / toolbar 工具栏 / draw 出图 / assets 素材 / modules 模块 / data 其他 */
+export async function openSettings(page, tab) {
+    const open = await page.evaluate(() => Boolean(document.querySelector('#stgal-settings')));
+    if (!open) await page.evaluate(() => document.querySelector('#stgal-settings-panel [data-stgal="open-settings"]')?.click());
+    await page.waitForSelector('#stgal-settings', { timeout: 10000 });
+    if (tab) {
+        await page.evaluate((t) => document.querySelector(`#stgal-settings [data-stgal-set-tab="${t}"]`)?.click(), tab);
+        await page.waitForSelector(`#stgal-settings [data-stgal-set-body="${tab}"] > *`, { state: 'attached', timeout: 10000 });
+    }
+}
+
+/** 关设置浮层（若演出是为设置才打开的，演出也一并关掉） */
+export async function closeSettings(page) {
+    await page.evaluate(() => document.querySelector('#stgal-settings [data-stgal-settings-close]')?.click());
+    await page.waitForFunction(() => !document.querySelector('#stgal-settings'), null, { timeout: 5000 }).catch(() => {});
 }

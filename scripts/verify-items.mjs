@@ -4,7 +4,7 @@
 //   → 缓存物品图后卡片显示图片 → 删除楼层后记录回退 → 关闭后注入清空。
 // 结束时删除测试楼层与测试图片、恢复原聊天状态与原设置并保存。
 // 用法：node scripts/verify-items.mjs [--tt]
-import { openSession, createChecker, isTT } from './lib/session.mjs';
+import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
 
 const checker = createChecker();
 const { check } = checker;
@@ -23,8 +23,9 @@ const toggle = (on) => page.evaluate((v) => {
     box.dispatchEvent(new Event('change', { bubbles: true }));
 }, on);
 const promptText = () => page.evaluate(() => globalThis.SillyTavern.getContext().extensionPrompts?.['ST-GaL-items']?.value ?? '');
-const row = () => page.evaluate((n) => document.querySelector(`#stgal-settings-panel [data-stgal-items-row="${n}"]`)?.textContent?.replace(/\s+/g, ' ').trim() ?? null, ITEM);
+const row = () => page.evaluate((n) => document.querySelector(`#stgal-settings [data-stgal-items-row="${n}"]`)?.textContent?.replace(/\s+/g, ' ').trim() ?? null, ITEM);
 const openReader = async (layout) => {
+    await closeSettings(page);
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
     await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 8000 }).catch(() => {});
     await page.evaluate((l) => document.querySelector(`[data-stgal-layout="${l}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), layout);
@@ -78,6 +79,7 @@ try {
     check('物品模块默认关闭', original.modules?.items !== true && !(await promptText()), JSON.stringify(original.modules ?? {}));
 
     await toggle(true);
+    await openSettings(page, 'modules');
     await page.waitForFunction(() => globalThis.SillyTavern.getContext().extensionPrompts?.['ST-GaL-items']?.value, null, { timeout: 10000 }).catch(() => {});
     check('开启后注入标签说明', /\[igs-item:/.test(await promptText()));
 
@@ -103,6 +105,7 @@ try {
     const advCard = await card();
     check('ADV 布局弹出获得卡片', Boolean(advCard?.stage), JSON.stringify(advCard));
     await closeReader();
+    await openSettings(page, 'modules');
 
     // 缓存物品图：合成图 + 元数据映射，触发刷新
     await idb('put');
@@ -121,6 +124,7 @@ try {
     const withImg = await card();
     check('缓存物品图后卡片显示图片、不再显示按钮', Boolean(withImg?.img && !withImg.drawBtn), JSON.stringify(withImg));
     await closeReader();
+    await openSettings(page, 'modules');
 
     // 删除楼层：记录回退
     await page.evaluate(async (tag) => {
@@ -134,7 +138,7 @@ try {
 
     await toggle(false);
     await sleep(800);
-    check('关闭模块后注入清空、面板收起', !(await promptText()) && (await page.evaluate(() => document.querySelector('#stgal-settings-panel [data-stgal="items-panel"]')?.innerHTML ?? '')) === '');
+    check('关闭模块后注入清空、面板收起', !(await promptText()) && (await page.evaluate(() => document.querySelector('#stgal-settings [data-stgal="items-panel"]')?.innerHTML ?? '')) === '');
 
     const relevant = errors.filter((e) => /stgal|st-gal/i.test(e));
     check('无 ST-GaL 页面错误', relevant.length === 0, relevant.join(' | '));

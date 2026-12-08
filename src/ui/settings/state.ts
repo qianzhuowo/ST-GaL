@@ -1,0 +1,44 @@
+// 游戏内设置浮层的开关状态（L6）。浮层画在演出舞台里（跟随当前皮肤的 --igs-bar-* 变量），所以设置总是在演出里打开：
+// - 演出工具栏的「设置」键：演出已开，关设置只关浮层；
+// - 扩展面板的「打开设置」：演出没开就先打开演出，关设置时一并关演出（closeReader）。
+import { ref } from 'vue';
+
+export const SETTINGS_TABS = [
+    ['look', '外观'],
+    ['play', '播放'],
+    ['toolbar', '工具栏'],
+    ['draw', '出图'],
+    ['assets', '素材'],
+    ['modules', '模块'],
+    ['data', '其他'],
+] as const;
+export type SettingsTab = (typeof SETTINGS_TABS)[number][0];
+
+export interface SettingsOverlayState {
+    open: boolean;
+    tab: SettingsTab;
+    /** 演出是为设置才打开的：关设置时一并关演出 */
+    closeReader: boolean;
+}
+
+export const settingsOverlay = ref<SettingsOverlayState>({ open: false, tab: 'look', closeReader: false });
+
+/** 工具栏设置（按钮分布、底板、颜色……）被改动时自增：演出的分配与样式 computed 依赖它（设置对象本身不是响应式的） */
+export const toolbarVersion = ref(0);
+
+export function openSettingsOverlay(options: { closeReader?: boolean; tab?: SettingsTab } = {}): void {
+    const cur = settingsOverlay.value;
+    settingsOverlay.value = {
+        open: true,
+        tab: options.tab ?? cur.tab,
+        // 已经开着：保持原来的「关设置时关演出」
+        closeReader: cur.open ? cur.closeReader : options.closeReader === true,
+    };
+}
+
+/** 关浮层；返回是否需要一并关演出 */
+export function closeSettingsOverlay(): boolean {
+    const { closeReader } = settingsOverlay.value;
+    settingsOverlay.value = { ...settingsOverlay.value, open: false, closeReader: false };
+    return closeReader;
+}

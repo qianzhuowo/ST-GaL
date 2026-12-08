@@ -54,19 +54,6 @@ function showMenu(at: { clientX: number; clientY: number }, items: MenuItem[]): 
     menuRoot = blocker;
 }
 
-/** 展开扩展设置里的 ST-GaL 抽屉并滚动过去 */
-export function revealSettings(): void {
-    const drawer = document.getElementById('extensions-settings-button')?.querySelector<HTMLElement>('.drawer-toggle');
-    const content = document.getElementById('rm_extensions_block');
-    if (drawer && content && !content.classList.contains('openDrawer')) drawer.click();
-    const panel = document.getElementById('stgal-settings-panel');
-    const content2 = panel?.querySelector<HTMLElement>('.inline-drawer-content');
-    if (panel && content2 && getComputedStyle(content2).display === 'none') {
-        panel.querySelector<HTMLElement>('.inline-drawer-toggle')?.click();
-    }
-    setTimeout(() => panel?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
-}
-
 function holder(): HTMLElement | null {
     const bar = document.getElementById('qr--bar') ?? document.querySelector<HTMLElement>('#qr--popout .qr--body');
     if (!bar) return null;
@@ -93,7 +80,7 @@ function render(host: Host, settings: StGalSettings, actions: EntryActions): HTM
             ? { key: 'off', icon: 'fa-power-off', label: '关闭 GAL', run: () => void setEnabled(host, settings, false) }
             : { key: 'on', icon: 'fa-power-off', label: '启用 GAL', run: () => void setEnabled(host, settings, true) },
         ...(settings.enabled ? [{ key: 'open', icon: 'fa-gamepad', label: '打开演出', run: () => actions.openReader() }] : []),
-        { key: 'settings', icon: 'fa-gear', label: '设置', run: revealSettings },
+        { key: 'settings', icon: 'fa-gear', label: '设置', run: () => actions.openSettings() },
     ];
     btn.addEventListener('click', (evt) => {
         if (settings.enabled) actions.openReader();

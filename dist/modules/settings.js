@@ -5158,54 +5158,75 @@ var qf = Object.freeze([
 	"next-turn",
 	"quick-save",
 	"quick-load"
-]), Xf = Object.freeze(["quick-save", "quick-load"]), Zf = Object.freeze(["live2d-settings"]);
-function Qf() {
+]), Xf = Object.freeze(["quick-save", "quick-load"]), Zf = Object.freeze(["live2d-settings"]), Qf = Object.freeze([
+	"solid",
+	"blur",
+	"off"
+]);
+function $f() {
 	return {
 		split: "split",
 		dialogBarBtns: [...Yf],
 		dialogBarAlign: "auto",
 		pinnedBtns: [],
 		hiddenBtns: [...Zf],
-		btnOrder: [...Wf]
+		btnOrder: [...Wf],
+		plate: "solid",
+		toolbarColor: "",
+		dialogBarColor: ""
 	};
 }
-var $f = new Set(Wf);
-function ep(e, t = []) {
+function ep(e) {
+	let t = String(e ?? "").trim().toLowerCase();
+	return /^#[0-9a-f]{6}$/.test(t) ? t : "";
+}
+var tp = new Set(Wf);
+function np(e, t = []) {
 	let n = [];
 	if (!Array.isArray(e)) return n;
 	for (let r of e) {
 		let e = String(r ?? "").trim();
-		e && $f.has(e) && !t.includes(e) && !n.includes(e) && n.push(e);
+		e && tp.has(e) && !t.includes(e) && !n.includes(e) && n.push(e);
 	}
 	return n;
 }
-function tp(e) {
-	let t = Qf();
+function rp(e) {
+	let t = $f();
 	if (!e || typeof e != "object") return t;
-	let n = e, r = ep(n.btnOrder);
+	let n = e, r = np(n.btnOrder);
 	return {
 		split: qf.includes(n.split) ? n.split : t.split,
-		dialogBarBtns: Array.isArray(n.dialogBarBtns) ? ep(n.dialogBarBtns, ["settings"]) : t.dialogBarBtns,
+		dialogBarBtns: Array.isArray(n.dialogBarBtns) ? np(n.dialogBarBtns, ["settings"]) : t.dialogBarBtns,
 		dialogBarAlign: Jf.includes(n.dialogBarAlign) ? n.dialogBarAlign : t.dialogBarAlign,
-		pinnedBtns: ep(n.pinnedBtns),
-		hiddenBtns: Array.isArray(n.hiddenBtns) ? ep(n.hiddenBtns) : t.hiddenBtns,
-		btnOrder: r.concat(Wf.filter((e) => !r.includes(e)))
+		pinnedBtns: np(n.pinnedBtns),
+		hiddenBtns: Array.isArray(n.hiddenBtns) ? np(n.hiddenBtns, ["settings"]) : t.hiddenBtns,
+		btnOrder: r.concat(Wf.filter((e) => !r.includes(e))),
+		plate: Qf.includes(n.plate) ? n.plate : t.plate,
+		toolbarColor: ep(n.toolbarColor),
+		dialogBarColor: ep(n.dialogBarColor)
 	};
 }
-var np = "stgal.toolbar.collapsed";
-function rp(e = globalThis.localStorage) {
+function ip(e) {
+	let t = ep(e.toolbarColor);
+	return {
+		top: t,
+		dialog: ep(e.dialogBarColor) || t
+	};
+}
+var ap = "stgal.toolbar.collapsed";
+function op(e = globalThis.localStorage) {
 	try {
-		return e?.getItem(np) !== "0";
+		return e?.getItem(ap) !== "0";
 	} catch {
 		return !0;
 	}
 }
-function ip(e, t = globalThis.localStorage) {
+function sp(e, t = globalThis.localStorage) {
 	try {
-		t?.setItem(np, e ? "1" : "0");
+		t?.setItem(ap, e ? "1" : "0");
 	} catch {}
 }
-function ap(e) {
+function cp(e) {
 	let t;
 	return e.map((e) => {
 		let n = Kf(e), r = t !== void 0 && n !== t;
@@ -5215,7 +5236,7 @@ function ap(e) {
 		};
 	});
 }
-function op({ settings: e, available: t, dialogShown: n }) {
+function lp({ settings: e, available: t, dialogShown: n }) {
 	let r = new Set(e.pinnedBtns), i = new Set(e.hiddenBtns), a = new Set(e.dialogBarBtns), o = e.split, s = (e) => n && e !== "settings" && !r.has(e) && (o === "dialog" || o === "split" && a.has(e)), c = [], l = [], u = [];
 	for (let n of e.btnOrder) {
 		if (!t(n) || i.has(n)) continue;
@@ -5225,19 +5246,19 @@ function op({ settings: e, available: t, dialogShown: n }) {
 		else r.has(n) || n === "settings" ? l.push(n) : c.push(n);
 	}
 	return {
-		top: ap(c),
-		pinned: ap(l),
-		dialog: ap(u)
+		top: cp(c),
+		pinned: cp(l),
+		dialog: cp(u)
 	};
 }
-function sp(e) {
+function up(e) {
 	return (String(e).match(/[\d.]+/g) ?? []).map(Number);
 }
-function cp([e = 255, t = 255, n = 255]) {
+function dp([e = 255, t = 255, n = 255]) {
 	return (e * 299 + t * 587 + n * 114) / 1e3;
 }
-function lp(e, t, n) {
-	let r = sp(t), i = r[3] ?? +!!r.length, a = cp(sp(e)) > 140, o = r.length >= 3 && cp(r) > 140, s = i >= .15 && o !== a ? `rgb(${r.slice(0, 3).join(",")})` : a ? "rgb(18,18,20)" : "rgb(246,244,240)", c = Number((/blur\(([\d.]+)px\)/.exec(n) ?? [])[1]) || 0;
+function fp(e, t, n) {
+	let r = up(t), i = r[3] ?? +!!r.length, a = dp(up(e)) > 140, o = r.length >= 3 && dp(r) > 140, s = i >= .15 && o !== a ? `rgb(${r.slice(0, 3).join(",")})` : a ? "rgb(18,18,20)" : "rgb(246,244,240)", c = Number((/blur\(([\d.]+)px\)/.exec(n) ?? [])[1]) || 0;
 	return {
 		ink: e || "rgb(255,255,255)",
 		plate: s,
@@ -5245,8 +5266,8 @@ function lp(e, t, n) {
 	};
 }
 // src/host/settings.ts
-var up = "stgal";
-function dp() {
+var pp = "stgal";
+function mp() {
 	return {
 		version: 1,
 		enabled: !0,
@@ -5261,7 +5282,7 @@ function dp() {
 			depth: 1
 		},
 		theme: fd(),
-		toolbar: Qf(),
+		toolbar: $f(),
 		draw: {
 			channel: "auto",
 			width: 832,
@@ -5272,7 +5293,7 @@ function dp() {
 			auto: !1,
 			width: 1216,
 			height: 832,
-			negativePrompt: gp
+			negativePrompt: yp
 		},
 		studio: {
 			dna: [],
@@ -5291,12 +5312,12 @@ function dp() {
 		live2d: Ff(null)
 	};
 }
-function fp(e) {
-	let t = e.ctx().extensionSettings, n = pp(t.stgal ?? {});
-	return t[up] = n, n;
+function hp(e) {
+	let t = e.ctx().extensionSettings, n = gp(t.stgal ?? {});
+	return t[pp] = n, n;
 }
-function pp(e) {
-	let t = dp();
+function gp(e) {
+	let t = mp();
 	if (!e || typeof e != "object") return t;
 	let n = e.entry && typeof e.entry == "object" ? e.entry : {};
 	return {
@@ -5308,19 +5329,19 @@ function pp(e) {
 		},
 		layout: e.layout === "nvl" || e.layout === "log" ? e.layout : "adv",
 		modules: e.modules && typeof e.modules == "object" ? { ...e.modules } : {},
-		prompt: xp(e.prompt),
+		prompt: wp(e.prompt),
 		theme: gd(e.theme),
-		toolbar: tp(e.toolbar),
-		draw: bp(e.draw),
-		cg: _p(e.cg),
-		studio: hp(e.studio),
-		bgm: mp(e.bgm),
+		toolbar: rp(e.toolbar),
+		draw: Cp(e.draw),
+		cg: bp(e.cg),
+		studio: vp(e.studio),
+		bgm: _p(e.bgm),
 		stats: ff(e.stats),
 		shop: Gd(e.shop),
 		live2d: Ff(e.live2d)
 	};
 }
-function mp(e) {
+function _p(e) {
 	let t = e && typeof e == "object" ? e : {}, n = Math.round(Number(t.volume) * 100) / 100;
 	return {
 		volume: Number.isFinite(n) && n >= 0 && n <= 1 ? n : .6,
@@ -5328,7 +5349,7 @@ function mp(e) {
 		foregroundOnly: t.foregroundOnly !== !1
 	};
 }
-function hp(e) {
+function vp(e) {
 	let t = e && typeof e == "object" ? e : {}, n = [];
 	for (let e of Array.isArray(t.dna) ? t.dna : []) {
 		let t = Vd(e);
@@ -5343,34 +5364,34 @@ function hp(e) {
 		strength: Number.isFinite(a) && a >= .1 && a <= .9 ? a : .5
 	};
 }
-var gp = "lowres, bad anatomy, bad hands, text, watermark, signature";
-function _p(e) {
+var yp = "lowres, bad anatomy, bad hands, text, watermark, signature";
+function bp(e) {
 	let t = e && typeof e == "object" ? e : {};
 	return {
 		auto: t.auto === !0,
-		width: yp(t.width, 1216),
-		height: yp(t.height, 832),
-		negativePrompt: typeof t.negativePrompt == "string" ? t.negativePrompt.slice(0, 2e3) : gp
+		width: Sp(t.width, 1216),
+		height: Sp(t.height, 832),
+		negativePrompt: typeof t.negativePrompt == "string" ? t.negativePrompt.slice(0, 2e3) : yp
 	};
 }
-var vp = [
+var xp = [
 	"auto",
 	"xiaobaix",
 	"nai"
 ];
-function yp(e, t) {
+function Sp(e, t) {
 	let n = Math.round(Number(e) / 64) * 64;
 	return Number.isFinite(n) && n >= 256 && n <= 2048 ? n : t;
 }
-function bp(e) {
+function Cp(e) {
 	let n = e && typeof e == "object" ? e : {}, r = n.nai && typeof n.nai == "object" ? n.nai : {}, i = t(), a = (e, t) => typeof e == "string" && e.trim() ? e.trim() : t, o = (e, t, n, r) => {
 		let i = Number(e);
 		return Number.isFinite(i) && i >= n && i <= r ? i : t;
 	};
 	return {
-		channel: vp.includes(n.channel) ? n.channel : "auto",
-		width: yp(n.width, 832),
-		height: yp(n.height, 1216),
+		channel: xp.includes(n.channel) ? n.channel : "auto",
+		width: Sp(n.width, 832),
+		height: Sp(n.height, 1216),
 		nai: {
 			endpoint: a(r.endpoint, i.endpoint).replace(/\/+$/, ""),
 			key: typeof r.key == "string" ? r.key.trim() : "",
@@ -5382,14 +5403,14 @@ function bp(e) {
 		}
 	};
 }
-function xp(e) {
+function wp(e) {
 	let t = e && typeof e == "object" ? e : {}, n = Number(t.depth);
 	return {
 		enabled: t.enabled !== !1,
 		depth: Number.isInteger(n) && n >= 0 && n <= 100 ? n : 1
 	};
 }
-function Sp(e) {
+function Tp(e) {
 	e.ctx().saveSettingsDebounced();
 }
-export { ue as $, Gd as A, zd as B, Df as C, pf as D, xf as E, Yd as F, jd as G, Ad as H, Pd as I, Td as J, ld as K, Rd as L, Kd as M, Xd as N, Sf as O, ef as P, Qu as Q, Bd as R, Of as S, wf as T, Md as U, Od as V, kd as W, td as X, gd as Y, Ju as Z, tf as _, lp as a, mf as b, ip as c, Lf as d, _e as et, Ff as f, rf as g, nf as h, Wf as i, qd as j, Qd as k, kf as l, Rf as m, pp as n, rp as o, If as p, Sd as q, Sp as r, op as s, fp as t, Hf as u, Ef as v, Tf as w, bf as x, Cf as y, Vd as z };
+export { Sd as $, Tf as A, ef as B, tf as C, bf as D, mf as E, Qd as F, Vd as G, Pd as H, Gd as I, Ad as J, zd as K, qd as L, xf as M, pf as N, Of as O, Sf as P, ld as Q, Kd as R, rf as S, Cf as T, Rd as U, Yd as V, Bd as W, kd as X, Md as Y, jd as Z, Lf as _, Wf as a, ue as at, Rf as b, ip as c, op as d, Td as et, rp as f, Hf as g, kf as h, Jf as i, Qu as it, wf as j, Df as k, fp as l, sp as m, gp as n, td as nt, Qf as o, _e as ot, lp as p, Od as q, Tp as r, Ju as rt, qf as s, hp as t, gd as tt, $f as u, Ff as v, Ef as w, nf as x, If as y, Xd as z };

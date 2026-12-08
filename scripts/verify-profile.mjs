@@ -2,7 +2,7 @@
 //   → 打开资料页：日记按时间分段、人物关系带好感、地图按到访顺序 → 关闭模块后按钮消失。
 // 结束时删除测试楼层、恢复原聊天状态与原设置并保存。
 // 用法：node scripts/verify-profile.mjs [--tt]
-import { openSession, createChecker, isTT } from './lib/session.mjs';
+import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
 
 const checker = createChecker();
 const { check } = checker;
@@ -44,9 +44,11 @@ try {
     check('资料页默认关闭', original.modules?.profile !== true, JSON.stringify(original.modules ?? {}));
 
     await toggle('mod-state', true);
+    await openSettings(page, 'modules');
     await toggle('mod-profile', true);
-    await page.waitForSelector('#stgal-settings-panel [data-stgal-profile-open]', { timeout: 10000 }).catch(() => {});
-    check('开启后出现「打开资料页」', Boolean(await text('#stgal-settings-panel [data-stgal-profile-open]')));
+    await openSettings(page, 'modules');
+    await page.waitForSelector('#stgal-settings [data-stgal-profile-open]', { timeout: 10000 }).catch(() => {});
+    check('开启后出现「打开资料页」', Boolean(await text('#stgal-settings [data-stgal-profile-open]')));
 
     for (const mes of [
         `[igs-scene:${L1}|STGAL早上|晴][igs-char:${NAME}|微笑|早上好。][igs-state:${NAME}|好感+20|心情=开心]`,
@@ -62,7 +64,7 @@ try {
     }
     await sleep(1200);
 
-    await click('#stgal-settings-panel [data-stgal-profile-open]');
+    await click('#stgal-settings [data-stgal-profile-open]');
     await page.waitForSelector('#stgal-profile-root [data-stgal-profile]', { timeout: 8000 }).catch(() => {});
     await sleep(1200);
     const diary = await page.evaluate(() => [...document.querySelectorAll('#stgal-profile-root [data-stgal-profile-diary]')].map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
@@ -88,7 +90,7 @@ try {
     await toggle('mod-profile', false);
     await toggle('mod-state', false);
     await sleep(800);
-    check('关闭模块后按钮消失', !(await text('#stgal-settings-panel [data-stgal-profile-open]')));
+    check('关闭模块后按钮消失', !(await text('#stgal-settings [data-stgal-profile-open]')));
 
     const relevant = errors.filter((e) => /stgal|st-gal/i.test(e));
     check('无 ST-GaL 页面错误', relevant.length === 0, relevant.join(' | '));
