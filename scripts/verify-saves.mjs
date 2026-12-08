@@ -147,7 +147,7 @@ try {
     // 1. 快捷栏 6 键；没有快速档时快读给提示
     await openReader();
     let s = await state();
-    check('快捷栏默认：目录、上一轮、上一页、下一页、下一轮、快速存档、快速读档', JSON.stringify(s.dialogBar) === '["first-turn","prev-turn","prev","next","next-turn","quick-save","quick-load"]', JSON.stringify(s.dialogBar));
+    check('快捷栏默认：目录、上一轮、上一页、下一页、下一轮、自动播放、快速存档、快速读档', JSON.stringify(s.dialogBar) === '["first-turn","prev-turn","prev","next","next-turn","auto-play","quick-save","quick-load"]', JSON.stringify(s.dialogBar));
     await clickBar('quick-load');
     s = await state();
     check('没有快速档：快读提示「还没有快速存档」，不跳转', s.notice === '还没有快速存档' && s.text === '五楼第三句', JSON.stringify({ n: s.notice, t: s.text }));

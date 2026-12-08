@@ -12,6 +12,7 @@ import { normalizeSettings } from '@/host/settings';
 import { applyTheme } from '@/theme/theme';
 import { bindThemeControls, themeControlsHtml } from '@/ui/theme-panel';
 import { bindDrawControls, drawControlsHtml } from '@/ui/draw-panel';
+import { bindPlaybackControls, playbackControlsHtml } from '@/ui/playback-panel';
 import { openStudio } from '@/ui/studio-root';
 import { syncModules } from '@/modules/registry';
 import { statsControl } from '@/state/stats-hook';
@@ -73,6 +74,8 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
                 </div>
                 <hr>
                 <div data-stgal="theme">${themeControlsHtml(settings)}</div>
+                <hr>
+                <div data-stgal="playback">${playbackControlsHtml()}</div>
                 <hr>
                 <div data-stgal="draw">${drawControlsHtml(settings)}</div>
                 <hr>
@@ -234,6 +237,7 @@ export function mountSettingsPanel(host: Host, settings: StGalSettings, actions:
     $<HTMLButtonElement>('studio').addEventListener('click', () => openStudio(host, settings));
     bindThemeControls($<HTMLDivElement>('theme'), host, settings);
     bindDrawControls($<HTMLDivElement>('draw'), host, settings);
+    bindPlaybackControls($<HTMLDivElement>('playback'));
 
     $<HTMLButtonElement>('export-settings').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify({ format: 'st-gal-settings', settings }, null, 2)], { type: 'application/json' });

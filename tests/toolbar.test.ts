@@ -16,6 +16,8 @@ import { TOOLBAR_BUTTONS, TOOLBAR_KEY, isButtonAvailable, type ToolbarContext } 
 import { defaultSettings, normalizeSettings } from '@/host/settings';
 import type { ReaderStore } from '@/ui/reader-store';
 import AdvLayout from '@/ui/layouts/AdvLayout.vue';
+import { createPlayback } from '@/ui/playback';
+import type { Host } from '@/host/context';
 
 const all = () => true;
 const ids = (list: { id: string }[]) => list.map((b) => b.id);
@@ -86,11 +88,11 @@ describe('工具栏收起状态（存浏览器本地）', () => {
 describe('按钮注册表', () => {
     it('注册的按钮都在全集里，只放已有功能', () => {
         for (const id of TOOLBAR_BUTTONS.keys()) expect(TOOLBAR_IDS).toContain(id);
-        expect([...TOOLBAR_BUTTONS.keys()].sort()).toEqual(['cg-gallery', 'first-page', 'first-turn', 'hide', 'last-page', 'layout', 'next', 'next-turn', 'prev', 'prev-turn', 'profile', 'quick-load', 'quick-save', 'skin']);
+        expect([...TOOLBAR_BUTTONS.keys()].sort()).toEqual(['auto-play', 'cg-gallery', 'first-page', 'first-turn', 'hide', 'last-page', 'layout', 'next', 'next-turn', 'prev', 'prev-turn', 'profile', 'quick-load', 'quick-save', 'skin', 'skip-read']);
     });
 
     it('旧版未实现的功能留了位置但不渲染', () => {
-        for (const id of ['auto-play', 'regen', 'settings']) {
+        for (const id of ['regen', 'settings', 'tts-replay']) {
             expect(TOOLBAR_IDS).toContain(id);
             expect(TOOLBAR_BUTTONS.has(id)).toBe(false);
         }
@@ -106,27 +108,28 @@ describe('按钮注册表', () => {
         expect(isButtonAvailable('cg-gallery', ctx({ gallery: true }, true))).toBe(true);
         expect(isButtonAvailable('profile', ctx({ profile: true }, true))).toBe(true);
         expect(isButtonAvailable('hide', ctx({}, false))).toBe(false);
-        expect(isButtonAvailable('auto-play', ctx({}, true))).toBe(false);
+        expect(isButtonAvailable('auto-play', ctx({}, true))).toBe(true);
+        expect(isButtonAvailable('regen', ctx({}, true))).toBe(false);
     });
 });
 
 describe('按钮分配', () => {
     const avail = (id: string) => TOOLBAR_BUTTONS.has(id);
 
-    it('split：快捷栏放目录、上一轮、上一页、下一页、下一轮、快速存档、快速读档，其余在顶栏', () => {
+    it('split：快捷栏放目录、上一轮、上一页、下一页、下一轮、自动播放、快速存档、快速读档（按规范顺序），其余在顶栏', () => {
         const p = placeButtons({ settings: settings(), available: avail, dialogShown: true });
-        expect(ids(p.dialog)).toEqual(['first-turn', 'prev-turn', 'prev', 'next', 'next-turn', 'quick-save', 'quick-load']);
-        expect(ids(p.top)).toEqual(['first-page', 'last-page', 'cg-gallery', 'hide', 'layout', 'skin', 'profile']);
+        expect(ids(p.dialog)).toEqual(['first-turn', 'prev-turn', 'prev', 'next', 'next-turn', 'auto-play', 'quick-save', 'quick-load']);
+        expect(ids(p.top)).toEqual(['first-page', 'last-page', 'skip-read', 'cg-gallery', 'hide', 'layout', 'skin', 'profile']);
         expect(p.pinned).toEqual([]);
     });
 
     it('top：全在顶栏；dialog：全在快捷栏', () => {
         const top = placeButtons({ settings: settings({ split: 'top' }), available: avail, dialogShown: true });
         expect(top.dialog).toEqual([]);
-        expect(ids(top.top)).toEqual(['first-turn', 'prev-turn', 'first-page', 'prev', 'next', 'last-page', 'next-turn', 'cg-gallery', 'hide', 'layout', 'skin', 'profile']);
+        expect(ids(top.top)).toEqual(['first-turn', 'prev-turn', 'first-page', 'prev', 'next', 'last-page', 'next-turn', 'auto-play', 'skip-read', 'cg-gallery', 'hide', 'layout', 'skin', 'profile']);
         const dialog = placeButtons({ settings: settings({ split: 'dialog' }), available: avail, dialogShown: true });
         expect(dialog.top).toEqual([]);
-        expect(ids(dialog.dialog)).toHaveLength(14);
+        expect(ids(dialog.dialog)).toHaveLength(16);
     });
 
     it('对话框不在画面上（舞台/日志布局、CG、已隐藏）时快捷栏的按钮回到顶栏', () => {
@@ -142,7 +145,7 @@ describe('按钮分配', () => {
             available: avail, dialogShown: true,
         });
         expect(ids(p.pinned)).toEqual(['skin', 'next']);
-        expect(ids(p.dialog)).toEqual(['first-turn', 'prev-turn', 'prev', 'next-turn', 'quick-save', 'quick-load']);
+        expect(ids(p.dialog)).toEqual(['first-turn', 'prev-turn', 'prev', 'next-turn', 'auto-play', 'quick-save', 'quick-load']);
         expect(ids(p.top)).not.toContain('profile');
     });
 
@@ -156,8 +159,8 @@ describe('按钮分配', () => {
     it('组间隔按每个容器里的可见顺序标记', () => {
         const p = placeButtons({ settings: settings(), available: avail, dialogShown: true });
         const marks = Object.fromEntries(p.top.map((b) => [b.id, b.groupStart]));
-        // first-page、last-page(nav) → cg-gallery(create) → hide(view)…
-        expect(marks).toEqual({ 'first-page': false, 'last-page': false, 'cg-gallery': true, hide: true, layout: false, skin: false, profile: false });
+        // first-page、last-page、skip-read(nav) → cg-gallery(create) → hide(view)…
+        expect(marks).toEqual({ 'first-page': false, 'last-page': false, 'skip-read': false, 'cg-gallery': true, hide: true, layout: false, skin: false, profile: false });
         expect(p.dialog.every((b) => !b.groupStart)).toBe(true);
     });
 });
@@ -178,6 +181,10 @@ describe('ADV：点按钮不推进剧情、隐藏对话框', () => {
         const next = vi.fn();
         const prev = vi.fn();
         const store = {
+            cursor: ref(0),
+            steps: shallowRef([]),
+            isStepRead: () => true,
+            notify: vi.fn(),
             current: shallowRef({ index: 0, floor: 1, event: { kind: 'say', character: '纱织', mood: '', text: '你好' } }),
             slots: shallowRef({ left: null, right: null }),
             scene: shallowRef({ location: '', time: '', weather: '' }),
@@ -197,7 +204,9 @@ describe('ADV：点按钮不推进剧情、隐藏对话框', () => {
             next, prev, jumpToEnd: vi.fn(), setLayout: vi.fn(),
         } as unknown as ReaderStore;
         const dialogHidden = ref(false);
-        const ctx = { host: {}, settings: defaultSettings(), store, dialogHidden, hasDialog: computed(() => true) } as unknown as ToolbarContext;
+        // 播放控制用真的（打字机关着时 advance 就是 store.next）
+        const playback = createPlayback({ host: { ok: false } as unknown as Host, store, dialogHidden, overlayOpen: () => false, pageActive: () => true });
+        const ctx = { host: {}, settings: defaultSettings(), store, dialogHidden, hasDialog: computed(() => true), playback } as unknown as ToolbarContext;
         const placement = computed(() => placeButtons({ settings: defaultToolbarSettings(), available: (id) => isButtonAvailable(id, ctx), dialogShown: !dialogHidden.value }));
         const el = document.createElement('div');
         document.body.appendChild(el);
@@ -215,7 +224,7 @@ describe('ADV：点按钮不推进剧情、隐藏对话框', () => {
         const { el, app, next, prev } = mountAdv();
         await nextTick();
         const bar = el.querySelector('#igs-dialog-bar')!;
-        expect([...bar.querySelectorAll('[data-act]')].map((b) => b.getAttribute('data-act'))).toEqual(['first-turn', 'prev-turn', 'prev', 'next', 'next-turn', 'quick-save', 'quick-load']);
+        expect([...bar.querySelectorAll('[data-act]')].map((b) => b.getAttribute('data-act'))).toEqual(['first-turn', 'prev-turn', 'prev', 'next', 'next-turn', 'auto-play', 'quick-save', 'quick-load']);
         (bar.querySelector('[data-act="next"]') as HTMLButtonElement).click();
         expect(next).toHaveBeenCalledTimes(1);
         (bar.querySelector('[data-act="prev"]') as HTMLButtonElement).click();

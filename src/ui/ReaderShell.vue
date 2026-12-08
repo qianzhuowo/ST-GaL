@@ -4,7 +4,9 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import type { Host } from '@/host/context';
 import type { StGalSettings } from '@/host/settings';
-import { createReaderStore, showsDialog } from '@/ui/reader-store';
+import { createReaderStore, showsDialog, type LayoutKind } from '@/ui/reader-store';
+import { createPlayback, PAUSE_LABELS } from '@/ui/playback';
+import { shortcutAction } from '@/ui/shortcuts';
 import { subscribeChatUpdates } from '@/host/events';
 import { bgmController } from '@/state/bgm-hook';
 import AdvLayout from '@/ui/layouts/AdvLayout.vue';
@@ -13,7 +15,7 @@ import LogLayout from '@/ui/layouts/LogLayout.vue';
 import { getSkin } from '@/skins/catalog';
 import { activeSkinId } from '@/theme/theme';
 import { watchSkinAssets } from '@/skins/assets';
-import { isButtonAvailable, TOOLBAR_KEY, type ToolbarContext } from '@/ui/toolbar/buttons';
+import { isButtonAvailable, TOOLBAR_BUTTONS, TOOLBAR_KEY, type ToolbarContext } from '@/ui/toolbar/buttons';
 import { barColors, loadToolbarCollapsed, placeButtons, saveToolbarCollapsed } from '@/ui/toolbar/model';
 import { READER_ICONS } from '@/ui/toolbar/icons';
 import ToolbarItem from '@/ui/toolbar/ToolbarItem.vue';
@@ -55,7 +57,22 @@ watch(collapsed, (v) => saveToolbarCollapsed(v));
 const dialogHidden = ref(false);
 const hasDialog = computed(() => store.layout.value === 'adv');
 watch(() => store.layout.value, () => { dialogHidden.value = false; });
-const ctx: ToolbarContext = { host: props.host, settings: props.settings, store, dialogHidden, hasDialog };
+// 打字机 / 自动播放 / 跳过：浮层（目录、图库、资料）开着、页面在后台时暂停
+const galleryOpen = () => Boolean(document.querySelector('.stgal-gallery-overlay'));
+const playback = createPlayback({
+    host: props.host,
+    store,
+    dialogHidden,
+    overlayOpen: () => store.indexTab.value !== '' || galleryOpen(),
+    pageActive: () => document.visibilityState !== 'hidden',
+});
+const ctx: ToolbarContext = { host: props.host, settings: props.settings, store, dialogHidden, hasDialog, playback };
+// 自动播放 / 跳过的状态挂在舞台上（data-stgal-auto / data-stgal-skip / data-stgal-pause），皮肤与验证脚本可用
+const playLabel = computed(() => {
+    if (playback.skip.value) return playback.skip.value === 'all' ? '跳过中（含未读）' : '跳过已读中';
+    if (!playback.auto.value) return '';
+    return playback.pause.value ? `自动播放 · ${PAUSE_LABELS[playback.pause.value]}` : '自动播放';
+});
 const placement = computed(() => placeButtons({
     settings: props.settings.toolbar,
     available: (id) => isButtonAvailable(id, ctx),
@@ -87,28 +104,43 @@ const layoutComponent = computed(() => {
     }
 });
 
+// 快捷键（键位表见 src/ui/shortcuts.ts）：动作是工具栏按钮的，走按钮注册表同一份 run（不可用、禁用时不执行）
+const overlayEl = ref<HTMLElement | null>(null);
+let beforeLog: LayoutKind = store.layout.value === 'log' ? 'adv' : store.layout.value;
+function runAction(action: string): boolean {
+    switch (action) {
+        case 'close': emit('close'); return true;
+        case 'next':
+            // 对话框被藏起时，推进键只把它放回来
+            if (dialogHidden.value) dialogHidden.value = false;
+            else playback.advance();
+            return true;
+        case 'force-skip': playback.toggleSkip('all'); return true;
+        case 'log':
+            if (store.layout.value === 'log') store.setLayout(beforeLog);
+            else { beforeLog = store.layout.value; store.setLayout('log'); }
+            return true;
+        case 'turn-first': return store.indexJump('first');
+        case 'turn-latest': store.jumpToEnd(); return true;
+    }
+    const def = TOOLBAR_BUTTONS.get(action);
+    if (!def?.run || !isButtonAvailable(action, ctx) || def.disabled?.(ctx)) return false;
+    def.run(ctx);
+    return true;
+}
+
 function onKeydown(event: KeyboardEvent): void {
-    // 从工具栏打开的图库 / 资料浮层盖在演出上面时，按键不推进、不关闭背后的演出
-    if (document.querySelector('.stgal-gallery-overlay')) return;
+    // 从工具栏打开的图库 / 资料浮层盖在演出上面时，按键归浮层（它们自己处理 Esc）
+    if (galleryOpen()) return;
+    const action = shortcutAction(event, overlayEl.value);
+    if (!action) return;
     // 目录浮层开着：只有 Esc（关目录），其余按键不推进
     if (store.indexTab.value) {
-        if (event.key === 'Escape') { event.preventDefault(); store.closeIndex(); }
+        if (action === 'close') { event.preventDefault(); store.closeIndex(); }
         return;
     }
-    if (event.key === 'Escape') {
-        emit('close');
-    } else if (event.key === 'ArrowRight' || event.key === ' ' || event.key === 'Enter') {
-        event.preventDefault();
-        // 对话框被藏起时，推进键只把它放回来
-        if (dialogHidden.value) dialogHidden.value = false;
-        else store.next();
-    } else if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        store.prev();
-    } else if (event.key === 'End') {
-        event.preventDefault();
-        store.jumpToEnd();
-    }
+    event.preventDefault();
+    runAction(action);
 }
 
 let unsubscribe: (() => void) | null = null;
@@ -123,10 +155,13 @@ onMounted(() => {
     unsubscribe = subscribeChatUpdates(props.host, () => void store.refresh());
     document.addEventListener('keydown', onKeydown);
     document.addEventListener('visibilitychange', onVisibility);
+    // 打开时把焦点从酒馆输入框移到演出上：否则快捷键会被当成在酒馆里打字
+    overlayEl.value?.focus({ preventScroll: true });
     window.addEventListener('pagehide', store.flushProgress);
 });
 
 onBeforeUnmount(() => {
+    playback.dispose();
     store.flushProgress();
     bgmController.value?.stop();
     unsubscribe?.();
@@ -137,16 +172,22 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="stgal-overlay" role="dialog" aria-label="ST-GaL">
+    <div ref="overlayEl" class="stgal-overlay" role="dialog" aria-label="ST-GaL" tabindex="-1">
         <div
             ref="stageEl"
             class="stgal-stage igs-toolbar-top"
             :class="{ 'igs-toolbar-expanded': !collapsed, 'igs-dialog-hidden': dialogHidden }"
             :data-igs-dialog-skin="skin.id"
             :data-igs-dread="dread"
+            :data-stgal-auto="playback.auto.value ? '1' : undefined"
+            :data-stgal-skip="playback.skip.value || undefined"
+            :data-stgal-pause="playback.pause.value || undefined"
         >
             <header class="stgal-stage-bar">
                 <span class="stgal-stage-title">ST-GaL</span>
+                <!-- 自动播放 / 跳过状态：放在自己的顶栏里（标题与工具栏之间），不浮在画面上——
+                     宿主扩展常在视口右上角浮头像等元素（如 #lwb-argon-status，z-index 2147483000），浮在画面上的角标会被盖住 -->
+                <span v-if="playLabel" class="stgal-play-badge" role="status" aria-live="polite">{{ playLabel }}</span>
                 <!-- 右上工具栏：可收起区 + 固定区 + 常驻收起钮与关闭钮（旧版 #igs-ctrl-bar） -->
                 <div id="igs-ctrl-bar" class="igs-ctrl-bar igs-toolbar" role="toolbar" aria-label="阅读器工具栏">
                     <div v-show="!collapsed" id="igs-bar-btns">

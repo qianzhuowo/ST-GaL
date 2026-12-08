@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { configDefaults } from 'vitest/config';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
@@ -43,5 +44,7 @@ export default defineConfig({
     test: {
         environment: 'happy-dom',
         include: ['tests/**/*.test.ts'],
+        // *.live.test.ts 连真实服务（NAI 出图等），只在显式 STGAL_LIVE=1 时跑
+        exclude: process.env.STGAL_LIVE === '1' ? configDefaults.exclude : [...configDefaults.exclude, 'tests/**/*.live.test.ts'],
     },
 });

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // NVL 舞台布局：左右两侧立绘席位 + 中间追加式消息流（qzgal RpScene 思路）。
 // 与 ADV 共用同一游标与站位；发言者高亮。
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, inject, nextTick, ref, watch } from 'vue';
+import { TOOLBAR_KEY } from '@/ui/toolbar/buttons';
 import type { ReaderStore } from '@/ui/reader-store';
 import CgSlot from '@/ui/CgSlot.vue';
 import ItemCard from '@/ui/ItemCard.vue';
@@ -9,6 +10,8 @@ import ChallengeCard from '@/ui/ChallengeCard.vue';
 import MahjongCard from '@/ui/MahjongCard.vue';
 
 const props = defineProps<{ store: ReaderStore }>();
+// 打字机只作用于当前这条；点画面推进同 ADV（打字中先显示整条、跳过中先停跳过）
+const playback = inject(TOOLBAR_KEY)!.ctx.playback;
 
 const slots = computed(() => props.store.slots.value);
 const history = computed(() => props.store.visibleHistory.value);
@@ -34,16 +37,13 @@ function label(step: (typeof history.value)[number]): string {
     return '';
 }
 
-function text(step: (typeof history.value)[number]): string {
-    const event = step.event;
-    if (event.kind === 'say' || event.kind === 'thought' || event.kind === 'narration') return event.text;
-    if (event.kind === 'image') return '';
-    return '';
+function parts(step: (typeof history.value)[number]): [string, string] {
+    return playback.typedParts(step);
 }
 </script>
 
 <template>
-    <div class="stgal-nvl" @click="store.next()">
+    <div class="stgal-nvl" @click="playback.advance()">
         <div
             v-if="store.backgroundUrl.value"
             class="stgal-nvl-bg"
@@ -77,7 +77,11 @@ function text(step: (typeof history.value)[number]): string {
                 <ItemCard v-else-if="step.event.kind === 'item'" :item="step.event" variant="inline" />
                 <ChallengeCard v-else-if="step.event.kind === 'challenge'" :challenge="step.event" :floor="step.floor" variant="inline" />
                 <MahjongCard v-else-if="step.event.kind === 'mahjong'" :mahjong="step.event" :floor="step.floor" variant="inline" />
-                <span v-else class="stgal-nvl-text">{{ text(step) }}</span>
+                <span
+                    v-else
+                    class="stgal-nvl-text"
+                    :data-igs-typewriter="step.index === store.cursor.value ? (playback.isTyping.value ? 'running' : 'complete') : undefined"
+                >{{ parts(step)[0] }}<span v-if="parts(step)[1]" class="stgal-type-rest" aria-hidden="true">{{ parts(step)[1] }}</span></span>
             </div>
         </div>
 

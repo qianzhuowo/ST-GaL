@@ -21,10 +21,11 @@ const toolbar = inject(TOOLBAR_KEY)!;
 const dialogHidden = toolbar.ctx.dialogHidden;
 const dialogBar = computed(() => toolbar.placement.value.dialog);
 const dialogBarAlign = computed(() => (toolbar.align.value === 'auto' ? undefined : toolbar.align.value));
-// 点画面推进；对话框被藏起时这一下只把它放回来，不推进
+const playback = toolbar.ctx.playback;
+// 点画面推进（打字中先显示整页、跳过中先停跳过）；对话框被藏起时这一下只把它放回来，不推进
 function onStageClick(): void {
     if (dialogHidden.value) dialogHidden.value = false;
-    else props.store.next();
+    else playback.advance();
 }
 
 const current = computed(() => props.store.current.value);
@@ -39,14 +40,9 @@ const speakerName = computed(() => {
     return '';
 });
 
-const bodyText = computed(() => {
-    const step = current.value;
-    if (!step) return '';
-    const event = step.event;
-    if (event.kind === 'say' || event.kind === 'thought' || event.kind === 'narration') return event.text;
-        if (event.kind === 'image') return '';
-    return '';
-});
+// 正文：打字机打到的部分 + 没打到的部分（不可见但照样排版，换皮肤、缩放时字不跳位）
+const bodyParts = computed(() => playback.typedParts(current.value));
+const typing = computed(() => playback.isTyping.value);
 
 const skinId = computed(() => activeSkinId.value);
 // 切图皮肤的两端系数：对话框出现、换皮肤时重新观察（纯 CSS 皮肤恒为 1，不写变量）
@@ -142,7 +138,11 @@ function onLive2dFail(character: string, message: string): void {
                 :data-igs-kind="current?.event.kind === 'say' || current?.event.kind === 'thought' || current?.event.kind === 'narration' ? current.event.kind : undefined"
             >
                 <div v-if="speakerName" class="igs-speaker">{{ speakerName }}</div>
-                <div class="igs-text" :data-igs-wait="!store.atEnd.value ? '' : undefined">{{ bodyText }}</div>
+                <div
+                    class="igs-text"
+                    :data-igs-wait="!store.atEnd.value ? '' : undefined"
+                    :data-igs-typewriter="typing ? 'running' : 'complete'"
+                >{{ bodyParts[0] }}<span v-if="bodyParts[1]" class="stgal-type-rest" aria-hidden="true">{{ bodyParts[1] }}</span></div>
                 <div class="igs-controls"></div>
                 <!-- 对话框下快捷栏：点按钮不推进剧情 -->
                 <div

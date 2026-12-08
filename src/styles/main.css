@@ -2046,3 +2046,40 @@
     #stgal-root .stgal-saves-item { padding: 8px 6px; }
     #stgal-root .stgal-ix-close { width: 40px; height: 40px; }
 }
+
+/* ===== 播放（L5）===== */
+/* 打字机没打到的字：照样排版占位，只是看不见（皮肤给 .igs-text * 上色也盖不住 visibility） */
+#stgal-root .stgal-type-rest { visibility: hidden !important; }
+/* 自动播放 / 跳过状态：顶栏里标题右侧的一枚小标签（顶栏是演出自己的，宿主浮层不会落在这里）。
+   宽度不够时（窄屏且工具栏展开）先截成省略号，工具栏照常换行，不会被挤走 */
+#stgal-root .stgal-play-badge {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 50%;
+    align-self: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 2px 10px;
+    border: 1px solid color-mix(in srgb, var(--igs-bar-ink, var(--stgal-fg)) 28%, transparent);
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--igs-bar-ink, var(--stgal-fg));
+    background: color-mix(in srgb, var(--igs-bar-ink, var(--stgal-fg)) 10%, transparent);
+    pointer-events: none;
+    user-select: none;
+}
+#stgal-root .stgal-stage[data-stgal-skip] .stgal-play-badge { font-weight: 600; }
+@media (max-width: 480px) {
+    #stgal-root .stgal-play-badge { font-size: 11px; padding: 1px 8px; max-width: 60%; }
+}
+/* 窄屏：场景标签（左上）、续读提示、轻提示从上往下排开，互不重叠。
+   宽屏时场景标签在左、续读提示居中，横向分开；舞台窄到二者可能相碰时（约 680px 以下）改成上下排 */
+@media (max-width: 680px) {
+    #stgal-root .stgal-resume { top: 40px; }
+    #stgal-root .stgal-notice { top: 92px; }
+}
+#stgal-settings-panel .stgal-shortcut-table { width: 100%; border-collapse: collapse; margin: 4px 0; font-size: .9em; }
+#stgal-settings-panel .stgal-shortcut-table td { padding: 2px 6px; border-bottom: 1px solid var(--SmartThemeBorderColor, rgba(128,128,128,.3)); vertical-align: top; }
+#stgal-settings-panel .stgal-shortcut-table td:first-child { white-space: nowrap; opacity: .85; }

@@ -124,7 +124,7 @@ try {
     const s0 = await state();
     check('默认收起：可收起区隐藏，只剩展开钮与关闭钮', !s0.barBtnsVisible && JSON.stringify(s0.fixed) === '["toggle-bar","close"]'
         && await page.locator('#stgal-root [data-act="toggle-bar"]').getAttribute('aria-expanded') === 'false', JSON.stringify(s0));
-    check('默认收起时对话框下快捷栏照常', JSON.stringify(s0.dialogBar) === '["first-turn","prev-turn","prev","next","next-turn","quick-save","quick-load"]', JSON.stringify(s0.dialogBar));
+    check('默认收起时对话框下快捷栏照常', JSON.stringify(s0.dialogBar) === '["first-turn","prev-turn","prev","next","next-turn","auto-play","quick-save","quick-load"]', JSON.stringify(s0.dialogBar));
     await shot('default-collapsed.png');
     await clickAct('toggle-bar');
     await sleep(300);
@@ -137,8 +137,9 @@ try {
     let s = await state();
     check('旧的 ⟨ ⟩ ⇥ × 文字按钮与页签已删除', s.oldButtons === 0, String(s.oldButtons));
     check('常驻区是收起钮与关闭钮', JSON.stringify(s.fixed) === '["toggle-bar","close"]', JSON.stringify(s.fixed));
-    check('顶栏：本楼首页、本楼末页、隐藏对话框、布局、皮肤（模块关时没有图库/资料）', JSON.stringify(s.top) === '["first-page","last-page","hide","layout","skin"]', JSON.stringify(s.top));
-    check('对话框下快捷栏：目录、上一轮、上一页、下一页、下一轮、快速存档、快速读档', JSON.stringify(s.dialogBar) === '["first-turn","prev-turn","prev","next","next-turn","quick-save","quick-load"]', JSON.stringify(s.dialogBar));
+    // 存过排序的用户，新按钮（skip-read）补在排序末尾，所以按集合比
+    check('顶栏：本楼首页、本楼末页、跳过、隐藏对话框、布局、皮肤（模块关时没有图库/资料）', JSON.stringify([...s.top].sort()) === '["first-page","hide","last-page","layout","skin","skip-read"]', JSON.stringify(s.top));
+    check('对话框下快捷栏：目录、上一轮、上一页、下一页、下一轮、自动播放、快速存档、快速读档', JSON.stringify(s.dialogBar) === '["first-turn","prev-turn","prev","next","next-turn","auto-play","quick-save","quick-load"]', JSON.stringify(s.dialogBar));
     check('当前是最后一句', s.text === LINES[2], s.text);
     await shot('default-wide.png');
 
@@ -220,7 +221,7 @@ try {
     await page.setViewportSize({ width: 390, height: 844 });
     await sleep(500);
     s = await state();
-    check('390px：舞台在视口内，工具栏不溢出，快捷栏仍在', s.stageInView === true && s.barInside === true && s.dialogBar.length === 7, JSON.stringify(s));
+    check('390px：舞台在视口内，工具栏不溢出，快捷栏仍在', s.stageInView === true && s.barInside === true && s.dialogBar.length === 8, JSON.stringify(s));
     await shot('default-390.png');
     await page.setViewportSize(wide);
     await sleep(400);

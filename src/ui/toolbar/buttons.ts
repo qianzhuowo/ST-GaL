@@ -1,10 +1,12 @@
 // 工具栏按钮注册表：只登记 ST-GaL 已有的功能。按钮全集、分组与规范顺序在 model.ts 的 TOOLBAR_ACTIONS；
-// 以后某段做了自动播放、目录等，只需在这里注册同 id 的按钮，分配、固定、隐藏、排序自动生效。
+// 以后某段做了新功能，只需在这里注册同 id 的按钮，分配、固定、隐藏、排序自动生效。
 // 标题即悬停提示与读屏名称（沿用旧版 original-reader-source.js 的措辞）；状态键换图标并设 aria-pressed。
 import type { ComputedRef, InjectionKey, Ref } from 'vue';
 import type { Host } from '@/host/context';
 import type { StGalSettings } from '@/host/settings';
 import type { ReaderStore } from '@/ui/reader-store';
+import type { Playback } from '@/ui/playback';
+import { playbackSettings } from '@/reading/playback';
 import { EXTRA_ICONS, READER_ICONS } from '@/ui/toolbar/icons';
 import { TOOLBAR_IDS, type DialogBarAlign, type Placement } from '@/ui/toolbar/model';
 
@@ -16,6 +18,8 @@ export interface ToolbarContext {
     dialogHidden: Ref<boolean>;
     /** 当前布局下有对话框可藏（ADV） */
     hasDialog: ComputedRef<boolean>;
+    /** 打字机、自动播放、跳过（L5） */
+    playback: Playback;
 }
 
 export interface ToolbarButtonDef {
@@ -70,7 +74,8 @@ const DEFS: ToolbarButtonDef[] = [
         title: fixed('下一页'),
         icon: icon(READER_ICONS.next),
         disabled: ({ store }) => store.atEnd.value,
-        run: ({ store }) => store.next(),
+        // 与点画面、空格同一条路：跳过中先停、打字中先显示整页
+        run: ({ playback }) => playback.advance(),
     },
     {
         id: 'last-page',
@@ -85,6 +90,23 @@ const DEFS: ToolbarButtonDef[] = [
         icon: icon(READER_ICONS.nextTurn),
         disabled: ({ store }) => !store.hasNextTurn.value,
         run: ({ store }) => store.nextTurn(),
+    },
+    {
+        id: 'auto-play',
+        title: ({ playback }) => (playback.auto.value ? '停止自动播放' : '自动播放'),
+        icon: ({ playback }) => (playback.auto.value ? READER_ICONS.stop : READER_ICONS.play),
+        pressed: ({ playback }) => playback.auto.value,
+        run: ({ playback }) => playback.toggleAuto(),
+    },
+    {
+        id: 'skip-read',
+        title: ({ playback }) => (playback.skip.value
+            ? '停止跳过'
+            : playbackSettings.value.skipMode === 'all' ? '跳过（含未读）' : '跳过已读'),
+        icon: icon(EXTRA_ICONS.skip),
+        pressed: ({ playback }) => playback.skip.value !== '',
+        disabled: ({ store, playback }) => !playback.skip.value && store.atEnd.value,
+        run: ({ playback }) => playback.toggleSkip(),
     },
     {
         id: 'quick-save',

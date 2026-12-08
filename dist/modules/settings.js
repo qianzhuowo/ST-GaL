@@ -4997,6 +4997,11 @@ var Uf = Object.freeze([
 		"自动播放"
 	],
 	[
+		"skip-read",
+		"nav",
+		"跳过"
+	],
+	[
 		"tts-replay",
 		"nav",
 		"重听这句"

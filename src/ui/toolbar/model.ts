@@ -6,7 +6,7 @@
 export type ToolbarGroup = 'nav' | 'create' | 'view' | 'system';
 
 /**
- * 按钮全集（规范顺序）。沿用旧版 id 与分组；layout / skin / profile 是 ST-GaL 新增。
+ * 按钮全集（规范顺序）。沿用旧版 id 与分组；layout / skin / profile 是 ST-GaL 新增；skip-read 旧版只有动作没有按钮，L5 加进来。
  * first-turn 沿用旧版：打开目录（存档在目录的「存档」页签里，没有单独按钮）。
  * 这里只登记 id，真正能用的按钮在 buttons.ts 的 TOOLBAR_BUTTONS 里注册；未注册的 id 不渲染，
  * 但能出现在固定、隐藏、排序、快捷栏设置里（以后某段实现了只需注册，存档里的设置照旧生效）。
@@ -20,6 +20,7 @@ export const TOOLBAR_ACTIONS: ReadonlyArray<readonly [string, ToolbarGroup, stri
     ['last-page', 'nav', '最后一页'],
     ['next-turn', 'nav', '下一轮'],
     ['auto-play', 'nav', '自动播放'],
+    ['skip-read', 'nav', '跳过'],
     ['tts-replay', 'nav', '重听这句'],
     ['log-chain', 'nav', '连续播放（窄屏）'],
     ['tts-reroll', 'nav', '重新生成这句'],
@@ -62,7 +63,7 @@ export type ToolbarSplit = (typeof TOOLBAR_SPLIT_MODES)[number];
 /** 对话框下快捷栏对齐：auto 为手机居中、电脑靠左 */
 export const DIALOG_BAR_ALIGNS = Object.freeze(['auto', 'left', 'center', 'right'] as const);
 export type DialogBarAlign = (typeof DIALOG_BAR_ALIGNS)[number];
-/** 「顶栏 + 对话框下」时放进快捷栏的按钮（旧版默认 8 键；ST-GaL 现有的是目录、上一轮、上一页、下一页、下一轮、快速存档、快速读档） */
+/** 「顶栏 + 对话框下」时放进快捷栏的按钮（旧版默认 8 键，L5 起全部可用） */
 export const DEFAULT_DIALOG_BAR_BUTTONS = Object.freeze(['first-turn', 'prev-turn', 'prev', 'auto-play', 'next', 'next-turn', 'quick-save', 'quick-load']);
 /** 只在快捷栏出现的按钮：选「只用顶栏」时不挤进顶栏 */
 export const DIALOG_ONLY_BUTTONS = Object.freeze(['quick-save', 'quick-load']);
