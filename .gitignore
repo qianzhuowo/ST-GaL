@@ -25,3 +25,5 @@ playwright-report/
 scripts/.verify-*
 
 scripts/.out/
+
+scripts/.probe-*
