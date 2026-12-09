@@ -15,6 +15,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { openSession, createChecker, isTT, openSettings, closeSettings, isolateHostHiding } from './lib/session.mjs';
 import { zipStore } from './lib/zip-store.mjs';
+import { useTestFloors, pushTempFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const OUT = new URL('./.out/sprites/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -71,13 +72,12 @@ function buildPack(cardName) {
 }
 
 const TAG = 'sprites';
-/** 测「第一次读到」时临时推的楼：收尾删掉 */
-const TEMP_TAG = 'sprites-temp';
 // 画室：p1 小雪说；p2 阿玲说「雪酱」（点名别名）；p3 小雪害羞（换图 + sway）；p4 千夏说（三人同屏，阿玲在中间）；p5 阿玲说，不点名（陪衬左右各朝中间倾）；
 // 走廊（换地点清台）：p6 小美上场，小雪、阿玲、千夏退场（测入退场）。小美没有立绘（占位牌）。
 // 楼头写地点：不继承前面楼的在场名单（同屏按「本场景开过口的人」排位），再推一楼同样的台词时也从画室清台重来
 const MES = '[igs-scene:画室|午后|晴][igs-char:小雪|开心|你来啦！][igs-char:阿玲|平和|嗯，雪酱，等很久了吗？][igs-char:小雪|害羞|那、那个……][igs-char:千夏|平和|我也在哦。][igs-char:阿玲|平和|今天好冷。]'
     + '[igs-scene:走廊|午后|晴][igs-char:小美|平和|我也来了。]';
+const FLOORS = [{ mes: MES }];
 
 let cdp = null;
 const shot = async (name) => {
@@ -116,11 +116,7 @@ const pick = async (tab, attr, value) => {
  *  推楼前先离开末页，免得跟随新内容直接落到新楼末页（那样整楼都记成读过） */
 const freshFloor = async () => {
     await key('ArrowLeft', 200);
-    await page.evaluate(({ tag, mes }) => {
-        const ctx = globalThis.SillyTavern.getContext();
-        ctx.chat.push({ name: 'test', is_user: false, is_system: false, extra: { stgalTest: tag }, mes });
-        return ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-    }, { tag: TEMP_TAG, mes: MES });
+    await pushTempFloors(page, TAG, [{ mes: MES }]);
     // 新楼进脚本是异步的：等到「下一轮」可用（脚本里有了新楼）再翻，否则会在末页触发跟随、直接落到新楼末页
     await page.waitForFunction(() => {
         const b = document.querySelector('#stgal-root [data-act="next-turn"]');
@@ -267,26 +263,8 @@ try {
     restoreHiding = await isolateHostHiding(page);
 
     // 测试楼：同内容、在最后一楼就复用；否则清掉旧的（含上次没删掉的临时楼、旧版带时间戳的测试楼）、重新注入并保存聊天
-    const reuse = await page.evaluate(({ tag, mes }) => {
-        const chat = globalThis.SillyTavern.getContext().chat;
-        const last = chat[chat.length - 1];
-        return Boolean(last?.extra?.stgalTest === tag && last.mes === mes);
-    }, { tag: TAG, mes: MES });
-    if (!reuse) {
-        await page.evaluate(async ({ tag, temp, mes }) => {
-            const ctx = globalThis.SillyTavern.getContext();
-            const ours = (t) => t === tag || t === temp || /^sprites-\d+$/.test(String(t ?? ''));
-            for (let i = ctx.chat.length - 1; i >= 0; i--) if (ours(ctx.chat[i]?.extra?.stgalTest)) ctx.chat.splice(i, 1);
-            ctx.chat.push({ name: 'test', is_user: false, is_system: false, send_date: new Date().toISOString(), extra: { stgalTest: tag }, mes });
-            await ctx.saveChat();
-            await ctx.reloadCurrentChat?.();
-        }, { tag: TAG, temp: TEMP_TAG, mes: MES });
-        await page.waitForFunction(({ tag, mes }) => {
-            const chat = globalThis.SillyTavern.getContext().chat;
-            return chat[chat.length - 1]?.extra?.stgalTest === tag && chat[chat.length - 1].mes === mes;
-        }, { tag: TAG, mes: MES }, { timeout: 15000 });
-    }
-    check(reuse ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
+    const { reused } = await useTestFloors(page, TAG, FLOORS);
+    check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
 
     // 1. 设置分区与默认档位（默认值本身由单测覆盖；这里设置对象是页面里共用的引用，不能删字段，走面板切到轻量档）
     const fresh = original.sprite === null;
@@ -520,28 +498,22 @@ try {
             await closeSettings(page);
         }
         if (original) {
-            await page.evaluate(async ({ temp, o }) => {
+            await page.evaluate(async (o) => {
                 const ctx = globalThis.SillyTavern.getContext();
-                // 只删测「第一次读到」时临时推的楼；测试楼留在聊天里下次复用
-                let removed = 0;
-                for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === temp) { ctx.chat.splice(i, 1); removed++; }
                 const s = ctx.extensionSettings.stgal;
                 if (o.sprite !== null) s.sprite = JSON.parse(o.sprite);
                 s.layout = o.layout;
                 ctx.saveSettingsDebounced();
                 if (o.meta === null) delete ctx.chatMetadata.stgal_reading; else ctx.chatMetadata.stgal_reading = JSON.parse(o.meta);
-                if (removed) await ctx.saveChat(); else await ctx.saveMetadata?.();
                 if (o.local === null) localStorage.removeItem(`stgal.reading:${o.chatId}`); else localStorage.setItem(`stgal.reading:${o.chatId}`, o.local);
                 if (o.playback === null) localStorage.removeItem('stgal.playback'); else localStorage.setItem('stgal.playback', o.playback);
-            }, { temp: TEMP_TAG, o: original });
+            }, original);
             await restoreHiding?.();
             if (!original.enabled) await setEnabled(false).catch(() => {});
-            const kept = await page.evaluate(({ tag, temp }) => {
-                const chat = globalThis.SillyTavern.getContext().chat;
-                return { kept: chat.filter((m) => m?.extra?.stgalTest === tag).length, temp: chat.filter((m) => m?.extra?.stgalTest === temp).length };
-            }, { tag: TAG, temp: TEMP_TAG }).catch(() => null);
+            // 只删测「第一次读到」时临时推的楼；测试楼留在聊天里下次复用（连同恢复好的元数据一起保存）
+            const kept = await settleTestFloors(page, TAG, FLOORS).catch((e) => ({ ok: false, error: String(e) }));
             check('收尾：测试楼留在聊天里（1 楼）、临时楼已删，已恢复总开关 / 布局 / 进度 / 设置，删掉测试图包',
-                kept?.kept === 1 && kept?.temp === 0, JSON.stringify(kept));
+                kept.ok, JSON.stringify(kept));
         }
     } catch (e) {
         check('收尾', false, String(e));

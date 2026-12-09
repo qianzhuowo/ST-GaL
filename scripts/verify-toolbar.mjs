@@ -1,9 +1,10 @@
 // L1 工具栏与快捷栏自查（ST / tt）：打开演出 → 检查右上工具栏、对话框下快捷栏、按钮点击不推进剧情、
 // 隐藏对话框（点画面恢复且不推进）、收起工具栏、图库/资料按钮随模块开关、底色跟随皮肤；
-// 截图到 scripts/.out/toolbar/。结束时恢复原皮肤、模块开关并移除测试台词。
+// 截图到 scripts/.out/toolbar/。结束时恢复原皮肤、模块开关；测试楼（extra.stgalTest = 'toolbar'）留在聊天里下次复用（lib/test-floors）。
 // 用法：node scripts/verify-toolbar.mjs [--tt]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { openSession, createChecker, isTT, viewportOf } from './lib/session.mjs';
+import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const OUT = new URL('./.out/toolbar/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -82,7 +83,8 @@ const setEnabled = (on) => page.evaluate((v) => {
 let originalEnabled = true;
 let originalSkin = null;
 const originalModules = {};
-const TAG = `toolbar-${Date.now()}`;
+const TAG = 'toolbar';
+const FLOORS = [{ mes: `[igs-scene:放学后的教室|黄昏|晴]${LINES.map((l) => `[igs-char:白石纱织|开心|${l}]`).join('')}` }];
 try {
     await page.evaluate(async () => {
         const ctx = globalThis.SillyTavern.getContext();
@@ -96,14 +98,8 @@ try {
     for (const id of ['gallery', 'profile']) originalModules[id] = await page.evaluate((m) => globalThis.SillyTavern.getContext().extensionSettings.stgal?.modules?.[m] === true, id);
     // 第一轮：图库、资料模块关着
     for (const id of ['gallery', 'profile']) await setModule(id, false);
-    await page.evaluate(async ({ tag, lines }) => {
-        const ctx = globalThis.SillyTavern.getContext();
-        ctx.chat.push({
-            name: 'test', is_user: false, is_system: false, extra: { stgalTest: tag },
-            mes: `[igs-scene:放学后的教室|黄昏|晴]${lines.map((l) => `[igs-char:白石纱织|开心|${l}]`).join('')}`,
-        });
-        await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-    }, { tag: TAG, lines: LINES });
+    const { reused } = await useTestFloors(page, TAG, FLOORS);
+    check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
     await sleep(1500);
 
     const openReader = async () => {
@@ -238,7 +234,8 @@ try {
     await clickAct('cg-gallery');
     await page.waitForSelector('#stgal-gallery-root .stgal-gallery-overlay', { timeout: 8000 }).catch(() => {});
     check('点图库按钮打开 CG 图库', await page.locator('#stgal-gallery-root .stgal-gallery-overlay').count() === 1);
-    await page.keyboard.press('ArrowRight');
+    // 用空格，不按 →：ST 在 document 上监听 →，最后一楼是测试楼，会触发 swipe 重新生成
+    await page.keyboard.press('Space');
     await sleep(200);
     await page.locator('#stgal-gallery-root .stgal-gallery-close').click().catch(() => {});
     await sleep(300);
@@ -266,10 +263,8 @@ try {
             globalThis.SillyTavern.getContext().saveSettingsDebounced?.();
         }, originalSkin).catch(() => {});
     }
-    await page.evaluate((tag) => {
-        const ctx = globalThis.SillyTavern.getContext();
-        for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
-    }, TAG).catch(() => {});
+    const kept = await settleTestFloors(page, TAG, FLOORS).catch((e) => ({ ok: false, error: String(e) }));
+    check('收尾：测试楼留在聊天里，已恢复皮肤 / 模块开关', kept.ok, JSON.stringify(kept));
     if (!originalEnabled) await setEnabled(false).catch(() => {});
     await sleep(1500);
     await session.close();

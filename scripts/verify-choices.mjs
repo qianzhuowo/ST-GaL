@@ -8,9 +8,12 @@
 // 6. 自动播放停在选项页（data-stgal-pause="choice"）；跳过停在选项页；
 // 7. 换 3 套皮肤（渐变黑幕 / 日间简约 / 西欧古典切图）样式正常，切图皮肤用 choice / choice-hover 切图；
 // 8. 390px 窄屏：选项在舞台内、不压对话框、每个都点得到（tt 改不了视口，跳过）。
-// 截图到 scripts/.out/choices/；收尾删测试楼、清空输入框（恢复原内容），恢复选项设置、皮肤、布局、播放设置、阅读进度与总开关。
+// 截图到 scripts/.out/choices/；测试楼（extra.stgalTest = 'choices'：旧楼 / 用户楼 / 标签选项楼）留在聊天里下次复用（lib/test-floors），
+// 测「新楼到来」时临时推的楼（'choices-temp'）收尾删掉；清空输入框（恢复原内容），恢复选项设置、皮肤、布局、播放设置、阅读进度与总开关。
+// 翻下一页用空格，不用 →：ST 在 document 上监听 →，在最后一楼按 → 会触发 swipe 生成。
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { openSession, createChecker, isTT, openSettings, closeSettings, viewportOf } from './lib/session.mjs';
+import { useTestFloors, pushTempFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const OUT = new URL('./.out/choices/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -25,13 +28,15 @@ page.on('pageerror', (e) => errors.push(String(e)));
 let blocked = 0;
 await page.route((url) => /\/api\/.*generate/i.test(url.pathname), (route) => { blocked++; return route.abort(); });
 
-const TAG = `choices-${Date.now()}`;
+const TAG = 'choices';
 const say = (t) => `[igs-char:小雪|平和|${t}]`;
 const MES_OLD = `${say('旧楼台词。')}[igs-choice:旧楼选项甲|旧楼选项乙]`;
 // 最后一页是正文选项块本身（旁白）：同楼有标签时按钮用标签的选项，正文照常显示
 const MES_TAG = `${say('第1页。')}${say('第2页。')}${say('第3页。')}\n请选择：\n1. 正文甲\n2. 正文乙\n[igs-choice:去海边|去山上|留在家里]`;
 const MES_BODY = `${say('雨停了。')}\n\n接下来你要怎么做？\n1. 撑伞送她回家\n2. 一起在屋檐下等\n3. 先去便利店买伞`;
 const MES_MANY = `${say('岔路口。')}[igs-choice:${Array.from({ length: 8 }, (_, i) => `第${i + 1}条路，走过去看看那边到底有什么`).join('|')}]`;
+/** 保留的测试楼：旧 AI 楼（自带选项）、用户楼、最新楼（标签选项 + 正文选项块） */
+const FLOORS = [{ mes: MES_OLD }, { mes: '嗯。', user: true }, { mes: MES_TAG }];
 
 let cdp = null;
 /** 截图：文件名对应的皮肤必须正是舞台当前挂的皮肤（data-igs-dialog-skin），且皮肤样式表已换成这套 */
@@ -76,11 +81,8 @@ const setEnabled = (on) => page.evaluate((v) => {
     box.checked = v;
     box.dispatchEvent(new Event('change', { bubbles: true }));
 }, on);
-const push = (mes, isUser = false) => page.evaluate(({ tag, mes, isUser }) => {
-    const ctx = globalThis.SillyTavern.getContext();
-    ctx.chat.push({ name: isUser ? (ctx.name1 || 'me') : 'test', is_user: isUser, is_system: false, extra: { stgalTest: tag }, mes });
-    return ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-}, { tag: TAG, mes, isUser });
+/** 测「新楼到来」：临时楼，收尾删掉 */
+const push = (mes) => pushTempFloors(page, TAG, [{ mes }]);
 /** 当前显示的选项：来源 + 文本 */
 const bubbles = () => page.evaluate(() => {
     const box = document.querySelector('#stgal-root .igs-option-bubbles');
@@ -169,9 +171,8 @@ try {
         s.layout = 'adv';
     }, { chatId: original.chatId });
     await clearInput();
-    await push(MES_OLD);
-    await push('嗯。', true);
-    await push(MES_TAG);
+    const { reused } = await useTestFloors(page, TAG, FLOORS);
+    check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
     await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 10000 });
     await page.waitForFunction(() => /正文乙/.test(document.querySelector('#stgal-root .igs-dialog-layer .igs-text')?.textContent ?? ''), null, { timeout: 10000 })
@@ -200,7 +201,7 @@ try {
     await page.keyboard.press('Escape');
     check('Esc 收起选项（演出不退出）', await waitBubbles(false) && await page.evaluate(() => Boolean(document.querySelector('#stgal-root .stgal-overlay'))));
     await key('ArrowLeft');
-    await key('ArrowRight');
+    await key('Space');
     check('翻走再回来重新显示', await waitBubbles());
 
     // 3. 点选项：输入框是选项文本、发送被拦截且只点一次
@@ -326,9 +327,8 @@ try {
         await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))).catch(() => {});
         await page.waitForFunction(() => !document.querySelector('#stgal-root .stgal-overlay'), null, { timeout: 5000 }).catch(() => {});
         if (original) {
-            await page.evaluate(({ tag, o }) => {
+            await page.evaluate((o) => {
                 const ctx = globalThis.SillyTavern.getContext();
-                for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
                 const s = ctx.extensionSettings.stgal;
                 if (o.choices === null) delete s.choices; else s.choices = JSON.parse(o.choices);
                 s.layout = o.layout;
@@ -341,14 +341,13 @@ try {
                 const trap = globalThis.__stgalSendTrap;
                 if (trap?.handler) window.removeEventListener('click', trap.handler, true);
                 delete globalThis.__stgalSendTrap;
-                return ctx.saveChat?.();
-            }, { tag: TAG, o: original });
+            }, original);
+            const kept = await settleTestFloors(page, TAG, FLOORS).catch((e) => ({ ok: false, error: String(e) }));
             await pick('data-stgal-theme="skin"', original.skin, 'look').catch(() => {});
             await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))).catch(() => {});
-            const left = await page.evaluate((tag) => globalThis.SillyTavern.getContext().chat.filter((m) => m?.extra?.stgalTest === tag).length, TAG).catch(() => -1);
             const skin = await page.evaluate(() => globalThis.SillyTavern.getContext().extensionSettings.stgal?.theme?.skin).catch(() => '');
             const input = await page.evaluate(() => document.querySelector('#send_textarea')?.value ?? '').catch(() => null);
-            check('已删除测试楼，恢复选项设置 / 皮肤 / 布局 / 播放设置 / 进度 / 输入框', left === 0 && skin === original.skin && input === original.input, `${left} / ${skin} / ${JSON.stringify(input)}`);
+            check('测试楼留在聊天里、临时楼已删，恢复选项设置 / 皮肤 / 布局 / 播放设置 / 进度 / 输入框', kept.ok && skin === original.skin && input === original.input, `${JSON.stringify(kept)} / ${skin} / ${JSON.stringify(input)}`);
             if (!original.enabled) await setEnabled(false).catch(() => {});
         }
     } catch (e) {

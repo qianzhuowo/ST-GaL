@@ -2,10 +2,11 @@
 // 翻页 → 关闭 → 重开出现续读提示 → 继续回到原位；上一轮 / 下一轮跳过用户楼；第一页 / 最后一页在本楼内；
 // 编辑正在读的楼后按页首指纹找回同一句；日志布局区分已读 / 未读；续读提示「从最新开始」与自动收起；
 // 翻页期间不写聊天元数据，只在关闭、页面隐藏时写，内容没变不写；刷新页面、清掉本机进度后靠聊天元数据仍能续读。
-// 截图到 scripts/.out/progress/。结束时删掉测试楼层、恢复原来的进度与元数据并保存聊天。
+// 截图到 scripts/.out/progress/。结束时恢复原来的进度与元数据并保存聊天；测试楼（extra.stgalTest = 'progress'）留在聊天里下次复用（lib/test-floors），编辑过的三楼改回原文。
 // 用法：node scripts/verify-progress.mjs [--tt]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { openSession, createChecker, isTT, viewportOf } from './lib/session.mjs';
+import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const OUT = new URL('./.out/progress/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -27,7 +28,7 @@ const shot = async (name) => {
     writeFileSync(new URL(name, OUT), Buffer.from(data, 'base64'));
 };
 
-const TAG = `progress-${Date.now()}`;
+const TAG = 'progress';
 const FLOORS = [
     { user: false, lines: ['一楼第一句', '一楼第二句', '一楼第三句'] },
     { user: true, lines: ['我先说一句。'] },
@@ -36,6 +37,7 @@ const FLOORS = [
     { user: false, lines: ['五楼第一句', '五楼第二句', '五楼第三句'] },
 ];
 const mesOf = (f) => (f.user ? f.lines.join('') : `[igs-scene:放学后的教室|黄昏|晴]${f.lines.map((l) => `[igs-char:白石纱织|开心|${l}]`).join('')}`);
+const TEST_FLOORS = FLOORS.map((f) => ({ user: f.user, mes: mesOf(f) }));
 
 const ensureChat = async () => {
     await page.evaluate(async () => {
@@ -127,13 +129,9 @@ try {
         delete ctx.chatMetadata.stgal_reading;
         localStorage.removeItem(`stgal.reading:${chatId}`);
     }, original.chatId);
-    base = await page.evaluate(async ({ tag, floors }) => {
-        const ctx = globalThis.SillyTavern.getContext();
-        const start = ctx.chat.length;
-        for (const f of floors) ctx.chat.push({ name: f.user ? 'me' : 'test', is_user: f.user, is_system: false, extra: { stgalTest: tag }, mes: f.mes });
-        await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-        return start;
-    }, { tag: TAG, floors: FLOORS.map((f) => ({ user: f.user, mes: mesOf(f) })) });
+    const floors = await useTestFloors(page, TAG, TEST_FLOORS);
+    base = floors.start;
+    check(floors.reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
     await sleep(1200);
     await countMetadataWrites();
 
@@ -212,7 +210,10 @@ try {
     await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="log"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await sleep(500);
     const log = await page.evaluate((tagFloorText) => {
-        const entries = [...document.querySelectorAll('#stgal-root .stgal-log-entry')];
+        const all = [...document.querySelectorAll('#stgal-root .stgal-log-entry')];
+        // 只看本脚本的测试楼：它们在聊天最后，从最后一个「一楼第一句」起（其他脚本保留的测试楼也有同样的台词）
+        const from = all.findLastIndex((e) => e.textContent.includes('一楼第一句'));
+        const entries = from < 0 ? [] : all.slice(from);
         const mine = entries.filter((e) => /楼第|插进来|我先说|我再说/.test(e.textContent));
         const pick = (t) => mine.find((e) => e.textContent.includes(t));
         const lineColor = (e) => (e ? getComputedStyle(e).borderLeftColor : '');
@@ -229,7 +230,7 @@ try {
         log.read.some((t) => t.includes('一楼第一句')) && log.read.some((t) => t.includes('三楼第二句')) && log.unread.some((t) => t.includes('五楼第一句')), JSON.stringify(log));
     check('日志：未读页左边有细线、已读页没有', log.readLine !== log.unreadLine && /rgba?\(0, 0, 0, 0\)|transparent/.test(log.readLine), JSON.stringify({ r: log.readLine, u: log.unreadLine }));
     await page.evaluate(() => {
-        const e = [...document.querySelectorAll('#stgal-root .stgal-log-entry')].find((x) => x.textContent.includes('一楼第一句'));
+        const e = [...document.querySelectorAll('#stgal-root .stgal-log-entry')].findLast((x) => x.textContent.includes('一楼第一句'));
         e?.scrollIntoView({ block: 'center' });
     });
     await shot('log-read-marks.png');
@@ -311,9 +312,8 @@ const wide = await viewportOf(page);
     await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.click()).catch(() => {});
     await restoreGetContext().catch(() => {});
     if (original) {
-        await page.evaluate(async ({ tag, orig }) => {
+        await page.evaluate((orig) => {
             const ctx = globalThis.SillyTavern.getContext();
-            for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
             if (orig.meta === null) delete ctx.chatMetadata.stgal_reading;
             else ctx.chatMetadata.stgal_reading = JSON.parse(orig.meta);
             if (orig.local === null) localStorage.removeItem(`stgal.reading:${orig.chatId}`);
@@ -321,11 +321,9 @@ const wide = await viewportOf(page);
             const s = ctx.extensionSettings.stgal;
             if (s && orig.layout) s.layout = orig.layout;
             ctx.saveSettingsDebounced?.();
-            await ctx.saveChat?.();
-            await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_DELETED, ctx.chat.length);
-        }, { tag: TAG, orig: original }).catch((e) => console.log('恢复失败', e));
-        const left = await page.evaluate((tag) => globalThis.SillyTavern.getContext().chat.filter((m) => m?.extra?.stgalTest === tag).length, TAG).catch(() => -1);
-        check('已删除测试楼层并恢复原进度', left === 0, String(left));
+        }, original).catch((e) => console.log('恢复失败', e));
+        const kept = await settleTestFloors(page, TAG, TEST_FLOORS).catch((e) => ({ ok: false, error: String(e) }));
+        check('测试楼留在聊天里（编辑过的楼已改回），恢复原进度', kept.ok, JSON.stringify(kept));
         if (!original.enabled) await setEnabled(false).catch(() => {});
     }
     const relevant = errors.filter((e) => /stgal|ST-GaL|reading/i.test(e));

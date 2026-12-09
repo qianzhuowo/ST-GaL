@@ -4,10 +4,11 @@
 // 自动播放（按字数等待、到最新暂停不关闭、目录开着暂停、关目录后继续、手动翻页不关）、
 // 快捷键（焦点在酒馆输入框时不响应、Esc 退出）、设置面板三项设置存这台浏览器、
 // 版面（宽屏与 390px：角标不与场景标签、续读提示、轻提示、宿主右上角浮层相交，后三者两两不相交）。
-// 截图到 scripts/.out/playback/。结束时删掉测试楼层，恢复播放设置、阅读进度与元数据。
+// 截图到 scripts/.out/playback/。结束时恢复播放设置、阅读进度与元数据；测试楼（extra.stgalTest = 'playback'）留在聊天里下次复用（lib/test-floors）。
 // 用法：node scripts/verify-playback.mjs [--tt]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { openSession, createChecker, isTT, viewportOf, openSettings, closeSettings } from './lib/session.mjs';
+import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const OUT = new URL('./.out/playback/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -29,7 +30,7 @@ const shot = async (name) => {
     writeFileSync(new URL(name, OUT), Buffer.from(data, 'base64'));
 };
 
-const TAG = `playback-${Date.now()}`;
+const TAG = 'playback';
 const A = ['一楼第一句，放学铃响了，教室里只剩我们两个人。夕阳从窗外斜斜地照进来，把课桌的影子拉得很长很长，她把书包抱在怀里，迟迟没有起身。', '一楼第二句：她终于抬起头，小声问我今天能不能一起走到车站。', '一楼第三句', '一楼第四句'];
 const C = ['三楼第一句', '三楼第二句：窗外的夕阳刚好落在黑板上。', '三楼第三句'];
 const FLOORS = [
@@ -157,11 +158,8 @@ try {
         delete ctx.chatMetadata.stgal_reading;
         localStorage.removeItem(`stgal.reading:${chatId}`);
     }, original.chatId);
-    await page.evaluate(async ({ tag, floors }) => {
-        const ctx = globalThis.SillyTavern.getContext();
-        for (const f of floors) ctx.chat.push({ name: f.user ? 'me' : 'test', is_user: f.user, is_system: false, extra: { stgalTest: tag }, mes: f.mes });
-        await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-    }, { tag: TAG, floors: FLOORS });
+    const { reused } = await useTestFloors(page, TAG, FLOORS);
+    check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
     await sleep(1200);
 
     await openSettings(page, 'play');
@@ -339,9 +337,8 @@ try {
     await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.click()).catch(() => {});
     await restoreGetContext().catch(() => {});
     if (original) {
-        await page.evaluate(async ({ tag, orig }) => {
+        await page.evaluate((orig) => {
             const ctx = globalThis.SillyTavern.getContext();
-            for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
             if (orig.meta === null) delete ctx.chatMetadata.stgal_reading;
             else ctx.chatMetadata.stgal_reading = JSON.parse(orig.meta);
             if (orig.local === null) localStorage.removeItem(`stgal.reading:${orig.chatId}`);
@@ -351,15 +348,13 @@ try {
             const s = ctx.extensionSettings.stgal;
             if (s && orig.layout) s.layout = orig.layout;
             ctx.saveSettingsDebounced?.();
-            await ctx.saveChat?.();
-            await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_DELETED, ctx.chat.length);
-        }, { tag: TAG, orig: original }).catch((e) => console.log('恢复失败', e));
+        }, original).catch((e) => console.log('恢复失败', e));
+        const kept = await settleTestFloors(page, TAG, FLOORS).catch((e) => ({ ok: false, error: String(e) }));
         // 面板上的下拉也回到原值（页面内存里的设置与本机一致）
         const orig = original.playback ? JSON.parse(original.playback) : { typeSpeed: 'instant', autoSpeed: 'medium', skipMode: 'read' };
         for (const [f, v] of Object.entries(orig)) await setPlay(f, v).catch(() => {});
         if (original.playback === null) await page.evaluate(() => localStorage.removeItem('stgal.playback')).catch(() => {});
-        const left = await page.evaluate((tag) => globalThis.SillyTavern.getContext().chat.filter((m) => m?.extra?.stgalTest === tag).length, TAG).catch(() => -1);
-        check('已删除测试楼层并恢复设置与进度', left === 0, String(left));
+        check('测试楼留在聊天里，已恢复设置与进度', kept.ok, JSON.stringify(kept));
         if (!original.enabled) await setEnabled(false).catch(() => {});
     }
     const relevant = errors.filter((e) => /stgal|ST-GaL|playback/i.test(e));

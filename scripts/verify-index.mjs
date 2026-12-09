@@ -3,10 +3,12 @@
 // 快捷跳转（第一楼 / 最远未读 / 续读 / 最新）；楼号跳转与越界提示；选一楼看回想、点一句跳到那一页并关闭目录；
 // 存档页签正常（存到新档位）；浮层开着时推进键不推进、Esc 关闭；390px 抽屉（打开时开着、选楼后收起、左缘右滑拉出、左滑收起）；
 // 再追加约 1000 楼测重建与打开目录的耗时、虚拟列表只渲染几十行。截图到 scripts/.out/index/。
-// 结束时删掉测试楼层、恢复原来的进度、元数据与分组设置并保存聊天。
+// 结束时恢复原来的进度、元数据与分组设置并保存聊天；33 楼测试楼（extra.stgalTest = 'index'）留在聊天里下次复用（lib/test-floors），
+// 测长聊天时临时追加的约 1000 楼（'index-temp'）收尾删掉。
 // 用法：node scripts/verify-index.mjs [--tt]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { openSession, createChecker, isTT, viewportOf, isolateHostHiding } from './lib/session.mjs';
+import { useTestFloors, pushTempFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const OUT = new URL('./.out/index/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -28,7 +30,7 @@ const shot = async (name) => {
     writeFileSync(new URL(name, OUT), Buffer.from(data, 'base64'));
 };
 
-const TAG = `index-${Date.now()}`;
+const TAG = 'index';
 const PLACES = ['放学后的教室', '天台', '商店街', '神社'];
 const DAY = 86400000;
 const t0 = Date.now() - 2 * DAY;
@@ -40,6 +42,8 @@ const floorOf = (i) => {
     return { user: false, date, mes: scene + [1, 2, 3].map((k) => `[igs-char:白石纱织|开心|楼${i}第${k}句]`).join('') };
 };
 const COUNT = 33;
+/** 保留的 33 楼（复用时只比内容，日期每次按「今天」重新对齐） */
+const TEST_FLOORS = Array.from({ length: COUNT }, (_, i) => floorOf(i));
 
 const ensureChat = async () => {
     await page.evaluate(async () => {
@@ -73,14 +77,8 @@ const restoreGetContext = () => page.evaluate(() => {
     if (st.__stgalOrigGetContext) { st.getContext = st.__stgalOrigGetContext; delete st.__stgalOrigGetContext; }
 });
 
-const pushFloors = (from, count) => page.evaluate(async ({ tag, floors }) => {
-    const ctx = globalThis.SillyTavern.getContext();
-    const start = ctx.chat.length;
-    for (const f of floors) ctx.chat.push({ name: f.user ? 'me' : 'test', is_user: f.user, is_system: false, send_date: f.date, extra: { stgalTest: tag }, mes: f.mes });
-    const t = performance.now();
-    await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-    return { start, emitMs: performance.now() - t };
-}, { tag: TAG, floors: Array.from({ length: count }, (_, k) => floorOf(from + k)) });
+/** 长聊天：在测试楼后面临时追加 count 楼 */
+const pushFloors = (from, count) => pushTempFloors(page, TAG, Array.from({ length: count }, (_, k) => floorOf(from + k)));
 
 const state = () => page.evaluate(() => {
     const root = document.querySelector('#stgal-root');
@@ -197,7 +195,9 @@ try {
         localStorage.removeItem(`stgal.reading:${chatId}`);
         localStorage.removeItem('stgal.index.group');
     }, original.chatId);
-    base = (await pushFloors(0, COUNT)).start;
+    const floors = await useTestFloors(page, TAG, TEST_FLOORS);
+    base = floors.start;
+    check(floors.reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
     await sleep(1200);
     await countMetadataWrites();
 
@@ -213,7 +213,8 @@ try {
     let chapters = await allChapters();
     check('默认按地点：教室 / 天台 / 商店街 / 神社 / 教室（第 32 楼回到第一个地点）', JSON.stringify(chapters.slice(-5)) === JSON.stringify([...PLACES, PLACES[0]]), JSON.stringify(chapters));
     check('打开目录不写元数据', (await metaWrites()) === 0, String(await metaWrites()));
-    check('浮层开着时推进键不推进', await (async () => { await page.keyboard.press('ArrowRight'); await page.keyboard.press(' '); await sleep(200); return (await state()).text === '楼32第3句'; })());
+    // 推进键用回车与空格，不按 →：ST 在 document 上监听 →，停在最后一楼时会触发 swipe 重新生成
+    check('浮层开着时推进键不推进', await (async () => { await page.keyboard.press('Enter'); await page.keyboard.press(' '); await sleep(200); return (await state()).text === '楼32第3句'; })());
     await page.evaluate(() => { const l = document.querySelector('#stgal-root [data-stgal-floor-list]'); if (l) { l.scrollTop = 0; l.dispatchEvent(new Event('scroll')); } });
     await sleep(250);
     await shot('floors-wide.png');
@@ -397,20 +398,17 @@ try {
     await restoreGetContext().catch(() => {});
     await restoreHiding();
     if (original) {
-        await page.evaluate(async ({ tag, orig }) => {
+        await page.evaluate((orig) => {
             const ctx = globalThis.SillyTavern.getContext();
-            for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
             if (orig.meta === null) delete ctx.chatMetadata.stgal_reading;
             else ctx.chatMetadata.stgal_reading = JSON.parse(orig.meta);
             if (orig.local === null) localStorage.removeItem(`stgal.reading:${orig.chatId}`);
             else localStorage.setItem(`stgal.reading:${orig.chatId}`, orig.local);
             if (orig.group === null) localStorage.removeItem('stgal.index.group');
             else localStorage.setItem('stgal.index.group', orig.group);
-            await ctx.saveChat?.();
-            await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_DELETED, ctx.chat.length);
-        }, { tag: TAG, orig: original }).catch((e) => console.log('恢复失败', e));
-        const left = await page.evaluate((tag) => globalThis.SillyTavern.getContext().chat.filter((m) => m?.extra?.stgalTest === tag).length, TAG).catch(() => -1);
-        check('已删除测试楼层并恢复原进度、档位与分组设置', left === 0, String(left));
+        }, original).catch((e) => console.log('恢复失败', e));
+        const kept = await settleTestFloors(page, TAG, TEST_FLOORS).catch((e) => ({ ok: false, error: String(e) }));
+        check('测试楼留在聊天里、临时追加的楼已删，恢复原进度、档位与分组设置', kept.ok, JSON.stringify(kept));
         if (!original.enabled) await setEnabled(false).catch(() => {});
     }
     const relevant = errors.filter((e) => /stgal|ST-GaL|reading|index/i.test(e));

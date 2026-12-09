@@ -15,7 +15,14 @@ export async function openSession(baseUrl = local.stUrl) {
         await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
         await page.waitForFunction(() => globalThis.__ST_GAL_LOADED__ === true, null, { timeout: 60000 });
         await resetUi(page);
-        return { page, close: () => browser.close() };
+        // 关浏览器前把设置落盘：收尾恢复设置走的是 saveSettingsDebounced，紧接着关浏览器会把还没发出的保存丢掉，
+        // 服务器上留下测试中途的设置（如皮肤）。再触发一次，等到 /api/settings/save 返回再关。
+        const flushSettings = async () => {
+            const saved = page.waitForResponse((r) => r.url().includes('/api/settings/save'), { timeout: 10000 }).catch(() => null);
+            await page.evaluate(() => globalThis.SillyTavern?.getContext().saveSettingsDebounced?.()).catch(() => {});
+            await saved;
+        };
+        return { page, close: async () => { await flushSettings(); await browser.close(); } };
     }
     const child = spawn(need('ttExe', local.ttExe), [], {
         detached: true,

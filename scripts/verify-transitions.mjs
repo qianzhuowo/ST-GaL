@@ -7,11 +7,14 @@
 // 5. 减少动态效果：直接切换、不出标题卡；跳过、读档都不出标题卡、跳过不转场；
 // 6. 390px 窄屏标题卡在画面内（tt 改不了视口，跳过）；
 // 7. 档位「全部关闭」后没有转场、不出标题卡，切回轻量又有。
-// 截图到 scripts/.out/transitions/；收尾删图包、测试楼，恢复演出设置、皮肤、布局、播放设置、阅读进度与总开关。
+// 截图到 scripts/.out/transitions/；测试楼（extra.stgalTest = 'transitions'，9 页那一楼）留在聊天里下次复用（lib/test-floors），
+// 测「新楼到来」推的第二楼（'transitions-temp'）收尾删掉；删图包，恢复演出设置、皮肤、布局、播放设置、阅读进度与总开关。
+// 翻下一页用空格，不用 →：ST 在 document 上监听 →，在最后一楼按 → 会触发 swipe 生成。
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
 import { zipStore } from './lib/zip-store.mjs';
+import { useTestFloors, pushTempFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const OUT = new URL('./.out/transitions/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -64,11 +67,12 @@ function buildPack(cardName) {
     ]));
 }
 
-const TAG = `transitions-${Date.now()}`;
+const TAG = 'transitions';
 // p1..p9：每页一个地点（p1 带时间），台词「第 N 页」；第二楼（收尾的开关测试用）p10、p11 再换两次
 const page1 = (n) => `[igs-scene:${PLACES[n - 1]}${n === 1 ? '|黄昏|晴' : '||'}][igs-char:小雪|平和|第${n}页。]`;
 const MES = Array.from({ length: 9 }, (_, i) => page1(i + 1)).join('');
 const MES2 = `[igs-scene:${PLACES[9]}||][igs-char:小雪|平和|第10页。][igs-scene:${PLACES[10]}||][igs-char:小雪|平和|第11页。]`;
+const FLOORS = [{ mes: MES }];
 
 let cdp = null;
 const shot = async (name) => {
@@ -99,7 +103,7 @@ const goPage = async (n) => {
         const m = /第(\d+)页/.exec(await text());
         const at = m ? Number(m[1]) : 0;
         if (at === n) return true;
-        if (!(await key(at < n ? 'ArrowRight' : 'ArrowLeft'))) return false;
+        if (!(await key(at < n ? 'Space' : 'ArrowLeft'))) return false;
     }
     return false;
 };
@@ -223,14 +227,14 @@ try {
     check('测试图包导入', packImported);
     await closeSettings(page);
     await page.waitForFunction(() => !document.querySelector('#stgal-root .stgal-overlay'), null, { timeout: 5000 }).catch(() => {});
-    await page.evaluate(({ tag, mes, chatId }) => {
+    const { reused } = await useTestFloors(page, TAG, FLOORS);
+    check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
+    await page.evaluate(({ chatId }) => {
         const ctx = globalThis.SillyTavern.getContext();
         delete ctx.chatMetadata.stgal_reading;
         localStorage.removeItem(`stgal.reading:${chatId}`);
         localStorage.setItem('stgal.playback', JSON.stringify({ typeSpeed: 'instant', autoSpeed: 'medium', skipMode: 'read' }));
-        ctx.chat.push({ name: 'test', is_user: false, is_system: false, extra: { stgalTest: tag }, mes });
-        return ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-    }, { tag: TAG, mes: MES, chatId: original.chatId });
+    }, { chatId: original.chatId });
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
     await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 10000 });
     await layout('adv');
@@ -271,7 +275,7 @@ try {
     await page.waitForFunction(() => /第1页/.test(document.querySelector('#stgal-root .igs-dialog-layer .igs-text')?.textContent ?? ''), null, { timeout: 5000 });
     check('跳到本楼第一页：不出标题卡', (await probed()).cards === 0 && !(await card()));
     await waitGhost(false);
-    await key('ArrowRight');
+    await key('Space');
     let c = (await waitCard()) ? await card() : null;
     check('第一次读到换地点的页：标题卡「天台 · 黄昏」', c?.main === '天台' && c?.sub === '黄昏', JSON.stringify(c));
     check('标题卡跟深色皮肤：纱底通栏、墨色取皮肤 fg', c?.tone === 'dark' && c?.width >= c.vw * 0.9 && /244, 244, 246/.test(c?.color ?? ''), JSON.stringify(c));
@@ -285,26 +289,26 @@ try {
     await page.click('#stgal-root .stgal-title-card');
     check('点击标题卡收起、不翻页', (await waitCard(false)) && /第2页/.test(await text()), await text());
 
-    await key('ArrowRight');
+    await key('Space');
     check('第 3 页（走廊）出标题卡', (await waitCard()) && (await card())?.main === '走廊');
     await page.keyboard.press('Space');
     check('推进键先收起标题卡、不翻页', (await waitCard(false)) && /第3页/.test(await text()), await text());
 
     await probe();
     await key('ArrowLeft');
-    await key('ArrowRight');
+    await key('Space');
     check('翻回再读：不重播标题卡', (await probed()).cards === 0);
 
     // 3. 浅色皮肤、切图皮肤的标题卡；自动播放暂停
     await pick('data-stgal-theme="skin"', 'day-minimal', 'look');
-    await key('ArrowRight');
+    await key('Space');
     c = (await waitCard()) ? await card() : null;
     check('浅色皮肤（日间简约）：实底卡片、墨色取皮肤 fg', c?.main === '图书馆' && c?.tone === 'light' && /58, 57, 53/.test(c?.color ?? '') && c.width < c.vw * 0.9, JSON.stringify(c));
     await waitGhost(false);
     await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('#stgal-root .stgal-title-card') ?? document.body).opacity) > 0.9, null, { timeout: 2000 }).catch(() => {});
     await shot('title-light.png');
     await pick('data-stgal-theme="skin"', 'western-classic', 'look');
-    await key('ArrowRight');
+    await key('Space');
     c = (await waitCard()) ? await card() : null;
     check('切图皮肤（西部经典）：标题卡正常', c?.main === '体育馆' && /242, 229, 196/.test(c?.color ?? ''), JSON.stringify(c));
     await waitGhost(false);
@@ -322,7 +326,7 @@ try {
     await waitGhost(false, 4000); // 上一页的残影（图读得慢时还在）先播完，探针只看这一次换页
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await probe();
-    await key('ArrowRight');
+    await key('Space');
     await page.waitForFunction(() => /第6页/.test(document.querySelector('#stgal-root .igs-dialog-layer .igs-text')?.textContent ?? ''), null, { timeout: 3000 });
     let p = await probed();
     const bgNow = await page.evaluate(() => document.querySelector('#stgal-root .stgal-adv-bg:not(.stgal-bg-ghost)')?.style.backgroundImage ?? '');
@@ -333,7 +337,7 @@ try {
     if (!isTT) {
         await page.setViewportSize({ width: 390, height: 844 });
         await page.waitForFunction(() => innerWidth === 390, null, { timeout: 3000 });
-        await key('ArrowRight');
+        await key('Space');
         c = (await waitCard()) ? await card() : null;
         check('390px：标题卡在画面内', c?.main === '礼堂' && c.left >= -1 && c.right <= 391, JSON.stringify(c));
         await waitGhost(false);
@@ -364,7 +368,7 @@ try {
         await pick('data-stgal-scene="effect"', effect);
         await goPage(1);
         await waitGhost(false);
-        await key('ArrowRight');
+        await key('Space');
         await waitAnim(0.4);
         await shot(`transition-${effect}.png`);
         await waitGhost(false, 4000);
@@ -375,7 +379,7 @@ try {
     await goPage(1);
     await waitGhost(false, 4000);
     await probe();
-    for (let i = 0; i < 6; i++) await key(i % 2 ? 'ArrowLeft' : 'ArrowRight');
+    for (let i = 0; i < 6; i++) await key(i % 2 ? 'ArrowLeft' : 'Space');
     p = await probed();
     check('快速连换 6 次：同时最多一层残影（后来的打断前面的）', p.ghosts >= 2 && p.ghostMax === 1, JSON.stringify(p));
     check('快速连换后不残留', await waitGhost(false, 4000));
@@ -385,7 +389,7 @@ try {
     await layout('nvl');
     await page.waitForFunction(() => Boolean(document.querySelector('#stgal-root .stgal-nvl-bg-layer')), null, { timeout: 3000 });
     await probe();
-    await key('ArrowRight');
+    await key('Space');
     await waitAnim(0);
     const ng = await ghost();
     check('NVL：换背景有转场', ng?.variant === 'nvl' && ng.anims > 0, JSON.stringify(ng));
@@ -422,11 +426,7 @@ try {
     // 7. 档位「全部关闭」：推第二楼，从第 9 页往下读到没读过的第 10 页
     await pick('data-stgal-stage="preset"', 'off');
     await key('ArrowLeft'); // 不在末页：新楼到来时不跟随
-    await page.evaluate(({ tag, mes }) => {
-        const ctx = globalThis.SillyTavern.getContext();
-        ctx.chat.push({ name: 'test', is_user: false, is_system: false, extra: { stgalTest: tag }, mes });
-        return ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-    }, { tag: TAG, mes: MES2 });
+    await pushTempFloors(page, TAG, [{ mes: MES2 }]);
     await probe();
     // 新楼进脚本是异步的（1.19.0 上更慢）：先等它进了脚本（「下一轮」可用）再往下翻。
     // 不等的话会先翻到当时的末页第 9 页、进入跟随，新楼一到就直接落到第 11 页（末页），后面「切回轻量」再也翻不到没读过的换地点页
@@ -434,13 +434,13 @@ try {
         const b = document.querySelector('#stgal-root [data-act="next-turn"]');
         return b && !b.disabled;
     }, null, { timeout: 8000 });
-    for (let i = 0; i < 12 && !/第10页/.test(await text()); i++) await key('ArrowRight');
+    for (let i = 0; i < 12 && !/第10页/.test(await text()); i++) await key('Space');
     p = await probed();
     const at10 = await text();
     check('档位「全部关闭」：没读过的换地点页不转场、不出标题卡', /第10页/.test(at10) && p.ghosts === 0 && p.cards === 0, JSON.stringify({ at: at10, ...p }));
     await pick('data-stgal-stage="preset"', 'light');
     await probe();
-    await key('ArrowRight');
+    await key('Space');
     c = (await waitCard()) ? await card() : null;
     await page.waitForFunction(() => globalThis.__stgalProbe.ghosts > 0, null, { timeout: 4000 }).catch(() => {});
     p = await probed();
@@ -462,9 +462,8 @@ try {
             await closeSettings(page);
         }
         if (original) {
-            await page.evaluate(({ tag, o }) => {
+            await page.evaluate((o) => {
                 const ctx = globalThis.SillyTavern.getContext();
-                for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
                 const s = ctx.extensionSettings.stgal;
                 if (o.sprite !== null) s.sprite = JSON.parse(o.sprite);
                 if (o.scene !== null) s.scene = JSON.parse(o.scene);
@@ -473,14 +472,13 @@ try {
                 if (o.meta === null) delete ctx.chatMetadata.stgal_reading; else ctx.chatMetadata.stgal_reading = JSON.parse(o.meta);
                 if (o.local === null) localStorage.removeItem(`stgal.reading:${o.chatId}`); else localStorage.setItem(`stgal.reading:${o.chatId}`, o.local);
                 if (o.playback === null) localStorage.removeItem('stgal.playback'); else localStorage.setItem('stgal.playback', o.playback);
-                // 快速存档时 saveMetadata 已把整份聊天（含测试楼）写进了文件：删完楼再存一次
-                return ctx.saveChat?.();
-            }, { tag: TAG, o: original });
+            }, original);
+            // 删临时楼并保存（快速存档时 saveMetadata 已把整份聊天——含临时楼——写进了文件）
+            const kept = await settleTestFloors(page, TAG, FLOORS).catch((e) => ({ ok: false, error: String(e) }));
             await pick('data-stgal-theme="skin"', original.skin, 'look').catch(() => {});
             await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))).catch(() => {});
-            const left = await page.evaluate((tag) => globalThis.SillyTavern.getContext().chat.filter((m) => m?.extra?.stgalTest === tag).length, TAG).catch(() => -1);
             const skin = await page.evaluate(() => globalThis.SillyTavern.getContext().extensionSettings.stgal?.theme?.skin).catch(() => '');
-            check('已删除测试楼、测试图包，恢复演出设置 / 皮肤 / 布局 / 播放设置 / 进度', left === 0 && skin === original.skin, `${left} / ${skin}`);
+            check('测试楼留在聊天里、临时楼已删，已删测试图包，恢复演出设置 / 皮肤 / 布局 / 播放设置 / 进度', kept.ok && skin === original.skin, `${JSON.stringify(kept)} / ${skin}`);
             if (!original.enabled) await setEnabled(false).catch(() => {});
         }
     } catch (e) {

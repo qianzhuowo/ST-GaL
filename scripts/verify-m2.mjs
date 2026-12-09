@@ -1,8 +1,9 @@
 // M2 真实运行验证：在 ST / tt 上检查三布局渲染、切换、游标推进与站位。
 // 用法：node scripts/verify-m2.mjs [--tt]
-// 注入两条测试楼层（仅内存，带 extra.stgalTest 标记），收尾时删掉；总开关关着时先打开、收尾恢复；
+// 测试楼（extra.stgalTest = 'm2'，两楼）留在聊天里下次复用（lib/test-floors）；收尾把模拟流式时改过的最后一楼改回原文；总开关关着时先打开、收尾恢复；
 // 本聊天的阅读进度（元数据与本机）先清空、收尾恢复，免得打开演出时停在上次读到的位置。
 import { openSession, createChecker, isTT, closeSettings } from './lib/session.mjs';
+import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const checker = createChecker();
 const { check } = checker;
@@ -11,11 +12,11 @@ const { page } = session;
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 
-const TAG = `m2-${Date.now()}`;
+const TAG = 'm2';
 const FLOORS = [
     '[igs-scene:放学后的教室|黄昏|晴]夕阳把桌椅染成橘色。[igs-char:小雪|喜悦|你终于来啦！][igs-char:阿玲|平和|就等你了。]',
     '[igs-thought:小雪|害羞|其实我等了很久……][igs-char:小雪|害羞|校服|那、那个……今天一起回家吗？]',
-];
+].map((mes) => ({ mes, name: 'Nene' }));
 // ADV 正文与名牌在皮肤对话框里（P1 起由 .stgal-adv-text / .stgal-adv-name 换成 .igs-text / .igs-speaker）
 const advText = () => page.evaluate(() => document.querySelector('#stgal-root .igs-dialog-layer .igs-text')?.textContent?.trim() ?? '');
 const advName = () => page.evaluate(() => document.querySelector('#stgal-root .igs-dialog-layer .igs-speaker')?.textContent?.trim() ?? '');
@@ -53,12 +54,13 @@ try {
         await page.waitForFunction(() => globalThis.SillyTavern.getContext().extensionSettings.stgal?.enabled === true && Boolean(document.getElementById('stgal-wand-entry')), null, { timeout: 10000 });
     }
 
-    await page.evaluate(({ tag, floors, chatId }) => {
+    await page.evaluate(({ chatId }) => {
         const ctx = globalThis.SillyTavern.getContext();
         delete ctx.chatMetadata.stgal_reading;
         localStorage.removeItem(`stgal.reading:${chatId}`);
-        for (const mes of floors) ctx.chat.push({ name: 'Nene', is_user: false, is_system: false, extra: { stgalTest: tag }, mes });
-    }, { tag: TAG, floors: FLOORS, chatId: original.chatId });
+    }, { chatId: original.chatId });
+    const { reused } = await useTestFloors(page, TAG, FLOORS);
+    check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
 
     // 打开阅读器
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
@@ -151,18 +153,17 @@ try {
         await page.waitForFunction(() => !document.querySelector('#stgal-root .stgal-overlay'), null, { timeout: 5000 }).catch(() => {});
         await closeSettings(page);
         if (original) {
-            await page.evaluate(({ tag, o }) => {
+            await page.evaluate((o) => {
                 const ctx = globalThis.SillyTavern.getContext();
-                for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
                 const s = ctx.extensionSettings.stgal;
                 if (s) { s.layout = o.layout; ctx.saveSettingsDebounced(); }
                 if (o.meta === null) delete ctx.chatMetadata.stgal_reading; else ctx.chatMetadata.stgal_reading = JSON.parse(o.meta);
                 if (o.local === null) localStorage.removeItem(`stgal.reading:${o.chatId}`); else localStorage.setItem(`stgal.reading:${o.chatId}`, o.local);
-            }, { tag: TAG, o: original });
-            const left = await page.evaluate((tag) => globalThis.SillyTavern.getContext().chat.filter((m) => m?.extra?.stgalTest === tag).length, TAG).catch(() => -1);
+            }, original);
+            const kept = await settleTestFloors(page, TAG, FLOORS).catch((e) => ({ ok: false, error: String(e) }));
             if (!original.enabled) await setEnabled(false).catch(() => {});
             const enabled = await page.evaluate(() => globalThis.SillyTavern.getContext().extensionSettings.stgal?.enabled !== false).catch(() => null);
-            check('已删除测试楼层，恢复布局 / 阅读进度 / 总开关', left === 0 && enabled === original.enabled, `left=${left} enabled=${enabled}`);
+            check('测试楼留在聊天里（流式改过的楼已改回），恢复布局 / 阅读进度 / 总开关', kept.ok && enabled === original.enabled, `${JSON.stringify(kept)} enabled=${enabled}`);
         }
     } catch (e) {
         check('收尾', false, String(e));

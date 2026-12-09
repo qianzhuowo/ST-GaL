@@ -5,10 +5,11 @@
 // 4. 浮层下拉框换成自绘组件（列表配色、键盘、值同步）；窄屏（390px）分区收成顶部横向页签；
 // 5. 重来：造 5 楼测试聊天，在三楼第二句、五楼各存一档，从三楼的档「重来」→ 走 /branch-create 建分支并切过去，
 //    分支只到三楼、进度停在三楼第二句、存档只剩三楼那一档；切回原聊天，原聊天的进度与存档（元数据 + 本机）逐字节一致。
-// 结束时删掉分支聊天与测试楼层，恢复原进度、元数据与工具栏设置。截图到 scripts/.out/settings/。
+// 结束时删掉分支聊天，恢复原进度、元数据与工具栏设置；5 楼测试楼（extra.stgalTest = 'settings'）留在聊天里下次复用（lib/test-floors）。截图到 scripts/.out/settings/。
 // 用法：node scripts/verify-settings.mjs [--tt]
 import { mkdirSync } from 'node:fs';
 import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
+import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const OUT = new URL('./.out/settings/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -21,7 +22,7 @@ page.on('pageerror', (e) => errors.push(String(e)));
 const sleep = (ms) => page.waitForTimeout(ms);
 const shot = (name) => page.screenshot({ path: new URL(`${isTT ? 'tt-' : ''}${name}`, OUT).pathname.replace(/^\/(\w:)/, '$1') }).catch(() => {});
 
-const TAG = `settings-${Date.now()}`;
+const TAG = 'settings';
 const FLOORS = [
     { user: false, lines: ['一楼第一句', '一楼第二句', '一楼第三句'] },
     { user: true, lines: ['我先说一句。'] },
@@ -30,6 +31,7 @@ const FLOORS = [
     { user: false, lines: ['五楼第一句', '五楼第二句', '五楼第三句'] },
 ];
 const mesOf = (f) => (f.user ? f.lines.join('') : `[igs-scene:放学后的教室|黄昏|晴]${f.lines.map((l) => `[igs-char:白石纱织|开心|${l}]`).join('')}`);
+const TEST_FLOORS = FLOORS.map((f) => ({ user: f.user, mes: mesOf(f) }));
 
 const readerOpen = () => page.evaluate(() => Boolean(document.querySelector('#stgal-root .stgal-overlay')));
 const settingsOpen = () => page.evaluate(() => Boolean(document.querySelector('#stgal-settings')));
@@ -261,15 +263,10 @@ try {
         delete ctx.chatMetadata.stgal_reading;
         localStorage.removeItem(`stgal.reading:${chatId}`);
     }, original.chatId);
-    base = await page.evaluate(async ({ tag, floors }) => {
-        const ctx = globalThis.SillyTavern.getContext();
-        const start = ctx.chat.length;
-        for (const f of floors) ctx.chat.push({ name: f.user ? 'me' : 'test', is_user: f.user, is_system: false, send_date: new Date().toISOString(), extra: { stgalTest: tag }, mes: f.mes });
-        // 测试楼先落盘：tt 的 saveMetadata 只写元数据，不存就切走再切回会丢
-        await ctx.saveChat?.();
-        await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-        return start;
-    }, { tag: TAG, floors: FLOORS.map((f) => ({ user: f.user, mes: mesOf(f) })) });
+    // 测试楼已在文件里（复用的本来就在，新注入的当场保存）：tt 的 saveMetadata 只写元数据，不存就切走再切回会丢
+    const floors = await useTestFloors(page, TAG, TEST_FLOORS);
+    base = floors.start;
+    check(floors.reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
     await sleep(1200);
     await openReader();
     const openSaves = async () => {
@@ -368,12 +365,10 @@ try {
             }, branch).catch((e) => String(e));
             check('已删除测试分支聊天', del === true, String(del));
         }
-        await page.evaluate(async ({ tag, orig, made }) => {
+        await page.evaluate(({ orig, made }) => {
             const ctx = globalThis.SillyTavern.getContext();
-            for (let i = ctx.chat.length - 1; i >= 0; i--) {
-                const m = ctx.chat[i];
-                if (m?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
-                else if (Array.isArray(m?.extra?.branches)) m.extra.branches = m.extra.branches.filter((b) => b !== made);
+            for (const m of ctx.chat) {
+                if (Array.isArray(m?.extra?.branches)) m.extra.branches = m.extra.branches.filter((b) => b !== made);
             }
             if (orig.meta === null) delete ctx.chatMetadata.stgal_reading;
             else ctx.chatMetadata.stgal_reading = JSON.parse(orig.meta);
@@ -382,11 +377,9 @@ try {
             ctx.extensionSettings.stgal.toolbar = JSON.parse(orig.toolbar);
             if (!orig.enabled) ctx.extensionSettings.stgal.enabled = false;
             ctx.saveSettingsDebounced();
-            await ctx.saveChat?.();
-            await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_DELETED, ctx.chat.length);
-        }, { tag: TAG, orig: original, made: branch }).catch((e) => console.log('恢复失败', e));
-        const left = await page.evaluate((tag) => globalThis.SillyTavern.getContext().chat.filter((m) => m?.extra?.stgalTest === tag).length, TAG).catch(() => -1);
-        check('已删除测试楼层并恢复原进度、工具栏设置', left === 0, String(left));
+        }, { orig: original, made: branch }).catch((e) => console.log('恢复失败', e));
+        const kept = await settleTestFloors(page, TAG, TEST_FLOORS).catch((e) => ({ ok: false, error: String(e) }));
+        check('测试楼留在聊天里，已恢复原进度、工具栏设置', kept.ok, JSON.stringify(kept));
     }
     const relevant = errors.filter((e) => /stgal|ST-GaL|reading|rewind|settings/i.test(e));
     check('无 ST-GaL 页面错误', relevant.length === 0, relevant.join(' | '));

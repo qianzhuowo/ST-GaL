@@ -2,10 +2,11 @@
 // 快存 → 翻走 → 快读回原位；没有快速档时快读给提示；存满 10 档后第 11 档被拒并提示；改名 / 覆盖 / 删除（带确认）；
 // 编辑存档所在楼后读档找回并提示；存档 / 改名 / 删除各写一次聊天元数据，翻页不写；浮层开着时推进键不推进、Esc 关浮层；
 // 刷新页面、清掉本机进度后仅靠聊天元数据档位仍在。截图到 scripts/.out/saves/（面板宽屏与 390px）。
-// 结束时删掉测试楼层、恢复原来的进度与元数据并保存聊天。
+// 结束时恢复原来的进度与元数据并保存聊天；测试楼（extra.stgalTest = 'saves'）留在聊天里下次复用（lib/test-floors），编辑过的三楼改回原文。
 // 用法：node scripts/verify-saves.mjs [--tt]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { openSession, createChecker, isTT, viewportOf } from './lib/session.mjs';
+import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const OUT = new URL('./.out/saves/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -27,7 +28,7 @@ const shot = async (name) => {
     writeFileSync(new URL(name, OUT), Buffer.from(data, 'base64'));
 };
 
-const TAG = `saves-${Date.now()}`;
+const TAG = 'saves';
 const FLOORS = [
     { user: false, lines: ['一楼第一句', '一楼第二句', '一楼第三句'] },
     { user: true, lines: ['我先说一句。'] },
@@ -37,6 +38,7 @@ const FLOORS = [
 ];
 const charLines = (lines) => lines.map((l) => `[igs-char:白石纱织|开心|${l}]`).join('');
 const mesOf = (f) => (f.user ? f.lines.join('') : `[igs-scene:放学后的教室|黄昏|晴]${charLines(f.lines)}`);
+const TEST_FLOORS = FLOORS.map((f) => ({ user: f.user, mes: mesOf(f) }));
 
 const ensureChat = async () => {
     await page.evaluate(async () => {
@@ -134,13 +136,9 @@ try {
         delete ctx.chatMetadata.stgal_reading;
         localStorage.removeItem(`stgal.reading:${chatId}`);
     }, original.chatId);
-    base = await page.evaluate(async ({ tag, floors }) => {
-        const ctx = globalThis.SillyTavern.getContext();
-        const start = ctx.chat.length;
-        for (const f of floors) ctx.chat.push({ name: f.user ? 'me' : 'test', is_user: f.user, is_system: false, extra: { stgalTest: tag }, mes: f.mes });
-        await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-        return start;
-    }, { tag: TAG, floors: FLOORS.map((f) => ({ user: f.user, mes: mesOf(f) })) });
+    const floors = await useTestFloors(page, TAG, TEST_FLOORS);
+    base = floors.start;
+    check(floors.reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
     await sleep(1200);
     await countMetadataWrites();
 
@@ -176,7 +174,8 @@ try {
     await openPanel();
     s = await state();
     check('面板：快速档在列表、计数 0/10', s.count === '0/10' && s.items[0]?.key === 'quick', JSON.stringify({ c: s.count, items: s.items }));
-    await page.keyboard.press('ArrowRight');
+    // 推进键用回车与空格，不按 →：ST 在 document 上监听 →，翻到最后一楼时会触发 swipe 重新生成
+    await page.keyboard.press('Enter');
     await page.keyboard.press(' ');
     await sleep(250);
     check('浮层开着时推进键不推进', (await state()).text === '三楼第二句', (await state()).text);
@@ -325,18 +324,15 @@ const wide = await viewportOf(page);
     await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.click()).catch(() => {});
     await restoreGetContext().catch(() => {});
     if (original) {
-        await page.evaluate(async ({ tag, orig }) => {
+        await page.evaluate((orig) => {
             const ctx = globalThis.SillyTavern.getContext();
-            for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
             if (orig.meta === null) delete ctx.chatMetadata.stgal_reading;
             else ctx.chatMetadata.stgal_reading = JSON.parse(orig.meta);
             if (orig.local === null) localStorage.removeItem(`stgal.reading:${orig.chatId}`);
             else localStorage.setItem(`stgal.reading:${orig.chatId}`, orig.local);
-            await ctx.saveChat?.();
-            await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_DELETED, ctx.chat.length);
-        }, { tag: TAG, orig: original }).catch((e) => console.log('恢复失败', e));
-        const left = await page.evaluate((tag) => globalThis.SillyTavern.getContext().chat.filter((m) => m?.extra?.stgalTest === tag).length, TAG).catch(() => -1);
-        check('已删除测试楼层并恢复原进度与档位', left === 0, String(left));
+        }, original).catch((e) => console.log('恢复失败', e));
+        const kept = await settleTestFloors(page, TAG, TEST_FLOORS).catch((e) => ({ ok: false, error: String(e) }));
+        check('测试楼留在聊天里（编辑过的楼已改回），恢复原进度与档位', kept.ok, JSON.stringify(kept));
         if (!original.enabled) await setEnabled(false).catch(() => {});
     }
     const relevant = errors.filter((e) => /stgal|ST-GaL|reading|save/i.test(e));

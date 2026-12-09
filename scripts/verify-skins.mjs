@@ -1,9 +1,11 @@
 // 对话框皮肤视觉自查（ST / tt）：打开演出 → 前进到一句有名牌的台词 → 依次切换全部 24 套皮肤，
 // 每套截一张 ADV 图与一张 390px 宽窄屏图到 scripts/.out/skins/；切图皮肤检查引用的图片全部 200 且解码成功、
-// 舞台没有挂素材回退属性。结束时恢复原皮肤。
+// 舞台没有挂素材回退属性。结束时恢复原皮肤。测试楼（extra.stgalTest = 'skins'）留在聊天里下次复用（lib/test-floors）。
+// 翻下一页用空格，不用 →：ST 在 document 上监听 →，在最后一楼按 → 会触发 swipe 生成。
 // 用法：node scripts/verify-skins.mjs [--tt] [--only=id1,id2]（只截指定皮肤）
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { openSession, createChecker, isTT, viewportOf } from './lib/session.mjs';
+import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const OUT = new URL('./.out/skins/', import.meta.url);
 const ONLY = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',').filter(Boolean) ?? null;
@@ -57,7 +59,8 @@ const state = () => page.evaluate(() => {
 });
 
 let originalSkin = null;
-const TAG = `skins-${Date.now()}`;
+const TAG = 'skins';
+const FLOORS = [{ mes: '[igs-scene:放学后的教室|黄昏|晴][igs-char:白石纱织|开心|今天也辛苦了。窗外的夕阳刚好落在黑板上，我们一起回家吧？]' }];
 let originalEnabled = true;
 const setEnabled = (on) => page.evaluate((v) => {
     const box = document.querySelector('#stgal-settings-panel [data-stgal="enabled"]');
@@ -73,20 +76,10 @@ try {
     await page.waitForFunction(() => Boolean(globalThis.SillyTavern.getContext().getCurrentChatId?.()), null, { timeout: 20000 }).catch(() => {});
     await sleep(2000);
     originalEnabled = await page.evaluate(() => globalThis.SillyTavern.getContext().extensionSettings.stgal?.enabled !== false);
-    await page.evaluate((tag) => {
-        const ctx = globalThis.SillyTavern.getContext();
-        for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
-    }, TAG).catch(() => {});
     if (!originalEnabled) { await setEnabled(true); await sleep(1500); }
-    // 追加一条带名牌的测试台词（只在内存里，结束时移除）
-    await page.evaluate(async (tag) => {
-        const ctx = globalThis.SillyTavern.getContext();
-        ctx.chat.push({
-            name: 'test', is_user: false, is_system: false, extra: { stgalTest: tag },
-            mes: '[igs-scene:放学后的教室|黄昏|晴][igs-char:白石纱织|开心|今天也辛苦了。窗外的夕阳刚好落在黑板上，我们一起回家吧？]',
-        });
-        await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-    }, TAG);
+    // 带名牌的测试台词：已有就复用，没有才注入并保存
+    const { reused } = await useTestFloors(page, TAG, FLOORS);
+    check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
     await sleep(1500);
     originalSkin = await page.evaluate(() => globalThis.SillyTavern.getContext().extensionSettings.stgal?.theme?.skin ?? null);
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
@@ -97,7 +90,7 @@ try {
     await page.keyboard.press('End');
     await sleep(300);
     for (let i = 0; i < 80 && !(await state()).hasSpeaker; i++) {
-        await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('Space');
         await sleep(100);
     }
     const s0 = await state();
@@ -151,6 +144,8 @@ try {
         await sleep(1200);
     }
     if (!originalEnabled) { await setEnabled(false).catch(() => {}); await sleep(1500); }
+    const kept = await settleTestFloors(page, TAG, FLOORS).catch((e) => ({ ok: false, error: String(e) }));
+    check('收尾：测试楼留在聊天里，已恢复皮肤 / 总开关', kept.ok, JSON.stringify(kept));
     await session.close();
 }
 

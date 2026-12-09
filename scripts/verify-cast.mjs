@@ -14,6 +14,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { openSession, createChecker, isTT, openSettings, closeSettings, isolateHostHiding } from './lib/session.mjs';
 import { zipStore } from './lib/zip-store.mjs';
+import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const OUT = new URL('./.out/cast/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -85,6 +86,7 @@ const MES = [
     say('小美', '乙三：我们去哪儿？'),
     '[igs-choice:去小卖部|回教室]',
 ].join('\n');
+const FLOORS = [{ mes: MES }];
 
 let cdp = null;
 const shot = async (name) => {
@@ -213,25 +215,8 @@ try {
     restoreHiding = await isolateHostHiding(page);
 
     // 测试楼：同内容、在最后一楼就复用；否则清掉旧的、重新注入并保存聊天
-    const reuse = await page.evaluate(({ tag, mes }) => {
-        const chat = globalThis.SillyTavern.getContext().chat;
-        const last = chat[chat.length - 1];
-        return Boolean(last?.extra?.stgalTest === tag && last.mes === mes);
-    }, { tag: TAG, mes: MES });
-    if (!reuse) {
-        await page.evaluate(async ({ tag, mes }) => {
-            const ctx = globalThis.SillyTavern.getContext();
-            for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
-            ctx.chat.push({ name: 'test', is_user: false, is_system: false, send_date: new Date().toISOString(), extra: { stgalTest: tag }, mes });
-            await ctx.saveChat();
-            await ctx.reloadCurrentChat?.();
-        }, { tag: TAG, mes: MES });
-        await page.waitForFunction(({ tag, mes }) => {
-            const chat = globalThis.SillyTavern.getContext().chat;
-            return chat[chat.length - 1]?.extra?.stgalTest === tag && chat[chat.length - 1].mes === mes;
-        }, { tag: TAG, mes: MES }, { timeout: 15000 });
-    }
-    check(reuse ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
+    const { reused } = await useTestFloors(page, TAG, FLOORS);
+    check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
 
     // 测试图包（同名卡已有图包时不覆盖）
     await openSettings(page, 'assets');
@@ -466,8 +451,8 @@ try {
             }, original);
             await restoreHiding?.();
             if (!original.enabled) await setEnabled(false).catch(() => {});
-            const kept = await page.evaluate((tag) => globalThis.SillyTavern.getContext().chat.filter((m) => m?.extra?.stgalTest === tag).length, TAG).catch(() => -1);
-            check('收尾：测试楼留在聊天里（1 楼），已恢复总开关 / 布局 / 进度 / 设置，删掉测试图包', kept === 1, String(kept));
+            const kept = await settleTestFloors(page, TAG, FLOORS).catch((e) => ({ ok: false, error: String(e) }));
+            check('收尾：测试楼留在聊天里（1 楼），已恢复总开关 / 布局 / 进度 / 设置，删掉测试图包', kept.ok, JSON.stringify(kept));
         }
     } catch (e) {
         check('收尾', false, String(e));
