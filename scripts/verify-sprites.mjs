@@ -116,7 +116,15 @@ const freshFloor = async () => {
     await page.waitForFunction(() => {
         const b = document.querySelector('#stgal-root [data-act="next-turn"]');
         return b && !b.disabled;
-    }, null, { timeout: 8000 });
+    }, null, { timeout: 8000 }).catch(async (e) => {
+        const at = await page.evaluate(() => ({
+            text: document.querySelector('#stgal-root .igs-dialog-layer .igs-text')?.textContent ?? null,
+            nextTurn: document.querySelector('#stgal-root [data-act="next-turn"]') ? !document.querySelector('#stgal-root [data-act="next-turn"]').disabled : null,
+            overlay: Boolean(document.querySelector('#stgal-root .stgal-overlay')),
+            chat: globalThis.SillyTavern.getContext().chat.length,
+        })).catch(() => null);
+        throw new Error(`新楼没进脚本（「下一轮」一直不可用）：${JSON.stringify(at)}`, { cause: e });
+    });
     await key('Shift+ArrowRight', 200);
     for (let i = 0; i < 10 && !(await text()).includes('你来啦'); i++) {
         await page.keyboard.press('ArrowRight');
@@ -153,6 +161,51 @@ const cast = (prefix = 'adv') => page.evaluate((prefix) => {
     return out;
 }, prefix);
 const text = () => page.evaluate(() => document.querySelector('#stgal-root .igs-dialog-layer .igs-text')?.textContent ?? '');
+/** 脚本动画记录：轻弹 280ms、交叉淡化 180ms、入场 460ms 都很短，翻页后再去 getAnimations() 取样，
+ *  一旦翻页到取样之间的延迟超过动画时长（页面忙时动画起播被推迟、raf 轮询和往返也会拖到几百毫秒）就采不到。
+ *  这里在页面里记下每一个 Element.animate()（调用当时就记下演员与部位：交叉淡化的旧图、退场的席位播完就移出 DOM），
+ *  翻页前取一个 mark，翻页后等「mark 之后挂上、且已真正开始（pending = false）」的对应动画出现，再按演员 / 部位数。
+ *  部位：img 立绘图（轻弹 / 情绪动作）、host 席位（入场）、leave 退场中的席位、ghost 交叉淡化的旧图 */
+const installAnimSpy = () => page.evaluate(() => {
+    if (globalThis.__stgalAnimSpy) return;
+    const orig = Element.prototype.animate;
+    const log = [];
+    Element.prototype.animate = function (...args) {
+        const anim = orig.apply(this, args);
+        const host = this.closest('[data-stgal-actor], [data-stgal-leaving]');
+        if (host) {
+            const leaving = host.getAttribute('data-stgal-leaving');
+            const actor = leaving ?? host.getAttribute('data-stgal-actor');
+            const kind = this.classList.contains('stgal-sprite-ghost') ? 'ghost' : this.classList.contains('stgal-sprite-img') ? 'img' : this === host ? (leaving !== null ? 'leave' : 'host') : 'other';
+            log.push({ actor, kind, anim });
+        } else {
+            log.push({ actor: null, kind: 'other', anim });
+        }
+        return anim;
+    };
+    globalThis.__stgalAnimSpy = { orig, log };
+});
+const removeAnimSpy = () => page.evaluate(() => {
+    const spy = globalThis.__stgalAnimSpy;
+    if (!spy) return;
+    Element.prototype.animate = spy.orig;
+    delete globalThis.__stgalAnimSpy;
+});
+const animMark = () => page.evaluate(() => globalThis.__stgalAnimSpy.log.length);
+/** mark 之后挂上的脚本动画，按演员、部位计数（不论是否已播完） */
+const motionsSince = (mark) => page.evaluate((mark) => {
+    const out = {};
+    for (const { actor, kind } of globalThis.__stgalAnimSpy.log.slice(mark)) {
+        if (actor === null) continue;
+        const m = (out[actor] ??= { img: 0, host: 0, leave: 0, ghost: 0, other: 0 });
+        m[kind]++;
+    }
+    return out;
+}, mark);
+/** 等 mark 之后至少 min 个「某演员某部位」的动画真正开始；超时不抛，由后面的断言报失败 */
+const waitMotion = (mark, actor, kind, min = 1) => page.waitForFunction(({ mark, actor, kind, min }) =>
+    globalThis.__stgalAnimSpy.log.slice(mark).filter((r) => r.actor === actor && r.kind === kind && !r.anim.pending).length >= min,
+{ mark, actor, kind, min }, { timeout: 3000 }).then(() => true).catch(() => false);
 const setEnabled = (on) => page.evaluate((v) => {
     const box = document.querySelector('#stgal-settings-panel [data-stgal="enabled"]');
     if (!box || box.checked === v) return;
@@ -231,6 +284,8 @@ try {
     await closeSettings(page);
     await pick('stage', 'data-stgal-stage="preset"', 'light');
 
+    await installAnimSpy();
+
     // 2–4. 第 4 页（阿玲说，不点名）
     await sleep(500);
     check('打开时停在最新一页', (await text()).includes('我也来了'), await text());
@@ -254,31 +309,39 @@ try {
     await freshFloor();
     check('退到 p1', (await text()).includes('你来啦'), await text());
     const beforeP2 = await cast();
-    await key('ArrowRight', 0); // 入场 460ms：翻完马上量
-    c = await cast();
+    let mark = await animMark();
+    await key('ArrowRight', 0);
     const lingEntered = !beforeP2['阿玲'];
+    if (lingEntered) await waitMotion(mark, '阿玲', 'host');
+    c = await cast();
     check('p2：被点名的陪衬（别名「雪酱」）亮度 0.86', c['小雪']?.tier === 'called', c['小雪']?.tier);
     if (lingEntered) {
-        check('p2：阿玲刚上场，席位有入场动画、不轻弹', c['阿玲']?.hostScripted > 0 && c['阿玲']?.scripted === 0, JSON.stringify({ host: c['阿玲']?.hostScripted, img: c['阿玲']?.scripted }));
+        const m = (await motionsSince(mark))['阿玲'];
+        check('p2：阿玲刚上场，席位有入场动画、不轻弹', m?.host > 0 && m?.img === 0, JSON.stringify(m ?? null));
     } else {
         check('p2：阿玲已在台上（跳过入场检查）', true);
     }
     await sleep(500);
     c = await cast();
     check('p2：点名亮度过渡完成后为 brightness(0.86)', /brightness\(0\.86\)/.test(c['小雪']?.filter ?? ''), c['小雪']?.filter);
+    mark = await animMark();
     await key('ArrowRight', 60);
+    await waitMotion(mark, '小雪', 'img');
     c = await cast();
-    check('p3（轻量档）：说话人台词页轻弹、无情绪动作', c['小雪']?.scripted > 0 && !c['小雪']?.action, JSON.stringify(c['小雪']));
+    let m = (await motionsSince(mark))['小雪'];
+    check('p3（轻量档）：说话人台词页轻弹、无情绪动作', m?.img > 0 && !c['小雪']?.action, JSON.stringify({ motions: m ?? null, action: c['小雪']?.action }));
 
     // 入退场：p4 → p5 小美上场，替掉更久没说话的小雪
     await key('ArrowRight', 500);
+    mark = await animMark();
     await key('ArrowRight', 60);
-    const io = await page.evaluate(() => {
-        const scripted = (el) => el ? el.getAnimations().filter((a) => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition)).length : -1;
-        const enter = document.querySelector('#stgal-root .stgal-adv-sprite[data-stgal-actor="小美"]');
-        const leave = document.querySelector('#stgal-root .stgal-adv-sprite[data-stgal-leaving="小雪"]');
-        return { enter: scripted(enter), enterImg: scripted(enter?.querySelector('.stgal-sprite-img')), leave: scripted(leave), stillActor: Boolean(document.querySelector('#stgal-root .stgal-adv-sprite[data-stgal-actor="小雪"]')) };
-    });
+    await waitMotion(mark, '小美', 'host', 2);
+    await waitMotion(mark, '小雪', 'leave', 2);
+    const moved = await motionsSince(mark);
+    const io = {
+        enter: moved['小美']?.host ?? 0, enterImg: moved['小美']?.img ?? 0, leave: moved['小雪']?.leave ?? 0,
+        stillActor: await page.evaluate(() => Boolean(document.querySelector('#stgal-root .stgal-adv-sprite[data-stgal-actor="小雪"]'))),
+    };
     check('入场：小美席位有入场动画；刚上场不轻弹', io.enter >= 2 && io.enterImg <= 0, JSON.stringify(io));
     check('退场：小雪淡出中，且不再算台上的人', io.leave >= 2 && !io.stillActor, JSON.stringify(io));
     await shot('adv-enter.png');
@@ -292,9 +355,12 @@ try {
     await pick('stage', 'data-stgal-stage="preset"', 'recommended');
     await freshFloor();
     await key('ArrowRight', 400);
+    mark = await animMark();
     await key('ArrowRight', 80);
+    await waitMotion(mark, '小雪', 'img');
     c = await cast();
-    check('推荐档 p3：害羞 → sway（打在图上）', c['小雪']?.action === 'sway' && c['小雪']?.scripted > 0, JSON.stringify({ a: c['小雪']?.action, n: c['小雪']?.scripted }));
+    m = (await motionsSince(mark))['小雪'];
+    check('推荐档 p3：害羞 → sway（打在图上）', c['小雪']?.action === 'sway' && m?.img > 0, JSON.stringify({ a: c['小雪']?.action, motions: m ?? null }));
     await shot('adv-action.png');
     await layout('nvl'); await sleep(300); await layout('adv'); await sleep(300);
     c = await cast();
@@ -303,9 +369,11 @@ try {
     // 全开档：换表情交叉淡化（p2 喜悦 → p3 害羞）
     await pick('stage', 'data-stgal-stage="preset"', 'full');
     await key('ArrowLeft', 400);
+    mark = await animMark();
     await key('ArrowRight', 60);
-    c = await cast();
-    check('全开档：换表情出交叉淡化', c['小雪']?.ghost === true, JSON.stringify(c['小雪']));
+    await waitMotion(mark, '小雪', 'ghost');
+    m = (await motionsSince(mark))['小雪'];
+    check('全开档：换表情出交叉淡化', m?.ghost > 0, JSON.stringify(m ?? null));
     await sleep(400);
     c = await cast();
     check('淡化结束后旧图移除', c['小雪']?.ghost === false);
@@ -352,6 +420,7 @@ try {
 } finally {
     try {
         await page.emulateMedia({ reducedMotion: 'no-preference' }).catch(() => {});
+        await removeAnimSpy().catch(() => {});
         await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))).catch(() => {});
         await sleep(400);
         if (packImported) {

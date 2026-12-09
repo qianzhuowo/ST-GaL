@@ -428,10 +428,16 @@ try {
         return ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
     }, { tag: TAG, mes: MES2 });
     await probe();
-    // 新楼进脚本是异步的：一直往下翻到第 10 页（到末页时 key 没变化就当作在等）
+    // 新楼进脚本是异步的（1.19.0 上更慢）：先等它进了脚本（「下一轮」可用）再往下翻。
+    // 不等的话会先翻到当时的末页第 9 页、进入跟随，新楼一到就直接落到第 11 页（末页），后面「切回轻量」再也翻不到没读过的换地点页
+    await page.waitForFunction(() => {
+        const b = document.querySelector('#stgal-root [data-act="next-turn"]');
+        return b && !b.disabled;
+    }, null, { timeout: 8000 });
     for (let i = 0; i < 12 && !/第10页/.test(await text()); i++) await key('ArrowRight');
     p = await probed();
-    check('档位「全部关闭」：没读过的换地点页不转场、不出标题卡', p.ghosts === 0 && p.cards === 0, JSON.stringify(p));
+    const at10 = await text();
+    check('档位「全部关闭」：没读过的换地点页不转场、不出标题卡', /第10页/.test(at10) && p.ghosts === 0 && p.cards === 0, JSON.stringify({ at: at10, ...p }));
     await pick('data-stgal-stage="preset"', 'light');
     await probe();
     await key('ArrowRight');

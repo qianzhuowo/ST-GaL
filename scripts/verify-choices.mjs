@@ -34,7 +34,12 @@ const MES_BODY = `${say('雨停了。')}\n\n接下来你要怎么做？\n1. 撑�
 const MES_MANY = `${say('岔路口。')}[igs-choice:${Array.from({ length: 8 }, (_, i) => `第${i + 1}条路，走过去看看那边到底有什么`).join('|')}]`;
 
 let cdp = null;
-const shot = async (name) => {
+/** 截图：文件名对应的皮肤必须正是舞台当前挂的皮肤（data-igs-dialog-skin），且皮肤样式表已换成这套 */
+const shot = async (name, skin) => {
+    const on = await page.waitForFunction((id) => document.querySelector('#stgal-root .stgal-stage')?.getAttribute('data-igs-dialog-skin') === id
+        && (document.getElementById('stgal-skin')?.textContent ?? '').includes(`[data-igs-dialog-skin="${id}"]`), skin, { timeout: 5000 }).then(() => true).catch(() => false);
+    const now = await page.evaluate(() => document.querySelector('#stgal-root .stgal-stage')?.getAttribute('data-igs-dialog-skin') ?? null);
+    check(`截图 ${name}：当前皮肤是 ${skin}`, on, String(now));
     const box = await page.locator('#stgal-root .stgal-stage').boundingBox();
     cdp ??= await page.context().newCDPSession(page);
     const scroll = await page.evaluate(() => ({ x: scrollX, y: scrollY }));
@@ -152,6 +157,8 @@ try {
         await page.waitForFunction(() => Boolean(document.getElementById('stgal-wand-entry')), null, { timeout: 10000 }).catch(() => {});
     }
     await armSendTrap();
+    // 第一张截图是渐变黑幕：先切到它（不依赖用户当前皮肤）
+    await pick('data-stgal-theme="skin"', 'gradient-veil', 'look');
     await page.evaluate(({ chatId }) => {
         const ctx = globalThis.SillyTavern.getContext();
         delete ctx.chatMetadata.stgal_reading;
@@ -175,7 +182,7 @@ try {
     check('标签选项显示在最新楼最后一页，同楼正文选项块不混用', b?.source === 'tag' && b.options.join('|') === '去海边|去山上|留在家里', JSON.stringify(b));
     let l = await look();
     check('选项在对话框上方、舞台之内', l && l.dialogTop != null && l.box.bottom <= l.dialogTop + 1 && l.box.top >= l.stage.top && l.fontSize === '14px', JSON.stringify(l && { box: l.box, dialogTop: l.dialogTop, fontSize: l.fontSize }));
-    await shot('dark-gradient-veil.png');
+    await shot('dark-gradient-veil.png', 'gradient-veil');
 
     // 2. 非最后一页、旧楼不显示
     await key('ArrowLeft');
@@ -254,17 +261,19 @@ try {
     await waitBubbles();
     l = await look();
     check('亮色皮肤（日间简约）选项样式生效', l && l.color !== 'rgb(216, 213, 207)', JSON.stringify(l && { bg: l.bg, color: l.color }));
-    await shot('light-day-minimal.png');
+    await page.mouse.move(2, 2); // 鼠标还停在前面点过的选项上：移开，截常态
+    await shot('light-day-minimal.png', 'day-minimal');
     await pick('data-stgal-theme="skin"', 'western-classic', 'look');
     await waitBubbles();
     await page.waitForFunction(() => getComputedStyle(document.querySelector('#stgal-root .igs-option-bubble')).borderImageSource.includes('choice.png'), null, { timeout: 5000 }).catch(() => {});
     l = await look();
     check('切图皮肤（西欧古典）用 choice.png', /western-classic\/choice\.png/.test(l?.borderImage ?? ''), l?.borderImage);
-    await shot('image-western-classic.png');
+    await page.mouse.move(2, 2);
+    await shot('image-western-classic.png', 'western-classic');
     await page.hover('#stgal-root .igs-option-bubble[data-stgal-choice="1"]');
     const hover = await page.evaluate(() => getComputedStyle(document.querySelector('#stgal-root .igs-option-bubble[data-stgal-choice="1"]')).borderImageSource);
     check('切图皮肤悬停换 choice-hover.png', /choice-hover\.png/.test(hover), hover);
-    await shot('image-western-classic-hover.png');
+    await shot('image-western-classic-hover.png', 'western-classic');
     await page.mouse.move(2, 2);
 
     // 8. 多选项 + 390px 窄屏
@@ -288,7 +297,7 @@ try {
         check('390px：选项在舞台内、不压对话框、不横向溢出、都点得到',
             l && l.box.left >= l.stage.left - 1 && l.box.right <= Math.min(l.stage.right, vp.width) + 1 && l.box.top >= l.stage.top && (l.dialogTop == null || l.box.bottom <= l.dialogTop + 1) && !l.overflowX && l.hits.every(Boolean),
             JSON.stringify(l && { box: l.box, stage: l.stage, dialogTop: l.dialogTop, scrollable: l.scrollable, hits: l.hits }));
-        await shot('narrow-390.png');
+        await shot('narrow-390.png', 'gradient-veil');
         await page.click('#stgal-root .igs-option-bubble[data-stgal-choice="0"]');
         t = await sendTrap();
         check('390px：点得到并发送（已拦截）', t.clicks.length === 1 && t.clicks[0].startsWith('第1条路'), JSON.stringify(t.clicks));
@@ -302,7 +311,7 @@ try {
         check('390px + 30px 字号：选项纵向滚动、不横向溢出、不压对话框、滚到哪个都点得到',
             l && l.fontSize === '30px' && l.scrollable && !l.overflowX && (l.dialogTop == null || l.box.bottom <= l.dialogTop + 1) && l.hits.every(Boolean),
             JSON.stringify(l && { fontSize: l.fontSize, scrollable: l.scrollable, box: l.box, dialogTop: l.dialogTop }));
-        await shot('narrow-390-scroll.png');
+        await shot('narrow-390-scroll.png', 'gradient-veil');
         await pick('data-stgal-choice="fontSize"', '14', 'play');
         await page.setViewportSize({ width: 1280, height: 800 });
     }
