@@ -4,6 +4,7 @@
 import { computed, inject, nextTick, ref, watch } from 'vue';
 import { TOOLBAR_KEY } from '@/ui/toolbar/buttons';
 import { useSpriteStage } from '@/ui/sprite-stage';
+import StageBackground from '@/ui/StageBackground.vue';
 import type { ReaderStore } from '@/ui/reader-store';
 import CgSlot from '@/ui/CgSlot.vue';
 import ItemCard from '@/ui/ItemCard.vue';
@@ -49,11 +50,7 @@ function parts(step: (typeof history.value)[number]): [string, string] {
 
 <template>
     <div ref="rootEl" class="stgal-nvl" v-bind="stage.rootAttrs.value" @click="playback.advance()">
-        <div
-            v-if="store.backgroundUrl.value"
-            class="stgal-nvl-bg"
-            :style="{ backgroundImage: `url(&quot;${store.backgroundUrl.value}&quot;)` }"
-        ></div>
+        <StageBackground :store="store" variant="nvl" />
         <div class="stgal-nvl-side stgal-nvl-side-left">
             <Transition :css="false" @enter="stage.onEnter" @leave="stage.onLeave">
                 <div

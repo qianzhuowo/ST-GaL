@@ -1,0 +1,149 @@
+// 设置浮层「演出」分区：档位（立绘 + 转场一起）、立绘活动、情绪动作（开关 + 9 张词表）、贴脚、背景转场、过场标题卡。
+// 唯一写入口 commitStage：改 settings.sprite / settings.scene → saveSettings → stageVersion 自增（布局据此重算）。
+// 档位只是一次性把各项开关设成那一档；之后单独改某项，档位显示为「自定义」。档位不单独存，由两组开关反推（stagePresetOf）。
+import type { Host } from '@/host/context';
+import { saveSettings, type StGalSettings } from '@/host/settings';
+import {
+    applySpritePreset, normalizeSpriteSettings, parseWordList, SPRITE_ACTION_KINDS, SPRITE_ACTION_LABELS,
+    SPRITE_PRESET_LABELS, SPRITE_PRESETS, defaultActionWords, type SpriteMotionSettings, type SpritePreset, type SpriteSettings,
+} from '@/stage/sprite-direction';
+import {
+    applyScenePreset, normalizeSceneSettings, stagePresetOf, TRANSITION_EFFECT_LABELS, TRANSITION_EFFECTS, TRANSITION_SPEED_LABELS,
+    TRANSITION_SPEEDS, type SceneSettings, type TransitionEffect, type TransitionSpeed,
+} from '@/stage/scene-direction';
+import { stageVersion } from '@/ui/settings/state';
+
+const MOTION_LABELS: ReadonlyArray<readonly [keyof SpriteMotionSettings, string]> = [
+    ['breathing', '说话人呼吸'],
+    ['castBreathing', '陪衬呼吸（按角色错开节奏）'],
+    ['castLean', '陪衬朝说话人微倾'],
+    ['speakBounce', '说话轻弹'],
+    ['enterExit', '入场 / 退场'],
+    ['emotionFade', '换表情时交叉淡化'],
+];
+
+function esc(text: string): string {
+    return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
+function check(attr: string, label: string, on: boolean): string {
+    return `<label class="checkbox_label stgal-sprite-check"><input type="checkbox" ${attr} ${on ? 'checked' : ''}><span>${label}</span></label>`;
+}
+
+function presetOptions(settings: StGalSettings, selected = true): string {
+    const preset = stagePresetOf(settings.sprite, settings.scene);
+    return [...SPRITE_PRESETS, ...(preset === 'custom' ? ['custom'] as const : [])]
+        .map((id) => `<option value="${id}" ${selected && id === preset ? 'selected' : ''}>${SPRITE_PRESET_LABELS[id]}</option>`).join('');
+}
+
+function sceneHtml(scene: SceneSettings): string {
+    const t = scene.transition;
+    const effects = [['off', '关'] as const, ...TRANSITION_EFFECTS.map((e) => [e, TRANSITION_EFFECT_LABELS[e]] as const)]
+        .map(([id, label]) => `<option value="${id}" ${(t.enabled ? t.effect : 'off') === id ? 'selected' : ''}>${label}</option>`).join('');
+    const speeds = TRANSITION_SPEEDS.map((s) => `<option value="${s}" ${t.speed === s ? 'selected' : ''}>${TRANSITION_SPEED_LABELS[s]}</option>`).join('');
+    return `
+        <div class="stgal-sprite-group" data-stgal-sprite-group="scene">
+            <b>转场与标题卡</b>
+            <div class="stgal-settings-row">
+                <span>背景转场</span>
+                <select class="text_pole" data-stgal-scene="effect">${effects}</select>
+            </div>
+            <div class="stgal-settings-row">
+                <span>转场速度</span>
+                <select class="text_pole" data-stgal-scene="speed">${speeds}</select>
+            </div>
+            ${check('data-stgal-scene="titleCard"', '过场标题卡（换地点或时间时报幕，点击或推进可提前收起）', scene.titleCard)}
+            <small class="stgal-settings-hint">同一地点只换时段的底图时总用淡入淡出。转场、标题卡都只在第一次读到那一页时播；跳过中不播。</small>
+        </div>`;
+}
+
+export function stageControlsHtml(settings: StGalSettings): string {
+    const s = settings.sprite;
+    const words = SPRITE_ACTION_KINDS.map((kind) => `
+        <div class="stgal-settings-row stgal-sprite-words">
+            <span>${SPRITE_ACTION_LABELS[kind]}</span>
+            <input type="text" class="text_pole" data-stgal-sprite-words="${kind}" value="${esc(s.actions.words[kind].join('，'))}">
+        </div>`).join('');
+    return `
+        <b>演出</b>
+        <div class="stgal-settings-row">
+            <span>档位</span>
+            <select class="text_pole" data-stgal-stage="preset">${presetOptions(settings)}</select>
+        </div>
+        <small class="stgal-settings-hint">档位一次性设好下面各项（立绘与转场一起）；之后单改某项就显示为「自定义」。系统开了「减少动态效果」时，下面的动画一律不播，转场改为直接切换、不出标题卡。</small>
+        <div class="stgal-sprite-group" data-stgal-sprite-group="motion">
+            <b>立绘活动</b>
+            ${MOTION_LABELS.map(([key, label]) => check(`data-stgal-sprite-motion="${key}"`, label, s.motion[key])).join('')}
+        </div>
+        <div class="stgal-sprite-group" data-stgal-sprite-group="actions">
+            ${check('data-stgal-sprite="actions"', '<b>情绪动作</b>（说话人的表情词命中词表就做一次小动作）', s.actions.enabled)}
+            <details>
+                <summary>词表</summary>
+                ${words}
+                <small class="stgal-settings-hint">先按表情词本身找；找不到再按情绪组（同立绘表情匹配）的组名找，例如「欣喜」归到「喜悦」，命中轻跳。用逗号或空格分隔。</small>
+                <button type="button" class="menu_button" data-stgal-sprite-words-reset>恢复默认词表</button>
+            </details>
+        </div>
+        ${check('data-stgal-sprite="plantFeet"', '贴脚（立绘底部有透明边时，让脚落到画面底边）', s.plantFeet)}
+        ${sceneHtml(settings.scene)}
+    `;
+}
+
+/** 演出设置的唯一写入口 */
+export function commitStage(host: Host, settings: StGalSettings, next: { sprite?: SpriteSettings; scene?: SceneSettings }): void {
+    if (next.sprite) settings.sprite = normalizeSpriteSettings(next.sprite);
+    if (next.scene) settings.scene = normalizeSceneSettings(next.scene);
+    saveSettings(host);
+    stageVersion.value++;
+}
+
+export function bindStageControls(root: HTMLElement, host: Host, settings: StGalSettings): void {
+    const rerender = () => { root.innerHTML = stageControlsHtml(settings); };
+    const commit = (next: { sprite?: SpriteSettings; scene?: SceneSettings }, redraw = false) => {
+        commitStage(host, settings, next);
+        if (redraw) rerender();
+        else syncPreset();
+    };
+    // 单改某项后档位下拉框跟着变（可能变成「自定义」）：重画这一个下拉框的选项
+    const syncPreset = () => {
+        const sel = root.querySelector<HTMLSelectElement>('[data-stgal-stage="preset"]');
+        if (!sel) return;
+        sel.innerHTML = presetOptions(settings, false);
+        sel.value = stagePresetOf(settings.sprite, settings.scene);
+    };
+    root.addEventListener('change', (event) => {
+        const el = event.target as HTMLInputElement | HTMLSelectElement;
+        const s = settings.sprite;
+        const sc = settings.scene;
+        if (el.dataset.stgalStage === 'preset') {
+            if (el.value !== 'custom') {
+                const preset = el.value as SpritePreset;
+                commit({ sprite: applySpritePreset(s, preset), scene: applyScenePreset(sc, preset) }, true);
+            }
+            return;
+        }
+        const scene = el.dataset.stgalScene;
+        if (scene === 'effect') {
+            const v = el.value;
+            return commit({ scene: { ...sc, transition: v === 'off' ? { ...sc.transition, enabled: false } : { ...sc.transition, enabled: true, effect: v as TransitionEffect } } });
+        }
+        if (scene === 'speed') return commit({ scene: { ...sc, transition: { ...sc.transition, speed: el.value as TransitionSpeed } } });
+        if (scene === 'titleCard') return commit({ scene: { ...sc, titleCard: (el as HTMLInputElement).checked } });
+        const motion = el.dataset.stgalSpriteMotion as keyof SpriteMotionSettings | undefined;
+        if (motion) return commit({ sprite: { ...s, motion: { ...s.motion, [motion]: (el as HTMLInputElement).checked } } });
+        if (el.dataset.stgalSprite === 'actions') return commit({ sprite: { ...s, actions: { ...s.actions, enabled: (el as HTMLInputElement).checked } } });
+        if (el.dataset.stgalSprite === 'plantFeet') return commit({ sprite: { ...s, plantFeet: (el as HTMLInputElement).checked } });
+        const kind = el.dataset.stgalSpriteWords as (typeof SPRITE_ACTION_KINDS)[number] | undefined;
+        if (kind) {
+            const words = { ...s.actions.words, [kind]: parseWordList(el.value) };
+            commit({ sprite: { ...s, actions: { ...s.actions, words } } });
+            el.value = settings.sprite.actions.words[kind].join('，');
+        }
+    });
+    root.addEventListener('click', (event) => {
+        if (!(event.target as HTMLElement).closest('[data-stgal-sprite-words-reset]')) return;
+        const s = settings.sprite;
+        commit({ sprite: { ...s, actions: { ...s.actions, words: defaultActionWords() } } }, true);
+        root.querySelector('details')?.setAttribute('open', '');
+    });
+}

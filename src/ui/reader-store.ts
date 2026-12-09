@@ -98,6 +98,15 @@ export const SWIPE_NOTICE = '该存档对应另一个版本（swipe），可以�
 export const RECOVERED_NOTICE = '已找回最接近的位置';
 const SAVE_LIMIT_TEXT = `${SAVE_SLOT_LIMIT}/${SAVE_SLOT_LIMIT}`;
 
+/** 游标落到一页（见 createReaderStore 里的 arrival） */
+export interface Arrival {
+    index: number;
+    /** 落下之前的游标（-1 = 没有） */
+    from: number;
+    /** 第一次读到这一页 */
+    fresh: boolean;
+}
+
 export interface CastLook {
     mood: string;
     outfit: string;
@@ -197,7 +206,13 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         return assets.sprite(character, look?.mood ?? '', look?.outfit ?? '').url;
     }
 
-    const backgroundUrl = computed(() => assets.background(scene.value).url);
+    /** 背景图：图包图第一次从 IndexedDB 读时先是 pending，这期间留着上一张（不闪成空舞台，转场也能从上一张转过来） */
+    let lastBackground: string | null = null;
+    const backgroundUrl = computed(() => {
+        const hit = assets.background(scene.value);
+        if (!hit.pending) lastBackground = hit.url;
+        return lastBackground;
+    });
 
     function cgTargetOf(step: Step): CgTarget | null {
         if (step.event.kind !== 'image') return null;
@@ -228,11 +243,24 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         }
     }
 
-    /** 把游标放到某个可见步（日志点选、续读、跳楼都走这里） */
-    function go(index: number): void {
+    /**
+     * 每次游标落到一页：从哪来、是不是「第一次读到这一页」。演出（P3 说话轻弹与情绪动作、P5 过场标题卡）只在 fresh 时播，
+     * 判断只有这一处：顺着往下读（下一页、自动播放、跳过、跟随新内容）且这页之前没读过才算；
+     * 翻回、目录跳楼、读档、重来落到的位置、打开时的定位都不算。必须在 noteCursor 记成已读之前判断。
+     */
+    const arrival = shallowRef<Arrival | null>(null);
+    function arrive(index: number, from: number, forward: boolean): void {
+        const step = steps.value[index];
+        arrival.value = { index, from, fresh: forward && Boolean(step) && !isStepRead(step!) };
+    }
+
+    /** 把游标放到某个可见步（日志点选、续读、跳楼都走这里）；forward = 顺着往下读（只有 next 传 true） */
+    function go(index: number, forward = false): void {
         if (index < 0 || index >= steps.value.length) return;
         arm();
         resumeOffer.value = null;
+        const from = cursor.value;
+        arrive(index, from, forward);
         cursor.value = index;
         follow.value = nextVisibleIndex(steps.value, index) < 0;
         noteCursor();
@@ -241,7 +269,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     /** 下一页：楼内下一页，末页自动进下一楼 */
     function next(): void {
         const target = nextVisibleIndex(steps.value, cursor.value);
-        if (target >= 0) go(target);
+        if (target >= 0) go(target, true);
         else { arm(); follow.value = true; }
     }
 
@@ -333,6 +361,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
             readVersion.value++;
             savesVersion.value++;
             steps.value = built;
+            arrival.value = null;
             cursor.value = lastVisibleIndex(built);
             if (rewound) {
                 const found = resolvePosition(built, rewound.pos, floorTextOf, pagesByFloor.value);
@@ -347,11 +376,14 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         steps.value = built;
         if (follow.value || cursor.value >= built.length) {
             // 跟随新内容（含流式中的楼：只记位置、不算已读）
-            cursor.value = lastVisibleIndex(built);
+            const from = cursor.value;
+            const last = lastVisibleIndex(built);
+            if (last !== from && last >= 0) arrive(last, from, true);
+            cursor.value = last;
             noteCursor();
         } else if (before) {
             const found = resolvePosition(built, before, floorTextOf, pagesByFloor.value);
-            if (found.index >= 0) cursor.value = found.index;
+            if (found.index >= 0 && found.index !== cursor.value) { arrival.value = null; cursor.value = found.index; }
         }
     }
 
@@ -363,6 +395,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         const latest = position.value?.floor ?? -1;
         if (found.index < 0 || latest < 0) { arm(); return; }
         if (found.floor >= latest) {
+            arrival.value = null;
             cursor.value = found.index;
             follow.value = nextVisibleIndex(steps.value, found.index) < 0;
             arm();
@@ -607,7 +640,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     }
 
     return {
-        steps, cursor, layout, follow,
+        steps, cursor, layout, follow, arrival,
         current, scene, slots, visibleHistory, atEnd, atStart,
         position, atFloorStart, atFloorEnd, hasPrevTurn, hasNextTurn,
         assets, looks, spriteUrl, backgroundUrl, cgView, generateCgAt,

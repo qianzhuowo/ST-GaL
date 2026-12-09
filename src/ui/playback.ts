@@ -15,9 +15,10 @@ import {
 } from '@/reading/playback';
 
 /** 自动播放 / 跳过暂停的原因（空串 = 不暂停） */
-export type PauseReason = '' | 'overlay' | 'hidden' | 'dialog' | 'log' | 'generating' | 'end';
+export type PauseReason = '' | 'overlay' | 'title' | 'hidden' | 'dialog' | 'log' | 'generating' | 'end';
 export const PAUSE_LABELS: Readonly<Record<Exclude<PauseReason, ''>, string>> = Object.freeze({
     overlay: '浮层打开',
+    title: '标题卡',
     hidden: '页面不在前台',
     dialog: '对话框已隐藏',
     log: '日志布局',
@@ -47,6 +48,8 @@ export interface PlaybackOptions {
     pageActive: () => boolean;
     timers?: PlaybackTimers;
     reducedMotion?: () => boolean;
+    /** 盖在画面上、要先收起的演出（P5 过场标题卡）：开着时自动播放暂停计时；手动推进、开始跳过先收起它 */
+    hold?: { active(): boolean; release(): boolean };
 }
 
 export function createPlayback(options: PlaybackOptions) {
@@ -126,6 +129,7 @@ export function createPlayback(options: PlaybackOptions) {
 
     function pauseReason(): PauseReason {
         if (options.overlayOpen()) return 'overlay';
+        if (options.hold?.active()) return 'title';
         if (!options.pageActive()) return 'hidden';
         if (store.layout.value === 'log') return 'log';
         if (dialogHidden.value) return 'dialog';
@@ -202,6 +206,7 @@ export function createPlayback(options: PlaybackOptions) {
     }
 
     function startSkip(mode: SkipMode): void {
+        options.hold?.release();
         auto.value = false;
         stopLoop();
         finishTyping();
@@ -222,10 +227,11 @@ export function createPlayback(options: PlaybackOptions) {
         else startSkip(mode);
     }
 
-    /** 手动推进（点画面、空格 / 回车 / →、「下一页」按钮）：跳过中先停跳过；打字中先显示整页；否则翻页。
+    /** 手动推进（点画面、空格 / 回车 / →、「下一页」按钮）：跳过中先停跳过；标题卡开着先收起；打字中先显示整页；否则翻页。
      *  自动播放不关（同旧版：手动翻页只重新计时） */
     function advance(): void {
         if (skip.value) { stopSkip(); return; }
+        if (options.hold?.release()) return;
         if (finishTyping()) return;
         store.next();
     }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // ADV 布局：背景场景条 + 两侧立绘席位 + 底部对话框。
-// 立绘呈现（亮度、呼吸、入退场、情绪动作、贴脚）走 ui/sprite-stage.ts，与 NVL 共用。
+// 立绘呈现（亮度、呼吸、入退场、情绪动作、贴脚）走 ui/sprite-stage.ts，背景与转场走 ui/StageBackground.vue，都与 NVL 共用。
 import { computed, inject, ref, watch } from 'vue';
 import { showsDialog, type ReaderStore } from '@/ui/reader-store';
 import { TOOLBAR_KEY } from '@/ui/toolbar/buttons';
@@ -14,6 +14,7 @@ import { live2dProvider } from '@/state/live2d-hook';
 import { activeSkinId } from '@/theme/theme';
 import { watchSliceScale } from '@/skins/slice-scale';
 import { useSpriteStage } from '@/ui/sprite-stage';
+import StageBackground from '@/ui/StageBackground.vue';
 
 const props = defineProps<{ store: ReaderStore }>();
 
@@ -96,11 +97,7 @@ function onLive2dFail(character: string, message: string): void {
 
 <template>
     <div ref="rootEl" class="stgal-adv" v-bind="stage.rootAttrs.value" @click="onStageClick">
-        <div
-            v-if="store.backgroundUrl.value"
-            class="stgal-adv-bg"
-            :style="{ backgroundImage: `url(&quot;${store.backgroundUrl.value}&quot;)` }"
-        ></div>
+        <StageBackground :store="store" variant="adv" />
         <div v-if="sceneLabel()" class="stgal-adv-scene">{{ sceneLabel() }}</div>
 
         <TransitionGroup tag="div" class="stgal-adv-cast" :css="false" @enter="stage.onEnter" @leave="stage.onLeave">

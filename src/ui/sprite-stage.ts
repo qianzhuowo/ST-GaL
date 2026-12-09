@@ -2,7 +2,7 @@
 // - 亮度：每个立绘写 --igs-sprite-dim（说话人 / 被点名 / 陪衬三档），CSS 的 filter 与恐怖皮肤的 filter 链都读这个变量；
 // - 呼吸、陪衬前倾：根节点挂 data-igs-sprite-breathe / data-igs-cast-breathe / data-igs-cast-lean，立绘上写错相与角度变量；
 // - 入场 / 退场：布局用 <Transition :css="false"> 调 onEnter / onLeave；
-// - 说话轻弹、情绪动作：游标变化时对说话人播一次（同一页重画、换布局不重播），翻页时取消上一页的；
+// - 说话轻弹、情绪动作：第一次读到这一页时对说话人播一次（store.arrival.fresh；翻回、跳楼、读档、同一页重画、换布局都不重播），翻页时取消上一页的；
 // - 换表情交叉淡化：同一席位同一个人换图时，把旧图盖在上面淡出；
 // - 贴脚：扫图片底部透明边，写 --igs-sprite-feet（img 自身高度的比例）。
 // 跳过中、系统「减少动态效果」时一律不播动画（呼吸、前倾由 CSS 媒体查询关掉）。
@@ -12,7 +12,7 @@ import type { ReaderStore } from '@/ui/reader-store';
 import type { Playback } from '@/ui/playback';
 import type { Seat } from '@/stage/slots';
 import { eventText } from '@/reading/playback';
-import { spriteVersion } from '@/ui/settings/state';
+import { stageVersion } from '@/ui/settings/state';
 import {
     castBreathePhase, entranceFrames, entranceSide, ENTER_MS, EXIT_MS, feetFromAlpha, feetGap, FEET_PROBE_W, leanDeg, pageCue,
     SPEAK_BOUNCE, SPRITE_ACTION_FRAMES, SPRITE_TIER_FILTER, spriteTier, type SpriteMotionSpec, type SpriteTier,
@@ -77,7 +77,7 @@ function play(el: Element, spec: SpriteMotionSpec): Animation | null {
 
 export function useSpriteStage(options: SpriteStageOptions) {
     const { store, settings, playback, root, seatX } = options;
-    const sprite = computed(() => (void spriteVersion.value, settings.sprite));
+    const sprite = computed(() => (void stageVersion.value, settings.sprite));
     const still = () => Boolean(playback.skip.value) || prefersReducedMotion();
 
     const current = computed(() => store.current.value?.event ?? null);
@@ -178,7 +178,7 @@ export function useSpriteStage(options: SpriteStageOptions) {
         slide(el, false, done);
     }
 
-    // ===== 说话轻弹 / 情绪动作：每次翻页对说话人播一次 =====
+    // ===== 说话轻弹 / 情绪动作：第一次读到这一页时对说话人播一次 =====
     let cueAnims: Animation[] = [];
     function cancelCues(): void {
         for (const a of cueAnims) { try { a.cancel(); } catch { /* 已结束 */ } }
@@ -190,6 +190,8 @@ export function useSpriteStage(options: SpriteStageOptions) {
         async (now, before) => {
             if (now.cursor === before.cursor) return;
             cancelCues();
+            const arrival = store.arrival.value;
+            if (!arrival || arrival.index !== now.cursor || !arrival.fresh) return;
             const e = current.value;
             const who = speaker.value;
             if (!who || !e || still()) return;

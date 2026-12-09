@@ -51,7 +51,7 @@ export interface SpriteSettings {
 export const SPRITE_PRESETS = ['off', 'light', 'recommended', 'full'] as const;
 export type SpritePreset = (typeof SPRITE_PRESETS)[number];
 export const SPRITE_PRESET_LABELS: Readonly<Record<SpritePreset | 'custom', string>> = Object.freeze({
-    off: '全部关闭', light: '轻量（呼吸、入退场等）', recommended: '推荐（加情绪动作）', full: '全开（加换表情淡化）', custom: '自定义',
+    off: '全部关闭', light: '轻量（呼吸、入退场、转场、标题卡）', recommended: '推荐（加情绪动作）', full: '全开（加换表情淡化）', custom: '自定义',
 });
 
 /** 档位只决定各项开关，不动词表与贴脚 */

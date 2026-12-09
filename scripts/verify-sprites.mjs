@@ -1,6 +1,6 @@
 // P3 立绘呈现真实验证（ST / tt）：node scripts/verify-sprites.mjs [--tt]
 // 导入一个测试图包（立绘底部 20% 透明，用来测贴脚；小雪登记别名「雪酱」，用来测点名），推一楼测试台词，逐页检查：
-// 1. 「立绘」设置分区存在、默认轻量档；
+// 1. 「演出」设置分区存在、默认轻量档；
 // 2. 亮度三档：说话人 / 被点名（含别名）/ 陪衬，滤镜读 --igs-sprite-dim；
 // 3. 呼吸（说话人 4.6s、陪衬按名字错开 4.8～5.8s）、陪衬朝说话人微倾 ±0.8deg；
 // 4. 贴脚：图往下挪透明边的高度，脚落到席位底边；
@@ -102,6 +102,28 @@ const pick = async (tab, attr, value) => {
     await closeSettings(page);
     await sleep(150);
 };
+/** 轻弹与情绪动作只在第一次读到那一页时播（store.arrival.fresh）：再推一楼同样的测试台词（没读过），从它的第 1 页读起。
+ *  不重开演出：重开会新建素材库，立绘图要重新从 IndexedDB 读，第一次翻到时还是占位牌。
+ *  推楼前先离开末页，免得跟随新内容直接落到新楼末页（那样整楼都记成读过） */
+const freshFloor = async () => {
+    await key('ArrowLeft', 200);
+    await page.evaluate(({ tag, mes }) => {
+        const ctx = globalThis.SillyTavern.getContext();
+        ctx.chat.push({ name: 'test', is_user: false, is_system: false, extra: { stgalTest: tag }, mes });
+        return ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
+    }, { tag: TAG, mes: MES });
+    // 新楼进脚本是异步的：等到「下一轮」可用（脚本里有了新楼）再翻，否则会在末页触发跟随、直接落到新楼末页
+    await page.waitForFunction(() => {
+        const b = document.querySelector('#stgal-root [data-act="next-turn"]');
+        return b && !b.disabled;
+    }, null, { timeout: 8000 });
+    await key('Shift+ArrowRight', 200);
+    for (let i = 0; i < 10 && !(await text()).includes('你来啦'); i++) {
+        await page.keyboard.press('ArrowRight');
+        await page.waitForFunction(() => /你来啦/.test(document.querySelector('#stgal-root .igs-dialog-layer .igs-text')?.textContent ?? ''), null, { timeout: 600 }).catch(() => {});
+    }
+    await sleep(700);
+};
 const layout = (kind) => page.evaluate((k) => document.querySelector(`#stgal-root [data-stgal-layout="${k}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), kind);
 
 /** 两个立绘的状态 */
@@ -192,10 +214,10 @@ try {
     await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 10000 });
     await layout('adv');
     await sleep(600);
-    await openSettings(page, 'sprite');
+    await openSettings(page, 'stage');
     const panel = await page.evaluate(() => {
         const tabs = [...document.querySelectorAll('#stgal-settings [data-stgal-set-tab]')].map((b) => b.getAttribute('data-stgal-set-tab'));
-        const sel = document.querySelector('#stgal-settings [data-stgal-sprite="preset"]');
+        const sel = document.querySelector('#stgal-settings [data-stgal-stage="preset"]');
         return {
             tabs: tabs.join(','),
             preset: sel?.value ?? null,
@@ -203,11 +225,11 @@ try {
             words: [...document.querySelectorAll('#stgal-settings [data-stgal-sprite-words]')].length,
         };
     });
-    check('设置浮层有「立绘」分区（第 3 个）', panel.tabs === 'look,play,sprite,toolbar,draw,assets,modules,data', panel.tabs);
+    check('设置浮层有「演出」分区（第 3 个）', panel.tabs === 'look,play,stage,toolbar,draw,assets,modules,data', panel.tabs);
     check(fresh ? '默认轻量档；6 项立绘活动、9 张词表' : '有档位下拉框；6 项立绘活动、9 张词表',
         (!fresh || panel.preset === 'light') && Boolean(panel.preset) && panel.motion === 6 && panel.words === 9, JSON.stringify(panel));
     await closeSettings(page);
-    await pick('sprite', 'data-stgal-sprite="preset"', 'light');
+    await pick('stage', 'data-stgal-stage="preset"', 'light');
 
     // 2–4. 第 4 页（阿玲说，不点名）
     await sleep(500);
@@ -228,11 +250,11 @@ try {
     check('贴脚：实色部分落到席位底边（±3px）', Math.abs(xue?.footGap ?? 99) <= 3 && Math.abs(ling?.footGap ?? 99) <= 3, `${xue?.footGap} / ${ling?.footGap}`);
     await shot('adv-wide.png');
 
-    // 回到 p1（小雪单独说）再逐页往后：入场、轻弹、点名
-    await key('ArrowLeft'); await key('ArrowLeft'); await key('ArrowLeft', 700);
+    // 回到 p1（小雪单独说）再逐页往后：入场、轻弹、点名（从没读过的状态读起）
+    await freshFloor();
     check('退到 p1', (await text()).includes('你来啦'), await text());
     const beforeP2 = await cast();
-    await key('ArrowRight', 60);
+    await key('ArrowRight', 0); // 入场 460ms：翻完马上量
     c = await cast();
     const lingEntered = !beforeP2['阿玲'];
     check('p2：被点名的陪衬（别名「雪酱」）亮度 0.86', c['小雪']?.tier === 'called', c['小雪']?.tier);
@@ -267,8 +289,9 @@ try {
     await key('ArrowLeft', 600);
 
     // 6. 推荐档：情绪动作
-    await pick('sprite', 'data-stgal-sprite="preset"', 'recommended');
-    await key('ArrowLeft', 400);
+    await pick('stage', 'data-stgal-stage="preset"', 'recommended');
+    await freshFloor();
+    await key('ArrowRight', 400);
     await key('ArrowRight', 80);
     c = await cast();
     check('推荐档 p3：害羞 → sway（打在图上）', c['小雪']?.action === 'sway' && c['小雪']?.scripted > 0, JSON.stringify({ a: c['小雪']?.action, n: c['小雪']?.scripted }));
@@ -278,7 +301,7 @@ try {
     check('换布局回来不重播动作', !c['小雪']?.action && c['小雪']?.scripted === 0, JSON.stringify({ a: c['小雪']?.action, n: c['小雪']?.scripted }));
 
     // 全开档：换表情交叉淡化（p2 喜悦 → p3 害羞）
-    await pick('sprite', 'data-stgal-sprite="preset"', 'full');
+    await pick('stage', 'data-stgal-stage="preset"', 'full');
     await key('ArrowLeft', 400);
     await key('ArrowRight', 60);
     c = await cast();

@@ -102,7 +102,7 @@ export async function isolateHostHiding(page) {
 }
 
 /** 打开游戏内设置浮层（L6）并切到某个分区：走扩展面板的「打开设置」（演出没开时先打开演出，关设置时一并关演出）。
- *  分区：look 外观 / play 播放 / sprite 立绘 / toolbar 工具栏 / draw 出图 / assets 素材 / modules 模块 / data 其他 */
+ *  分区：look 外观 / play 播放 / stage 演出 / toolbar 工具栏 / draw 出图 / assets 素材 / modules 模块 / data 其他 */
 export async function openSettings(page, tab) {
     const open = await page.evaluate(() => Boolean(document.querySelector('#stgal-settings')));
     if (!open) await page.evaluate(() => document.querySelector('#stgal-settings-panel [data-stgal="open-settings"]')?.click());

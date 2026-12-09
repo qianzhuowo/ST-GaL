@@ -122,7 +122,7 @@ try {
     await openSettings(page);
     check('「打开设置」在演出没开时先打开演出并弹出设置', (await readerOpen()) && (await settingsOpen()));
     const tabs = await page.evaluate(() => [...document.querySelectorAll('#stgal-settings [data-stgal-set-tab]')].map((b) => b.getAttribute('data-stgal-set-tab')));
-    check('8 个分区：外观 / 播放 / 立绘 / 工具栏 / 出图 / 素材 / 模块 / 其他', tabs.join(',') === 'look,play,sprite,toolbar,draw,assets,modules,data', tabs.join(','));
+    check('8 个分区：外观 / 播放 / 演出 / 工具栏 / 出图 / 素材 / 模块 / 其他', tabs.join(',') === 'look,play,stage,toolbar,draw,assets,modules,data', tabs.join(','));
     const filled = {};
     for (const t of tabs) {
         await openSettings(page, t);

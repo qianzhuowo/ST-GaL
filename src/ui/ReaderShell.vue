@@ -24,6 +24,9 @@ import ToolbarItem from '@/ui/toolbar/ToolbarItem.vue';
 import ResumeToast from '@/ui/ResumeToast.vue';
 import ReaderNotice from '@/ui/ReaderNotice.vue';
 import IndexPanel from '@/ui/index/IndexPanel.vue';
+import TitleCardView from '@/ui/TitleCard.vue';
+import { createTitleCard, type TitleCard } from '@/ui/title-card';
+import { prefersReducedMotion } from '@/ui/sprite-stage';
 
 const props = defineProps<{
     host: Host;
@@ -61,12 +64,22 @@ const hasDialog = computed(() => store.layout.value === 'adv');
 watch(() => store.layout.value, () => { dialogHidden.value = false; });
 // 打字机 / 自动播放 / 跳过：浮层（目录、图库、资料）开着、页面在后台时暂停
 const galleryOpen = () => Boolean(document.querySelector('.stgal-gallery-overlay'));
+// 过场标题卡（P5）：开着时自动播放暂停计时，推进 / 开始跳过先收起它（playback 的 hold）。
+// 两者互相引用：标题卡建立时就要 watch 跳过状态，所以先建 playback；hold 只在翻页、计时时才读 titleCard（那时已建好）
 const playback = createPlayback({
+    hold: { active: () => titleCard.isOpen(), release: () => titleCard.dismiss() },
     host: props.host,
     store,
     dialogHidden,
     overlayOpen: () => store.indexTab.value !== '' || settingsOverlay.value.open || galleryOpen(),
     pageActive: () => document.visibilityState !== 'hidden',
+});
+const titleCard: TitleCard = createTitleCard({
+    store,
+    settings: props.settings,
+    still: () => Boolean(playback.skip.value) || prefersReducedMotion(),
+    skipping: () => Boolean(playback.skip.value),
+    layout: store.layout,
 });
 const ctx: ToolbarContext = { host: props.host, settings: props.settings, store, dialogHidden, hasDialog, playback };
 // 自动播放 / 跳过的状态挂在舞台上（data-stgal-auto / data-stgal-skip / data-stgal-pause），皮肤与验证脚本可用
@@ -185,6 +198,7 @@ onBeforeUnmount(() => {
     // 演出关了，浮层也不再开着（下次打开演出不自动弹设置）
     if (settingsOverlay.value.open) closeSettingsOverlay();
     playback.dispose();
+    titleCard.dispose();
     store.flushProgress();
     bgmController.value?.stop();
     unsubscribe?.();
@@ -238,6 +252,7 @@ onBeforeUnmount(() => {
                 <div class="igs-click-layer" aria-hidden="true"></div>
                 <HudBar v-if="showHud" :scene="store.scene.value" :cast="cast" />
                 <component :is="layoutComponent" :store="store" />
+                <TitleCardView :title="titleCard" />
                 <ResumeToast :store="store" />
                 <ReaderNotice :store="store" />
                 <IndexPanel v-if="store.indexTab.value" :store="store" />
