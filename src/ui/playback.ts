@@ -15,13 +15,14 @@ import {
 } from '@/reading/playback';
 
 /** 自动播放 / 跳过暂停的原因（空串 = 不暂停） */
-export type PauseReason = '' | 'overlay' | 'title' | 'hidden' | 'dialog' | 'log' | 'generating' | 'end';
+export type PauseReason = '' | 'overlay' | 'title' | 'hidden' | 'dialog' | 'log' | 'choice' | 'generating' | 'end';
 export const PAUSE_LABELS: Readonly<Record<Exclude<PauseReason, ''>, string>> = Object.freeze({
     overlay: '浮层打开',
     title: '标题卡',
     hidden: '页面不在前台',
     dialog: '对话框已隐藏',
     log: '日志布局',
+    choice: '等你选择',
     generating: '等待 AI 生成',
     end: '已到最新',
 });
@@ -133,6 +134,8 @@ export function createPlayback(options: PlaybackOptions) {
         if (!options.pageActive()) return 'hidden';
         if (store.layout.value === 'log') return 'log';
         if (dialogHidden.value) return 'dialog';
+        // 选项（P6）：停在这里等玩家选（选项只在最新楼最后一页出现，先于「已到最新」判断）
+        if (store.choices.value) return 'choice';
         if (store.atEnd.value) return streamingFloor(host) >= 0 ? 'generating' : 'end';
         return '';
     }
@@ -178,6 +181,7 @@ export function createPlayback(options: PlaybackOptions) {
             const mode = skip.value;
             stopSkip();
             if (reason === 'end' || reason === 'generating') store.notify(mode === 'all' ? '已跳到最新' : '已跳到最新，没有遇到未读');
+            else if (reason === 'choice') store.notify('已停在选项处');
             return;
         }
         const steps = store.steps.value;

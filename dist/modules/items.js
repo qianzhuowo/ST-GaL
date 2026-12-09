@@ -1,7 +1,7 @@
 import { n as e } from "./registry.js";
 import { n as t } from "./chat.js";
 import { t as n } from "./events.js";
-import { n as r, t as i } from "./directive-tags.js";
+import { n as r, r as i } from "./directive-tags.js";
 import { r as a, s as o } from "./chat-state.js";
 import { n as s, t as c } from "./item-hook.js";
 import { n as l, o as u, u as d } from "./service.js";
@@ -73,11 +73,11 @@ async function M(e) {
 	let n = D(e);
 	if (!n) T = [], s.value = {};
 	else {
-		let i = await t(e);
+		let r = await t(e);
 		if (!C || D(e) !== n) return;
-		T = h(i.map((e) => ({
+		T = h(r.map((e) => ({
 			floor: e.index,
-			items: r(e.text).filter((e) => e.kind === "item")
+			items: i(e.text).filter((e) => e.kind === "item")
 		}))), s.value = Object.freeze(m(a(e).modules.items).images);
 	}
 	O(e, g(T)), j();
@@ -122,7 +122,7 @@ var F = {
 	async activate(e) {
 		C = e;
 		let t = e.host;
-		i("item", !0), c.value = {
+		r("item", !0), c.value = {
 			draw(e, n) {
 				let r = E.get(e);
 				if (r) return r;
@@ -136,7 +136,7 @@ var F = {
 		}, w = n(t, () => void M(t), 400), await M(t);
 	},
 	deactivate() {
-		w?.(), w = null, i("item", !1), c.value = null, s.value = {}, C && O(C.host, "");
+		w?.(), w = null, r("item", !1), c.value = null, s.value = {}, C && O(C.host, "");
 		let e = k();
 		e && (e.innerHTML = ""), C = null, T = [];
 	}

@@ -6,7 +6,8 @@ import type { Host } from '@/host/context';
 import type { StGalSettings } from '@/host/settings';
 import { createReaderStore, showsDialog, type LayoutKind } from '@/ui/reader-store';
 import { createPlayback, PAUSE_LABELS } from '@/ui/playback';
-import { shortcutAction } from '@/ui/shortcuts';
+import { CHOICE_ACTIONS, shortcutAction } from '@/ui/shortcuts';
+import { choiceDigit } from '@/stage/choices';
 import { subscribeChatUpdates } from '@/host/events';
 import { bgmController } from '@/state/bgm-hook';
 import AdvLayout from '@/ui/layouts/AdvLayout.vue';
@@ -25,6 +26,7 @@ import ResumeToast from '@/ui/ResumeToast.vue';
 import ReaderNotice from '@/ui/ReaderNotice.vue';
 import IndexPanel from '@/ui/index/IndexPanel.vue';
 import TitleCardView from '@/ui/TitleCard.vue';
+import ChoiceBubbles from '@/ui/ChoiceBubbles.vue';
 import { createTitleCard, type TitleCard } from '@/ui/title-card';
 import { prefersReducedMotion } from '@/ui/sprite-stage';
 
@@ -61,6 +63,8 @@ const collapsed = ref(loadToolbarCollapsed());
 watch(collapsed, (v) => saveToolbarCollapsed(v));
 const dialogHidden = ref(false);
 const hasDialog = computed(() => store.layout.value === 'adv');
+/** 选项按钮在哪些布局、什么时候画（显示条件本身在 store.choices） */
+const showChoices = computed(() => store.layout.value !== 'log' && !dialogHidden.value && Boolean(store.choices.value));
 watch(() => store.layout.value, () => { dialogHidden.value = false; });
 // 打字机 / 自动播放 / 跳过：浮层（目录、图库、资料）开着、页面在后台时暂停
 const galleryOpen = () => Boolean(document.querySelector('.stgal-gallery-overlay'));
@@ -173,6 +177,19 @@ function onKeydown(event: KeyboardEvent): void {
         if (action === 'close') { event.preventDefault(); store.closeIndex(); }
         return;
     }
+    // 选项（P6）：数字键直接选、↑↓ 高亮（焦点进按钮，回车由按钮自己点）、Esc 先收起选项；没有选项时这些键不归演出
+    if (CHOICE_ACTIONS.has(action)) {
+        if (!showChoices.value) return;
+        event.preventDefault();
+        if (action === 'choice') store.choose(choiceDigit(event.code));
+        else store.moveChoiceFocus(action === 'choice-prev' ? -1 : 1);
+        return;
+    }
+    if (action === 'close' && showChoices.value && store.collapseChoices()) {
+        event.preventDefault();
+        overlayEl.value?.focus({ preventScroll: true });
+        return;
+    }
     event.preventDefault();
     runAction(action);
 }
@@ -252,6 +269,8 @@ onBeforeUnmount(() => {
                 <div class="igs-click-layer" aria-hidden="true"></div>
                 <HudBar v-if="showHud" :scene="store.scene.value" :cast="cast" />
                 <component :is="layoutComponent" :store="store" />
+                <!-- 选项（P6）：ADV 在对话框上方、NVL 在舞台底部；日志布局与藏起对话框时不显示 -->
+                <ChoiceBubbles v-if="showChoices" :store="store" :settings="settings" :data-stgal-choice-layout="store.layout.value" />
                 <TitleCardView :title="titleCard" />
                 <ResumeToast :store="store" />
                 <ReaderNotice :store="store" />

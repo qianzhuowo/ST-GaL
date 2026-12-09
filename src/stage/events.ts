@@ -67,7 +67,13 @@ export interface MahjongEvent {
     opponents: string[];
 }
 
-export type StageEvent = SceneEvent | SayEvent | ThoughtEvent | ImageEvent | NarrationEvent | ItemEvent | BgmEvent | ChallengeEvent | MahjongEvent;
+/** 行动选项：[igs-choice:选项一|选项二|…]（写在楼的末尾；不占页，只在最新楼最后一页显示成选项按钮，见 stage/choices.ts） */
+export interface ChoiceEvent {
+    kind: 'choice';
+    options: string[];
+}
+
+export type StageEvent = SceneEvent | SayEvent | ThoughtEvent | ImageEvent | NarrationEvent | ItemEvent | BgmEvent | ChallengeEvent | MahjongEvent | ChoiceEvent;
 
 /** 一个楼层解析后的演出序列 */
 export interface FloorScript {

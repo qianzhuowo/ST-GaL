@@ -3,11 +3,12 @@
 //   [igs-char:名|表情|台词] 或 [igs-char:名|表情|服装|台词]
 //   [igs-thought:名|表情|(服装|)文本]
 //   [igs-img:编号]
+//   [igs-choice:选项一|选项二|…]（ST-GaL 新增，见 docs/演出-选项.md）
 // 容错：全角括号［【 / 全角冒号：/ igs 后可带空格或连字符。
 // 指令名在 DIRECTIVE_NAMES 统一登记；可选模块经 registerDirective 扩展（M5+）。
 import type { FloorScript, SayEvent, StageEvent, ThoughtEvent } from '@/stage/events';
 
-export const DIRECTIVE_NAMES = ['scene', 'char', 'thought', 'img'] as const;
+export const DIRECTIVE_NAMES = ['scene', 'char', 'thought', 'img', 'choice'] as const;
 export type DirectiveName = (typeof DIRECTIVE_NAMES)[number];
 
 /** 可选模块追加的"剥离型"指令（正文不显示，由模块自己消费） */
@@ -73,6 +74,11 @@ export function parseEvents(text: string): StageEvent[] {
             case 'img':
                 if (body) events.push({ kind: 'image', ref: body });
                 break;
+            case 'choice': {
+                const options = cleanChoiceOptions(splitFields(body));
+                if (options.length) events.push({ kind: 'choice', options });
+                break;
+            }
             case 'item': {
                 const [itemName = '', count = '', ...note] = splitFields(body);
                 const n = Number.parseInt(count.replace(/[^\d-]/g, ''), 10);
@@ -103,6 +109,29 @@ export function parseFloor(floor: number, name: string, isUser: boolean, text: s
 
 function splitFields(body: string): string[] {
     return body.split(/[|｜]/).map((field) => field.trim());
+}
+
+/** 一组选项最多几项、每项最长几字（同旧版正文选项 BODY_MAX_ITEMS / BODY_ITEM_MAX_LENGTH） */
+export const CHOICE_LIMIT = 8;
+export const CHOICE_MAX_LENGTH = 80;
+
+/** 选项文本规整：去空白、去掉行首编号（「1.」「（1）」「选项1：」）、过长的丢弃、按文字去重、最多 CHOICE_LIMIT 项（标签与正文选项块共用） */
+export function cleanChoiceOptions(raw: readonly string[]): string[] {
+    const out: string[] = [];
+    const seen = new Set<string>();
+    for (const item of raw) {
+        const text = item
+            .replace(/^\s*(?:[（(]\d{1,2}[）)]|\d{1,2}[.、)．]|(?:选项|选择)\s*\d{0,2}\s*[:：]|[-*•])\s*/, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+        if (!text || [...text].length > CHOICE_MAX_LENGTH) continue;
+        const key = text.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(text);
+        if (out.length >= CHOICE_LIMIT) break;
+    }
+    return out;
 }
 
 /** 三栏=名|表情|台词；四栏=名|表情|服装|台词；更多竖线并回台词 */

@@ -11,6 +11,7 @@ import { normalizeLive2dSettings, type Live2dSettings } from '@/modules/live2d/m
 import { defaultToolbarSettings, normalizeToolbarSettings, type ToolbarSettings } from '@/ui/toolbar/model';
 import { defaultSpriteSettings, normalizeSpriteSettings, type SpriteSettings } from '@/stage/sprite-direction';
 import { defaultSceneSettings, normalizeSceneSettings, type SceneSettings } from '@/stage/scene-direction';
+import { defaultChoiceSettings, normalizeChoiceSettings, type ChoiceSettings } from '@/stage/choices';
 
 export const SETTINGS_KEY = 'stgal';
 
@@ -43,7 +44,8 @@ export interface StGalSettings {
     sprite: SpriteSettings;
     /** 背景转场与过场标题卡（P5）：和 sprite 共用「演出」分区的档位，档位同样不单独存 */
     scene: SceneSettings;
-    /** 出图 */
+    /** 选项按钮（P6）：正文兜底、点击后发送或只填入、字号 */
+    choices: ChoiceSettings;
     draw: {
         channel: ChannelPreference;
         width: number;
@@ -95,6 +97,7 @@ export function defaultSettings(): StGalSettings {
         toolbar: defaultToolbarSettings(),
         sprite: defaultSpriteSettings(),
         scene: defaultSceneSettings(),
+        choices: defaultChoiceSettings(),
         draw: { channel: 'auto', width: 832, height: 1216, nai: defaultNaiSettings() },
         cg: { auto: false, width: 1216, height: 832, negativePrompt: DEFAULT_CG_NEGATIVE },
         studio: { dna: [], moods: [...DEFAULT_MOODS], cutout: true, tolerance: 40, strength: 0.5 },
@@ -130,6 +133,7 @@ export function normalizeSettings(raw: Partial<StGalSettings> | null | undefined
         toolbar: normalizeToolbarSettings(raw.toolbar),
         sprite: normalizeSpriteSettings(raw.sprite),
         scene: normalizeSceneSettings(raw.scene),
+        choices: normalizeChoiceSettings(raw.choices),
         draw: normalizeDraw(raw.draw),
         cg: normalizeCg(raw.cg),
         studio: normalizeStudio(raw.studio),

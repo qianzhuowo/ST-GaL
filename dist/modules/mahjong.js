@@ -3,7 +3,7 @@ import { E as n, _ as r, a as i, c as a, d as o, j as s, l as c, m as l, o as u,
 import { T as p, et as m, m as h, rt as g, v as _ } from "./reactivity.esm-bundler.js";
 import { n as v } from "./chat.js";
 import { t as y } from "./events.js";
-import { a as b, i as x, t as S } from "./directive-tags.js";
+import { a as b, n as x, o as S } from "./directive-tags.js";
 import { r as ee, s as te } from "./chat-state.js";
 import { n as C, t as w } from "./mahjong-hook.js";
 // \0rolldown/runtime.js
@@ -4729,7 +4729,7 @@ var Cn = {
 	async activate(e) {
 		K = e;
 		let t = e.host;
-		S("mahjong", !0), x("mahjong-result"), x("mahjong-final"), w.value = {
+		x("mahjong", !0), b("mahjong-result"), b("mahjong-final"), w.value = {
 			status: dn,
 			open(e, n) {
 				let r = t.ctx(), i = it(n.opponents, String(r.name1 ?? ""));
@@ -4738,7 +4738,7 @@ var Cn = {
 		}, un(t, at()), sn = y(t, () => void Sn(t), 400), await Sn(t);
 	},
 	deactivate() {
-		sn?.(), sn = null, hn(), S("mahjong", !1), b("mahjong-result"), b("mahjong-final"), w.value = null, K && un(K.host, ""), K = null, q = [], J = { sessions: {} }, Y.clear(), cn();
+		sn?.(), sn = null, hn(), x("mahjong", !1), S("mahjong-result"), S("mahjong-final"), w.value = null, K && un(K.host, ""), K = null, q = [], J = { sessions: {} }, Y.clear(), cn();
 	}
 };
 export { Cn as default };

@@ -3,7 +3,7 @@ import { n } from "./registry.js";
 import { E as r, S as i, a, c as o, d as s, l as c, m as l, o as u, r as d, w as f } from "./runtime-core.esm-bundler.js";
 import { T as p, et as m, m as h, rt as g, tt as _, v } from "./reactivity.esm-bundler.js";
 import { n as y } from "./chat.js";
-import { n as b } from "./directive-tags.js";
+import { r as b } from "./directive-tags.js";
 import { n as x } from "./character-hook.js";
 import { a as S } from "./model.js";
 // src/modules/profile/model.ts

@@ -3,41 +3,41 @@ import { E as n, _ as r, a as i, c as a, l as o, m as s, o as c, r as l, w as u 
 import { T as d, et as ee, rt as f, tt as te, v as p } from "./reactivity.esm-bundler.js";
 import { n as m } from "./chat.js";
 import { t as h } from "./events.js";
-import { a as ne, i as g, t as _ } from "./directive-tags.js";
-import { r as v, s as y } from "./chat-state.js";
-import { n as b, t as x } from "./challenge-hook.js";
+import { a as ne, n as g, o as re } from "./directive-tags.js";
+import { r as _, s as v } from "./chat-state.js";
+import { n as y, t as b } from "./challenge-hook.js";
 // src/modules/challenge/engine/cards.ts
-var S = (e, t = 1) => ({
+var x = (e, t = 1) => ({
 	op: "damage",
 	amount: e,
 	hits: t,
 	target: "enemy"
-}), C = (e) => ({
+}), S = (e) => ({
 	op: "block",
 	amount: e,
 	target: "self"
-}), w = (e) => ({
+}), C = (e) => ({
 	op: "draw",
 	amount: e
-}), re = (e) => ({
+}), ie = (e) => ({
 	op: "energy",
 	amount: e
-}), T = (e) => ({
+}), w = (e) => ({
 	op: "status",
 	status: "weak",
 	stacks: e,
 	target: "enemy"
-}), E = (e) => ({
+}), T = (e) => ({
 	op: "status",
 	status: "vulnerable",
 	stacks: e,
 	target: "enemy"
-}), ie = (e) => ({
+}), ae = (e) => ({
 	op: "status",
 	status: "poison",
 	stacks: e,
 	target: "enemy"
-}), D = (e, t, n, r, i, a, o) => Object.freeze({
+}), E = (e, t, n, r, i, a, o) => Object.freeze({
 	id: e,
 	name: t,
 	type: n,
@@ -45,68 +45,68 @@ var S = (e, t = 1) => ({
 	rarity: i,
 	template: a,
 	effects: Object.freeze(o)
-}), O = "basic-strike", k = "basic-defend", ae = Object.freeze({
-	[O]: D(O, "进攻", "attack", 1, "basic", "basic-strike", [S(6)]),
-	[k]: D(k, "防守", "skill", 1, "basic", "basic-defend", [C(5)])
-}), oe = Object.freeze([
+}), D = "basic-strike", O = "basic-defend", oe = Object.freeze({
+	[D]: E(D, "进攻", "attack", 1, "basic", "basic-strike", [x(6)]),
+	[O]: E(O, "防守", "skill", 1, "basic", "basic-defend", [S(5)])
+}), se = Object.freeze([
 	"common",
 	"uncommon",
 	"rare",
 	"epic"
-]), se = Object.freeze({
+]), ce = Object.freeze({
 	push: 3,
 	hold: 3,
 	combo: 2,
 	tempo: 1,
 	ace: 1
-}), ce = Object.freeze([
+}), le = Object.freeze([
 	"push",
 	"hold",
 	"combo",
 	"tempo",
 	"ace"
-]), le = Object.freeze({
+]), ue = Object.freeze({
 	push: "全力应对",
 	hold: "沉着应对",
 	combo: "连番应对",
 	tempo: "抓紧时机",
 	ace: "孤注一掷"
-}), ue = Object.freeze([
+}), de = Object.freeze([
 	{
 		push: [
 			"attack",
 			1,
 			"common",
 			"strike",
-			[S(11)]
+			[x(11)]
 		],
 		hold: [
 			"skill",
 			1,
 			"common",
 			"guard",
-			[C(9)]
+			[S(9)]
 		],
 		combo: [
 			"attack",
 			2,
 			"common",
 			"twin",
-			[S(9, 2)]
+			[x(9, 2)]
 		],
 		tempo: [
 			"skill",
 			1,
 			"common",
 			"prepare",
-			[w(2), C(4)]
+			[C(2), S(4)]
 		],
 		ace: [
 			"attack",
 			2,
 			"common",
 			"bash",
-			[S(12), C(6)]
+			[x(12), S(6)]
 		]
 	},
 	{
@@ -115,35 +115,35 @@ var S = (e, t = 1) => ({
 			1,
 			"common",
 			"quick",
-			[S(8), w(1)]
+			[x(8), C(1)]
 		],
 		hold: [
 			"skill",
 			1,
 			"common",
 			"brace",
-			[C(6), w(1)]
+			[S(6), C(1)]
 		],
 		combo: [
 			"attack",
 			2,
 			"common",
 			"cripple",
-			[S(15), T(3)]
+			[x(15), w(3)]
 		],
 		tempo: [
 			"skill",
 			1,
 			"common",
 			"brace",
-			[C(6), w(1)]
+			[S(6), C(1)]
 		],
 		ace: [
 			"attack",
 			2,
 			"uncommon",
 			"rend",
-			[S(17), E(3)]
+			[x(17), T(3)]
 		]
 	},
 	{
@@ -152,28 +152,28 @@ var S = (e, t = 1) => ({
 			1,
 			"common",
 			"bash",
-			[S(6), C(4)]
+			[x(6), S(4)]
 		],
 		hold: [
 			"skill",
 			1,
 			"common",
 			"brace",
-			[C(6), w(1)]
+			[S(6), C(1)]
 		],
 		combo: [
 			"attack",
 			2,
 			"uncommon",
 			"venom",
-			[S(15), ie(6)]
+			[x(15), ae(6)]
 		],
 		tempo: [
 			"skill",
 			1,
 			"common",
 			"surge",
-			[re(1), C(5)]
+			[ie(1), S(5)]
 		],
 		ace: [
 			"attack",
@@ -181,9 +181,9 @@ var S = (e, t = 1) => ({
 			"uncommon",
 			"shatter",
 			[
-				S(13),
-				E(3),
-				T(3)
+				x(13),
+				T(3),
+				w(3)
 			]
 		]
 	},
@@ -193,28 +193,28 @@ var S = (e, t = 1) => ({
 			1,
 			"uncommon",
 			"bash",
-			[S(7), C(4)]
+			[x(7), S(4)]
 		],
 		hold: [
 			"skill",
 			1,
 			"uncommon",
 			"brace",
-			[C(7), w(1)]
+			[S(7), C(1)]
 		],
 		combo: [
 			"attack",
 			2,
 			"uncommon",
 			"venom",
-			[S(15), ie(6)]
+			[x(15), ae(6)]
 		],
 		tempo: [
 			"skill",
 			1,
 			"uncommon",
 			"surge",
-			[re(1), C(6)]
+			[ie(1), S(6)]
 		],
 		ace: [
 			"attack",
@@ -222,111 +222,111 @@ var S = (e, t = 1) => ({
 			"rare",
 			"shatter",
 			[
-				S(15),
-				E(3),
-				T(3)
+				x(15),
+				T(3),
+				w(3)
 			]
 		]
 	}
-]), de = Object.freeze([
-	D("ch-life-1", "深呼吸", "skill", 1, "common", "guard", [C(9)]),
-	D("ch-life-2", "暂作休息", "skill", 1, "common", "brace", [C(6), w(1)]),
-	D("ch-life-3", "温习要点", "skill", 1, "common", "prepare", [w(2), C(4)]),
-	D("ch-life-4", "整理思路", "attack", 1, "common", "quick", [S(8), w(1)])
-]), fe = .7, pe = 1.5;
-function me(e) {
+]), fe = Object.freeze([
+	E("ch-life-1", "深呼吸", "skill", 1, "common", "guard", [S(9)]),
+	E("ch-life-2", "暂作休息", "skill", 1, "common", "brace", [S(6), C(1)]),
+	E("ch-life-3", "温习要点", "skill", 1, "common", "prepare", [C(2), S(4)]),
+	E("ch-life-4", "整理思路", "attack", 1, "common", "quick", [x(8), C(1)])
+]), pe = .7, me = 1.5;
+function he(e) {
 	let t = Number(e);
 	return Number.isFinite(t) ? Math.min(100, Math.max(0, Math.round(t))) : 50;
 }
-function he(e) {
-	let t = me(e), n = t >= 50 ? 1 + (t - 50) * .01 : 1 - (50 - t) * .006;
-	return Math.round(Math.min(pe, Math.max(fe, n)) * 100) / 100;
-}
 function ge(e) {
+	let t = he(e), n = t >= 50 ? 1 + (t - 50) * .01 : 1 - (50 - t) * .006;
+	return Math.round(Math.min(me, Math.max(pe, n)) * 100) / 100;
+}
+function _e(e) {
 	let t = Number(e);
 	return t >= 30 ? t < 60 ? 1 : t < 80 ? 2 : 3 : 0;
 }
-var _e = (e, t) => e > 0 ? Math.max(1, Math.round(e * t)) : e;
-function ve(e = 50) {
-	let t = ge(e), n = ue[t] ?? ue[1], r = { ...ae }, i = [...[
+var ve = (e, t) => e > 0 ? Math.max(1, Math.round(e * t)) : e;
+function ye(e = 50) {
+	let t = _e(e), n = de[t] ?? de[1], r = { ...oe }, i = [...[
 		,
 		,
 		,
-	].fill(O), ...[
+	].fill(D), ...[
 		,
 		,
 		,
-	].fill(k)];
-	for (let e of ce) {
+	].fill(O)];
+	for (let e of le) {
 		let t = n?.[e];
 		if (!t) continue;
 		let [a, o, s, c, l] = t, u = `ch-${e}`;
-		r[u] = D(u, le[e], a, o, s, c, l), i.push(...Array(se[e]).fill(u));
+		r[u] = E(u, ue[e], a, o, s, c, l), i.push(...Array(ce[e]).fill(u));
 	}
-	for (let e of de) r[e.id] = e, i.push(e.id);
+	for (let e of fe) r[e.id] = e, i.push(e.id);
 	return {
-		rarity: oe[t] ?? "common",
+		rarity: se[t] ?? "common",
 		deck: i,
 		catalog: r
 	};
 }
 // src/modules/challenge/engine/random.ts
-function ye(e) {
+function be(e) {
 	let t = String(e ?? ""), n = 0x811c9dc5;
 	for (let e = 0; e < t.length; e += 1) n ^= t.charCodeAt(e), n = Math.imul(n, 16777619);
 	return n >>> 0;
 }
-function be(e) {
+function xe(e) {
 	let t = e + 0x6d2b79f5 >>> 0, n = Math.imul(t ^ t >>> 15, t | 1);
 	return n ^= n + Math.imul(n ^ n >>> 7, n | 61), {
 		value: ((n ^ n >>> 14) >>> 0) / 4294967296,
 		state: t
 	};
 }
-function xe(e, t) {
-	let { value: n, state: r } = be(e);
+function Se(e, t) {
+	let { value: n, state: r } = xe(e);
 	return {
 		value: Math.floor(n * Math.max(1, t)),
 		state: r
 	};
 }
-var Se = (e) => typeof e == "number" && Number.isInteger(e) && e >= 0 && e <= 0xffffffff, Ce = (e) => ({
+var Ce = (e) => typeof e == "number" && Number.isInteger(e) && e >= 0 && e <= 0xffffffff, we = (e) => ({
 	state: e,
 	events: []
 });
-function A(e, t) {
+function k(e, t) {
 	e.events.push({
 		turn: e.state.turn,
 		...t
 	});
 }
-function we(e, t) {
-	let n = xe(e.rng, t);
+function Te(e, t) {
+	let n = Se(e.rng, t);
 	return e.rng = n.state, n.value;
 }
-function Te(e) {
-	let t = be(e.rng);
+function Ee(e) {
+	let t = xe(e.rng);
 	return e.rng = t.state, t.value;
 }
-function Ee(e, t) {
+function De(e, t) {
 	for (let n = t.length - 1; n > 0; --n) {
-		let r = we(e, n + 1), i = t[n];
+		let r = Te(e, n + 1), i = t[n];
 		t[n] = t[r], t[r] = i;
 	}
 	return t;
 }
-function j(e, t) {
-	e.state.result || (e.state.result = t, e.state.phase = "ended", A(e, {
+function A(e, t) {
+	e.state.result || (e.state.result = t, e.state.phase = "ended", k(e, {
 		type: "battle-end",
 		result: t
 	}));
 }
-function De(e) {
+function Oe(e) {
 	let { state: t } = e;
-	t.result || (t.units.hero.alive ? t.units.foe.alive || j(e, "victory") : j(e, "defeat"));
+	t.result || (t.units.hero.alive ? t.units.foe.alive || A(e, "victory") : A(e, "defeat"));
 }
 // src/modules/challenge/engine/rules.ts
-var M = Object.freeze({
+var j = Object.freeze({
 	energyPerTurn: 3,
 	drawPerTurn: 5,
 	handLimit: 10,
@@ -337,7 +337,7 @@ var M = Object.freeze({
 	autoStepLimit: 64,
 	maxSkillRepeat: 2,
 	historyLength: 4
-}), Oe = Object.freeze({
+}), ke = Object.freeze({
 	normal: Object.freeze({
 		hp: 40,
 		damageCap: 12,
@@ -359,7 +359,7 @@ var M = Object.freeze({
 		hpScale: 1.05,
 		damageScale: 1.05
 	})
-}), ke = Object.freeze({
+}), Ae = Object.freeze({
 	轻松: Object.freeze({
 		engineTier: "normal",
 		hp: 1.25,
@@ -378,11 +378,11 @@ var M = Object.freeze({
 		damage: 1.1,
 		minHp: 130
 	})
-}), Ae = Object.freeze([
+}), je = Object.freeze([
 	"轻松",
 	"普通",
 	"艰难"
-]), je = {
+]), Me = {
 	轻松: [
 		"轻松",
 		"简单",
@@ -436,37 +436,37 @@ var M = Object.freeze({
 		"very hard",
 		"nightmare"
 	]
-}, Me = new Map(Ae.flatMap((e) => je[e].map((t) => [t, e])));
-function Ne(e) {
+}, Ne = new Map(je.flatMap((e) => Me[e].map((t) => [t, e])));
+function Pe(e) {
 	let t = String(e ?? "").trim();
-	return Me.get(t) ?? Me.get(t.toLowerCase()) ?? "普通";
+	return Ne.get(t) ?? Ne.get(t.toLowerCase()) ?? "普通";
 }
-var Pe = Object.freeze({
+var Fe = Object.freeze({
 	base: 60,
 	step: 12,
 	staminaLow: 30,
 	stressHigh: 70
-}), Fe = Object.freeze([
+}), Ie = Object.freeze([
 	"圆满",
 	"勉强",
 	"失败",
 	"放弃"
 ]);
-function Ie(e, t) {
+function Le(e, t) {
 	return e === "escape" ? "放弃" : e === "victory" ? t >= .6 ? "圆满" : "勉强" : "失败";
 }
-function Le(e, t, n) {
-	let r = M.speedJitter, i = Oe[e].speed + (t ? n % (2 * r + 1) - r : 0), a = M.defaultSpeed;
-	return Math.round(i > a ? a + (i - a) * M.enemySpeedGain : i);
+function Re(e, t, n) {
+	let r = j.speedJitter, i = ke[e].speed + (t ? n % (2 * r + 1) - r : 0), a = j.defaultSpeed;
+	return Math.round(i > a ? a + (i - a) * j.enemySpeedGain : i);
 }
 // src/modules/challenge/engine/foes.ts
-var N = (e, t) => Math.max(1, Math.floor(e * t)), Re = Object.freeze({
+var M = (e, t) => Math.max(1, Math.floor(e * t)), ze = Object.freeze({
 	slash: {
 		intent: "attack",
 		label: "施压",
 		build: (e) => [{
 			op: "damage",
-			amount: N(e, .6),
+			amount: M(e, .6),
 			hits: 1,
 			target: "enemy"
 		}],
@@ -478,7 +478,7 @@ var N = (e, t) => Math.max(1, Math.floor(e * t)), Re = Object.freeze({
 		label: "重压",
 		build: (e) => [{
 			op: "damage",
-			amount: N(e, 1),
+			amount: M(e, 1),
 			hits: 1,
 			target: "enemy"
 		}],
@@ -490,7 +490,7 @@ var N = (e, t) => Math.max(1, Math.floor(e * t)), Re = Object.freeze({
 		label: "连番追问",
 		build: (e) => [{
 			op: "damage",
-			amount: N(e, .3),
+			amount: M(e, .3),
 			hits: 2,
 			target: "enemy"
 		}],
@@ -514,7 +514,7 @@ var N = (e, t) => Math.max(1, Math.floor(e * t)), Re = Object.freeze({
 		label: "拖延",
 		build: (e) => [{
 			op: "block",
-			amount: N(e, .6),
+			amount: M(e, .6),
 			target: "self"
 		}],
 		weight: 1,
@@ -525,7 +525,7 @@ var N = (e, t) => Math.max(1, Math.floor(e * t)), Re = Object.freeze({
 		label: "挑刺",
 		build: (e) => [{
 			op: "damage",
-			amount: N(e, .5),
+			amount: M(e, .5),
 			hits: 1,
 			target: "enemy"
 		}, {
@@ -537,7 +537,7 @@ var N = (e, t) => Math.max(1, Math.floor(e * t)), Re = Object.freeze({
 		weight: 2,
 		cooldown: 1
 	}
-}), P = Object.freeze({
+}), N = Object.freeze({
 	interviewer: {
 		name: "面试官",
 		words: [
@@ -655,23 +655,23 @@ var N = (e, t) => Math.max(1, Math.floor(e * t)), Re = Object.freeze({
 			["不予提示", "guard"]
 		]
 	}
-}), F = Object.freeze([
+}), P = Object.freeze([
 	"interviewer",
 	"judge",
 	"counterpart",
 	"deadline",
 	"elder",
 	"examiner"
-]), ze = "elder", Be = (e) => typeof e == "string" && F.includes(e);
-function Ve(e, t) {
-	let n = String(e ?? "");
-	for (let e of F) if (P[e].words.some((e) => n.includes(e))) return e;
-	for (let e of F) if (P[e].domains.includes(t)) return e;
-	return ze;
-}
+]), Be = "elder", Ve = (e) => typeof e == "string" && P.includes(e);
 function He(e, t) {
-	let n = ke[t], r = Oe[n.engineTier], i = Math.max(1, Math.round(r.hp * r.hpScale)), a = Math.min(5, Math.round(r.damageScale * 100) / 100), o = P[e].skills.map(([t, n], i) => {
-		let a = Re[n];
+	let n = String(e ?? "");
+	for (let e of P) if (N[e].words.some((e) => n.includes(e))) return e;
+	for (let e of P) if (N[e].domains.includes(t)) return e;
+	return Be;
+}
+function Ue(e, t) {
+	let n = Ae[t], r = ke[n.engineTier], i = Math.max(1, Math.round(r.hp * r.hpScale)), a = Math.min(5, Math.round(r.damageScale * 100) / 100), o = N[e].skills.map(([t, n], i) => {
+		let a = ze[n];
 		return {
 			id: `${e}-s${i + 1}`,
 			name: t,
@@ -686,30 +686,30 @@ function He(e, t) {
 		maxHp: Math.max(n.minHp, Math.round(i * n.hp)),
 		damageScale: Math.round(a * n.damage * 100) / 100,
 		damageCap: r.damageCap,
-		speed: Le(n.engineTier, e, ye(`speed:${e}`)),
+		speed: Re(n.engineTier, e, be(`speed:${e}`)),
 		skills: o
 	};
 }
 // src/modules/challenge/engine/mechanics/block.ts
-var Ue = (e) => Math.max(0, e);
-function We(e, t, n) {
-	t.alive && (t.block += n, A(e, {
+var We = (e) => Math.max(0, e);
+function Ge(e, t, n) {
+	t.alive && (t.block += n, k(e, {
 		type: "block",
 		target: t.id,
 		amount: n
 	}));
 }
-function Ge(e) {
+function Ke(e) {
 	e.block = 0;
 }
-var Ke = Object.freeze({
+var qe = Object.freeze({
 	id: "weak",
 	name: "慌乱",
 	description: "进攻只剩75%，回合结束减 1 层",
 	debuff: !0,
 	decaysAtTurnEnd: !0,
 	outgoing: (e) => Math.floor(e * 75 / 100)
-}), qe = Object.freeze({
+}), Je = Object.freeze({
 	id: "vulnerable",
 	name: "破绽",
 	description: "受到的进攻变为150%，回合结束减 1 层",
@@ -718,11 +718,11 @@ var Ke = Object.freeze({
 	incoming: (e) => Math.floor(e * 150 / 100)
 });
 // src/modules/challenge/engine/mechanics/types.ts
-function I(e, t, n) {
+function F(e, t, n) {
 	n > 0 ? e.statuses[t] = n : delete e.statuses[t];
 }
 // src/modules/challenge/engine/mechanics/poison.ts
-var Je = Object.freeze({
+var Ye = Object.freeze({
 	id: "poison",
 	name: "煎熬",
 	description: "回合开始失去等同层数的意志（无视防守），然后减 1 层",
@@ -730,45 +730,45 @@ var Je = Object.freeze({
 	decaysAtTurnEnd: !1,
 	turnStart: (e) => {
 		let t = e.statuses.poison ?? 0;
-		return t <= 0 ? 0 : (I(e, "poison", t - 1), t);
+		return t <= 0 ? 0 : (F(e, "poison", t - 1), t);
 	}
-}), L = Object.freeze({
-	weak: Ke,
-	vulnerable: qe,
-	poison: Je
-}), R = Object.freeze([
+}), I = Object.freeze({
+	weak: qe,
+	vulnerable: Je,
+	poison: Ye
+}), L = Object.freeze([
 	"weak",
 	"vulnerable",
 	"poison"
 ]);
 // src/modules/challenge/engine/mechanics/damage.ts
-function Ye(e, t, n) {
+function Xe(e, t, n) {
 	let r = n;
 	if (e) {
 		r = Math.round(r * (e.damageScale ?? 1));
-		for (let t of R) {
-			let n = L[t].outgoing;
+		for (let t of L) {
+			let n = I[t].outgoing;
 			n && (e.statuses[t] ?? 0) > 0 && (r = n(r));
 		}
 	}
-	if (t) for (let e of R) {
-		let n = L[e].incoming;
+	if (t) for (let e of L) {
+		let n = I[e].incoming;
 		n && (t.statuses[e] ?? 0) > 0 && (r = n(r));
 	}
 	return Math.max(0, r);
 }
-function Xe(e, t) {
-	t.hp = 0, t.alive = !1, t.block = 0, t.id === "foe" && (e.state.intent = null), A(e, {
+function Ze(e, t) {
+	t.hp = 0, t.alive = !1, t.block = 0, t.id === "foe" && (e.state.intent = null), k(e, {
 		type: "defeated",
 		unitId: t.id
 	});
 }
-function Ze(e, t, n, r, i, a) {
+function Qe(e, t, n, r, i, a) {
 	if (e.state.result || !t.alive || n <= 0) return 0;
 	let o = a ? Math.min(t.block, n) : 0;
 	t.block -= o;
 	let s = Math.min(t.hp, n - o);
-	return t.hp -= s, A(e, {
+	return t.hp -= s, k(e, {
 		type: "damage",
 		kind: i,
 		source: r,
@@ -776,42 +776,42 @@ function Ze(e, t, n, r, i, a) {
 		amount: n,
 		blocked: o,
 		hpLoss: s
-	}), t.hp <= 0 && Xe(e, t), De(e), s;
+	}), t.hp <= 0 && Ze(e, t), Oe(e), s;
 }
-function Qe(e, t, n, r, i) {
+function $e(e, t, n, r, i) {
 	for (let a = 0; a < Math.max(1, i); a += 1) {
 		if (e.state.result || !t.alive || !n.alive) return;
-		Ze(e, n, Ye(t, n, r), t.id, "attack", !0);
+		Qe(e, n, Xe(t, n, r), t.id, "attack", !0);
 	}
 }
 // src/modules/challenge/engine/mechanics/status.ts
-function $e(e, t, n, r) {
+function et(e, t, n, r) {
 	if (!t.alive || r <= 0) return;
-	I(t, n, (t.statuses[n] ?? 0) + r);
-	let i = L[n];
+	F(t, n, (t.statuses[n] ?? 0) + r);
+	let i = I[n];
 	if (e.state.activeUnitId === t.id && i.debuff && i.decaysAtTurnEnd) {
 		let e = t.freshDebuffs ??= [];
 		e.includes(n) || e.push(n);
 	}
-	A(e, {
+	k(e, {
 		type: "status",
 		target: t.id,
 		status: n,
 		stacks: r
 	});
 }
-function et(e) {
+function tt(e) {
 	let t = e.freshDebuffs ?? [];
-	for (let n of R) {
+	for (let n of L) {
 		let r = e.statuses[n] ?? 0;
-		L[n].decaysAtTurnEnd && r > 0 && !t.includes(n) && I(e, n, r - 1);
+		I[n].decaysAtTurnEnd && r > 0 && !t.includes(n) && F(e, n, r - 1);
 	}
 	delete e.freshDebuffs;
 }
-function tt(e) {
+function nt(e) {
 	let t = [];
-	for (let n of R) {
-		let r = L[n].turnStart?.(e) ?? 0;
+	for (let n of L) {
+		let r = I[n].turnStart?.(e) ?? 0;
 		r > 0 && t.push({
 			status: n,
 			amount: r
@@ -820,7 +820,7 @@ function tt(e) {
 	return t;
 }
 // src/modules/challenge/engine/labels.ts
-var z = Object.freeze({
+var R = Object.freeze({
 	enemy: "难关",
 	hp: "意志",
 	foeHp: "阻力",
@@ -833,64 +833,64 @@ var z = Object.freeze({
 	victory: "成功",
 	defeat: "失败",
 	draw: "抽牌"
-}), nt = Object.freeze({
+}), rt = Object.freeze({
 	attack: "施压",
 	defend: "拖延",
 	debuff: "刁难"
 });
-function rt(e) {
+function it(e) {
 	switch (e.op) {
 		case "damage": return e.hits > 1 ? `进攻 ${e.amount}×${e.hits}` : `进攻 ${e.amount}`;
 		case "block": return `防守 ${e.amount}`;
 		case "draw": return `抽 ${e.amount} 张牌`;
 		case "energy": return `精力 +${e.amount}`;
 		case "status": {
-			let t = L[e.status].name;
+			let t = I[e.status].name;
 			return e.target === "self" ? `自己${t} ${e.stacks} 层` : `让对方${t} ${e.stacks} 层`;
 		}
 	}
 }
-var it = (e) => e.map(rt).join("，");
+var at = (e) => e.map(it).join("，");
 // src/modules/challenge/engine/view.ts
-function B(e, t) {
+function z(e, t) {
 	let n = e.cards[t], r = n ? e.catalog[n] : void 0;
 	if (!r) return null;
 	let i = e.units.hero.multiplier, a = r.effects.map((e) => e.op === "damage" || e.op === "block" ? {
 		...e,
-		amount: _e(e.amount, i)
+		amount: ve(e.amount, i)
 	} : e);
 	return {
 		...r,
 		effects: a,
 		inst: t,
-		text: it(a)
+		text: at(a)
 	};
 }
-var at = (e) => e.piles.hand.map((t) => B(e, t)).filter((e) => e !== null), ot = (e, t) => t.cost <= e.units.hero.energy, st = (e) => R.filter((t) => (e.statuses[t] ?? 0) > 0).map((t) => ({
+var ot = (e) => e.piles.hand.map((t) => z(e, t)).filter((e) => e !== null), st = (e, t) => t.cost <= e.units.hero.energy, ct = (e) => L.filter((t) => (e.statuses[t] ?? 0) > 0).map((t) => ({
 	status: t,
-	name: L[t].name,
+	name: I[t].name,
 	stacks: e.statuses[t] ?? 0,
-	description: L[t].description
-})), ct = (e) => ({
+	description: I[t].description
+})), lt = (e) => ({
 	id: e.id,
 	name: e.name,
 	hp: e.hp,
 	maxHp: e.maxHp,
 	block: e.block,
 	alive: e.alive,
-	statuses: st(e)
+	statuses: ct(e)
 });
-function lt(e, t) {
+function ut(e, t) {
 	return e.units.foe.skills.find((e) => e.id === t) ?? null;
 }
-function ut(e) {
-	let t = e.units.foe, n = e.intent && t.alive ? lt(e, e.intent.skillId) : null;
+function dt(e) {
+	let t = e.units.foe, n = e.intent && t.alive ? ut(e, e.intent.skillId) : null;
 	if (!e.intent || !n) return null;
 	let r = e.units.hero, i = 0, a = 0, o = 0, s = [], c = [];
-	for (let e of n.effects) if (e.op === "damage") i = Ye(t, r, e.amount), a += e.hits, c.push(e.hits > 1 ? `进攻 ${i}×${e.hits}` : `进攻 ${i}`);
-	else if (e.op === "block") o += Ue(e.amount), c.push(`防守 ${o}`);
+	for (let e of n.effects) if (e.op === "damage") i = Xe(t, r, e.amount), a += e.hits, c.push(e.hits > 1 ? `进攻 ${i}×${e.hits}` : `进攻 ${i}`);
+	else if (e.op === "block") o += We(e.amount), c.push(`防守 ${o}`);
 	else if (e.op === "status") {
-		let t = L[e.status].name;
+		let t = I[e.status].name;
 		s.push({
 			status: e.status,
 			name: t,
@@ -902,7 +902,7 @@ function ut(e) {
 		skillId: n.id,
 		name: n.name,
 		kind: n.intent,
-		label: nt[n.intent],
+		label: rt[n.intent],
 		targetId: e.intent.targetId,
 		damagePerHit: i,
 		hits: a,
@@ -913,27 +913,27 @@ function ut(e) {
 	};
 }
 // src/modules/challenge/engine/policy.ts
-function dt(e) {
+function ft(e) {
 	let t = e[e.length - 1];
 	if (t === void 0) return null;
 	let n = 0;
 	for (let r = e.length - 1; r >= 0 && e[r] === t; --r) n += 1;
-	return n >= M.maxSkillRepeat ? t : null;
+	return n >= j.maxSkillRepeat ? t : null;
 }
-function ft(e, t) {
+function pt(e, t) {
 	if (!e.length) return null;
 	let n = e.reduce((e, t) => e + (t.weight || 1), 0), r = Math.min(.999999, Math.max(0, Number(t) || 0)) * n;
 	for (let t of e) if (r -= t.weight || 1, r < 0) return t;
 	return e[e.length - 1] ?? null;
 }
-var pt = (e) => e.some((e) => e.op === "damage" || e.op === "status" && e.target === "enemy");
-function mt(e, t) {
+var mt = (e) => e.some((e) => e.op === "damage" || e.op === "status" && e.target === "enemy");
+function ht(e, t) {
 	let n = e.units.foe;
 	if (!n.alive || !n.skills.length) return null;
-	let r = dt(e.history), i = n.skills.filter((t) => !((e.cooldowns[t.id] ?? 0) > 0)), a = i.filter((e) => e.id !== r), o = ft(a.length ? a : i.length ? i : n.skills, t);
+	let r = ft(e.history), i = n.skills.filter((t) => !((e.cooldowns[t.id] ?? 0) > 0)), a = i.filter((e) => e.id !== r), o = pt(a.length ? a : i.length ? i : n.skills, t);
 	return o ? {
 		skillId: o.id,
-		targetId: pt(o.effects) && e.units.hero.alive ? "hero" : null
+		targetId: mt(o.effects) && e.units.hero.alive ? "hero" : null
 	} : null;
 }
 Object.freeze({
@@ -941,34 +941,34 @@ Object.freeze({
 	vulnerable: 1.75,
 	poison: 1.2
 });
-var ht = 20, gt = class extends Error {
+var gt = 20, _t = class extends Error {
 	reason;
 	index;
 	constructor(e, t = null) {
 		super(t === null ? `challenge: ${e}` : `challenge: ${e} at action ${t}`), this.name = "ChallengeError", this.reason = e, this.index = t;
 	}
-}, _t = (e, t) => {
+}, vt = (e, t) => {
 	let n = typeof e == "string" ? e.trim() : "";
-	return n ? [...n].slice(0, ht).join("") : t;
+	return n ? [...n].slice(0, gt).join("") : t;
 };
-function vt(e) {
-	let t = String(e?.event ?? "").trim(), n = String(e?.domain ?? "").trim(), r = Be(e?.foe) ? e.foe : Ve(t, n), i = Number.isInteger(e?.will) && e.will > 0 ? Math.min(999, e.will) : Pe.base;
+function yt(e) {
+	let t = String(e?.event ?? "").trim(), n = String(e?.domain ?? "").trim(), r = Ve(e?.foe) ? e.foe : He(t, n), i = Number.isInteger(e?.will) && e.will > 0 ? Math.min(999, e.will) : Fe.base;
 	return {
 		event: t,
 		domain: n,
-		difficulty: Ne(e?.difficulty ?? ""),
+		difficulty: Pe(e?.difficulty ?? ""),
 		foe: r,
-		skillValue: me(e?.skillValue),
+		skillValue: he(e?.skillValue),
 		will: i,
-		heroName: _t(e?.heroName, "我"),
-		foeName: _t(e?.foeName, P[r].name)
+		heroName: vt(e?.heroName, "我"),
+		foeName: vt(e?.foeName, N[r].name)
 	};
 }
-var yt = (e) => Math.max(1, Math.round(M.avScale / (e.speed || M.defaultSpeed)));
-function V(e, t) {
-	e.avSeq += 1, t.av = yt(t), t.avSeq = e.avSeq;
+var bt = (e) => Math.max(1, Math.round(j.avScale / (e.speed || j.defaultSpeed)));
+function B(e, t) {
+	e.avSeq += 1, t.av = bt(t), t.avSeq = e.avSeq;
 }
-function bt(e) {
+function xt(e) {
 	let t = null;
 	for (let n of e.order) {
 		let r = e.units[n];
@@ -976,32 +976,32 @@ function bt(e) {
 	}
 	return t;
 }
-function H(e) {
-	let t = Te(e.state), n = mt(e.state, t);
-	e.state.intent = n, n && A(e, {
+function V(e) {
+	let t = Ee(e.state), n = ht(e.state, t);
+	e.state.intent = n, n && k(e, {
 		type: "intent",
 		unitId: "foe",
 		skillId: n.skillId
 	});
 }
-function xt(e, t, n) {
+function St(e, t, n) {
 	let r = e.state, i = t.id === "hero" ? r.units.foe : r.units.hero;
 	switch (n.op) {
 		case "damage":
-			Qe(e, t, i, n.amount, n.hits);
+			$e(e, t, i, n.amount, n.hits);
 			return;
 		case "block":
-			We(e, t, Ue(n.amount));
+			Ge(e, t, We(n.amount));
 			return;
 		case "status":
-			$e(e, n.target === "self" ? t : i, n.status, n.stacks);
+			et(e, n.target === "self" ? t : i, n.status, n.stacks);
 			return;
 		case "draw":
-			t.id === "hero" && Ct(e, r.units.hero, n.amount);
+			t.id === "hero" && wt(e, r.units.hero, n.amount);
 			return;
 		case "energy":
 			if (t.id !== "hero") return;
-			r.units.hero.energy += n.amount, A(e, {
+			r.units.hero.energy += n.amount, k(e, {
 				type: "energy",
 				unitId: "hero",
 				amount: n.amount
@@ -1009,18 +1009,18 @@ function xt(e, t, n) {
 			return;
 	}
 }
-function St(e, t, n) {
+function Ct(e, t, n) {
 	for (let r of n) {
 		if (e.state.result || !t.alive) return;
-		xt(e, t, r);
+		St(e, t, r);
 	}
 }
-function Ct(e, t, n) {
+function wt(e, t, n) {
 	let r = e.state.piles, i = 0;
-	for (let a = 0; a < n && !(r.hand.length >= M.handLimit); a += 1) {
+	for (let a = 0; a < n && !(r.hand.length >= j.handLimit); a += 1) {
 		if (!r.draw.length) {
 			if (!r.discard.length) break;
-			r.draw = Ee(e.state, r.discard), r.discard = [], A(e, {
+			r.draw = De(e.state, r.discard), r.discard = [], k(e, {
 				type: "reshuffle",
 				unitId: t.id,
 				count: r.draw.length
@@ -1030,93 +1030,93 @@ function Ct(e, t, n) {
 		if (n === void 0) break;
 		r.hand.push(n), i += 1;
 	}
-	return i && A(e, {
+	return i && k(e, {
 		type: "draw",
 		unitId: t.id,
 		count: i
 	}), i;
 }
-function wt(e, t) {
+function Tt(e, t) {
 	let n = e.state;
 	if (!n.result && t.alive) {
-		n.activeUnitId = t.id, delete t.freshDebuffs, Ge(t);
-		for (let r of tt(t)) if (Ze(e, t, r.amount, t.id, "poison", !1), n.result || !t.alive) return;
+		n.activeUnitId = t.id, delete t.freshDebuffs, Ke(t);
+		for (let r of nt(t)) if (Qe(e, t, r.amount, t.id, "poison", !1), n.result || !t.alive) return;
 		if (t.id === "hero") {
 			let t = n.units.hero;
-			t.energy = t.energyPerTurn, Ct(e, t, t.drawPerTurn);
+			t.energy = t.energyPerTurn, wt(e, t, t.drawPerTurn);
 		}
 	}
 }
-function Tt(e, t) {
-	let n = e.state;
-	!n.result && t.alive && (t.id === "hero" && (n.piles.discard.push(...n.piles.hand), n.piles.hand = []), et(t), n.activeUnitId = null);
-}
 function Et(e, t) {
-	let n = e.state, r = n.intent, i = r ? lt(n, r.skillId) : null;
-	if (!i) H(e);
+	let n = e.state;
+	!n.result && t.alive && (t.id === "hero" && (n.piles.discard.push(...n.piles.hand), n.piles.hand = []), tt(t), n.activeUnitId = null);
+}
+function Dt(e, t) {
+	let n = e.state, r = n.intent, i = r ? ut(n, r.skillId) : null;
+	if (!i) V(e);
 	else {
-		n.intent = null, A(e, {
+		n.intent = null, k(e, {
 			type: "skill",
 			unitId: t.id,
 			skillId: i.id,
 			name: i.name
-		}), St(e, t, i.effects);
+		}), Ct(e, t, i.effects);
 		for (let e of Object.keys(n.cooldowns)) {
 			let t = n.cooldowns[e] ?? 0;
 			t > 1 ? n.cooldowns[e] = t - 1 : delete n.cooldowns[e];
 		}
-		i.cooldown > 0 && (n.cooldowns[i.id] = i.cooldown), n.history.push(i.id), n.history.length > M.historyLength && n.history.shift(), t.alive && !n.result && H(e);
+		i.cooldown > 0 && (n.cooldowns[i.id] = i.cooldown), n.history.push(i.id), n.history.length > j.historyLength && n.history.shift(), t.alive && !n.result && V(e);
 	}
 }
-function Dt(e, t) {
-	A(e, {
+function Ot(e, t) {
+	k(e, {
 		type: "turn-start",
 		unitId: t.id
-	}), wt(e, t), t.alive && !e.state.result && (Et(e, t), Tt(e, t));
+	}), Tt(e, t), t.alive && !e.state.result && (Dt(e, t), Et(e, t));
 }
-function U(e, t = !1) {
+function H(e, t = !1) {
 	let n = e.state;
-	t || (n.turn += 1), n.phase = "player", A(e, {
+	t || (n.turn += 1), n.phase = "player", k(e, {
 		type: "turn-start",
 		unitId: "hero"
-	}), wt(e, n.units.hero);
+	}), Tt(e, n.units.hero);
 }
-function Ot(e) {
+function kt(e) {
 	let t = e.state;
-	for (let n = 0; !t.result && n < M.autoStepLimit; n += 1) {
-		let n = bt(t);
+	for (let n = 0; !t.result && n < j.autoStepLimit; n += 1) {
+		let n = xt(t);
 		if (!n) return;
 		let r = n.av;
 		for (let e of t.order) t.units[e].alive && (t.units[e].av -= r);
 		if (n.id === "hero") {
-			U(e);
+			H(e);
 			return;
 		}
-		Dt(e, t.units.foe), n.alive && V(t, n);
+		Ot(e, t.units.foe), n.alive && B(t, n);
 	}
-	t.result || U(e);
+	t.result || H(e);
 }
-function kt(e) {
+function At(e) {
 	let t = e.state, n = t.units.hero;
-	A(e, {
+	k(e, {
 		type: "turn-end",
 		unitId: n.id
-	}), Tt(e, n), t.result || (V(t, n), Ot(e));
+	}), Et(e, n), t.result || (B(t, n), kt(e));
 }
-function At(e, t) {
+function jt(e, t) {
 	let n = e.state, r = n.units.hero, i = n.piles, a = i.hand.indexOf(t.inst);
-	a >= 0 && i.hand.splice(a, 1), r.energy -= t.cost, A(e, {
+	a >= 0 && i.hand.splice(a, 1), r.energy -= t.cost, k(e, {
 		type: "card",
 		unitId: r.id,
 		inst: t.inst,
 		cardId: t.id,
 		name: t.name,
 		cost: t.cost
-	}), St(e, r, t.effects), i.discard.push(t.inst), De(e);
+	}), Ct(e, r, t.effects), i.discard.push(t.inst), Oe(e);
 }
-function jt(e, t) {
-	if (!Se(e)) throw new gt("invalid-seed");
-	let n = vt(t), r = ve(n.skillValue), i = He(n.foe, n.difficulty), a = {
+function Mt(e, t) {
+	if (!Ce(e)) throw new _t("invalid-seed");
+	let n = yt(t), r = ye(n.skillValue), i = Ue(n.foe, n.difficulty), a = {
 		id: "hero",
 		name: n.heroName,
 		side: "ally",
@@ -1125,13 +1125,13 @@ function jt(e, t) {
 		block: 0,
 		alive: !0,
 		statuses: {},
-		speed: M.defaultSpeed,
+		speed: j.defaultSpeed,
 		av: 0,
 		avSeq: 0,
 		energy: 0,
-		energyPerTurn: M.energyPerTurn,
-		drawPerTurn: M.drawPerTurn,
-		multiplier: he(n.skillValue)
+		energyPerTurn: j.energyPerTurn,
+		drawPerTurn: j.drawPerTurn,
+		multiplier: ge(n.skillValue)
 	}, o = {
 		id: "foe",
 		name: n.foeName,
@@ -1176,10 +1176,10 @@ function jt(e, t) {
 		cooldowns: {},
 		history: [],
 		avSeq: 0
-	}, u = Ce(l);
-	return l.piles.draw = Ee(l, c), A(u, { type: "battle-start" }), H(u), V(l, o), U(u, !0), l;
+	}, u = we(l);
+	return l.piles.draw = De(l, c), k(u, { type: "battle-start" }), V(u), B(l, o), H(u, !0), l;
 }
-function Mt(e, t) {
+function Nt(e, t) {
 	if (e.result || e.phase !== "player") return "battle-ended";
 	if (!t || typeof t != "object") return "invalid-action";
 	switch (t.type) {
@@ -1187,31 +1187,31 @@ function Mt(e, t) {
 		case "escape": return e.canEscape && e.units.foe.alive ? null : "escape-unavailable";
 		case "play": {
 			if (typeof t.inst != "string" || !e.piles.hand.includes(t.inst)) return "card-not-in-hand";
-			let n = B(e, t.inst);
+			let n = z(e, t.inst);
 			return n ? n.cost > e.units.hero.energy ? "insufficient-energy" : t.targetId !== void 0 && t.targetId !== "foe" ? "invalid-target" : null : "card-not-in-hand";
 		}
 		default: return "invalid-action";
 	}
 }
-function Nt(e, t) {
-	if (!e || e.version !== 1) throw new gt("invalid-state");
-	let n = Mt(e, t);
+function Pt(e, t) {
+	if (!e || e.version !== 1) throw new _t("invalid-state");
+	let n = Nt(e, t);
 	if (n) return {
 		ok: !1,
 		state: e,
 		reason: n
 	};
-	let r = structuredClone(e), i = Ce(r);
+	let r = structuredClone(e), i = we(r);
 	switch (t.type) {
 		case "play": {
-			let e = B(r, t.inst);
-			e && At(i, e);
+			let e = z(r, t.inst);
+			e && jt(i, e);
 			break;
 		}
 		case "end-turn":
-			kt(i);
+			At(i);
 			break;
-		case "escape": A(i, { type: "escape" }), j(i, "escape");
+		case "escape": k(i, { type: "escape" }), A(i, "escape");
 	}
 	return {
 		ok: !0,
@@ -1219,11 +1219,11 @@ function Nt(e, t) {
 		events: i.events
 	};
 }
-function Pt(e) {
+function Ft(e) {
 	if (!e || e.result || e.phase !== "player") return [];
 	let t = [];
 	for (let n of e.piles.hand) {
-		let r = B(e, n);
+		let r = z(e, n);
 		if (!r || r.cost > e.units.hero.energy) continue;
 		let i = r.effects.some((e) => e.op === "damage" || e.op === "status" && e.target === "enemy");
 		t.push(i ? {
@@ -1237,32 +1237,32 @@ function Pt(e) {
 	}
 	return t.push({ type: "end-turn" }), e.canEscape && e.units.foe.alive && t.push({ type: "escape" }), t;
 }
-function Ft(e, t, n) {
-	return It(e, t, n).state;
-}
 function It(e, t, n) {
-	let r = jt(e, t), i = [];
+	return Lt(e, t, n).state;
+}
+function Lt(e, t, n) {
+	let r = Mt(e, t), i = [];
 	return n.forEach((e, t) => {
-		let n = Nt(r, e);
-		if (!n.ok) throw new gt(n.reason, t);
+		let n = Pt(r, e);
+		if (!n.ok) throw new _t(n.reason, t);
 		r = n.state, i.push(...n.events);
 	}), {
 		state: r,
 		events: i
 	};
 }
-function Lt(e) {
+function Rt(e) {
 	let { hero: t, foe: n } = e.units;
 	return {
 		progress: 1 - n.hp / n.maxHp,
 		willRatio: t.hp / t.maxHp
 	};
 }
-function Rt(e, t = {}) {
-	return t.gaveUp === !0 && e.result !== "victory" && e.result !== "defeat" ? "放弃" : e.result ? Ie(e.result, Lt(e).willRatio) : null;
+function zt(e, t = {}) {
+	return t.gaveUp === !0 && e.result !== "victory" && e.result !== "defeat" ? "放弃" : e.result ? Le(e.result, Rt(e).willRatio) : null;
 }
 // src/modules/challenge/model.ts
-var zt = "ST-GaL-challenge", Bt = (e) => {
+var Bt = "ST-GaL-challenge", Vt = (e) => {
 	let t = {}, n = e?.sessions;
 	if (n && typeof n == "object") for (let [e, r] of Object.entries(n)) r && Number.isInteger(r.seed) && r.setup && Array.isArray(r.actions) && (t[e] = {
 		version: Number(r.version) || 0,
@@ -1272,65 +1272,65 @@ var zt = "ST-GaL-challenge", Bt = (e) => {
 		gaveUp: r.gaveUp === !0 || void 0
 	});
 	return { sessions: t };
-}, Vt = (e, t, n) => `${e}:${t}:${n}`, Ht = (e) => e.version === 1;
-function Ut(e, t) {
+}, Ht = (e, t, n) => `${e}:${t}:${n}`, Ut = (e) => e.version === 1;
+function Wt(e, t) {
 	let n = !1;
 	for (let r of Object.keys(e.sessions)) Number(r.split(":")[0]) >= t && (delete e.sessions[r], n = !0);
 	return n;
 }
-var Wt = /\[\s*igs\s*-?\s*challenge-result\s*[:：]\s*([^\]|｜]+?)\s*[|｜]\s*([^\]]+?)\s*\]/gi, Gt = (e, t) => `[igs-challenge-result:${e}|${t}]`;
-function Kt(e, t, n) {
+var Gt = /\[\s*igs\s*-?\s*challenge-result\s*[:：]\s*([^\]|｜]+?)\s*[|｜]\s*([^\]]+?)\s*\]/gi, Kt = (e, t) => `[igs-challenge-result:${e}|${t}]`;
+function qt(e, t, n) {
 	for (let r of e) if (!(r.floor <= t || !r.isUser)) {
-		for (let e of r.text.matchAll(Wt)) if (e[1].trim() === n && Fe.includes(e[2].trim())) return e[2].trim();
+		for (let e of r.text.matchAll(Gt)) if (e[1].trim() === n && Ie.includes(e[2].trim())) return e[2].trim();
 	}
 	return null;
 }
-var qt = {
+var Jt = {
 	圆满: [["压力", "-中"]],
 	勉强: [["压力", "-轻"], ["体力", "-轻"]],
 	失败: [["压力", "+中"], ["体力", "-中"]],
 	放弃: [["压力", "+轻"]]
 };
-function Jt(e, t) {
-	let n = qt[e].filter(([e]) => t.includes(e)).map(([e, t]) => `${e}${t}`);
+function Yt(e, t) {
+	let n = Jt[e].filter(([e]) => t.includes(e)).map(([e, t]) => `${e}${t}`);
 	return n.length ? `[igs-stat:${n.join("|")}]` : "";
 }
-function Yt(e, t, n) {
-	return [Gt(e, t), Jt(t, n)].filter(Boolean).join("");
+function Xt(e, t, n) {
+	return [Kt(e, t), Yt(t, n)].filter(Boolean).join("");
 }
-function Xt() {
+function Zt() {
 	return [
 		"[ST-GaL 日常挑战]",
-		`剧情中角色面对一件需要努力才能完成的事（考试、谈判、比赛、打工高峰……）时，可在正文写 [igs-challenge:事件|领域|难度]，难度用 ${Ae.join(" / ")}；写完就停在挑战开始前，不要替用户决定结果。`,
+		`剧情中角色面对一件需要努力才能完成的事（考试、谈判、比赛、打工高峰……）时，可在正文写 [igs-challenge:事件|领域|难度]，难度用 ${je.join(" / ")}；写完就停在挑战开始前，不要替用户决定结果。`,
 		"用户打完后会在消息里附 [igs-challenge-result:事件|圆满/勉强/失败/放弃]，请据此续写结果。一次回复最多一个挑战，日常对话不要滥用。"
 	].join("\n");
 }
 // src/modules/challenge/ChallengePanel.vue?vue&type=script&setup=true&lang.ts
-var Zt = { class: "stgal-challenge-panel" }, Qt = { class: "stgal-challenge-head" }, $t = {
+var Qt = { class: "stgal-challenge-panel" }, $t = { class: "stgal-challenge-head" }, en = {
 	class: "stgal-challenge-unit stgal-challenge-foe",
 	"data-stgal-challenge-foe": ""
-}, en = { class: "stgal-challenge-name" }, tn = { class: "stgal-challenge-bar" }, nn = { class: "stgal-challenge-tags" }, rn = { key: 0 }, an = ["title"], on = {
+}, tn = { class: "stgal-challenge-name" }, nn = { class: "stgal-challenge-bar" }, rn = { class: "stgal-challenge-tags" }, an = { key: 0 }, on = ["title"], sn = {
 	key: 0,
 	class: "stgal-challenge-intent",
 	"data-stgal-challenge-intent": ""
-}, sn = {
+}, cn = {
 	class: "stgal-challenge-unit stgal-challenge-hero",
 	"data-stgal-challenge-hero": ""
-}, cn = { class: "stgal-challenge-name" }, ln = { class: "stgal-challenge-bar stgal-challenge-bar-hero" }, un = { class: "stgal-challenge-tags" }, dn = { "data-stgal-challenge-energy": "" }, fn = { key: 0 }, pn = ["title"], mn = {
+}, ln = { class: "stgal-challenge-name" }, un = { class: "stgal-challenge-bar stgal-challenge-bar-hero" }, dn = { class: "stgal-challenge-tags" }, fn = { "data-stgal-challenge-energy": "" }, pn = { key: 0 }, mn = ["title"], hn = {
 	key: 0,
 	class: "stgal-challenge-result",
 	"data-stgal-challenge-result": ""
-}, hn = { class: "stgal-challenge-result-title" }, gn = { key: 0 }, _n = { class: "stgal-challenge-actions" }, vn = {
+}, gn = { class: "stgal-challenge-result-title" }, _n = { key: 0 }, vn = { class: "stgal-challenge-actions" }, yn = {
 	class: "stgal-challenge-hand",
 	"data-stgal-challenge-hand": ""
-}, yn = [
+}, bn = [
 	"disabled",
 	"data-stgal-challenge-play",
 	"onClick"
-], bn = { class: "stgal-challenge-cost" }, xn = { class: "stgal-challenge-actions" }, Sn = {
+], xn = { class: "stgal-challenge-cost" }, Sn = { class: "stgal-challenge-actions" }, Cn = {
 	class: "stgal-challenge-log",
 	"data-stgal-challenge-log": ""
-}, Cn = /* @__PURE__ */ s({
+}, wn = /* @__PURE__ */ s({
 	__name: "ChallengePanel",
 	props: {
 		state: {},
@@ -1345,9 +1345,9 @@ var Zt = { class: "stgal-challenge-panel" }, Qt = { class: "stgal-challenge-head
 		"send"
 	],
 	setup(t, { emit: r }) {
-		let s = t, p = r, m = i(() => ct(s.state.units.hero)), h = i(() => ct(s.state.units.foe)), ne = i(() => s.state.units.hero.energy), g = i(() => ut(s.state)), _ = i(() => at(s.state)), v = i(() => new Set(Pt(s.state).flatMap((e) => e.type === "play" ? [e.inst] : []))), y = (e) => `${Math.max(0, Math.round(e.hp / Math.max(1, e.maxHp) * 100))}%`, b = i(() => s.state.setup);
-		function x(e) {
-			!s.outcome && v.value.has(e) && p("act", {
+		let s = t, p = r, m = i(() => lt(s.state.units.hero)), h = i(() => lt(s.state.units.foe)), ne = i(() => s.state.units.hero.energy), g = i(() => dt(s.state)), re = i(() => ot(s.state)), _ = i(() => new Set(Ft(s.state).flatMap((e) => e.type === "play" ? [e.inst] : []))), v = (e) => `${Math.max(0, Math.round(e.hp / Math.max(1, e.maxHp) * 100))}%`, y = i(() => s.state.setup);
+		function b(e) {
+			!s.outcome && _.value.has(e) && p("act", {
 				type: "play",
 				inst: e
 			});
@@ -1356,10 +1356,10 @@ var Zt = { class: "stgal-challenge-panel" }, Qt = { class: "stgal-challenge-head
 			class: "stgal-challenge-mask",
 			"data-stgal": "challenge-panel",
 			onClick: i[5] ||= e((e) => p("close"), ["self"])
-		}, [c("div", Zt, [
-			c("header", Qt, [
-				c("b", null, f(b.value.event), 1),
-				c("span", null, f(b.value.domain) + " · " + f(b.value.difficulty) + " · 第 " + f(t.state.turn) + " " + f(d(z).turn), 1),
+		}, [c("div", Qt, [
+			c("header", $t, [
+				c("b", null, f(y.value.event), 1),
+				c("span", null, f(y.value.domain) + " · " + f(y.value.difficulty) + " · 第 " + f(t.state.turn) + " " + f(d(R).turn), 1),
 				c("button", {
 					type: "button",
 					class: "stgal-challenge-x",
@@ -1368,31 +1368,31 @@ var Zt = { class: "stgal-challenge-panel" }, Qt = { class: "stgal-challenge-head
 					onClick: i[0] ||= (e) => p("close")
 				}, "×")
 			]),
-			c("section", $t, [
-				c("div", en, f(d(z).enemy) + "：" + f(h.value.name), 1),
-				c("div", tn, [c("i", { style: te({ width: y(h.value) }) }, null, 4), c("span", null, f(d(z).foeHp) + " " + f(h.value.hp) + "/" + f(h.value.maxHp), 1)]),
-				c("div", nn, [h.value.block ? (u(), o("span", rn, "🛡 " + f(h.value.block), 1)) : a("", !0), (u(!0), o(l, null, n(h.value.statuses, (e) => (u(), o("span", {
+			c("section", en, [
+				c("div", tn, f(d(R).enemy) + "：" + f(h.value.name), 1),
+				c("div", nn, [c("i", { style: te({ width: v(h.value) }) }, null, 4), c("span", null, f(d(R).foeHp) + " " + f(h.value.hp) + "/" + f(h.value.maxHp), 1)]),
+				c("div", rn, [h.value.block ? (u(), o("span", an, "🛡 " + f(h.value.block), 1)) : a("", !0), (u(!0), o(l, null, n(h.value.statuses, (e) => (u(), o("span", {
 					key: e.status,
 					title: e.description
-				}, f(e.name) + " " + f(e.stacks), 9, an))), 128))]),
-				g.value && !t.outcome ? (u(), o("div", on, "下一步（" + f(g.value.label) + "）：" + f(g.value.text), 1)) : a("", !0)
+				}, f(e.name) + " " + f(e.stacks), 9, on))), 128))]),
+				g.value && !t.outcome ? (u(), o("div", sn, "下一步（" + f(g.value.label) + "）：" + f(g.value.text), 1)) : a("", !0)
 			]),
-			c("section", sn, [
-				c("div", cn, f(m.value.name), 1),
-				c("div", ln, [c("i", { style: te({ width: y(m.value) }) }, null, 4), c("span", null, f(d(z).hp) + " " + f(m.value.hp) + "/" + f(m.value.maxHp), 1)]),
-				c("div", un, [
-					c("span", dn, f(d(z).energy) + " " + f(ne.value), 1),
-					m.value.block ? (u(), o("span", fn, "🛡 " + f(m.value.block), 1)) : a("", !0),
+			c("section", cn, [
+				c("div", ln, f(m.value.name), 1),
+				c("div", un, [c("i", { style: te({ width: v(m.value) }) }, null, 4), c("span", null, f(d(R).hp) + " " + f(m.value.hp) + "/" + f(m.value.maxHp), 1)]),
+				c("div", dn, [
+					c("span", fn, f(d(R).energy) + " " + f(ne.value), 1),
+					m.value.block ? (u(), o("span", pn, "🛡 " + f(m.value.block), 1)) : a("", !0),
 					(u(!0), o(l, null, n(m.value.statuses, (e) => (u(), o("span", {
 						key: e.status,
 						title: e.description
-					}, f(e.name) + " " + f(e.stacks), 9, pn))), 128))
+					}, f(e.name) + " " + f(e.stacks), 9, mn))), 128))
 				])
 			]),
-			t.outcome ? (u(), o("div", mn, [
-				c("div", hn, "结果：" + f(t.outcome), 1),
-				t.sent ? (u(), o("small", gn, "结果已填进输入框，发送下一条消息后生效。")) : a("", !0),
-				c("div", _n, [c("button", {
+			t.outcome ? (u(), o("div", hn, [
+				c("div", gn, "结果：" + f(t.outcome), 1),
+				t.sent ? (u(), o("small", _n, "结果已填进输入框，发送下一条消息后生效。")) : a("", !0),
+				c("div", vn, [c("button", {
 					type: "button",
 					class: "menu_button",
 					"data-stgal-challenge-send": "",
@@ -1403,49 +1403,49 @@ var Zt = { class: "stgal-challenge-panel" }, Qt = { class: "stgal-challenge-head
 					"data-stgal-challenge-retry": "",
 					onClick: i[2] ||= (e) => p("retry")
 				}, "重新挑战")])
-			])) : (u(), o(l, { key: 1 }, [c("div", vn, [(u(!0), o(l, null, n(_.value, (e) => (u(), o("button", {
+			])) : (u(), o(l, { key: 1 }, [c("div", yn, [(u(!0), o(l, null, n(re.value, (e) => (u(), o("button", {
 				key: e.inst,
 				type: "button",
-				class: ee(["stgal-challenge-cardbtn", { "is-off": !d(ot)(t.state, e) }]),
-				disabled: !v.value.has(e.inst),
+				class: ee(["stgal-challenge-cardbtn", { "is-off": !d(st)(t.state, e) }]),
+				disabled: !_.value.has(e.inst),
 				"data-stgal-challenge-play": e.inst,
-				onClick: (t) => x(e.inst)
+				onClick: (t) => b(e.inst)
 			}, [
-				c("span", bn, f(e.cost), 1),
+				c("span", xn, f(e.cost), 1),
 				c("b", null, f(e.name), 1),
 				c("small", null, f(e.text), 1)
-			], 10, yn))), 128))]), c("div", xn, [c("button", {
+			], 10, bn))), 128))]), c("div", Sn, [c("button", {
 				type: "button",
 				class: "menu_button",
 				"data-stgal-challenge-end": "",
 				onClick: i[3] ||= (e) => p("act", { type: "end-turn" })
-			}, "结束" + f(d(z).turn), 1), c("button", {
+			}, "结束" + f(d(R).turn), 1), c("button", {
 				type: "button",
 				class: "menu_button",
 				"data-stgal-challenge-escape": "",
 				onClick: i[4] ||= (e) => p("act", { type: "escape" })
-			}, f(d(z).escape), 1)])], 64)),
-			c("ol", Sn, [(u(!0), o(l, null, n(t.log, (e, t) => (u(), o("li", { key: t }, f(e), 1))), 128))])
+			}, f(d(R).escape), 1)])], 64)),
+			c("ol", Cn, [(u(!0), o(l, null, n(t.log, (e, t) => (u(), o("li", { key: t }, f(e), 1))), 128))])
 		])]));
 	}
-}), wn = 1, Tn = 0, W = null, G = null, K = [], q = { sessions: {} }, J = /* @__PURE__ */ new Map(), En = (e) => String(e.ctx().getCurrentChatId?.() ?? ""), Dn = () => {
-	b.value++;
+}), Tn = 1, En = 0, U = null, W = null, G = [], K = { sessions: {} }, q = /* @__PURE__ */ new Map(), J = (e) => String(e.ctx().getCurrentChatId?.() ?? ""), Dn = () => {
+	y.value++;
 };
 function On(e, t) {
 	let n = e.ctx();
-	typeof n.setExtensionPrompt == "function" && n.setExtensionPrompt(zt, t, wn, W?.settings.prompt.depth ?? 1, !1, Tn);
+	typeof n.setExtensionPrompt == "function" && n.setExtensionPrompt(Bt, t, Tn, U?.settings.prompt.depth ?? 1, !1, En);
 }
-var kn = (e, t) => Vt(e, K[e]?.swipeId ?? 0, t.event), An = () => K.map((e) => ({
+var kn = (e, t) => Ht(e, G[e]?.swipeId ?? 0, t.event), An = () => G.map((e) => ({
 	floor: e.index,
 	isUser: e.isUser,
 	text: e.text
 }));
 function jn(e, t) {
-	let n = J.get(e);
+	let n = q.get(e);
 	if (n && n.length === t.actions.length && n.gaveUp === !!t.gaveUp) return n.state;
 	try {
-		let n = Ft(t.seed, t.setup, t.actions);
-		return J.set(e, {
+		let n = It(t.seed, t.setup, t.actions);
+		return q.set(e, {
 			length: t.actions.length,
 			gaveUp: !!t.gaveUp,
 			state: n
@@ -1454,19 +1454,19 @@ function jn(e, t) {
 		return null;
 	}
 }
-var Mn = (e, t) => Rt(e, { gaveUp: t.gaveUp });
+var Mn = (e, t) => zt(e, { gaveUp: t.gaveUp });
 function Nn(e, t) {
-	let n = Kt(An(), e, t.event);
+	let n = qt(An(), e, t.event);
 	if (n) return {
 		phase: "settled",
 		outcome: n
 	};
-	let r = kn(e, t), i = q.sessions[r];
+	let r = kn(e, t), i = K.sessions[r];
 	if (!i) return {
 		phase: "new",
 		outcome: ""
 	};
-	if (!Ht(i)) return {
+	if (!Ut(i)) return {
 		phase: "stale",
 		outcome: ""
 	};
@@ -1485,15 +1485,15 @@ function Nn(e, t) {
 	};
 }
 async function Y(e, t) {
-	let n = En(e);
+	let n = J(e);
 	if (!n) throw Error("没有打开的聊天");
-	await y(e, n, (e) => {
-		let n = Bt(e.modules.challenge);
-		t(n), e.modules.challenge = n, q = n;
+	await v(e, n, (e) => {
+		let n = Vt(e.modules.challenge);
+		t(n), e.modules.challenge = n, K = n;
 	}), Dn();
 }
 function Pn() {
-	return !W || W.settings.modules.stats !== !0 ? [] : W.settings.stats.bars.map((e) => e.name);
+	return !U || U.settings.modules.stats !== !0 ? [] : U.settings.stats.bars.map((e) => e.name);
 }
 function Fn(e) {
 	let t = document.querySelector("#send_textarea");
@@ -1518,7 +1518,7 @@ function Ln() {
 function Rn() {
 	Z || (Q = document.createElement("div"), Q.className = "stgal-challenge-root", document.body.appendChild(Q), Z = t({ render: () => {
 		let e = X.value;
-		return e ? r(Cn, {
+		return e ? r(wn, {
 			state: e.state,
 			outcome: e.outcome,
 			log: e.log,
@@ -1535,28 +1535,28 @@ function Rn() {
 function zn() {
 	let e = X.value;
 	if (!e?.outcome) return;
-	let t = Fn(Yt(e.event, e.outcome, Pn()));
+	let t = Fn(Xt(e.event, e.outcome, Pn()));
 	X.value = {
 		...e,
 		sent: t
 	};
 }
 async function Bn(e) {
-	let t = X.value, n = W?.host;
+	let t = X.value, n = U?.host;
 	if (!t || !n || t.outcome) return;
-	let r = Nt(t.state, e);
+	let r = Pt(t.state, e);
 	if (!r.ok) return;
 	let i = e.type === "escape", a = {
 		...t.session,
 		actions: [...t.session.actions, e],
 		gaveUp: i || void 0
 	};
-	q.sessions[t.key] = a, J.set(t.key, {
+	K.sessions[t.key] = a, q.set(t.key, {
 		length: a.actions.length,
 		gaveUp: i,
 		state: r.state
 	});
-	let o = Rt(r.state, { gaveUp: i }), s = r.events.map((e) => In(e, r.state)).filter(Boolean);
+	let o = zt(r.state, { gaveUp: i }), s = r.events.map((e) => In(e, r.state)).filter(Boolean);
 	X.value = {
 		...t,
 		session: a,
@@ -1576,11 +1576,11 @@ function Vn(e, t, n) {
 	}), $;
 }
 function Hn(e) {
-	let t = crypto.getRandomValues(/* @__PURE__ */ new Uint32Array(1))[0], n = W?.host.ctx();
+	let t = crypto.getRandomValues(/* @__PURE__ */ new Uint32Array(1))[0], n = U?.host.ctx();
 	return {
 		version: 1,
 		seed: t,
-		setup: jt(t, {
+		setup: Mt(t, {
 			event: e.event,
 			domain: e.domain,
 			difficulty: e.difficulty,
@@ -1590,13 +1590,13 @@ function Hn(e) {
 	};
 }
 async function Un(e, t, n) {
-	let r = W?.host;
+	let r = U?.host;
 	if (!r) return;
-	let i = q.sessions[e];
-	if (n || !i || !Ht(i)) {
+	let i = K.sessions[e];
+	if (n || !i || !Ut(i)) {
 		i = Hn(t);
 		let n = i;
-		J.delete(e), await Y(r, (t) => {
+		q.delete(e), await Y(r, (t) => {
 			t.sessions[e] = n;
 		});
 	}
@@ -1621,14 +1621,14 @@ async function Wn() {
 	}, !0);
 }
 async function Gn(e) {
-	if (!W) return;
-	let t = En(e);
-	if (!t) K = [], q = { sessions: {} };
+	if (!U) return;
+	let t = J(e);
+	if (!t) G = [], K = { sessions: {} };
 	else {
 		let n = await m(e);
-		if (!W || En(e) !== t) return;
-		if (K = n, q = Bt(v(e).modules.challenge), Ut(q, K.length)) {
-			let t = Object.keys(q.sessions);
+		if (!U || J(e) !== t) return;
+		if (G = n, K = Vt(_(e).modules.challenge), Wt(K, G.length)) {
+			let t = Object.keys(K.sessions);
 			Y(e, (e) => {
 				for (let n of Object.keys(e.sessions)) t.includes(n) || delete e.sessions[n];
 			}).catch(() => {});
@@ -1639,17 +1639,17 @@ async function Gn(e) {
 var Kn = {
 	id: "challenge",
 	async activate(e) {
-		W = e;
+		U = e;
 		let t = e.host;
-		_("challenge", !0), g("challenge-result"), x.value = {
+		g("challenge", !0), ne("challenge-result"), b.value = {
 			status: Nn,
 			open(e, t) {
 				Un(kn(e, t), t, !1).catch((e) => console.warn("[ST-GaL] 打开挑战失败", e));
 			}
-		}, On(t, Xt()), G = h(t, () => void Gn(t), 400), await Gn(t);
+		}, On(t, Zt()), W = h(t, () => void Gn(t), 400), await Gn(t);
 	},
 	deactivate() {
-		G?.(), G = null, Ln(), _("challenge", !1), ne("challenge-result"), x.value = null, W && On(W.host, ""), W = null, K = [], q = { sessions: {} }, J.clear(), Dn();
+		W?.(), W = null, Ln(), g("challenge", !1), re("challenge-result"), b.value = null, U && On(U.host, ""), U = null, G = [], K = { sessions: {} }, q.clear(), Dn();
 	}
 };
 export { Kn as default };

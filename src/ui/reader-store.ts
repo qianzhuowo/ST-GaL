@@ -16,6 +16,9 @@ import { adjacentFloor, floorEdge, floorPages, positionAt, resolvePosition, type
 import { createReadingProgress, SAVE_SLOT_LIMIT, READING_METADATA_KEY, type ReadingData, type ReadingProgress, type SaveInput, type SaveSlot } from '@/reading/progress';
 import { REWIND_NOTICE, rewindFrom, takeRewindPending, type RewindResult, type RewindTarget } from '@/reading/rewind';
 import { farthestUnread, sendDay, stepLine, type IndexFloor } from '@/reading/turn-index';
+import { choicesVisible, floorChoices, type ChoiceSet } from '@/stage/choices';
+import { hostGenerating, submitToHostInput } from '@/host/input';
+import { choiceVersion } from '@/ui/settings/state';
 
 export interface CgView {
     target: CgTarget;
@@ -259,6 +262,9 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         if (index < 0 || index >= steps.value.length) return;
         arm();
         resumeOffer.value = null;
+        // 用户导航：Esc 收起的选项下次回到最后一页时重新显示；高亮清掉
+        choiceCollapsed.value = -1;
+        choiceFocus.value = -1;
         const from = cursor.value;
         arrive(index, from, forward);
         cursor.value = index;
@@ -337,6 +343,9 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         const chatId = currentChatId(host);
         const chatChanged = chatId !== openedChat;
         swipes.value = new Map(floors.map((f) => [f.index, f.swipeId]));
+        const latest = [...floors].reverse().find((f) => !f.isSystem);
+        latestFloor.value = latest ? { index: latest.index, isUser: latest.isUser } : null;
+        generating.value = streamingFloor(host) >= 0 || hostGenerating();
         floorTexts = new Map(floors.filter((f) => !f.missing).map((f) => [f.index, f.text]));
         floorDays = new Map(floors.map((f) => [f.index, sendDay(f.sendDate)]));
         stateVersion.value++;
@@ -352,6 +361,8 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         if (chatChanged) {
             // 打开演出或演出中切了聊天：换到这个聊天的进度，自动定位到最新，再决定要不要提示续读
             openedChat = chatId;
+            choiceDone.value = '';
+            choiceCollapsed.value = -1;
             armed = false;
             follow.value = true;
             progress.open(chatId);
@@ -639,6 +650,76 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         return page >= 0 && progress.isPageRead(step.floor, page);
     }
 
+    // ===== 选项（P6） =====
+    /** 最新一楼（最后一个非系统楼）与生成状态：每次 refresh 时读（发送 / 生成开始结束都会触发 refresh） */
+    const latestFloor = shallowRef<{ index: number; isUser: boolean } | null>(null);
+    const generating = ref(false);
+    /** 已选过（或填入过）的那一组选项的键：楼:swipe:选项文字。用户楼落下前不再显示 */
+    const choiceDone = ref('');
+    /** Esc 收起时的游标；用户再导航（go）就清掉，回到最后一页重新显示 */
+    const choiceCollapsed = ref(-1);
+    /** ↑↓ 高亮的选项（-1 = 没有） */
+    const choiceFocus = ref(-1);
+
+    /** 当前楼的选项（来源优先级见 stage/choices.ts）；不管显不显示 */
+    const choiceSet = computed<ChoiceSet | null>(() => {
+        void choiceVersion.value;
+        const pos = position.value;
+        if (!pos) return null;
+        return floorChoices(steps.value, pos.floor, floorTexts.get(pos.floor), settings.choices.bodyFallback);
+    });
+
+    function choiceKey(set: ChoiceSet): string {
+        return `${set.floor}:${swipes.value.get(set.floor) ?? 0}:${set.options.join('\u0001')}`;
+    }
+
+    /** 现在要显示的选项：最新 AI 楼的最后一页、不在生成、没选过、没收起 */
+    const choices = computed<ChoiceSet | null>(() => {
+        const set = choiceSet.value;
+        const pos = position.value;
+        const latest = latestFloor.value;
+        if (!set || !pos || !latest) return null;
+        const shown = choicesVisible({
+            floor: pos.floor,
+            atFloorEnd: atFloorEnd.value,
+            latestFloor: latest.index,
+            latestIsUser: latest.isUser,
+            generating: generating.value,
+        });
+        if (!shown || choiceDone.value === choiceKey(set) || choiceCollapsed.value === cursor.value) return null;
+        return set;
+    });
+
+    /** Esc：收起选项（翻到别页再回来会重新显示） */
+    function collapseChoices(): boolean {
+        if (!choices.value) return false;
+        choiceCollapsed.value = cursor.value;
+        choiceFocus.value = -1;
+        return true;
+    }
+
+    function moveChoiceFocus(delta: -1 | 1): boolean {
+        const set = choices.value;
+        if (!set) return false;
+        const n = set.options.length;
+        choiceFocus.value = choiceFocus.value < 0 ? (delta > 0 ? 0 : n - 1) : (choiceFocus.value + delta + n) % n;
+        return true;
+    }
+
+    /** 选中第 i 项：写进酒馆输入框（按设置发送或只填入，只走 host/input.ts），选项收起。不写聊天元数据 */
+    function choose(i: number): boolean {
+        const set = choices.value;
+        const text = set?.options[i];
+        if (!set || text == null) return false;
+        const mode = settings.choices.clickAction;
+        const result = submitToHostInput(text, mode);
+        if (!result.ok) { notify(`选项没有发出：${result.reason}`); return false; }
+        choiceDone.value = choiceKey(set);
+        choiceFocus.value = -1;
+        if (mode === 'fill') notify('已填入酒馆输入框');
+        return true;
+    }
+
     return {
         steps, cursor, layout, follow, arrival,
         current, scene, slots, visibleHistory, atEnd, atStart,
@@ -650,6 +731,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         indexFloors, floorSummary, recallLines, floorState, farUnreadFloor, floorStart, indexJump, pagesByFloor,
         quickSave, quickLoad, saveToSlot, renameSlot, removeSlot, loadSlot, thumbUrl,
         rewind, rewinding, floorRewindTarget,
+        latestFloor, generating, choiceSet, choices, choiceFocus, collapseChoices, moveChoiceFocus, choose,
     };
 }
 

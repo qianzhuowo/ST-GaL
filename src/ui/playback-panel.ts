@@ -12,7 +12,7 @@ function select(field: Field, label: string, options: ReadonlyArray<readonly [st
 
 export function playbackControlsHtml(): string {
     const p = playbackSettings.value;
-    const keys = SHORTCUTS.map((s) => `<tr><td>${s.keys.map(comboLabel).join(' / ')}</td><td>${s.label}</td></tr>`).join('');
+    const keys = SHORTCUTS.map((s) => `<tr><td>${s.keysLabel ?? s.keys.map(comboLabel).join(' / ')}</td><td>${s.label}</td></tr>`).join('');
     return `
         <b>播放</b>
         ${select('typeSpeed', '打字速度', TYPE_SPEEDS, p.typeSpeed)}

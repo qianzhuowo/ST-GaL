@@ -9,6 +9,7 @@ import type { StGalSettings } from '@/host/settings';
 import type { ReaderStore } from '@/ui/reader-store';
 import { bindThemeControls, themeControlsHtml } from '@/ui/theme-panel';
 import { bindPlaybackControls, playbackControlsHtml } from '@/ui/playback-panel';
+import { bindChoiceControls, choiceControlsHtml } from '@/ui/choice-panel';
 import { bindStageControls, stageControlsHtml } from '@/ui/stage-panel';
 import { bindDrawControls, drawControlsHtml } from '@/ui/draw-panel';
 import {
@@ -56,8 +57,9 @@ function render(tab: SettingsTab): void {
             bindLayoutControls(el, (kind) => store.setLayout(kind));
             break;
         case 'play':
-            el.innerHTML = `<div data-stgal="playback">${playbackControlsHtml()}</div>`;
+            el.innerHTML = `<div data-stgal="playback">${playbackControlsHtml()}</div><hr><div data-stgal="choices">${choiceControlsHtml(settings)}</div>`;
             bindPlaybackControls(wrap(el, 'playback'));
+            bindChoiceControls(wrap(el, 'choices'), host, settings);
             break;
         case 'stage':
             el.innerHTML = `<div data-stgal="stage">${stageControlsHtml(settings)}</div>`;

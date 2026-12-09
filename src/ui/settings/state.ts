@@ -30,6 +30,9 @@ export const toolbarVersion = ref(0);
 /** 演出设置（settings.sprite / settings.scene）被改动时自增：ADV / NVL 的立绘活动、转场与标题卡依赖它 */
 export const stageVersion = ref(0);
 
+/** 选项设置（settings.choices）被改动时自增：选项来源（正文兜底）与字号依赖它 */
+export const choiceVersion = ref(0);
+
 export function openSettingsOverlay(options: { closeReader?: boolean; tab?: SettingsTab } = {}): void {
     const cur = settingsOverlay.value;
     settingsOverlay.value = {

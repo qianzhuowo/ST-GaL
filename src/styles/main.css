@@ -2589,3 +2589,53 @@
     #stgal-root .stgal-title-card { top: 16%; }
     #stgal-root .stgal-title-main { letter-spacing: 0.18em; padding-left: 0.18em; }
 }
+
+/* ===== 选项按钮（P6）=====
+   外观（底色、边框、切图、悬停 / 按下）全由皮肤的 choiceRules 决定（src/skins/parts/choices.ts，作用域 .stgal-stage[data-igs-dialog-skin]）；
+   这里只给位置、排列、字号与没写外观时的底样。ADV：对话框上方（--stgal-dialog-clear 由 AdvLayout 量出）；NVL：舞台底部。
+   选项多时纵向滚动，滚动条用 L6 统一的细滚动条（上面那段对 #stgal-root * 生效，这里不另写）。 */
+#stgal-root .igs-option-bubbles {
+    position: absolute;
+    z-index: 6;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(var(--stgal-dialog-clear, 14px) + 12px);
+    width: min(560px, calc(100% - 28px));
+    max-height: calc(100% - var(--stgal-dialog-clear, 14px) - 24px - var(--stgal-bar-inset, 0px) - 12px);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 4px 6px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+    cursor: default;
+}
+#stgal-root .igs-option-bubbles[data-stgal-choice-layout="nvl"] { bottom: 16px; max-height: 60%; }
+#stgal-root .igs-option-bubble {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+    min-height: 40px;
+    box-sizing: border-box;
+    padding: 10px 16px;
+    border: 1px solid rgba(207, 204, 198, 0.08);
+    border-radius: 6px;
+    background: rgba(31, 34, 37, 0.62);
+    color: #d8d5cf;
+    font-family: var(--igs-text-font, inherit);
+    font-size: var(--igs-option-font-size, 14px);
+    line-height: 1.5;
+    text-align: center;
+    white-space: normal;
+    word-break: break-word;
+    cursor: pointer;
+}
+#stgal-root .igs-option-bubble:hover { border-color: rgba(207, 204, 198, 0.16); color: #fff; }
+#stgal-root .igs-option-bubble:active { transform: scale(0.97); }
+@media (max-width: 640px) {
+    #stgal-root .igs-option-bubbles { width: calc(100% - 16px); gap: 6px; bottom: calc(var(--stgal-dialog-clear, 8px) + 8px); }
+}

@@ -3,7 +3,7 @@ import { n as t } from "./chat.js";
 import { t as n } from "./events.js";
 import { r, s as i } from "./chat-state.js";
 import { t as a } from "./character-hook.js";
-import { a as o, i as s } from "./directive-tags.js";
+import { a as o, o as s } from "./directive-tags.js";
 import { a as c, c as l, i as u, n as d, o as f, r as p, s as m, t as h } from "./model.js";
 // src/modules/state/index.ts
 var g = "ST-GaL-state", _ = 1, v = 0, y = 1500, b = null, x = null, S = p(), C = {}, w = "", T = 0, E = 0, D = null, O = Promise.resolve(), k = (e) => String(e.ctx().getCurrentChatId?.() ?? "");
@@ -96,10 +96,10 @@ var H = {
 		R();
 	},
 	async activate(e) {
-		b = e, w = "", S = p(), s("state"), a({}), x = n(e.host, () => void P(), 400), await P();
+		b = e, w = "", S = p(), o("state"), a({}), x = n(e.host, () => void P(), 400), await P();
 	},
 	async deactivate() {
-		x?.(), x = null, D && b && (clearTimeout(D), D = null, await M(b.host, w)), b && A(b.host, ""), o("state"), a(null), b = null, C = {}, R();
+		x?.(), x = null, D && b && (clearTimeout(D), D = null, await M(b.host, w)), b && A(b.host, ""), s("state"), a(null), b = null, C = {}, R();
 	}
 };
 export { g as STATE_PROMPT_KEY, H as default };

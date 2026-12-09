@@ -3,7 +3,8 @@ var e = [
 	"scene",
 	"char",
 	"thought",
-	"img"
+	"img",
+	"choice"
 ], t = /* @__PURE__ */ new Set(), n = /* @__PURE__ */ new Set();
 function r(e, t) {
 	t ? n.add(e) : n.delete(e);
@@ -25,7 +26,7 @@ function u(r) {
 		...t
 	].join("|")), s = 0, c;
 	for (; c = o.exec(i);) {
-		m(a, i.slice(s, c.index)), s = o.lastIndex;
+		h(a, i.slice(s, c.index)), s = o.lastIndex;
 		let e = (c[1] ?? "").toLowerCase(), n = (c[2] ?? "").trim();
 		if (!t.has(e)) switch (e) {
 			case "scene": {
@@ -40,11 +41,11 @@ function u(r) {
 			}
 			case "char":
 			case "thought": {
-				let t = p(n);
+				let t = m(n);
 				t ? a.push({
 					kind: e === "char" ? "say" : "thought",
 					...t
-				}) : m(a, n);
+				}) : h(a, n);
 				break;
 			}
 			case "img":
@@ -53,6 +54,14 @@ function u(r) {
 					ref: n
 				});
 				break;
+			case "choice": {
+				let e = p(f(n));
+				e.length && a.push({
+					kind: "choice",
+					options: e
+				});
+				break;
+			}
 			case "item": {
 				let [e = "", t = "", ...r] = f(n), i = Number.parseInt(t.replace(/[^\d-]/g, ""), 10);
 				e && a.push({
@@ -85,7 +94,7 @@ function u(r) {
 			});
 		}
 	}
-	return m(a, i.slice(s)), a;
+	return h(a, i.slice(s)), a;
 }
 function d(e, t, n, r) {
 	return {
@@ -99,6 +108,16 @@ function f(e) {
 	return e.split(/[|｜]/).map((e) => e.trim());
 }
 function p(e) {
+	let t = [], n = /* @__PURE__ */ new Set();
+	for (let r of e) {
+		let e = r.replace(/^\s*(?:[（(]\d{1,2}[）)]|\d{1,2}[.、)．]|(?:选项|选择)\s*\d{0,2}\s*[:：]|[-*•])\s*/, "").replace(/\s+/g, " ").trim();
+		if (!e || [...e].length > 80) continue;
+		let i = e.toLowerCase();
+		if (!n.has(i) && (n.add(i), t.push(e), t.length >= 8)) break;
+	}
+	return t;
+}
+function m(e) {
 	let t = f(e);
 	if (t.length < 3) return null;
 	let n = t[0] ?? "", r = t[1] ?? "";
@@ -114,11 +133,11 @@ function p(e) {
 		text: t.slice(3).join("｜")
 	} : null;
 }
-function m(e, t) {
+function h(e, t) {
 	let n = t.replace(/\s+/g, " ").trim();
 	n && e.push({
 		kind: "narration",
 		text: n
 	});
 }
-export { a, i, u as n, d as r, r as t };
+export { i as a, d as i, r as n, a as o, u as r, p as t };

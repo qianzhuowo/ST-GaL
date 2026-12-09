@@ -8,7 +8,14 @@ export interface ShortcutDef {
     /** 组合键：`Shift+KeyF`、`Space`… */
     keys: readonly string[];
     label: string;
+    /** 键位一览里显示的键（键太多时写成一句，如「1–9」）；不写就列出 keys */
+    keysLabel?: string;
 }
+
+const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((n) => [`Digit${n}`, `Numpad${n}`]);
+
+/** 选项（P6）动作：没有选项时不处理、不 preventDefault（↑↓ 照常滚 NVL 消息流） */
+export const CHOICE_ACTIONS: ReadonlySet<string> = new Set(['choice', 'choice-prev', 'choice-next']);
 
 export const SHORTCUTS: readonly ShortcutDef[] = Object.freeze([
     { action: 'next', keys: ['Space', 'Enter', 'ArrowRight'], label: '下一页（打字中先显示整页）' },
@@ -28,13 +35,16 @@ export const SHORTCUTS: readonly ShortcutDef[] = Object.freeze([
     { action: 'cg-gallery', keys: ['KeyC'], label: 'CG 图库（模块开启时）' },
     { action: 'turn-first', keys: ['Home'], label: '第一楼' },
     { action: 'turn-latest', keys: ['End'], label: '最新' },
-    { action: 'close', keys: ['Escape'], label: '关闭浮层；没有浮层时退出演出' },
+    { action: 'choice', keys: DIGITS, keysLabel: '1–9', label: '选第 N 个选项（有选项时）' },
+    { action: 'choice-prev', keys: ['ArrowUp'], label: '上一个选项（回车选定）' },
+    { action: 'choice-next', keys: ['ArrowDown'], label: '下一个选项（回车选定）' },
+    { action: 'close', keys: ['Escape'], label: '收起选项 / 关闭浮层；都没有时退出演出' },
 ]);
 
 const BY_COMBO = new Map<string, string>(SHORTCUTS.flatMap((s) => s.keys.map((k) => [k, s.action] as const)));
 
 const KEY_LABELS: Record<string, string> = {
-    ArrowLeft: '←', ArrowRight: '→', Space: '空格', Enter: '回车', BracketLeft: '[', BracketRight: ']', Escape: 'Esc',
+    ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: '空格', Enter: '回车', BracketLeft: '[', BracketRight: ']', Escape: 'Esc',
 };
 export function comboLabel(combo: string): string {
     return combo.split('+').map((p) => KEY_LABELS[p] ?? p.replace(/^Key/, '')).join(' + ');

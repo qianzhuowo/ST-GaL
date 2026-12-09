@@ -1,6 +1,6 @@
 import { n as e } from "./registry.js";
 import { r as t } from "./settings.js";
-import { t as n } from "./directive-tags.js";
+import { n } from "./directive-tags.js";
 import { t as r } from "./bgm-hook.js";
 import { f as i, g as a, i as o } from "./store.js";
 // src/modules/bgm/player.ts

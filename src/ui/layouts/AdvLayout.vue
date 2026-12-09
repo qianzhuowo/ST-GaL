@@ -53,11 +53,23 @@ const typing = computed(() => playback.isTyping.value);
 
 const skinId = computed(() => activeSkinId.value);
 // 切图皮肤的两端系数：对话框出现、换皮肤时重新观察（纯 CSS 皮肤恒为 1，不写变量）
+// 同时把对话框顶边到舞台底边的距离写到舞台上（--stgal-dialog-clear）：选项按钮（ChoiceBubbles，在 ReaderShell）据此摆在对话框上方
 const dialogEl = ref<HTMLElement | null>(null);
 watch([dialogEl, skinId], ([el], _old, onCleanup) => {
-    if (!el) return;
+    const stageNode = rootEl.value?.closest<HTMLElement>('.stgal-stage') ?? null;
+    if (!el) { stageNode?.style.removeProperty('--stgal-dialog-clear'); return; }
     const watcher = watchSliceScale(el);
-    onCleanup(watcher.stop);
+    const measure = () => {
+        const root = rootEl.value;
+        if (!root || !stageNode) return;
+        const rise = parseFloat(getComputedStyle(el).getPropertyValue('--igs-skin-plate-rise')) || 0;
+        stageNode.style.setProperty('--stgal-dialog-clear', `${Math.max(0, Math.round(root.clientHeight - el.offsetTop + rise))}px`);
+    };
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    observer?.observe(el);
+    if (rootEl.value) observer?.observe(rootEl.value);
+    measure();
+    onCleanup(() => { watcher.stop(); observer?.disconnect(); });
 }, { flush: 'post' });
 const activeSeat = computed(() => {
     const step = current.value;
