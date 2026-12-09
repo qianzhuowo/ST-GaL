@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // ADV 布局：背景场景条 + 两侧立绘席位 + 底部对话框。
-// M2 阶段立绘为占位名牌（M3 接图包后换成真实立绘图）。
+// 立绘呈现（亮度、呼吸、入退场、情绪动作、贴脚）走 ui/sprite-stage.ts，与 NVL 共用。
 import { computed, inject, ref, watch } from 'vue';
 import { showsDialog, type ReaderStore } from '@/ui/reader-store';
 import { TOOLBAR_KEY } from '@/ui/toolbar/buttons';
@@ -13,6 +13,7 @@ import Live2dStage from '@/ui/Live2dStage.vue';
 import { live2dProvider } from '@/state/live2d-hook';
 import { activeSkinId } from '@/theme/theme';
 import { watchSliceScale } from '@/skins/slice-scale';
+import { useSpriteStage } from '@/ui/sprite-stage';
 
 const props = defineProps<{ store: ReaderStore }>();
 
@@ -22,6 +23,11 @@ const dialogHidden = toolbar.ctx.dialogHidden;
 const dialogBar = computed(() => toolbar.placement.value.dialog);
 const dialogBarAlign = computed(() => (toolbar.align.value === 'auto' ? undefined : toolbar.align.value));
 const playback = toolbar.ctx.playback;
+
+// 立绘席位中心：宽 32%、离边 6%
+const rootEl = ref<HTMLElement | null>(null);
+const stage = useSpriteStage({ store: props.store, settings: toolbar.ctx.settings, playback, root: rootEl, seatX: { left: 22, right: 78 } });
+const seats = computed(() => (['left', 'right'] as const).filter((seat) => slots.value[seat]).map((seat) => ({ seat, actor: slots.value[seat]! })));
 // 点画面推进（打字中先显示整页、跳过中先停跳过）；对话框被藏起时这一下只把它放回来，不推进
 function onStageClick(): void {
     if (dialogHidden.value) dialogHidden.value = false;
@@ -89,7 +95,7 @@ function onLive2dFail(character: string, message: string): void {
 </script>
 
 <template>
-    <div class="stgal-adv" @click="onStageClick">
+    <div ref="rootEl" class="stgal-adv" v-bind="stage.rootAttrs.value" @click="onStageClick">
         <div
             v-if="store.backgroundUrl.value"
             class="stgal-adv-bg"
@@ -97,31 +103,34 @@ function onLive2dFail(character: string, message: string): void {
         ></div>
         <div v-if="sceneLabel()" class="stgal-adv-scene">{{ sceneLabel() }}</div>
 
-        <div class="stgal-adv-cast">
-            <template v-for="seat in (['left', 'right'] as const)" :key="seat">
-                <div
-                    v-if="slots[seat]"
-                    class="stgal-adv-sprite"
-                    :class="[`stgal-adv-sprite-${seat}`, {
-                        'stgal-adv-sprite-active': activeSeat === seat,
-                        'stgal-adv-sprite-has-img': !!store.spriteUrl(slots[seat]),
-                    }]"
-                    :data-stgal-actor="slots[seat]"
-                >
-                    <Live2dStage
-                        v-if="live2dOf(slots[seat])"
-                        :key="live2dOf(slots[seat])!.binding.modelId"
-                        :binding="live2dOf(slots[seat])!.binding"
-                        :action="live2dOf(slots[seat])!.action"
-                        :runtime="live2dOf(slots[seat])!.provider.runtime()"
-                        :load="live2dOf(slots[seat])!.provider.load"
-                        @fail="(m) => onLive2dFail(slots[seat]!, m)"
-                    />
-                    <img v-else-if="store.spriteUrl(slots[seat])" class="stgal-sprite-img" :src="store.spriteUrl(slots[seat])!" :alt="slots[seat]!" draggable="false">
-                    <span v-else>{{ slots[seat] }}</span>
-                </div>
-            </template>
-        </div>
+        <TransitionGroup tag="div" class="stgal-adv-cast" :css="false" @enter="stage.onEnter" @leave="stage.onLeave">
+            <div
+                v-for="{ seat, actor } in seats"
+                :key="actor"
+                class="stgal-adv-sprite"
+                :class="[`stgal-adv-sprite-${seat}`, {
+                    'stgal-adv-sprite-active': activeSeat === seat,
+                    'stgal-adv-sprite-has-img': !!store.spriteUrl(actor),
+                }]"
+                :data-stgal-actor="actor"
+                :data-stgal-seat="seat"
+                :data-igs-tier="stage.tierOf(actor)"
+                :data-stgal-live2d="live2dOf(actor) ? '' : undefined"
+                :style="stage.spriteStyle(actor)"
+            >
+                <Live2dStage
+                    v-if="live2dOf(actor)"
+                    :key="live2dOf(actor)!.binding.modelId"
+                    :binding="live2dOf(actor)!.binding"
+                    :action="live2dOf(actor)!.action"
+                    :runtime="live2dOf(actor)!.provider.runtime()"
+                    :load="live2dOf(actor)!.provider.load"
+                    @fail="(m) => onLive2dFail(actor, m)"
+                />
+                <img v-else-if="store.spriteUrl(actor)" class="stgal-sprite-img" :src="store.spriteUrl(actor)!" :alt="actor" draggable="false">
+                <span v-else>{{ actor }}</span>
+            </div>
+        </TransitionGroup>
 
         <CgSlot v-if="current?.event.kind === 'image'" :store="store" :step="current" variant="stage" />
         <ItemCard v-else-if="current?.event.kind === 'item'" :key="current.index" :item="current.event" variant="stage" />

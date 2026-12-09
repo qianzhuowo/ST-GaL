@@ -11,7 +11,7 @@ import { openStudio } from '@/ui/studio-root';
 import {
     DIALOG_BAR_ALIGNS, TOOLBAR_PLATE_MODES, TOOLBAR_SPLIT_MODES, defaultToolbarSettings, normalizeToolbarSettings, type ToolbarSettings,
 } from '@/ui/toolbar/model';
-import { toolbarVersion } from '@/ui/settings/state';
+import { spriteVersion, toolbarVersion } from '@/ui/settings/state';
 import type { LayoutKind } from '@/ui/reader-store';
 
 function esc(text: string): string {
@@ -247,6 +247,7 @@ export function replaceSettings(host: Host, settings: StGalSettings, raw: unknow
     saveSettings(host);
     applyTheme(settings.theme);
     applyWandVisibility(settings);
+    spriteVersion.value++;
     void syncPrompt(host, settings);
     // 扩展面板的开关跟着刷新（总开关、入口、模块）
     window.dispatchEvent(new CustomEvent('stgal:settings-replaced'));

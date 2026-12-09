@@ -1,6 +1,6 @@
-import { n as e, s as t } from "./runtime-dom.esm-bundler.js";
+import { c as e, r as t } from "./runtime-dom.esm-bundler.js";
 import { n } from "./registry.js";
-import { S as r, a as i, b as a, c as o, d as s, l as c, m as l, o as u, r as d, y as f } from "./runtime-core.esm-bundler.js";
+import { E as r, S as i, a, c as o, d as s, l as c, m as l, o as u, r as d, w as f } from "./runtime-core.esm-bundler.js";
 import { T as p, et as m, m as h, rt as g, tt as _, v } from "./reactivity.esm-bundler.js";
 import { n as y } from "./chat.js";
 import { n as b } from "./directive-tags.js";
@@ -88,8 +88,8 @@ var D = { class: "stgal-gallery" }, O = { class: "stgal-gallery-bar" }, k = ["da
 	__name: "ProfileOverlay",
 	props: { host: {} },
 	emits: ["close"],
-	setup(e, { emit: n }) {
-		let l = e, C = n, K = [
+	setup(t, { emit: n }) {
+		let l = t, C = n, K = [
 			{
 				id: "diary",
 				label: "日记"
@@ -102,22 +102,22 @@ var D = { class: "stgal-gallery" }, O = { class: "stgal-gallery-bar" }, k = ["da
 				id: "map",
 				label: "地图"
 			}
-		], q = h("diary"), J = v([]), Y = h(!0), X = i(() => w(J.value)), Z = i(() => T(J.value)), Q = i(() => E(J.value, x.value)), $ = (e, t) => e === t ? `第 ${e + 1} 楼` : `第 ${e + 1}–${t + 1} 楼`;
-		return f(async () => {
+		], q = h("diary"), J = v([]), Y = h(!0), X = a(() => w(J.value)), Z = a(() => T(J.value)), Q = a(() => E(J.value, x.value)), $ = (e, t) => e === t ? `第 ${e + 1} 楼` : `第 ${e + 1}–${t + 1} 楼`;
+		return i(async () => {
 			let e = await y(l.host);
 			J.value = e.filter((e) => !e.isSystem).map((e) => ({
 				floor: e.index,
 				events: b(e.text)
 			})), Y.value = !1;
-		}), (e, n) => (a(), c("div", {
+		}), (t, n) => (f(), c("div", {
 			class: "stgal-gallery-overlay",
 			role: "dialog",
 			"aria-label": "资料页",
 			"data-stgal-profile": "",
-			onKeydown: n[1] ||= t((e) => C("close"), ["esc"])
+			onKeydown: n[1] ||= e((e) => C("close"), ["esc"])
 		}, [u("div", D, [u("header", O, [
 			n[2] ||= u("b", null, "资料页", -1),
-			(a(), c(d, null, r(K, (e) => u("button", {
+			(f(), c(d, null, r(K, (e) => u("button", {
 				key: e.id,
 				type: "button",
 				class: m(["menu_button", { "stgal-profile-tab-active": q.value === e.id }]),
@@ -131,22 +131,22 @@ var D = { class: "stgal-gallery" }, O = { class: "stgal-gallery-bar" }, k = ["da
 				"aria-label": "关闭",
 				onClick: n[0] ||= (e) => C("close")
 			}, "×")
-		]), u("main", A, [Y.value ? (a(), c("div", j, "读取中…")) : q.value === "diary" ? (a(), c(d, { key: 1 }, [X.value.length ? o("", !0) : (a(), c("div", M, "还没有可记录的内容。AI 用 [igs-scene:地点|时间|天气] 标出场景后，这里按时间汇总。")), (a(!0), c(d, null, r(X.value, (e, t) => (a(), c("section", {
+		]), u("main", A, [Y.value ? (f(), c("div", j, "读取中…")) : q.value === "diary" ? (f(), c(d, { key: 1 }, [X.value.length ? o("", !0) : (f(), c("div", M, "还没有可记录的内容。AI 用 [igs-scene:地点|时间|天气] 标出场景后，这里按时间汇总。")), (f(!0), c(d, null, r(X.value, (e, t) => (f(), c("section", {
 			key: t,
 			class: "stgal-profile-entry",
 			"data-stgal-profile-diary": ""
 		}, [
 			u("h4", null, [s(g(e.time || "开头") + " ", 1), u("small", null, g($(e.firstFloor, e.lastFloor)), 1)]),
-			e.locations.length ? (a(), c("p", N, [n[4] ||= u("b", null, "地点", -1), s(" " + g(e.locations.join("、")), 1)])) : o("", !0),
-			e.people.length ? (a(), c("p", P, [n[5] ||= u("b", null, "人物", -1), s(" " + g(e.people.join("、")), 1)])) : o("", !0),
-			e.items.length ? (a(), c("p", F, [n[6] ||= u("b", null, "获得", -1), s(" " + g(e.items.join("、")), 1)])) : o("", !0)
-		]))), 128))], 64)) : q.value === "relations" ? (a(), c(d, { key: 2 }, [Q.value.length ? p(x) ? o("", !0) : (a(), c("p", L, "开启「角色状态」模块后，这里会显示好感、服装和心情。")) : (a(), c("div", I, "还没有出场角色。")), u("div", R, [(a(!0), c(d, null, r(Q.value, (e) => (a(), c("article", {
+			e.locations.length ? (f(), c("p", N, [n[4] ||= u("b", null, "地点", -1), s(" " + g(e.locations.join("、")), 1)])) : o("", !0),
+			e.people.length ? (f(), c("p", P, [n[5] ||= u("b", null, "人物", -1), s(" " + g(e.people.join("、")), 1)])) : o("", !0),
+			e.items.length ? (f(), c("p", F, [n[6] ||= u("b", null, "获得", -1), s(" " + g(e.items.join("、")), 1)])) : o("", !0)
+		]))), 128))], 64)) : q.value === "relations" ? (f(), c(d, { key: 2 }, [Q.value.length ? p(x) ? o("", !0) : (f(), c("p", L, "开启「角色状态」模块后，这里会显示好感、服装和心情。")) : (f(), c("div", I, "还没有出场角色。")), u("div", R, [(f(!0), c(d, null, r(Q.value, (e) => (f(), c("article", {
 			key: e.name,
 			class: "stgal-profile-card",
 			"data-stgal-profile-person": e.name
 		}, [
 			u("h4", null, g(e.name), 1),
-			e.state ? (a(), c(d, { key: 0 }, [
+			e.state ? (f(), c(d, { key: 0 }, [
 				u("div", {
 					class: "stgal-hud-favor",
 					title: `好感 ${e.state.favor}`
@@ -155,11 +155,11 @@ var D = { class: "stgal-gallery" }, O = { class: "stgal-gallery-bar" }, k = ["da
 					style: _({ width: `${(e.state.favor + 100) / 2}%` })
 				}, null, 4)], 8, B),
 				u("p", null, "好感 " + g(e.state.favor) + "（" + g(p(S)(e.state.favor)) + "）", 1),
-				e.state.outfit ? (a(), c("p", V, "服装 " + g(e.state.outfit), 1)) : o("", !0),
-				e.state.mood ? (a(), c("p", H, "心情 " + g(e.state.mood), 1)) : o("", !0)
+				e.state.outfit ? (f(), c("p", V, "服装 " + g(e.state.outfit), 1)) : o("", !0),
+				e.state.mood ? (f(), c("p", H, "心情 " + g(e.state.mood), 1)) : o("", !0)
 			], 64)) : o("", !0),
 			u("p", null, [u("small", null, g(e.lines ? `台词 ${e.lines} 句，第 ${e.firstFloor + 1} 楼首次出场` : "只有状态记录"), 1)])
-		], 8, z))), 128))])], 64)) : (a(), c(d, { key: 3 }, [Z.value.length ? o("", !0) : (a(), c("div", U, "还没有去过的地点。")), u("ol", W, [(a(!0), c(d, null, r(Z.value, (e) => (a(), c("li", {
+		], 8, z))), 128))])], 64)) : (f(), c(d, { key: 3 }, [Z.value.length ? o("", !0) : (f(), c("div", U, "还没有去过的地点。")), u("ol", W, [(f(!0), c(d, null, r(Z.value, (e) => (f(), c("li", {
 			key: e.name,
 			"data-stgal-profile-place": e.name
 		}, [u("b", null, g(e.name), 1), u("small", null, "到访 " + g(e.visits) + " 次 · " + g($(e.firstFloor, e.lastFloor)), 1)], 8, G))), 128))])], 64))])])], 32));
@@ -168,11 +168,11 @@ var D = { class: "stgal-gallery" }, O = { class: "stgal-gallery-bar" }, k = ["da
 function X() {
 	return n("profile");
 }
-function Z(t) {
+function Z(e) {
 	if (document.getElementById(q)) return;
 	let n = document.createElement("div");
-	n.id = q, document.body.appendChild(n), J = e(K, {
-		host: t,
+	n.id = q, document.body.appendChild(n), J = t(K, {
+		host: e,
 		onClose: Q
 	}), J.mount(n);
 }

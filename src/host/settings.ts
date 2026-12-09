@@ -9,6 +9,7 @@ import { defaultStatsConfig, normalizeStatsConfig, type StatsConfig } from '@/mo
 import { defaultShopConfig, normalizeShopConfig, type ShopConfig } from '@/modules/stats/shop';
 import { normalizeLive2dSettings, type Live2dSettings } from '@/modules/live2d/model';
 import { defaultToolbarSettings, normalizeToolbarSettings, type ToolbarSettings } from '@/ui/toolbar/model';
+import { defaultSpriteSettings, normalizeSpriteSettings, type SpriteSettings } from '@/stage/sprite-direction';
 
 export const SETTINGS_KEY = 'stgal';
 
@@ -37,6 +38,8 @@ export interface StGalSettings {
     theme: ThemeSettings;
     /** 演出工具栏：按钮分布、快捷栏、固定、隐藏、排序（设置界面在 L6） */
     toolbar: ToolbarSettings;
+    /** 立绘呈现（P3）：立绘活动、情绪动作、贴脚；档位只是一次性改这些开关的快捷方式，不单独存 */
+    sprite: SpriteSettings;
     /** 出图 */
     draw: {
         channel: ChannelPreference;
@@ -87,6 +90,7 @@ export function defaultSettings(): StGalSettings {
         prompt: { enabled: true, depth: 1 },
         theme: defaultTheme(),
         toolbar: defaultToolbarSettings(),
+        sprite: defaultSpriteSettings(),
         draw: { channel: 'auto', width: 832, height: 1216, nai: defaultNaiSettings() },
         cg: { auto: false, width: 1216, height: 832, negativePrompt: DEFAULT_CG_NEGATIVE },
         studio: { dna: [], moods: [...DEFAULT_MOODS], cutout: true, tolerance: 40, strength: 0.5 },
@@ -120,6 +124,7 @@ export function normalizeSettings(raw: Partial<StGalSettings> | null | undefined
         prompt: normalizePrompt(raw.prompt),
         theme: normalizeTheme(raw.theme),
         toolbar: normalizeToolbarSettings(raw.toolbar),
+        sprite: normalizeSpriteSettings(raw.sprite),
         draw: normalizeDraw(raw.draw),
         cg: normalizeCg(raw.cg),
         studio: normalizeStudio(raw.studio),

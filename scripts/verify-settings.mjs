@@ -1,6 +1,6 @@
 // L6 自查（ST / tt）：游戏内设置浮层 + 扩展面板瘦身 + 顶栏底板 / 按钮颜色 + 下拉框样式 + 重来。
 // 1. 扩展面板只剩：总开关、QR / 魔法棒入口、注入提示词、11 个模块开关、「打开设置」、版本号；
-// 2. 演出没开时「打开设置」先开演出，关设置时一并关演出；演出里点设置键只开关浮层，Esc 关浮层不关演出；7 个分区都有内容；
+// 2. 演出没开时「打开设置」先开演出，关设置时一并关演出；演出里点设置键只开关浮层，Esc 关浮层不关演出；8 个分区都有内容；
 // 3. 底板默认 solid，切 blur / off 顶栏让位；工具栏颜色作用于顶栏按钮，快捷栏没设颜色时跟随工具栏颜色；
 // 4. 浮层下拉框换成自绘组件（列表配色、键盘、值同步）；窄屏（390px）分区收成顶部横向页签；
 // 5. 重来：造 5 楼测试聊天，在三楼第二句、五楼各存一档，从三楼的档「重来」→ 走 /branch-create 建分支并切过去，
@@ -122,7 +122,7 @@ try {
     await openSettings(page);
     check('「打开设置」在演出没开时先打开演出并弹出设置', (await readerOpen()) && (await settingsOpen()));
     const tabs = await page.evaluate(() => [...document.querySelectorAll('#stgal-settings [data-stgal-set-tab]')].map((b) => b.getAttribute('data-stgal-set-tab')));
-    check('7 个分区：外观 / 播放 / 工具栏 / 出图 / 素材 / 模块 / 其他', tabs.join(',') === 'look,play,toolbar,draw,assets,modules,data', tabs.join(','));
+    check('8 个分区：外观 / 播放 / 立绘 / 工具栏 / 出图 / 素材 / 模块 / 其他', tabs.join(',') === 'look,play,sprite,toolbar,draw,assets,modules,data', tabs.join(','));
     const filled = {};
     for (const t of tabs) {
         await openSettings(page, t);

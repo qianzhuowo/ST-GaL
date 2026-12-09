@@ -728,12 +728,69 @@
     -webkit-user-drag: none;
 }
 
-/* 未发言一侧压暗（有图时用滤镜代替透明度，避免看穿背景） */
-#stgal-root .stgal-adv-sprite-has-img:not(.stgal-adv-sprite-active),
-#stgal-root .stgal-nvl-sprite-has-img:not(.stgal-nvl-sprite-active) {
+/* 未发言一侧压暗：有图时不用透明度（会看穿背景），改用亮度档 --igs-sprite-dim（说话人 / 被点名 / 陲衬，见 stage/sprite-direction.ts）。
+   恐怖类皮肤自己的 filter 链里也带这个变量，所以这里只写变量、不写死亮度。换说话人时由暗转亮 260ms。 */
+#stgal-root .stgal-adv-sprite-has-img,
+#stgal-root .stgal-nvl-sprite-has-img {
     opacity: 1;
-    filter: brightness(0.6);
+    filter: var(--igs-sprite-dim, none);
+    transition: filter 0.26s ease, opacity 0.25s, transform 0.25s;
 }
+
+/* 被点名的陲衬（无图占位牌）：比普通陲衬亮一档 */
+#stgal-root .stgal-adv-sprite[data-igs-tier="called"]:not(.stgal-adv-sprite-has-img),
+#stgal-root .stgal-nvl-sprite[data-igs-tier="called"]:not(.stgal-nvl-sprite-has-img) { opacity: 0.8; }
+
+/* 贴脚：图片底部有透明边时整张往下挪（--igs-sprite-feet 是透明边占图自身高度的比例）。用独立的 translate 属性，不占 transform（呼吸、动作要用） */
+#stgal-root .stgal-sprite-img {
+    translate: 0 calc(var(--igs-sprite-feet, 0) * 100%);
+    transform-origin: 50% calc(100% - var(--igs-sprite-feet, 0) * 100%);
+}
+
+/* 呼吸：说话人 4.6s；陲衬按名字错开周期与延迟。原点在脚底，只作用在图上（席位本身的入退场位移不受影响） */
+@keyframes igs-sd-breathe {
+    0%, 100% { transform: scale(1, 1); }
+    50% { transform: scale(1.004, 1.011); }
+}
+#stgal-root [data-igs-sprite-breathe] [data-igs-tier="speaker"] .stgal-sprite-img {
+    animation: igs-sd-breathe 4.6s ease-in-out infinite;
+}
+#stgal-root [data-igs-cast-breathe] [data-igs-tier]:not([data-igs-tier="speaker"]) .stgal-sprite-img {
+    animation: igs-sd-breathe var(--igs-cast-breathe, 5.2s) ease-in-out var(--igs-cast-breathe-delay, 0s) infinite;
+}
+
+/* 陲衬朝说话人微倾 ±0.8deg：独立 rotate 属性，原点在脚底 */
+#stgal-root [data-igs-cast-lean] [data-igs-tier] .stgal-sprite-img {
+    rotate: var(--igs-sprite-lean, 0deg);
+    transition: rotate 0.6s ease;
+}
+
+/* 换表情交叉淡化：旧图盖在新图上淡出 */
+#stgal-root .stgal-sprite-ghost {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0 auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    pointer-events: none;
+    translate: 0 calc(var(--igs-sprite-feet, 0) * 100%);
+}
+#stgal-root .stgal-nvl-sprite { position: relative; }
+/* NVL 同一侧换人：退场的那张叠在原位淡出，不把新上场的挤开 */
+#stgal-root .stgal-nvl-side { position: relative; }
+#stgal-root .stgal-nvl-sprite[data-stgal-leaving] { position: absolute; bottom: 10px; left: 7%; }
+
+@media (prefers-reduced-motion: reduce) {
+    #stgal-root .stgal-sprite-img { animation: none !important; rotate: none !important; transition: none !important; }
+    #stgal-root .stgal-adv-sprite,
+    #stgal-root .stgal-nvl-sprite { transition: none !important; }
+}
+/* 跳过中不呼吸、不倾斜 */
+#stgal-root [data-stgal-skip] .stgal-sprite-img { animation: none; rotate: none; }
 
 /* ===== 设置面板：图包列表 ===== */
 .stgal-pack-list { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
@@ -1146,6 +1203,14 @@
 /* 模块 7：Live2D 立绘位（iframe 铺满立绘席位，加载完成前隐藏） */
 .stgal-adv-sprite .stgal-live2d-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; pointer-events: none; visibility: hidden; }
 .stgal-adv-sprite .stgal-live2d-frame.stgal-live2d-ready { visibility: visible; }
+/* Live2D 席位：只吃亮度档与入退场；呼吸、说话轻弹、情绪动作、贴脚不作用（模型有自己的待机与表情动作，iframe 里也没有可扫的图） */
+#stgal-root .stgal-adv-sprite[data-stgal-live2d] {
+    opacity: 1;
+    background: transparent;
+    padding-bottom: 0;
+    filter: var(--igs-sprite-dim, none);
+    transition: filter 0.26s ease, transform 0.25s;
+}
 #stgal-settings .stgal-live2d-panel textarea { width: 100%; }
 
 /* ---- 模块 10 日常挑战 ---- */

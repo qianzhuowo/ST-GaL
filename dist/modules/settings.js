@@ -5265,9 +5265,356 @@ function fp(e, t, n) {
 		blur: `blur(${c > 0 ? Math.min(c, 10) : 6}px)`
 	};
 }
+// src/stage/sprite-direction.ts
+var pp = [
+	"hop",
+	"recoil",
+	"sink",
+	"sway",
+	"lunge",
+	"nod",
+	"shake",
+	"tremble",
+	"retreat"
+], mp = Object.freeze({
+	hop: "轻跳（开心）",
+	recoil: "后仰（惊讶）",
+	sink: "下沉（沮丧）",
+	sway: "摇摆（害羞）",
+	lunge: "前冲（生气）",
+	nod: "点头（认同）",
+	shake: "摇头（否认）",
+	tremble: "发抖（害怕）",
+	retreat: "后退（戒备）"
+}), hp = Object.freeze({
+	hop: [
+		"开心",
+		"高兴",
+		"欢喜",
+		"兴奋",
+		"雀跃",
+		"喜悦",
+		"欢快",
+		"快乐",
+		"激动"
+	],
+	recoil: [
+		"惊讶",
+		"吃惊",
+		"震惊",
+		"惊恐",
+		"惊吓",
+		"惊慌",
+		"慌张"
+	],
+	sink: [
+		"沮丧",
+		"失落",
+		"难过",
+		"伤心",
+		"悲伤",
+		"低落",
+		"失望",
+		"委屈",
+		"疲惫"
+	],
+	sway: [
+		"害羞",
+		"羞涩",
+		"脸红",
+		"腼腆",
+		"扭捏",
+		"不好意思"
+	],
+	lunge: [
+		"生气",
+		"愤怒",
+		"恼火",
+		"气愤",
+		"暴怒",
+		"不满",
+		"激昂"
+	],
+	nod: [
+		"认同",
+		"同意",
+		"赞同",
+		"肯定",
+		"点头",
+		"理解",
+		"安心"
+	],
+	shake: [
+		"否认",
+		"拒绝",
+		"不行",
+		"摇头",
+		"不信"
+	],
+	tremble: [
+		"害怕",
+		"恐惧",
+		"颤抖",
+		"发抖",
+		"寒冷"
+	],
+	retreat: [
+		"退缩",
+		"畏惧",
+		"戒备",
+		"警惕"
+	]
+}), gp = [
+	"off",
+	"light",
+	"recommended",
+	"full"
+], _p = Object.freeze({
+	off: "全部关闭",
+	light: "轻量（呼吸、入退场等）",
+	recommended: "推荐（加情绪动作）",
+	full: "全开（加换表情淡化）",
+	custom: "自定义"
+});
+function vp(e) {
+	let t = e !== "off";
+	return {
+		motion: {
+			breathing: t,
+			castBreathing: t,
+			castLean: t,
+			speakBounce: t,
+			enterExit: t,
+			emotionFade: e === "full"
+		},
+		actions: e === "recommended" || e === "full"
+	};
+}
+function yp() {
+	return Object.fromEntries(pp.map((e) => [e, [...hp[e]]]));
+}
+function bp() {
+	return xp({
+		motion: vp("off").motion,
+		actions: {
+			enabled: !1,
+			words: yp()
+		},
+		plantFeet: !0
+	}, "light");
+}
+function xp(e, t) {
+	let n = vp(t);
+	return {
+		...e,
+		motion: { ...n.motion },
+		actions: {
+			...e.actions,
+			enabled: n.actions
+		}
+	};
+}
+function Sp(e) {
+	for (let t of gp) {
+		let n = vp(t);
+		if (Object.keys(n.motion).every((t) => n.motion[t] === e.motion[t]) && n.actions === e.actions.enabled) return t;
+	}
+	return "custom";
+}
+function Cp(e) {
+	return [...new Set(String(e ?? "").split(/[\s,，、;；]+/).map((e) => e.trim()).filter(Boolean))].slice(0, 64);
+}
+function wp(e) {
+	let t = bp();
+	if (!e || typeof e != "object") return t;
+	let n = e, r = n.motion && typeof n.motion == "object" ? n.motion : {}, i = { ...t.motion };
+	for (let e of Object.keys(i)) typeof r[e] == "boolean" && (i[e] = r[e]);
+	let a = n.actions && typeof n.actions == "object" ? n.actions : {}, o = a.words && typeof a.words == "object" ? a.words : {}, s = yp();
+	for (let e of pp) Array.isArray(o[e]) && (s[e] = Cp(o[e].map((e) => String(e ?? "")).join(",")));
+	return {
+		motion: i,
+		actions: {
+			enabled: typeof a.enabled == "boolean" ? a.enabled : t.actions.enabled,
+			words: s
+		},
+		plantFeet: n.plantFeet !== !1
+	};
+}
+var Tp = Object.freeze({
+	speaker: "brightness(1) saturate(1)",
+	called: "brightness(0.86) saturate(0.9)",
+	cast: "brightness(0.72) saturate(0.8)"
+});
+function Ep(e, t) {
+	let n = String(e ?? "");
+	return n ? t.some((e) => {
+		let t = String(e ?? "").trim();
+		return t.length >= 2 && n.includes(t);
+	}) : !1;
+}
+function Dp(e, t, n, r = []) {
+	return t && e === t ? "speaker" : Ep(n, [e, ...r]) ? "called" : "cast";
+}
+var Op = Object.freeze({
+	hop: {
+		duration: 720,
+		easing: "ease-out",
+		frames: [
+			"translate(0,0)",
+			"translate(0,-2.4%)",
+			"translate(0,0)",
+			"translate(0,-1.4%)",
+			"translate(0,0)"
+		]
+	},
+	recoil: {
+		duration: 560,
+		easing: "cubic-bezier(.2,.8,.3,1)",
+		frames: [
+			"translate(0,0) rotate(0deg)",
+			"translate(0,-0.8%) rotate(-1.6deg) scale(.985)",
+			"translate(0,0) rotate(0deg)"
+		]
+	},
+	sink: {
+		duration: 760,
+		easing: "cubic-bezier(.3,.6,.3,1)",
+		frames: ["translate(0,0)", "translate(0,1.8%)"],
+		fill: "forwards"
+	},
+	sway: {
+		duration: 1300,
+		easing: "ease-in-out",
+		frames: [
+			"rotate(0deg)",
+			"rotate(-1.6deg)",
+			"rotate(1.5deg)",
+			"rotate(-0.8deg)",
+			"rotate(0deg)"
+		]
+	},
+	lunge: {
+		duration: 460,
+		easing: "cubic-bezier(.3,.9,.3,1)",
+		frames: [
+			"translate(0,0) scale(1)",
+			"translate(0,1%) scale(1.045)",
+			"translate(0,0) scale(1)"
+		]
+	},
+	nod: {
+		duration: 700,
+		easing: "ease-in-out",
+		frames: [
+			"translate(0,0)",
+			"translate(0,0.9%)",
+			"translate(0,0)",
+			"translate(0,0.55%)",
+			"translate(0,0)"
+		]
+	},
+	shake: {
+		duration: 700,
+		easing: "ease-in-out",
+		frames: [
+			"rotate(0deg)",
+			"rotate(-1.2deg)",
+			"rotate(1.2deg)",
+			"rotate(-0.6deg)",
+			"rotate(0deg)"
+		]
+	},
+	tremble: {
+		duration: 520,
+		easing: "linear",
+		frames: [
+			"translate(0,0)",
+			"translate(0.3%,0)",
+			"translate(-0.3%,0)",
+			"translate(0.3%,0)",
+			"translate(-0.3%,0)",
+			"translate(0.3%,0)",
+			"translate(-0.3%,0)",
+			"translate(0,0)"
+		]
+	},
+	retreat: {
+		duration: 620,
+		easing: "ease-out",
+		frames: [
+			"translate(0,0) scale(1)",
+			"translate(0,0.6%) scale(.97)",
+			"translate(0,0) scale(1)"
+		]
+	}
+}), kp = Object.freeze({
+	duration: 280,
+	easing: "ease-out",
+	frames: [
+		"translate(0,0)",
+		"translate(0,-1.1%)",
+		"translate(0,0)"
+	]
+});
+function Ap(e, t, n = Od) {
+	let r = String(e ?? "").trim();
+	if (!r) return null;
+	for (let e of pp) if (t[e]?.includes(r)) return e;
+	let i = jd(r, n);
+	if (!i || i === r) return null;
+	for (let e of pp) if (t[e]?.includes(i)) return e;
+	return null;
+}
+function jp(e, t) {
+	if (!e.speaker || e.kind === "other") return null;
+	if (t.actions.enabled) {
+		let n = Ap(e.mood, t.actions.words);
+		if (n) return {
+			type: "action",
+			kind: n
+		};
+	}
+	return t.motion.speakBounce && e.kind === "say" && !e.entered ? { type: "bounce" } : null;
+}
+function Mp(e) {
+	let t = 0x811c9dc5;
+	for (let n = 0; n < e.length; n++) t ^= e.charCodeAt(n), t = Math.imul(t, 16777619) >>> 0;
+	return t >>> 0;
+}
+function Np(e) {
+	let t = Mp(String(e ?? ""));
+	return {
+		period: Math.round((4.8 + (t & 65535) / 65535) * 100) / 100,
+		delay: Math.round((t >>> 16 & 65535) / 65535 * 2 * 100) / 100
+	};
+}
+function Pp(e) {
+	return e > 55 ? 1 : e < 45 ? -1 : 0;
+}
+function Fp(e, t) {
+	let n = e ? `translate(${e * (t ? 3 : 2.5)}%,0)` : `translate(0,${t ? 1.6 : 1.2}%)`;
+	return t ? [n, "translate(0,0)"] : ["translate(0,0)", n];
+}
+var Ip = .8;
+function Lp(e, t) {
+	return t == null || t === e ? 0 : t > e ? Ip : -.8;
+}
+function Rp(e, t, n) {
+	if (!(t > 0) || !(n > 0) || e.length < t * n * 4) return null;
+	for (let r = n - 1; r >= 0; r--) {
+		let i = 0;
+		for (let a = 0; a < t; a++) if (e[(r * t + a) * 4 + 3] > 40 && ++i >= 2) return (r + 1) / n;
+	}
+	return null;
+}
+function zp(e) {
+	if (e == null || !Number.isFinite(e)) return 0;
+	let t = 1 - e;
+	return t > 0 && t <= .35 ? Math.round(t * 1e4) / 1e4 : 0;
+}
 // src/host/settings.ts
-var pp = "stgal";
-function mp() {
+var Bp = "stgal";
+function Vp() {
 	return {
 		version: 1,
 		enabled: !0,
@@ -5283,6 +5630,7 @@ function mp() {
 		},
 		theme: fd(),
 		toolbar: $f(),
+		sprite: bp(),
 		draw: {
 			channel: "auto",
 			width: 832,
@@ -5293,7 +5641,7 @@ function mp() {
 			auto: !1,
 			width: 1216,
 			height: 832,
-			negativePrompt: yp
+			negativePrompt: Kp
 		},
 		studio: {
 			dna: [],
@@ -5312,12 +5660,12 @@ function mp() {
 		live2d: Ff(null)
 	};
 }
-function hp(e) {
-	let t = e.ctx().extensionSettings, n = gp(t.stgal ?? {});
-	return t[pp] = n, n;
+function Hp(e) {
+	let t = e.ctx().extensionSettings, n = Up(t.stgal ?? {});
+	return t[Bp] = n, n;
 }
-function gp(e) {
-	let t = mp();
+function Up(e) {
+	let t = Vp();
 	if (!e || typeof e != "object") return t;
 	let n = e.entry && typeof e.entry == "object" ? e.entry : {};
 	return {
@@ -5329,19 +5677,20 @@ function gp(e) {
 		},
 		layout: e.layout === "nvl" || e.layout === "log" ? e.layout : "adv",
 		modules: e.modules && typeof e.modules == "object" ? { ...e.modules } : {},
-		prompt: wp(e.prompt),
+		prompt: Zp(e.prompt),
 		theme: gd(e.theme),
 		toolbar: rp(e.toolbar),
-		draw: Cp(e.draw),
-		cg: bp(e.cg),
-		studio: vp(e.studio),
-		bgm: _p(e.bgm),
+		sprite: wp(e.sprite),
+		draw: Xp(e.draw),
+		cg: qp(e.cg),
+		studio: Gp(e.studio),
+		bgm: Wp(e.bgm),
 		stats: ff(e.stats),
 		shop: Gd(e.shop),
 		live2d: Ff(e.live2d)
 	};
 }
-function _p(e) {
+function Wp(e) {
 	let t = e && typeof e == "object" ? e : {}, n = Math.round(Number(t.volume) * 100) / 100;
 	return {
 		volume: Number.isFinite(n) && n >= 0 && n <= 1 ? n : .6,
@@ -5349,7 +5698,7 @@ function _p(e) {
 		foregroundOnly: t.foregroundOnly !== !1
 	};
 }
-function vp(e) {
+function Gp(e) {
 	let t = e && typeof e == "object" ? e : {}, n = [];
 	for (let e of Array.isArray(t.dna) ? t.dna : []) {
 		let t = Vd(e);
@@ -5364,34 +5713,34 @@ function vp(e) {
 		strength: Number.isFinite(a) && a >= .1 && a <= .9 ? a : .5
 	};
 }
-var yp = "lowres, bad anatomy, bad hands, text, watermark, signature";
-function bp(e) {
+var Kp = "lowres, bad anatomy, bad hands, text, watermark, signature";
+function qp(e) {
 	let t = e && typeof e == "object" ? e : {};
 	return {
 		auto: t.auto === !0,
-		width: Sp(t.width, 1216),
-		height: Sp(t.height, 832),
-		negativePrompt: typeof t.negativePrompt == "string" ? t.negativePrompt.slice(0, 2e3) : yp
+		width: Yp(t.width, 1216),
+		height: Yp(t.height, 832),
+		negativePrompt: typeof t.negativePrompt == "string" ? t.negativePrompt.slice(0, 2e3) : Kp
 	};
 }
-var xp = [
+var Jp = [
 	"auto",
 	"xiaobaix",
 	"nai"
 ];
-function Sp(e, t) {
+function Yp(e, t) {
 	let n = Math.round(Number(e) / 64) * 64;
 	return Number.isFinite(n) && n >= 256 && n <= 2048 ? n : t;
 }
-function Cp(e) {
+function Xp(e) {
 	let n = e && typeof e == "object" ? e : {}, r = n.nai && typeof n.nai == "object" ? n.nai : {}, i = t(), a = (e, t) => typeof e == "string" && e.trim() ? e.trim() : t, o = (e, t, n, r) => {
 		let i = Number(e);
 		return Number.isFinite(i) && i >= n && i <= r ? i : t;
 	};
 	return {
-		channel: xp.includes(n.channel) ? n.channel : "auto",
-		width: Sp(n.width, 832),
-		height: Sp(n.height, 1216),
+		channel: Jp.includes(n.channel) ? n.channel : "auto",
+		width: Yp(n.width, 832),
+		height: Yp(n.height, 1216),
 		nai: {
 			endpoint: a(r.endpoint, i.endpoint).replace(/\/+$/, ""),
 			key: typeof r.key == "string" ? r.key.trim() : "",
@@ -5403,14 +5752,14 @@ function Cp(e) {
 		}
 	};
 }
-function wp(e) {
+function Zp(e) {
 	let t = e && typeof e == "object" ? e : {}, n = Number(t.depth);
 	return {
 		enabled: t.enabled !== !1,
 		depth: Number.isInteger(n) && n >= 0 && n <= 100 ? n : 1
 	};
 }
-function Tp(e) {
+function Qp(e) {
 	e.ctx().saveSettingsDebounced();
 }
-export { Sd as $, Tf as A, ef as B, tf as C, bf as D, mf as E, Qd as F, Vd as G, Pd as H, Gd as I, Ad as J, zd as K, qd as L, xf as M, pf as N, Of as O, Sf as P, ld as Q, Kd as R, rf as S, Cf as T, Rd as U, Yd as V, Bd as W, kd as X, Md as Y, jd as Z, Lf as _, Wf as a, ue as at, Rf as b, ip as c, op as d, Td as et, rp as f, Hf as g, kf as h, Jf as i, Qu as it, wf as j, Df as k, fp as l, sp as m, gp as n, td as nt, Qf as o, _e as ot, lp as p, Od as q, Tp as r, Ju as rt, qf as s, hp as t, gd as tt, $f as u, Ff as v, Ef as w, nf as x, If as y, Xd as z };
+export { pf as $, $f as A, Rf as B, Dp as C, Ju as Ct, qf as D, Qf as E, _e as Et, kf as F, Cf as G, rf as H, Hf as I, Of as J, mf as K, Lf as L, rp as M, lp as N, ip as O, sp as P, xf as Q, Ff as R, Sp as S, td as St, Wf as T, ue as Tt, tf as U, nf as V, Ef as W, Tf as X, Df as Y, wf as Z, zp as _, jd as _t, Op as a, Xd as at, jp as b, Td as bt, gp as c, Pd as ct, xp as d, Vd as dt, Sf as et, Np as f, zd as ft, Rp as g, kd as gt, Pp as h, Md as ht, kp as i, Kd as it, op as j, fp as k, _p as l, Rd as lt, Fp as m, Ad as mt, Up as n, Gd as nt, pp as o, ef as ot, yp as p, Od as pt, bf as q, Qp as r, qd as rt, mp as s, Yd as st, Hp as t, Qd as tt, Tp as u, Bd as ut, Lp as v, ld as vt, Jf as w, Qu as wt, Cp as x, gd as xt, wp as y, Sd as yt, If as z };

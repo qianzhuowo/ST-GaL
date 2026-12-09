@@ -85,6 +85,13 @@ export function createAssetLibrary() {
         return name;
     }
 
+    /** 图包里登记的别名（点名判定用）；没登记返回空表 */
+    function aliasesOf(name: string): string[] {
+        const out = new Set<string>();
+        for (const pack of packs.value) for (const a of pack.library.characterAliases[name] ?? []) out.add(a);
+        return [...out];
+    }
+
     function sprite(character: string, mood: string, outfit = ''): ResolvedImage {
         const g = groups();
         for (const pack of packs.value) {
@@ -133,7 +140,7 @@ export function createAssetLibrary() {
         urls.clear();
     }
 
-    return { packs, version, load, canonicalName, sprite, background, backgroundRef, imageUrl, dispose };
+    return { packs, version, load, canonicalName, aliasesOf, sprite, background, backgroundRef, imageUrl, dispose };
 }
 
 export type AssetLibrary = ReturnType<typeof createAssetLibrary>;

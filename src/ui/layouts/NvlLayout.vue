@@ -3,6 +3,7 @@
 // 与 ADV 共用同一游标与站位；发言者高亮。
 import { computed, inject, nextTick, ref, watch } from 'vue';
 import { TOOLBAR_KEY } from '@/ui/toolbar/buttons';
+import { useSpriteStage } from '@/ui/sprite-stage';
 import type { ReaderStore } from '@/ui/reader-store';
 import CgSlot from '@/ui/CgSlot.vue';
 import ItemCard from '@/ui/ItemCard.vue';
@@ -11,7 +12,11 @@ import MahjongCard from '@/ui/MahjongCard.vue';
 
 const props = defineProps<{ store: ReaderStore }>();
 // 打字机只作用于当前这条；点画面推进同 ADV（打字中先显示整条、跳过中先停跳过）
-const playback = inject(TOOLBAR_KEY)!.ctx.playback;
+const toolbarCtx = inject(TOOLBAR_KEY)!.ctx;
+const playback = toolbarCtx.playback;
+// 两侧立绘栏各占 22%，席位中心约在 11% / 89%
+const rootEl = ref<HTMLElement | null>(null);
+const stage = useSpriteStage({ store: props.store, settings: toolbarCtx.settings, playback, root: rootEl, seatX: { left: 11, right: 89 } });
 
 const slots = computed(() => props.store.slots.value);
 const history = computed(() => props.store.visibleHistory.value);
@@ -43,22 +48,28 @@ function parts(step: (typeof history.value)[number]): [string, string] {
 </script>
 
 <template>
-    <div class="stgal-nvl" @click="playback.advance()">
+    <div ref="rootEl" class="stgal-nvl" v-bind="stage.rootAttrs.value" @click="playback.advance()">
         <div
             v-if="store.backgroundUrl.value"
             class="stgal-nvl-bg"
             :style="{ backgroundImage: `url(&quot;${store.backgroundUrl.value}&quot;)` }"
         ></div>
         <div class="stgal-nvl-side stgal-nvl-side-left">
-            <div
-                v-if="slots.left"
-                class="stgal-nvl-sprite"
-                :class="{ 'stgal-nvl-sprite-active': activeActor === slots.left, 'stgal-nvl-sprite-has-img': !!store.spriteUrl(slots.left) }"
-                :data-stgal-actor="slots.left"
-            >
-                <img v-if="store.spriteUrl(slots.left)" class="stgal-sprite-img" :src="store.spriteUrl(slots.left)!" :alt="slots.left" draggable="false">
-                <span v-else>{{ slots.left }}</span>
-            </div>
+            <Transition :css="false" @enter="stage.onEnter" @leave="stage.onLeave">
+                <div
+                    v-if="slots.left"
+                    :key="slots.left"
+                    class="stgal-nvl-sprite"
+                    :class="{ 'stgal-nvl-sprite-active': activeActor === slots.left, 'stgal-nvl-sprite-has-img': !!store.spriteUrl(slots.left) }"
+                    :data-stgal-actor="slots.left"
+                    data-stgal-seat="left"
+                    :data-igs-tier="stage.tierOf(slots.left)"
+                    :style="stage.spriteStyle(slots.left)"
+                >
+                    <img v-if="store.spriteUrl(slots.left)" class="stgal-sprite-img" :src="store.spriteUrl(slots.left)!" :alt="slots.left" draggable="false">
+                    <span v-else>{{ slots.left }}</span>
+                </div>
+            </Transition>
         </div>
 
         <div ref="streamRef" class="stgal-nvl-stream">
@@ -86,15 +97,21 @@ function parts(step: (typeof history.value)[number]): [string, string] {
         </div>
 
         <div class="stgal-nvl-side stgal-nvl-side-right">
-            <div
-                v-if="slots.right"
-                class="stgal-nvl-sprite"
-                :class="{ 'stgal-nvl-sprite-active': activeActor === slots.right, 'stgal-nvl-sprite-has-img': !!store.spriteUrl(slots.right) }"
-                :data-stgal-actor="slots.right"
-            >
-                <img v-if="store.spriteUrl(slots.right)" class="stgal-sprite-img" :src="store.spriteUrl(slots.right)!" :alt="slots.right" draggable="false">
-                <span v-else>{{ slots.right }}</span>
-            </div>
+            <Transition :css="false" @enter="stage.onEnter" @leave="stage.onLeave">
+                <div
+                    v-if="slots.right"
+                    :key="slots.right"
+                    class="stgal-nvl-sprite"
+                    :class="{ 'stgal-nvl-sprite-active': activeActor === slots.right, 'stgal-nvl-sprite-has-img': !!store.spriteUrl(slots.right) }"
+                    :data-stgal-actor="slots.right"
+                    data-stgal-seat="right"
+                    :data-igs-tier="stage.tierOf(slots.right)"
+                    :style="stage.spriteStyle(slots.right)"
+                >
+                    <img v-if="store.spriteUrl(slots.right)" class="stgal-sprite-img" :src="store.spriteUrl(slots.right)!" :alt="slots.right" draggable="false">
+                    <span v-else>{{ slots.right }}</span>
+                </div>
+            </Transition>
         </div>
     </div>
 </template>

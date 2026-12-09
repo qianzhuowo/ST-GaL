@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 游戏内设置浮层（L6）：盖在舞台上，底色 / 文字色跟随当前皮肤（与目录浮层同一套 --ix-* 变量）。
 // 宽屏左侧竖排分区、右侧内容；窄屏（面板 ≤ 640px）分区收成顶部横向页签，可左右滑。
-// 各分区的控件仍是 HTML 片段 + bind（theme-panel / playback-panel / draw-panel / settings/sections），切分区时重画；
+// 各分区的控件仍是 HTML 片段 + bind（theme-panel / playback-panel / sprite-panel / draw-panel / settings/sections），切分区时重画；
 // 「模块」页放各模块的子面板容器，由模块自己的 renderPanel 画（modules/registry.ts renderModulePanels）。
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { Host } from '@/host/context';
@@ -9,6 +9,7 @@ import type { StGalSettings } from '@/host/settings';
 import type { ReaderStore } from '@/ui/reader-store';
 import { bindThemeControls, themeControlsHtml } from '@/ui/theme-panel';
 import { bindPlaybackControls, playbackControlsHtml } from '@/ui/playback-panel';
+import { bindSpriteControls, spriteControlsHtml } from '@/ui/sprite-panel';
 import { bindDrawControls, drawControlsHtml } from '@/ui/draw-panel';
 import {
     bindDataControls, bindLayoutControls, bindPackControls, bindPromptControls, bindToolbarControls,
@@ -57,6 +58,10 @@ function render(tab: SettingsTab): void {
         case 'play':
             el.innerHTML = `<div data-stgal="playback">${playbackControlsHtml()}</div>`;
             bindPlaybackControls(wrap(el, 'playback'));
+            break;
+        case 'sprite':
+            el.innerHTML = `<div data-stgal="sprite">${spriteControlsHtml(settings)}</div>`;
+            bindSpriteControls(wrap(el, 'sprite'), host, settings);
             break;
         case 'toolbar':
             el.innerHTML = `<div data-stgal="toolbar">${toolbarControlsHtml(settings)}</div>`;

@@ -6,6 +6,7 @@ import { ref } from 'vue';
 export const SETTINGS_TABS = [
     ['look', '外观'],
     ['play', '播放'],
+    ['sprite', '立绘'],
     ['toolbar', '工具栏'],
     ['draw', '出图'],
     ['assets', '素材'],
@@ -25,6 +26,9 @@ export const settingsOverlay = ref<SettingsOverlayState>({ open: false, tab: 'lo
 
 /** 工具栏设置（按钮分布、底板、颜色……）被改动时自增：演出的分配与样式 computed 依赖它（设置对象本身不是响应式的） */
 export const toolbarVersion = ref(0);
+
+/** 立绘设置（settings.sprite）被改动时自增：ADV / NVL 的立绘活动依赖它 */
+export const spriteVersion = ref(0);
 
 export function openSettingsOverlay(options: { closeReader?: boolean; tab?: SettingsTab } = {}): void {
     const cur = settingsOverlay.value;

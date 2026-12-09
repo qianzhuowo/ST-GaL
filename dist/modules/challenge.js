@@ -1,5 +1,5 @@
-import { c as e, n as t } from "./runtime-dom.esm-bundler.js";
-import { S as n, a as r, b as i, c as a, h as o, l as s, m as c, o as l, r as u } from "./runtime-core.esm-bundler.js";
+import { l as e, r as t } from "./runtime-dom.esm-bundler.js";
+import { E as n, _ as r, a as i, c as a, l as o, m as s, o as c, r as l, w as u } from "./runtime-core.esm-bundler.js";
 import { T as d, et as ee, rt as f, tt as te, v as p } from "./reactivity.esm-bundler.js";
 import { n as m } from "./chat.js";
 import { t as h } from "./events.js";
@@ -1330,7 +1330,7 @@ var Zt = { class: "stgal-challenge-panel" }, Qt = { class: "stgal-challenge-head
 ], bn = { class: "stgal-challenge-cost" }, xn = { class: "stgal-challenge-actions" }, Sn = {
 	class: "stgal-challenge-log",
 	"data-stgal-challenge-log": ""
-}, Cn = /* @__PURE__ */ c({
+}, Cn = /* @__PURE__ */ s({
 	__name: "ChallengePanel",
 	props: {
 		state: {},
@@ -1344,66 +1344,66 @@ var Zt = { class: "stgal-challenge-panel" }, Qt = { class: "stgal-challenge-head
 		"retry",
 		"send"
 	],
-	setup(t, { emit: o }) {
-		let c = t, p = o, m = r(() => ct(c.state.units.hero)), h = r(() => ct(c.state.units.foe)), ne = r(() => c.state.units.hero.energy), g = r(() => ut(c.state)), _ = r(() => at(c.state)), v = r(() => new Set(Pt(c.state).flatMap((e) => e.type === "play" ? [e.inst] : []))), y = (e) => `${Math.max(0, Math.round(e.hp / Math.max(1, e.maxHp) * 100))}%`, b = r(() => c.state.setup);
+	setup(t, { emit: r }) {
+		let s = t, p = r, m = i(() => ct(s.state.units.hero)), h = i(() => ct(s.state.units.foe)), ne = i(() => s.state.units.hero.energy), g = i(() => ut(s.state)), _ = i(() => at(s.state)), v = i(() => new Set(Pt(s.state).flatMap((e) => e.type === "play" ? [e.inst] : []))), y = (e) => `${Math.max(0, Math.round(e.hp / Math.max(1, e.maxHp) * 100))}%`, b = i(() => s.state.setup);
 		function x(e) {
-			!c.outcome && v.value.has(e) && p("act", {
+			!s.outcome && v.value.has(e) && p("act", {
 				type: "play",
 				inst: e
 			});
 		}
-		return (r, o) => (i(), s("div", {
+		return (r, i) => (u(), o("div", {
 			class: "stgal-challenge-mask",
 			"data-stgal": "challenge-panel",
-			onClick: o[5] ||= e((e) => p("close"), ["self"])
-		}, [l("div", Zt, [
-			l("header", Qt, [
-				l("b", null, f(b.value.event), 1),
-				l("span", null, f(b.value.domain) + " · " + f(b.value.difficulty) + " · 第 " + f(t.state.turn) + " " + f(d(z).turn), 1),
-				l("button", {
+			onClick: i[5] ||= e((e) => p("close"), ["self"])
+		}, [c("div", Zt, [
+			c("header", Qt, [
+				c("b", null, f(b.value.event), 1),
+				c("span", null, f(b.value.domain) + " · " + f(b.value.difficulty) + " · 第 " + f(t.state.turn) + " " + f(d(z).turn), 1),
+				c("button", {
 					type: "button",
 					class: "stgal-challenge-x",
 					title: "关闭（进度会保留）",
 					"data-stgal-challenge-close": "",
-					onClick: o[0] ||= (e) => p("close")
+					onClick: i[0] ||= (e) => p("close")
 				}, "×")
 			]),
-			l("section", $t, [
-				l("div", en, f(d(z).enemy) + "：" + f(h.value.name), 1),
-				l("div", tn, [l("i", { style: te({ width: y(h.value) }) }, null, 4), l("span", null, f(d(z).foeHp) + " " + f(h.value.hp) + "/" + f(h.value.maxHp), 1)]),
-				l("div", nn, [h.value.block ? (i(), s("span", rn, "🛡 " + f(h.value.block), 1)) : a("", !0), (i(!0), s(u, null, n(h.value.statuses, (e) => (i(), s("span", {
+			c("section", $t, [
+				c("div", en, f(d(z).enemy) + "：" + f(h.value.name), 1),
+				c("div", tn, [c("i", { style: te({ width: y(h.value) }) }, null, 4), c("span", null, f(d(z).foeHp) + " " + f(h.value.hp) + "/" + f(h.value.maxHp), 1)]),
+				c("div", nn, [h.value.block ? (u(), o("span", rn, "🛡 " + f(h.value.block), 1)) : a("", !0), (u(!0), o(l, null, n(h.value.statuses, (e) => (u(), o("span", {
 					key: e.status,
 					title: e.description
 				}, f(e.name) + " " + f(e.stacks), 9, an))), 128))]),
-				g.value && !t.outcome ? (i(), s("div", on, "下一步（" + f(g.value.label) + "）：" + f(g.value.text), 1)) : a("", !0)
+				g.value && !t.outcome ? (u(), o("div", on, "下一步（" + f(g.value.label) + "）：" + f(g.value.text), 1)) : a("", !0)
 			]),
-			l("section", sn, [
-				l("div", cn, f(m.value.name), 1),
-				l("div", ln, [l("i", { style: te({ width: y(m.value) }) }, null, 4), l("span", null, f(d(z).hp) + " " + f(m.value.hp) + "/" + f(m.value.maxHp), 1)]),
-				l("div", un, [
-					l("span", dn, f(d(z).energy) + " " + f(ne.value), 1),
-					m.value.block ? (i(), s("span", fn, "🛡 " + f(m.value.block), 1)) : a("", !0),
-					(i(!0), s(u, null, n(m.value.statuses, (e) => (i(), s("span", {
+			c("section", sn, [
+				c("div", cn, f(m.value.name), 1),
+				c("div", ln, [c("i", { style: te({ width: y(m.value) }) }, null, 4), c("span", null, f(d(z).hp) + " " + f(m.value.hp) + "/" + f(m.value.maxHp), 1)]),
+				c("div", un, [
+					c("span", dn, f(d(z).energy) + " " + f(ne.value), 1),
+					m.value.block ? (u(), o("span", fn, "🛡 " + f(m.value.block), 1)) : a("", !0),
+					(u(!0), o(l, null, n(m.value.statuses, (e) => (u(), o("span", {
 						key: e.status,
 						title: e.description
 					}, f(e.name) + " " + f(e.stacks), 9, pn))), 128))
 				])
 			]),
-			t.outcome ? (i(), s("div", mn, [
-				l("div", hn, "结果：" + f(t.outcome), 1),
-				t.sent ? (i(), s("small", gn, "结果已填进输入框，发送下一条消息后生效。")) : a("", !0),
-				l("div", _n, [l("button", {
+			t.outcome ? (u(), o("div", mn, [
+				c("div", hn, "结果：" + f(t.outcome), 1),
+				t.sent ? (u(), o("small", gn, "结果已填进输入框，发送下一条消息后生效。")) : a("", !0),
+				c("div", _n, [c("button", {
 					type: "button",
 					class: "menu_button",
 					"data-stgal-challenge-send": "",
-					onClick: o[1] ||= (e) => p("send")
-				}, f(t.sent ? "再填一次" : "填进输入框"), 1), l("button", {
+					onClick: i[1] ||= (e) => p("send")
+				}, f(t.sent ? "再填一次" : "填进输入框"), 1), c("button", {
 					type: "button",
 					class: "menu_button",
 					"data-stgal-challenge-retry": "",
-					onClick: o[2] ||= (e) => p("retry")
+					onClick: i[2] ||= (e) => p("retry")
 				}, "重新挑战")])
-			])) : (i(), s(u, { key: 1 }, [l("div", vn, [(i(!0), s(u, null, n(_.value, (e) => (i(), s("button", {
+			])) : (u(), o(l, { key: 1 }, [c("div", vn, [(u(!0), o(l, null, n(_.value, (e) => (u(), o("button", {
 				key: e.inst,
 				type: "button",
 				class: ee(["stgal-challenge-cardbtn", { "is-off": !d(ot)(t.state, e) }]),
@@ -1411,21 +1411,21 @@ var Zt = { class: "stgal-challenge-panel" }, Qt = { class: "stgal-challenge-head
 				"data-stgal-challenge-play": e.inst,
 				onClick: (t) => x(e.inst)
 			}, [
-				l("span", bn, f(e.cost), 1),
-				l("b", null, f(e.name), 1),
-				l("small", null, f(e.text), 1)
-			], 10, yn))), 128))]), l("div", xn, [l("button", {
+				c("span", bn, f(e.cost), 1),
+				c("b", null, f(e.name), 1),
+				c("small", null, f(e.text), 1)
+			], 10, yn))), 128))]), c("div", xn, [c("button", {
 				type: "button",
 				class: "menu_button",
 				"data-stgal-challenge-end": "",
-				onClick: o[3] ||= (e) => p("act", { type: "end-turn" })
-			}, "结束" + f(d(z).turn), 1), l("button", {
+				onClick: i[3] ||= (e) => p("act", { type: "end-turn" })
+			}, "结束" + f(d(z).turn), 1), c("button", {
 				type: "button",
 				class: "menu_button",
 				"data-stgal-challenge-escape": "",
-				onClick: o[4] ||= (e) => p("act", { type: "escape" })
+				onClick: i[4] ||= (e) => p("act", { type: "escape" })
 			}, f(d(z).escape), 1)])], 64)),
-			l("ol", Sn, [(i(!0), s(u, null, n(t.log, (e, t) => (i(), s("li", { key: t }, f(e), 1))), 128))])
+			c("ol", Sn, [(u(!0), o(l, null, n(t.log, (e, t) => (u(), o("li", { key: t }, f(e), 1))), 128))])
 		])]));
 	}
 }), wn = 1, Tn = 0, W = null, G = null, K = [], q = { sessions: {} }, J = /* @__PURE__ */ new Map(), En = (e) => String(e.ctx().getCurrentChatId?.() ?? ""), Dn = () => {
@@ -1518,7 +1518,7 @@ function Ln() {
 function Rn() {
 	Z || (Q = document.createElement("div"), Q.className = "stgal-challenge-root", document.body.appendChild(Q), Z = t({ render: () => {
 		let e = X.value;
-		return e ? o(Cn, {
+		return e ? r(Cn, {
 			state: e.state,
 			outcome: e.outcome,
 			log: e.log,
