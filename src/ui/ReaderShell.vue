@@ -29,6 +29,7 @@ import TitleCardView from '@/ui/TitleCard.vue';
 import ChoiceBubbles from '@/ui/ChoiceBubbles.vue';
 import { createTitleCard, type TitleCard } from '@/ui/title-card';
 import { prefersReducedMotion } from '@/ui/sprite-stage';
+import { castCapacity } from '@/stage/slots';
 
 const props = defineProps<{
     host: Host;
@@ -42,7 +43,7 @@ const store = createReaderStore(props.host, props.settings);
 // 可选模块 2：状态栏。开启时才加载组件（独立 chunk），设置在打开演出时读取
 const HudBar = defineAsyncComponent(() => import('@/modules/hud/HudBar.vue'));
 const showHud = props.settings.modules.hud === true;
-const cast = computed(() => [store.slots.value.left, store.slots.value.right]);
+const cast = computed(() => store.cast.value);
 
 // 可选模块 3：场景 BGM。游标或脚本变化时通知播放器（模块未开启时 controller 为 null）
 watch([store.steps, store.cursor, bgmController], () => bgmController.value?.update(store.steps.value, store.cursor.value), { immediate: true });
@@ -57,6 +58,17 @@ watch([stageEl, () => skin.value.id], ([el], _old, onCleanup) => {
     onCleanup(watchSkinAssets(el, document.getElementById('stgal-skin')?.textContent ?? ''));
 }, { flush: 'post' });
 const dread = computed(() => (skin.value.dread === undefined ? undefined : String(skin.value.dread)));
+
+// 同屏容量（P7）：按舞台尺寸算（宽 < 768 或竖向时 2 人，否则 3 人，见 stage/slots.ts castCapacity），写回 store；ADV / NVL 共用
+watch(stageEl, (el, _old, onCleanup) => {
+    if (!el) return;
+    const measure = () => { store.castCapacity.value = castCapacity(el.clientWidth, el.clientHeight); };
+    measure();
+    if (typeof ResizeObserver !== 'function') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    onCleanup(() => observer.disconnect());
+}, { flush: 'post' });
 
 // 工具栏：收起只藏可收起区（固定区、收起钮、关闭钮常驻），默认收起，状态存这台浏览器；隐藏对话框只作用于 ADV，换布局时复原
 const collapsed = ref(loadToolbarCollapsed());

@@ -187,7 +187,7 @@ describe('ADV：点按钮不推进剧情、隐藏对话框', () => {
             isStepRead: () => true,
             notify: vi.fn(),
             current: shallowRef({ index: 0, floor: 1, event: { kind: 'say', character: '纱织', mood: '', text: '你好' } }),
-            slots: shallowRef({ left: null, right: null }),
+            cast: shallowRef([]),
             scene: shallowRef({ location: '', time: '', weather: '' }),
             backgroundUrl: shallowRef(null),
             looks: shallowRef(new Map()),

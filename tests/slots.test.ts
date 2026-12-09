@@ -1,44 +1,107 @@
 import { describe, expect, it } from 'vitest';
-import { deriveStageSlots } from '@/stage/slots';
+import { castCapacity, deriveStageCast, NARROW_STAGE_WIDTH, seatCenters, seatSide } from '@/stage/slots';
+import { leanDeg } from '@/stage/sprite-direction';
 import type { StageEvent } from '@/stage/events';
 
 function say(character: string): StageEvent {
     return { kind: 'say', character, mood: '平和', outfit: '', text: '…' };
 }
+function scene(location: string, time = ''): StageEvent {
+    return { kind: 'scene', location, time, weather: '' };
+}
+const narration: StageEvent = { kind: 'narration', text: '风吹过。' };
 
-describe('deriveStageSlots', () => {
-    it('新发言者优先进空位：左先右后', () => {
-        const { slots, seatByEvent } = deriveStageSlots([say('A'), say('B')]);
-        expect(slots).toEqual({ left: 'A', right: 'B' });
-        expect(seatByEvent.get(0)).toBe('left');
-        expect(seatByEvent.get(1)).toBe('right');
+describe('deriveStageCast：排位', () => {
+    it('一人在场时只有他一个', () => {
+        expect(deriveStageCast([say('A')])).toEqual(['A']);
     });
 
-    it('已在场的角色保持原席位', () => {
-        const { slots } = deriveStageSlots([say('A'), say('B'), say('A')]);
-        expect(slots).toEqual({ left: 'A', right: 'B' });
+    it('按本场景首次开口顺序从左到右排，说话人切换时其他人不跳位', () => {
+        expect(deriveStageCast([say('A'), say('B'), say('C')])).toEqual(['A', 'B', 'C']);
+        expect(deriveStageCast([say('A'), say('B'), say('C'), say('A')])).toEqual(['A', 'B', 'C']);
+        expect(deriveStageCast([say('A'), say('B'), say('C'), say('B')])).toEqual(['A', 'B', 'C']);
     });
 
-    it('两席已满时替换更久没说话的一侧', () => {
-        const { slots, seatByEvent } = deriveStageSlots([say('A'), say('B'), say('C')]);
-        // A(tick0) 在左，B(tick1) 在右 → C 替换左侧的 A
-        expect(slots).toEqual({ left: 'C', right: 'B' });
-        expect(seatByEvent.get(2)).toBe('left');
+    it('第四人开口时挤掉最久没说话的人，剩下的仍按首次开口排', () => {
+        // A 最久没说话（B、C 之后又说过）
+        expect(deriveStageCast([say('A'), say('B'), say('C'), say('B'), say('D')])).toEqual(['B', 'C', 'D']);
+        // C 最久没说话
+        expect(deriveStageCast([say('A'), say('B'), say('C'), say('A'), say('B'), say('D')])).toEqual(['A', 'B', 'D']);
     });
 
-    it('旁白与场景事件不影响站位', () => {
-        const events: StageEvent[] = [
-            { kind: 'narration', text: 'x' },
-            say('A'),
-            { kind: 'scene', location: 'l', time: 't', weather: 'w' },
-        ];
-        const { slots } = deriveStageSlots(events);
-        expect(slots).toEqual({ left: 'A', right: null });
+    it('说话人必定上台：即使按最近开口他排不进前三也不会被截掉', () => {
+        // 当前说话人 A 是最早开口的，且之后三人都说过话
+        expect(deriveStageCast([say('A'), say('B'), say('C'), say('D'), say('A')])).toEqual(['A', 'C', 'D']);
     });
 
-    it('支持以既有站位为初值（布局切换时保持一致）', () => {
-        const { slots } = deriveStageSlots([say('C')], { left: 'A', right: 'B' });
-        // A tick=-1 与 B tick=-1 相同 → 替换左
-        expect(slots).toEqual({ left: 'C', right: 'B' });
+    it('旁白页没有说话人：按最近开口取满容量', () => {
+        expect(deriveStageCast([say('A'), say('B'), say('C'), say('D'), narration])).toEqual(['B', 'C', 'D']);
+    });
+
+    it('换地点时重置排位与首次开口顺序；同一地点只改时间不重置', () => {
+        const events = [scene('教室'), say('A'), say('B'), scene('天台'), say('C'), say('A')];
+        expect(deriveStageCast(events)).toEqual(['C', 'A']);
+        expect(deriveStageCast([scene('教室'), say('A'), say('B'), scene('教室', '黄昏'), say('C')])).toEqual(['A', 'B', 'C']);
+        // 先前没写地点、第一次写出地点也算换场景；只改时间、不写地点的场景标签不清台
+        expect(deriveStageCast([say('A'), scene('教室'), say('B')])).toEqual(['B']);
+        expect(deriveStageCast([scene('教室'), say('A'), scene(''), say('B')])).toEqual(['A', 'B']);
+    });
+
+    it('窄屏容量 2：说话人 + 最近开口的一人', () => {
+        expect(deriveStageCast([say('A'), say('B'), say('C')], 2)).toEqual(['B', 'C']);
+        expect(deriveStageCast([say('A'), say('B'), say('C'), say('A')], 2)).toEqual(['A', 'C']);
+    });
+
+    it('旁白、插图不影响站位', () => {
+        expect(deriveStageCast([narration, say('A'), { kind: 'image', ref: '1' }])).toEqual(['A']);
+    });
+});
+
+describe('castCapacity：容量', () => {
+    it('宽屏 3 人；舞台宽 < 768 或竖向时 2 人；量不到时 3 人', () => {
+        expect(castCapacity(1080, 680)).toBe(3);
+        expect(castCapacity(NARROW_STAGE_WIDTH, 600)).toBe(3);
+        expect(castCapacity(NARROW_STAGE_WIDTH - 1, 500)).toBe(2);
+        expect(castCapacity(390, 844)).toBe(2);
+        expect(castCapacity(900, 1000)).toBe(2);
+        expect(castCapacity(0, 0)).toBe(3);
+    });
+});
+
+describe('seatCenters：席位中心', () => {
+    it('ADV：1 人居中、2 人 22/78、3 人 18/50/82', () => {
+        expect(seatCenters('adv', 1)).toEqual([50]);
+        expect(seatCenters('adv', 2)).toEqual([22, 78]);
+        expect(seatCenters('adv', 3)).toEqual([18, 50, 82]);
+        expect(seatCenters('adv', 0)).toEqual([]);
+    });
+    it('NVL：两侧 11/89，第三人在正中；1 人站左栏', () => {
+        expect(seatCenters('nvl', 1)).toEqual([11]);
+        expect(seatCenters('nvl', 2)).toEqual([11, 89]);
+        expect(seatCenters('nvl', 3)).toEqual([11, 50, 89]);
+    });
+    it('左中右', () => {
+        expect(seeSides(seatCenters('adv', 3))).toEqual(['left', 'center', 'right']);
+        expect(seeSides(seatCenters('adv', 1))).toEqual(['center']);
+    });
+});
+
+function seeSides(xs: readonly number[]) {
+    return xs.map(seatSide);
+}
+
+describe('前倾方向（三席）', () => {
+    const [l, m, r] = seatCenters('adv', 3) as [number, number, number];
+    it('说话人在中间：左边的向右倾、右边的向左倾', () => {
+        expect(leanDeg(l, m)).toBeGreaterThan(0);
+        expect(leanDeg(r, m)).toBeLessThan(0);
+    });
+    it('说话人在右：左、中两人都向右倾', () => {
+        expect(leanDeg(l, r)).toBeGreaterThan(0);
+        expect(leanDeg(m, r)).toBeGreaterThan(0);
+    });
+    it('说话人在左：中、右两人都向左倾', () => {
+        expect(leanDeg(m, l)).toBeLessThan(0);
+        expect(leanDeg(r, l)).toBeLessThan(0);
     });
 });

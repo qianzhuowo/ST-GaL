@@ -6,7 +6,7 @@ import { saveSettings, type StGalSettings } from '@/host/settings';
 import { currentChatId, readFloors, streamingFloor } from '@/host/chat';
 import { parseFloor } from '@/parse/directive-tags';
 import { buildScript, lastVisibleIndex, nextVisibleIndex, prevVisibleIndex, sceneAt, type Step } from '@/stage/script';
-import { deriveStageSlots } from '@/stage/slots';
+import { deriveStageCast, type CastCapacity } from '@/stage/slots';
 import type { StageEvent } from '@/stage/events';
 import { activeCardNames, createAssetLibrary } from '@/assets/library';
 import { cgContextAt } from '@/cg/context';
@@ -178,14 +178,16 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     const visibleHistory = computed(() =>
         steps.value.slice(0, cursor.value + 1).filter((s) => s.event.kind !== 'scene'));
 
-    /** 站位：由游标之前的台词/独白事件推导，三布局共用 */
-    const slots = computed(() => {
+    /** 同屏容量（P7）：舞台宽度决定，由阅读器壳量舞台后写入（stage/slots.ts castCapacity） */
+    const castCapacity = ref<CastCapacity>(3);
+    /** 站位：台上的人，从左到右（stage/slots.ts deriveStageCast）。由游标及之前的事件推导，ADV / NVL 共用 */
+    const cast = computed(() => {
         const events: StageEvent[] = [];
         for (let i = 0; i <= cursor.value && i < steps.value.length; i++) {
             const event = steps.value[i]?.event;
             if (event) events.push(event);
         }
-        return deriveStageSlots(events).slots;
+        return deriveStageCast(events, castCapacity.value);
     });
 
     /** 每个角色截至游标的最新表情/服装（服装沿用到下次改变） */
@@ -722,7 +724,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
 
     return {
         steps, cursor, layout, follow, arrival,
-        current, scene, slots, visibleHistory, atEnd, atStart,
+        current, scene, cast, castCapacity, visibleHistory, atEnd, atStart,
         position, atFloorStart, atFloorEnd, hasPrevTurn, hasNextTurn,
         assets, looks, spriteUrl, backgroundUrl, cgView, generateCgAt,
         go, next, prev, prevTurn, nextTurn, firstPage, lastPage, jumpToEnd, setLayout, refresh,

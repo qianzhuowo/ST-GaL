@@ -28,7 +28,7 @@ var g = ["title"], _ = {
 			w.scene.weather
 		].filter(Boolean)), D = t(() => {
 			let e = p.value;
-			return e ? [...new Set(w.cast.filter((e) => !!e))].filter((t) => e[t]).map((t) => {
+			return e ? [...new Set(w.cast)].filter((t) => e[t]).map((t) => {
 				let n = e[t];
 				return {
 					name: t,

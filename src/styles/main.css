@@ -406,6 +406,8 @@
 #stgal-root .stgal-adv-sprite {
     position: absolute;
     bottom: 0;
+    /* P7：席位中心 --stgal-seat-x（占舞台宽的百分比，见 stage/slots.ts seatCenters）。用 left 定位、不占 transform（入退场、走位、动作要用） */
+    left: calc(var(--stgal-seat-x, 50) * 1% - 16%);
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -418,9 +420,6 @@
     opacity: 0.55;
     transition: opacity 0.25s, transform 0.25s;
 }
-
-#stgal-root .stgal-adv-sprite-left { left: 6%; }
-#stgal-root .stgal-adv-sprite-right { right: 6%; }
 
 #stgal-root .stgal-adv-sprite-active {
     opacity: 1;
@@ -440,20 +439,21 @@
     user-select: none;
 }
 
-#stgal-root .stgal-nvl-side {
-    flex: none;
-    width: 22%;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding-bottom: 10px;
+/* 立绘层铺满舞台：两侧席位中心 11% / 89%（正文流两边各留 22%），三人时中间那位站在正文流后面 */
+#stgal-root .stgal-nvl-cast {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
 }
 
 #stgal-root .stgal-nvl-sprite {
+    position: absolute;
+    bottom: 10px;
+    left: calc(var(--stgal-seat-x, 11) * 1% - 9.5%);
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    width: 86%;
+    width: 19%;
     height: 86%;
     border-radius: 8px 8px 0 0;
     background: var(--stgal-placeholder);
@@ -471,12 +471,18 @@
 #stgal-root .stgal-nvl-stream {
     flex: 1;
     min-width: 0;
+    margin: 0 22%;
     overflow-y: auto;
     padding: 14px 16px;
     display: flex;
     flex-direction: column;
     gap: 10px;
     cursor: pointer;
+}
+
+/* 三人同屏时中间那位在正文后面：正文流加一层底纱，字不被立绘吃掉 */
+#stgal-root .stgal-nvl-stream[data-stgal-veil] {
+    background: linear-gradient(90deg, transparent, var(--stgal-chip) 12%, var(--stgal-chip) 88%, transparent);
 }
 
 #stgal-root .stgal-nvl-entry {
@@ -513,30 +519,30 @@
     font-family: var(--stgal-text-font);
 }
 
-/* 竖屏：NVL 侧栏改为顶部小舞台 */
+/* 竖屏：NVL 立绘层改为顶部小舞台（竖向时容量是 2 人；中心 11 / 50 / 89 压到 26.6 / 50 / 73.4） */
 @media (orientation: portrait) {
     #stgal-root .stgal-nvl {
         flex-direction: column;
     }
 
-    #stgal-root .stgal-nvl-side {
-        width: 100%;
-        height: 90px;
-        padding: 6px 0;
-        align-items: center;
+    #stgal-root .stgal-nvl-cast {
+        position: relative;
+        inset: auto;
+        flex: none;
+        height: 150px;
     }
 
-    #stgal-root .stgal-nvl-side-left { order: 0; }
-    #stgal-root .stgal-nvl-stream { order: 2; }
-    #stgal-root .stgal-nvl-side-right { order: 1; }
-
-    #stgal-root .stgal-nvl-side:empty {
+    #stgal-root .stgal-nvl-cast[data-stgal-cast-count="0"] {
         display: none;
     }
 
+    #stgal-root .stgal-nvl-stream { margin: 0; }
+
     #stgal-root .stgal-nvl-sprite {
+        bottom: 6px;
+        left: calc((var(--stgal-seat-x, 50) * 0.6 + 20) * 1% - 21%);
         width: 42%;
-        height: 100%;
+        height: calc(100% - 12px);
         border-radius: 8px;
         padding-bottom: 0;
         align-items: center;
@@ -710,11 +716,12 @@
 #stgal-root .stgal-nvl-bg-curtain { z-index: 0; }
 
 #stgal-root .stgal-nvl { position: relative; }
-#stgal-root .stgal-nvl-side,
 #stgal-root .stgal-nvl-stream,
 #stgal-root .stgal-adv-cast,
 #stgal-root .stgal-adv-scene { position: relative; z-index: 1; }
 #stgal-root .stgal-adv-scene { position: absolute; z-index: 2; }
+/* NVL 立绘层在背景之上、正文流之下（同为 z 1，正文流在 DOM 里后画） */
+#stgal-root .stgal-nvl-cast { z-index: 1; }
 
 #stgal-root .stgal-adv-sprite-has-img,
 #stgal-root .stgal-nvl-sprite-has-img {
@@ -787,10 +794,8 @@
     pointer-events: none;
     translate: 0 calc(var(--igs-sprite-feet, 0) * 100%);
 }
-#stgal-root .stgal-nvl-sprite { position: relative; }
-/* NVL 同一侧换人：退场的那张叠在原位淡出，不把新上场的挤开 */
-#stgal-root .stgal-nvl-side { position: relative; }
-#stgal-root .stgal-nvl-sprite[data-stgal-leaving] { position: absolute; bottom: 10px; left: 7%; }
+/* 走位由 sprite-stage.ts 用 WAAPI 做（FLIP，MOVE_MS）；关掉 TransitionGroup 自带的 move 过渡，免得两套叠在一起 */
+#stgal-root .stgal-cast-move { transition: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
     #stgal-root .stgal-sprite-img { animation: none !important; rotate: none !important; transition: none !important; }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// NVL 舞台布局：左右两侧立绘席位 + 中间追加式消息流（qzgal RpScene 思路）。
-// 与 ADV 共用同一游标与站位；发言者高亮。
+// NVL 舞台布局：立绘层（P7：最多 3 人，两侧 11 / 89，第三人站在正中、正文流后面）+ 中间追加式消息流（qzgal RpScene 思路）。
+// 与 ADV 共用同一游标与站位（store.cast）；发言者高亮。
 import { computed, inject, nextTick, ref, watch } from 'vue';
 import { TOOLBAR_KEY } from '@/ui/toolbar/buttons';
 import { useSpriteStage } from '@/ui/sprite-stage';
@@ -15,11 +15,10 @@ const props = defineProps<{ store: ReaderStore }>();
 // 打字机只作用于当前这条；点画面推进同 ADV（打字中先显示整条、跳过中先停跳过）
 const toolbarCtx = inject(TOOLBAR_KEY)!.ctx;
 const playback = toolbarCtx.playback;
-// 两侧立绘栏各占 22%，席位中心约在 11% / 89%
+// 立绘层铺满舞台，两侧各留 22% 给立绘（中心 11% / 89%）；三人时中间那位在正文流后面，正文流加底纱
 const rootEl = ref<HTMLElement | null>(null);
-const stage = useSpriteStage({ store: props.store, settings: toolbarCtx.settings, playback, root: rootEl, seatX: { left: 11, right: 89 } });
-
-const slots = computed(() => props.store.slots.value);
+const stage = useSpriteStage({ store: props.store, settings: toolbarCtx.settings, playback, root: rootEl, layout: 'nvl' });
+const seats = stage.seats;
 const history = computed(() => props.store.visibleHistory.value);
 const current = computed(() => props.store.current.value);
 
@@ -51,25 +50,23 @@ function parts(step: (typeof history.value)[number]): [string, string] {
 <template>
     <div ref="rootEl" class="stgal-nvl" v-bind="stage.rootAttrs.value" @click="playback.advance()">
         <StageBackground :store="store" variant="nvl" />
-        <div class="stgal-nvl-side stgal-nvl-side-left">
-            <Transition :css="false" @enter="stage.onEnter" @leave="stage.onLeave">
-                <div
-                    v-if="slots.left"
-                    :key="slots.left"
-                    class="stgal-nvl-sprite"
-                    :class="{ 'stgal-nvl-sprite-active': activeActor === slots.left, 'stgal-nvl-sprite-has-img': !!store.spriteUrl(slots.left) }"
-                    :data-stgal-actor="slots.left"
-                    data-stgal-seat="left"
-                    :data-igs-tier="stage.tierOf(slots.left)"
-                    :style="stage.spriteStyle(slots.left)"
-                >
-                    <img v-if="store.spriteUrl(slots.left)" class="stgal-sprite-img" :src="store.spriteUrl(slots.left)!" :alt="slots.left" draggable="false">
-                    <span v-else>{{ slots.left }}</span>
-                </div>
-            </Transition>
-        </div>
+        <TransitionGroup tag="div" class="stgal-nvl-cast" :data-stgal-cast-count="seats.length" :css="false" move-class="stgal-cast-move" @enter="stage.onEnter" @leave="stage.onLeave">
+            <div
+                v-for="{ actor } in seats"
+                :key="actor"
+                class="stgal-nvl-sprite"
+                :class="{ 'stgal-nvl-sprite-active': activeActor === actor, 'stgal-nvl-sprite-has-img': !!store.spriteUrl(actor) }"
+                :data-stgal-actor="actor"
+                v-bind="stage.seatAttrs(actor)"
+                :data-igs-tier="stage.tierOf(actor)"
+                :style="stage.spriteStyle(actor)"
+            >
+                <img v-if="store.spriteUrl(actor)" class="stgal-sprite-img" :src="store.spriteUrl(actor)!" :alt="actor" draggable="false">
+                <span v-else>{{ actor }}</span>
+            </div>
+        </TransitionGroup>
 
-        <div ref="streamRef" class="stgal-nvl-stream">
+        <div ref="streamRef" class="stgal-nvl-stream" :data-stgal-veil="seats.length > 2 ? '' : undefined">
             <div
                 v-for="step in history"
                 :key="step.index"
@@ -91,24 +88,6 @@ function parts(step: (typeof history.value)[number]): [string, string] {
                     :data-igs-typewriter="step.index === store.cursor.value ? (playback.isTyping.value ? 'running' : 'complete') : undefined"
                 >{{ parts(step)[0] }}<span v-if="parts(step)[1]" class="stgal-type-rest" aria-hidden="true">{{ parts(step)[1] }}</span></span>
             </div>
-        </div>
-
-        <div class="stgal-nvl-side stgal-nvl-side-right">
-            <Transition :css="false" @enter="stage.onEnter" @leave="stage.onLeave">
-                <div
-                    v-if="slots.right"
-                    :key="slots.right"
-                    class="stgal-nvl-sprite"
-                    :class="{ 'stgal-nvl-sprite-active': activeActor === slots.right, 'stgal-nvl-sprite-has-img': !!store.spriteUrl(slots.right) }"
-                    :data-stgal-actor="slots.right"
-                    data-stgal-seat="right"
-                    :data-igs-tier="stage.tierOf(slots.right)"
-                    :style="stage.spriteStyle(slots.right)"
-                >
-                    <img v-if="store.spriteUrl(slots.right)" class="stgal-sprite-img" :src="store.spriteUrl(slots.right)!" :alt="slots.right" draggable="false">
-                    <span v-else>{{ slots.right }}</span>
-                </div>
-            </Transition>
         </div>
     </div>
 </template>

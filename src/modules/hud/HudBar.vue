@@ -9,8 +9,8 @@ import { statsView } from '@/state/stats-hook';
 
 const props = defineProps<{
     scene: SceneState;
-    /** 当前在场角色（左右两席） */
-    cast: Array<string | null>;
+    /** 当前在场角色（台上的人，从左到右） */
+    cast: readonly string[];
 }>();
 
 // 窄屏默认收起，只显示一个图标
@@ -20,7 +20,7 @@ const sceneParts = computed(() => [props.scene.location, props.scene.time, props
 const people = computed(() => {
     const chars = stateChars.value;
     if (!chars) return [];
-    return [...new Set(props.cast.filter((n): n is string => Boolean(n)))]
+    return [...new Set(props.cast)]
         .filter((name) => chars[name])
         .map((name) => {
             const c = chars[name]!;

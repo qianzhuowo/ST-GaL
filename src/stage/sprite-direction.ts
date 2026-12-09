@@ -246,6 +246,8 @@ export function entranceSide(posX: number): -1 | 0 | 1 {
 export const ENTER_MS = 460;
 export const EXIT_MS = 380;
 export const HANDOFF_MS = 260;
+/** 走位（P7）：有人进出或换位时，留在台上的人平移到新席位的时长（同旧版 CAST_MOVE_MS） */
+export const MOVE_MS = 420;
 
 /** 入场 / 退场的位移关键帧（叠加用） */
 export function entranceFrames(side: -1 | 0 | 1, entering: boolean): string[] {

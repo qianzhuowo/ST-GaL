@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// ADV 布局：背景场景条 + 两侧立绘席位 + 底部对话框。
+// ADV 布局：背景场景条 + 立绘席位（P7：最多 3 人，中心见 stage/slots.ts seatCenters）+ 底部对话框。
 // 立绘呈现（亮度、呼吸、入退场、情绪动作、贴脚）走 ui/sprite-stage.ts，背景与转场走 ui/StageBackground.vue，都与 NVL 共用。
 import { computed, inject, ref, watch } from 'vue';
 import { showsDialog, type ReaderStore } from '@/ui/reader-store';
@@ -25,10 +25,10 @@ const dialogBar = computed(() => toolbar.placement.value.dialog);
 const dialogBarAlign = computed(() => (toolbar.align.value === 'auto' ? undefined : toolbar.align.value));
 const playback = toolbar.ctx.playback;
 
-// 立绘席位中心：宽 32%、离边 6%
+// 立绘席位：宽 32%，中心按人数取 50 / 22·78 / 18·50·82（写在 --stgal-seat-x 里）
 const rootEl = ref<HTMLElement | null>(null);
-const stage = useSpriteStage({ store: props.store, settings: toolbar.ctx.settings, playback, root: rootEl, seatX: { left: 22, right: 78 } });
-const seats = computed(() => (['left', 'right'] as const).filter((seat) => slots.value[seat]).map((seat) => ({ seat, actor: slots.value[seat]! })));
+const stage = useSpriteStage({ store: props.store, settings: toolbar.ctx.settings, playback, root: rootEl, layout: 'adv' });
+const seats = stage.seats;
 // 点画面推进（打字中先显示整页、跳过中先停跳过）；对话框被藏起时这一下只把它放回来，不推进
 function onStageClick(): void {
     if (dialogHidden.value) dialogHidden.value = false;
@@ -36,7 +36,6 @@ function onStageClick(): void {
 }
 
 const current = computed(() => props.store.current.value);
-const slots = computed(() => props.store.slots.value);
 const scene = computed(() => props.store.scene.value);
 
 const speakerName = computed(() => {
@@ -71,22 +70,13 @@ watch([dialogEl, skinId], ([el], _old, onCleanup) => {
     measure();
     onCleanup(() => { watcher.stop(); observer?.disconnect(); });
 }, { flush: 'post' });
-const activeSeat = computed(() => {
-    const step = current.value;
-    if (!step) return null;
-    const event = step.event;
-    if (event.kind !== 'say' && event.kind !== 'thought') return null;
-    if (slots.value.left === event.character) return 'left';
-    if (slots.value.right === event.character) return 'right';
-    return null;
-});
 
 function sceneLabel(): string {
     const s = scene.value;
     return [s.location, s.time, s.weather].filter(Boolean).join(' · ');
 }
 
-// Live2D（可选模块 7）：只给最近一个说话的角色用，另一侧照旧静态立绘；加载失败的角色本次阅读退回静态立绘
+// Live2D（可选模块 7）：只给最近一个说话的角色用（他和别人一样占一席、参与排位），其余席位照旧静态立绘；加载失败的角色本次阅读退回静态立绘
 const failed = ref<ReadonlySet<string>>(new Set());
 const lastSpeaker = ref<string | null>(null);
 const speaker = computed(() => {
@@ -112,17 +102,17 @@ function onLive2dFail(character: string, message: string): void {
         <StageBackground :store="store" variant="adv" />
         <div v-if="sceneLabel()" class="stgal-adv-scene">{{ sceneLabel() }}</div>
 
-        <TransitionGroup tag="div" class="stgal-adv-cast" :css="false" @enter="stage.onEnter" @leave="stage.onLeave">
+        <TransitionGroup tag="div" class="stgal-adv-cast" :data-stgal-cast-count="seats.length" :css="false" move-class="stgal-cast-move" @enter="stage.onEnter" @leave="stage.onLeave">
             <div
-                v-for="{ seat, actor } in seats"
+                v-for="{ actor } in seats"
                 :key="actor"
                 class="stgal-adv-sprite"
-                :class="[`stgal-adv-sprite-${seat}`, {
-                    'stgal-adv-sprite-active': activeSeat === seat,
+                :class="{
+                    'stgal-adv-sprite-active': speakerName === actor,
                     'stgal-adv-sprite-has-img': !!store.spriteUrl(actor),
-                }]"
+                }"
                 :data-stgal-actor="actor"
-                :data-stgal-seat="seat"
+                v-bind="stage.seatAttrs(actor)"
                 :data-igs-tier="stage.tierOf(actor)"
                 :data-stgal-live2d="live2dOf(actor) ? '' : undefined"
                 :style="stage.spriteStyle(actor)"
