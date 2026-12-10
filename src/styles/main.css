@@ -868,6 +868,38 @@
 /* NVL 的正文流就是对话框：黑幕只压背景，不盖立绘栏与正文 */
 #stgal-root .stgal-nvl-bg-curtain { z-index: 0; }
 
+/* P9 按时段调色（stage/scene-grade.ts）：变量由 StageBackground.vue 写在每张背景（当前图、残影、百叶条）自己身上，转场时新旧两张各用各的色。
+   叠层是背景元素的 ::after：背景带 filter 即自成一个混合组，正片叠底只和这张图混合，不染立绘、不让整个舞台离屏合成。
+   颜色用 @property 注册成 <color>，换时段时 1.4s 过渡（同旧版 GRADE_FADE_MS）；没有计划时回到初值（白 = 不变）。
+   立绘的调色合在 --igs-sprite-dim 里（与亮度档一条链，见 sprite-stage.ts），这里不写。 */
+@property --stgal-grade-top { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --stgal-grade-bottom { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --stgal-grade-flat-top { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --stgal-grade-flat-bottom { syntax: '<color>'; inherits: true; initial-value: transparent; }
+#stgal-root .stgal-bg-img[data-stgal-grade] {
+    filter: var(--igs-grade-bg, none);
+    transition: filter 1.4s ease, --stgal-grade-top 1.4s ease, --stgal-grade-bottom 1.4s ease, --stgal-grade-flat-top 1.4s ease, --stgal-grade-flat-bottom 1.4s ease;
+}
+#stgal-root .stgal-bg-img[data-stgal-grade]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--stgal-grade-top), var(--stgal-grade-bottom));
+    mix-blend-mode: multiply;
+}
+/* 窄舞台（同 P8 的窄屏来源：舞台宽 ≤ 640）：改用普通叠色近似正片叠底（旧版手机上的做法） */
+@container stgal-stage (max-width: 640px) {
+    #stgal-root .stgal-bg-img[data-stgal-grade]::after {
+        background: linear-gradient(180deg, var(--stgal-grade-flat-top), var(--stgal-grade-flat-bottom));
+        mix-blend-mode: normal;
+    }
+}
+/* 减少动态效果：只去掉过渡，静态调色照常 */
+@media (prefers-reduced-motion: reduce) {
+    #stgal-root .stgal-bg-img[data-stgal-grade] { transition: none; }
+}
+
 #stgal-root .stgal-nvl { position: relative; }
 #stgal-root .stgal-nvl-stream,
 #stgal-root .stgal-adv-cast,

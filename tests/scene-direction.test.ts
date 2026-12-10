@@ -16,25 +16,29 @@ import { defaultPlaybackSettings, playbackSettings } from '@/reading/playback';
 const scene = (location: string, time = '', weather = '') => ({ location, time, weather });
 
 describe('转场设置与档位', () => {
-    it('默认轻量：fade · 中、标题卡开；坏值回默认', () => {
-        expect(defaultSceneSettings()).toEqual({ transition: { enabled: true, effect: 'fade', speed: 'medium' }, titleCard: true });
+    it('默认轻量：fade · 中、标题卡开、调色关；坏值回默认', () => {
+        const grade = { enabled: false, strength: 'medium', night: true };
+        expect(defaultSceneSettings()).toEqual({ transition: { enabled: true, effect: 'fade', speed: 'medium' }, titleCard: true, grade });
         expect(normalizeSettings({}).scene).toEqual(defaultSceneSettings());
         expect(normalizeSceneSettings({ transition: { enabled: false, effect: 'swirl', speed: 'slow' }, titleCard: 'y' }))
-            .toEqual({ transition: { enabled: false, effect: 'fade', speed: 'slow' }, titleCard: true });
+            .toEqual({ transition: { enabled: false, effect: 'fade', speed: 'slow' }, titleCard: true, grade });
     });
 
-    it('档位映射：全部关闭关两项；轻量 / 推荐 / 全开都开（同旧版 tier 1），效果与速度保留；单改一项变「自定义」', () => {
-        const custom: SceneSettings = { transition: { enabled: true, effect: 'iris', speed: 'slow' }, titleCard: true };
+    it('档位映射：全部关闭全关；转场与标题卡轻量起开、调色推荐起开（同旧版 tier），细项保留；单改一项变「自定义」', () => {
+        const custom: SceneSettings = { transition: { enabled: true, effect: 'iris', speed: 'slow' }, titleCard: true, grade: { enabled: true, strength: 'strong', night: false } };
         const off = applyScenePreset(custom, 'off');
-        expect(off).toEqual({ transition: { enabled: false, effect: 'iris', speed: 'slow' }, titleCard: false });
+        expect(off).toEqual({ transition: { enabled: false, effect: 'iris', speed: 'slow' }, titleCard: false, grade: { enabled: false, strength: 'strong', night: false } });
         for (const p of ['light', 'recommended', 'full'] as const) {
-            expect(applyScenePreset(off, p)).toEqual({ transition: { enabled: true, effect: 'iris', speed: 'slow' }, titleCard: true });
+            const on = applyScenePreset(off, p);
+            expect(on).toMatchObject({ transition: { enabled: true, effect: 'iris', speed: 'slow' }, titleCard: true });
+            expect(on.grade.enabled).toBe(p !== 'light');
         }
         const sprite = defaultSpriteSettings();
         expect(stagePresetOf(sprite, defaultSceneSettings())).toBe('light');
         expect(stagePresetOf(applySpritePreset(sprite, 'off'), off)).toBe('off');
         expect(stagePresetOf(applySpritePreset(sprite, 'full'), custom)).toBe('full');
         expect(stagePresetOf(sprite, { ...defaultSceneSettings(), titleCard: false })).toBe('custom');
+        expect(stagePresetOf(sprite, applyScenePreset(defaultSceneSettings(), 'recommended'))).toBe('custom');
         expect(stagePresetOf(applySpritePreset(sprite, 'off'), defaultSceneSettings())).toBe('custom');
     });
 });
@@ -84,19 +88,19 @@ describe('背景层：后来的打断前面的，不叠层', () => {
     const fade = { effect: 'fade' as const, duration: 650 };
 
     it('换图生成唯一一层残影；连续快速换图丢掉上一层；旧回调作废', () => {
-        let st = changeBackground(EMPTY_BG, 'a', null);
+        let st = changeBackground(EMPTY_BG, 'a', null, null);
         expect(st).toMatchObject({ url: 'a', ghost: null });
-        st = changeBackground(st, 'b', fade);
+        st = changeBackground(st, 'b', fade, null);
         expect(st.ghost).toMatchObject({ url: 'a' });
         const first = st.ghost!.token;
-        st = changeBackground(st, 'c', fade);
+        st = changeBackground(st, 'c', fade, null);
         expect(st.url).toBe('c');
         expect(st.ghost).toMatchObject({ url: 'b' });
         expect(finishGhost(st, first).ghost).not.toBeNull(); // 被打断的旧转场播完回调不撤新残影
         expect(finishGhost(st, st.ghost!.token).ghost).toBeNull();
         // 直接切换（跳过中）：顺带丢掉还没播完的残影
-        expect(changeBackground(st, 'd', null)).toMatchObject({ url: 'd', ghost: null });
-        expect(changeBackground(st, 'c', fade)).toBe(st);
+        expect(changeBackground(st, 'd', null, null)).toMatchObject({ url: 'd', ghost: null });
+        expect(changeBackground(st, 'c', fade, null)).toBe(st);
     });
 });
 

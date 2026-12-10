@@ -101,14 +101,15 @@ export function createAssetLibrary() {
         return { url: null, pending: false };
     }
 
-    function background(scene: SceneState): ResolvedImage {
-        if (!scene.location && !scene.time) return { url: null, pending: false };
+    /** 背景图；timed = 命中了时段底图（调色据此不再叠时段） */
+    function background(scene: SceneState): ResolvedImage & { timed: boolean } {
+        if (!scene.location && !scene.time) return { url: null, pending: false, timed: false };
         const g = groups();
         for (const pack of packs.value) {
             const hit = resolveBackground(pack.library, g, scene);
-            if (hit.ref) return urlOf(pack, hit.ref);
+            if (hit.ref) return { ...urlOf(pack, hit.ref), timed: hit.timed };
         }
-        return { url: null, pending: false };
+        return { url: null, pending: false, timed: false };
     }
 
     /** 背景图的稳定引用（存档缩略图用，不是 blob URL）：图包图为 `pack:<角色名>:<图片 id>`，外链 / 站内路径原样；没有背景为空串 */

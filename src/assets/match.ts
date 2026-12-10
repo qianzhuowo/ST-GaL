@@ -100,6 +100,8 @@ export interface BackgroundHit {
     ref: ImageRef | null;
     scene: string;
     quality: 'exact' | 'default' | 'none';
+    /** 命中了场景的时段底图（times 层）：画面本身已有该时段光照，调色不再叠时段（同旧版 timed） */
+    timed: boolean;
 }
 
 export function resolveBackground(
@@ -109,7 +111,7 @@ export function resolveBackground(
 ): BackgroundHit {
     const matched = resolveSceneKey(library, state.location);
     const key = matched ?? (library.scenes['默认'] != null ? '默认' : null);
-    if (!key) return { ref: null, scene: '', quality: 'none' };
+    if (!key) return { ref: null, scene: '', quality: 'none', timed: false };
     const raw = library.scenes[key]!;
     const entry: SceneEntry = typeof raw === 'string' ? { url: raw } : raw;
     const quality = matched ? 'exact' : 'default';
@@ -122,9 +124,9 @@ export function resolveBackground(
         if (weatherKey && timeEntry.weathers) {
             const w = timeEntry.weathers[weatherKey];
             const url = typeof w === 'string' ? w : w?.url;
-            if (url) return { ref: url, scene: key, quality };
+            if (url) return { ref: url, scene: key, quality, timed: true };
         }
-        if (timeEntry.url) return { ref: timeEntry.url, scene: key, quality };
+        if (timeEntry.url) return { ref: timeEntry.url, scene: key, quality, timed: true };
     }
-    return { ref: entry.url || null, scene: key, quality };
+    return { ref: entry.url || null, scene: key, quality, timed: false };
 }

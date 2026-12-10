@@ -1,7 +1,7 @@
 // 立绘呈现的界面接入（P3 + P7 多人同屏）：ADV / NVL 两个布局共用这一份，规则都在 stage/sprite-direction.ts 与 stage/slots.ts。
 // - 站位：store.cast 是台上的人（从左到右），席位中心由 seatCenters(布局, 人数) 给出，写成 --stgal-seat-x；重叠时说话人在最上层；
 // - 走位：留在台上的人换了席位中心时，从旧中心平移到新中心（MOVE_MS，WAAPI 只动 transform）；
-// - 亮度：每个立绘写 --igs-sprite-dim（说话人 / 被点名 / 陪衬三档），CSS 的 filter 与恐怖皮肤的 filter 链都读这个变量；
+// - 亮度与调色：每个立绘写 --igs-sprite-dim，是一整条 filter 链（亮度档 + P9 环境调色，stage/scene-grade.ts spriteFilter），CSS 的 filter 与恐怖皮肤的 filter 链都读这个变量；
 // - 呼吸、陪衬前倾：根节点挂 data-igs-sprite-breathe / data-igs-cast-breathe / data-igs-cast-lean，立绘上写错相与角度变量；
 // - 入场 / 退场：布局用 <Transition :css="false"> 调 onEnter / onLeave；
 // - 说话轻弹、情绪动作：第一次读到这一页时对说话人播一次（store.arrival.fresh；翻回、跳楼、读档、同一页重画、换布局都不重播），翻页时取消上一页的；
@@ -17,8 +17,9 @@ import { eventText } from '@/reading/playback';
 import { stageVersion } from '@/ui/settings/state';
 import {
     castBreathePhase, entranceFrames, entranceSide, ENTER_MS, EXIT_MS, MOVE_MS, feetFromAlpha, feetGap, FEET_PROBE_W, leanDeg, pageCue,
-    SPEAK_BOUNCE, SPRITE_ACTION_FRAMES, SPRITE_TIER_FILTER, spriteTier, type SpriteMotionSpec, type SpriteTier,
+    SPEAK_BOUNCE, SPRITE_ACTION_FRAMES, spriteTier, type SpriteMotionSpec, type SpriteTier,
 } from '@/stage/sprite-direction';
+import { spriteFilter } from '@/stage/scene-grade';
 
 const EASE = 'cubic-bezier(.2,.7,.3,1)';
 const FADE_MS = 180;
@@ -138,7 +139,7 @@ export function useSpriteStage(options: SpriteStageOptions) {
             '--stgal-seat-x': String(x ?? 50),
             // 重叠时说话人在最上层，被点名的其次（都在 cast 层内部，不越过对话框、选项、标题卡）
             'z-index': tier === 'speaker' ? '3' : tier === 'called' ? '2' : '1',
-            '--igs-sprite-dim': SPRITE_TIER_FILTER[tier],
+            '--igs-sprite-dim': spriteFilter(tier, store.grade.value),
             '--igs-sprite-lean': `${x != null && actor !== lean ? leanDeg(x, leanX) : 0}deg`,
             '--igs-cast-breathe': `${phase.period}s`,
             '--igs-cast-breathe-delay': `${phase.delay}s`,

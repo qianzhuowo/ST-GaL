@@ -190,6 +190,7 @@ describe('ADV：点按钮不推进剧情、隐藏对话框', () => {
             cast: shallowRef([]),
             scene: shallowRef({ location: '', time: '', weather: '' }),
             backgroundUrl: shallowRef(null),
+            grade: shallowRef(null),
             looks: shallowRef(new Map()),
             atEnd: computed(() => false),
             atStart: computed(() => false),

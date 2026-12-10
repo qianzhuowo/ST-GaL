@@ -246,6 +246,7 @@ try {
         return {
             chatId,
             sprite: s.sprite ? JSON.stringify(s.sprite) : null,
+            scene: s.scene ? JSON.stringify(s.scene) : null,
             skin: s.theme?.skin ?? 'default',
             layout: s.layout ?? 'adv',
             meta: ctx.chatMetadata?.stgal_reading === undefined ? null : JSON.stringify(ctx.chatMetadata.stgal_reading),
@@ -504,6 +505,8 @@ try {
                 const ctx = globalThis.SillyTavern.getContext();
                 const s = ctx.extensionSettings.stgal;
                 if (o.sprite !== null) s.sprite = JSON.parse(o.sprite);
+                // 档位同时管转场与调色（settings.scene），一并恢复
+                if (o.scene !== null) s.scene = JSON.parse(o.scene);
                 s.layout = o.layout;
                 ctx.saveSettingsDebounced();
                 if (o.meta === null) delete ctx.chatMetadata.stgal_reading; else ctx.chatMetadata.stgal_reading = JSON.parse(o.meta);

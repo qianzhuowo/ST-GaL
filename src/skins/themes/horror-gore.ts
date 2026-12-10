@@ -108,7 +108,7 @@ const PICTURE = [
         `${overlayAt(n)}{--igs-bl-vig:${fx.vig};--igs-bl-tint:${fx.tint};--igs-bl-grain:${fx.grain};--igs-bl-scan:${fx.scan};}`,
         `${overlayAt(n)} .stgal-adv-bg{${filterPair(`brightness(var(--igs-bg-brightness,1)) var(--igs-grade-bg,) ${fx.bg}`)}}`,
         `${overlayAt(n)} #igs-bg-blur{${filterPair(`blur(40px) brightness(.5) var(--igs-grade-bg,) ${fx.bg}`)}}`,
-        `${overlayAt(n)} ${SPRITES}{${filterPair(`var(--igs-sprite-dim,) var(--igs-grade-sprite,) var(--igs-sprite-enhance,) ${fx.spr}${chromaOf(fx.chroma)}`)}}`,
+        `${overlayAt(n)} ${SPRITES}{${filterPair(`var(--igs-sprite-dim,) var(--igs-sprite-enhance,) ${fx.spr}${chromaOf(fx.chroma)}`)}}`,
     ]),
     `${overlay} .igs-click-layer::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,calc(.34 * var(--igs-bl-scan))) 0 1px,rgba(0,0,0,0) 1px 3px),radial-gradient(ellipse 75% 70% at 50% 42%,rgba(9,9,11,0) 38%,rgba(9,9,11,var(--igs-bl-vig)) 100%),linear-gradient(rgba(27,36,48,var(--igs-bl-tint)),rgba(27,36,48,var(--igs-bl-tint)));}`,
     `${overlay} .igs-click-layer::after{content:"";position:absolute;inset:0;pointer-events:none;background:${NOISE} 0 0/160px 160px;opacity:var(--igs-bl-grain);}`,

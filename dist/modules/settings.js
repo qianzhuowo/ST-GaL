@@ -2019,7 +2019,7 @@ var Ja = {
 		`${fs(t)}{--igs-bl-vig:${e.vig};--igs-bl-tint:${e.tint};--igs-bl-grain:${e.grain};--igs-bl-scan:${e.scan};}`,
 		`${fs(t)} .stgal-adv-bg{${ws(`brightness(var(--igs-bg-brightness,1)) var(--igs-grade-bg,) ${e.bg}`)}}`,
 		`${fs(t)} #igs-bg-blur{${ws(`blur(40px) brightness(.5) var(--igs-grade-bg,) ${e.bg}`)}}`,
-		`${fs(t)} ${Cs}{${ws(`var(--igs-sprite-dim,) var(--igs-grade-sprite,) var(--igs-sprite-enhance,) ${e.spr}${Ts(e.chroma)}`)}}`
+		`${fs(t)} ${Cs}{${ws(`var(--igs-sprite-dim,) var(--igs-sprite-enhance,) ${e.spr}${Ts(e.chroma)}`)}}`
 	]),
 	`${ls} .igs-click-layer::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,calc(.34 * var(--igs-bl-scan))) 0 1px,rgba(0,0,0,0) 1px 3px),radial-gradient(ellipse 75% 70% at 50% 42%,rgba(9,9,11,0) 38%,rgba(9,9,11,var(--igs-bl-vig)) 100%),linear-gradient(rgba(27,36,48,var(--igs-bl-tint)),rgba(27,36,48,var(--igs-bl-tint)));}`,
 	`${ls} .igs-click-layer::after{content:"";position:absolute;inset:0;pointer-events:none;background:${xs} 0 0/160px 160px;opacity:var(--igs-bl-grain);}`,
@@ -2260,7 +2260,7 @@ var Ja = {
 	`${nc}{content:"";display:none;position:absolute;left:0;right:0;top:41%;height:5%;pointer-events:none;opacity:0;background:${ic} 0 0/180px,linear-gradient(${Ls},${Ls});}`,
 	...ac.flatMap((e, t) => [
 		`${Qs(t)} .stgal-adv-bg{filter:brightness(var(--igs-bg-brightness,1)) var(--igs-grade-bg,) ${e.bg};-webkit-filter:brightness(var(--igs-bg-brightness,1)) var(--igs-grade-bg,) ${e.bg};}`,
-		`${Qs(t)} ${uc}{${dc(`var(--igs-sprite-dim,) var(--igs-grade-sprite,) var(--igs-sprite-enhance,) ${e.spr}${lc(e.chroma)}`)}}`,
+		`${Qs(t)} ${uc}{${dc(`var(--igs-sprite-dim,) var(--igs-sprite-enhance,) ${e.spr}${lc(e.chroma)}`)}}`,
 		...t ? [
 			`${Qs(t)} .igs-click-layer::before{opacity:${e.grain};animation:igs-hm-grain 4s steps(1) infinite;}`,
 			`${Qs(t)} .igs-click-layer::after{opacity:1;background:${cc(e, !1)};}`,
@@ -4303,13 +4303,19 @@ function Md(e, t) {
 	for (let e of r) if (e.label === n || e.words.includes(n)) return e.label;
 	return null;
 }
-function Nd(e) {
+function Nd(e, t) {
+	let n = String(e ?? "").trim().toLowerCase();
+	if (!n) return null;
+	for (let e of t) if (e.words.some((e) => n.includes(e))) return e.label;
+	return null;
+}
+function Pd(e) {
 	if (!e) return [];
 	let t = Od.get(e);
 	return t ? t.parents.filter((t) => t !== e) : [];
 }
 // src/studio/dna.ts
-var Pd = {
+var Fd = {
 	平和: "calm, light smile, closed mouth",
 	喜悦: "smile, happy, open mouth",
 	愤怒: "angry, frown, clenched teeth, v-shaped eyebrows",
@@ -4336,7 +4342,7 @@ var Pd = {
 	坚定: "determined, serious, closed mouth",
 	调皮: "mischievous smile, one eye closed, tongue out",
 	默认: "expressionless, closed mouth"
-}, Fd = kd.map((e) => e.label).filter((e) => e in Pd), Id = [
+}, Id = kd.map((e) => e.label).filter((e) => e in Fd), Ld = [
 	"平和",
 	"喜悦",
 	"害羞",
@@ -4345,19 +4351,19 @@ var Pd = {
 	"惊讶",
 	"思考",
 	"默认"
-], Ld = "solo, standing, cowboy shot, looking at viewer, simple background, white background", Rd = (e) => e.split(/[,，\n]/).map((e) => e.trim()).filter(Boolean);
-function zd(e, t) {
+], Rd = "solo, standing, cowboy shot, looking at viewer, simple background, white background", zd = (e) => e.split(/[,，\n]/).map((e) => e.trim()).filter(Boolean);
+function Bd(e, t) {
 	let n = [
-		...Rd(e.appearance),
-		...Rd(Pd[t] ?? t),
-		...Rd(Ld)
+		...zd(e.appearance),
+		...zd(Fd[t] ?? t),
+		...zd(Rd)
 	];
 	return [...new Set(n)].join(", ");
 }
-function Bd(e, t) {
+function Vd(e, t) {
 	return t <= 0 ? e : (e + t * 7919) % 0xffffffff;
 }
-function Vd(e = "") {
+function Hd(e = "") {
 	return {
 		name: e,
 		appearance: "1girl, ",
@@ -4367,10 +4373,10 @@ function Vd(e = "") {
 		height: 1216
 	};
 }
-function Hd(e) {
+function Ud(e) {
 	let t = e && typeof e == "object" ? e : null, n = typeof t?.name == "string" ? t.name.trim() : "";
 	if (!t || !n) return null;
-	let r = Vd(n), i = (e, t, n, r) => {
+	let r = Hd(n), i = (e, t, n, r) => {
 		let i = Math.round(Number(e));
 		return Number.isFinite(i) && i >= n && i <= r ? i : t;
 	}, a = (e, t) => {
@@ -4386,7 +4392,7 @@ function Hd(e) {
 		height: a(t.height, 1216)
 	};
 }
-function Ud() {
+function Wd() {
 	return {
 		pointsName: "积分",
 		items: [{
@@ -4430,67 +4436,67 @@ function Ud() {
 		rate: 10
 	};
 }
-var Wd = (e, t, n, r) => {
+var Gd = (e, t, n, r) => {
 	let i = Math.round(Number(e));
 	return Number.isFinite(i) ? Math.max(n, Math.min(r, i)) : t;
-}, Gd = (e, t) => String(e ?? "").trim().slice(0, t);
-function Kd(e) {
-	let t = Ud(), n = e && typeof e == "object" ? e : {}, r = [];
+}, Kd = (e, t) => String(e ?? "").trim().slice(0, t);
+function qd(e) {
+	let t = Wd(), n = e && typeof e == "object" ? e : {}, r = [];
 	for (let e of Array.isArray(n.items) ? n.items : t.items) {
-		let t = Gd(e?.name, 30);
+		let t = Kd(e?.name, 30);
 		t && !r.some((e) => e.name === t) && r.length < 20 && r.push({
 			name: t,
-			price: Wd(e?.price, 10, 1, 99999),
-			note: Gd(e?.note, 40)
+			price: Gd(e?.price, 10, 1, 99999),
+			note: Kd(e?.note, 40)
 		});
 	}
 	let i = [];
 	for (let e of Array.isArray(n.pool) ? n.pool : t.pool) {
-		let t = Gd(e?.name, 12), n = Gd(e?.prize, 30);
+		let t = Kd(e?.name, 12), n = Kd(e?.prize, 30);
 		t && n && i.length < 8 && i.push({
 			name: t,
-			weight: Wd(e?.weight, 1, 1, 1e4),
+			weight: Gd(e?.weight, 1, 1, 1e4),
 			prize: n
 		});
 	}
 	return {
-		pointsName: Gd(n.pointsName, 8) || t.pointsName,
+		pointsName: Kd(n.pointsName, 8) || t.pointsName,
 		items: r,
-		drawCost: Wd(n.drawCost, t.drawCost, 1, 99999),
+		drawCost: Gd(n.drawCost, t.drawCost, 1, 99999),
 		pool: i.length ? i : t.pool,
-		pity: Wd(n.pity, 0, 0, 999),
-		rate: Wd(n.rate, t.rate, 1, 1e4)
+		pity: Gd(n.pity, 0, 0, 999),
+		rate: Gd(n.rate, t.rate, 1, 1e4)
 	};
 }
-function qd(e) {
-	return Kd({ items: Yd(e).map(([e, t, ...n]) => ({
+function Jd(e) {
+	return qd({ items: Xd(e).map(([e, t, ...n]) => ({
 		name: e,
 		price: t,
 		note: n.join(":")
 	})) }).items;
 }
-function Jd(e, t) {
-	let n = Kd({ pool: Yd(e).map(([e, t, n]) => ({
+function Yd(e, t) {
+	let n = qd({ pool: Xd(e).map(([e, t, n]) => ({
 		name: e,
 		weight: t,
 		prize: n
 	})) }).pool;
-	return Yd(e).length ? n : t;
+	return Xd(e).length ? n : t;
 }
-var Yd = (e) => String(e ?? "").split(/\n/).map((e) => e.split(/[:：]/).map((e) => e.trim())).filter((e) => e[0]), Xd = (e) => e.map((e) => [
+var Xd = (e) => String(e ?? "").split(/\n/).map((e) => e.split(/[:：]/).map((e) => e.trim())).filter((e) => e[0]), Zd = (e) => e.map((e) => [
 	e.name,
 	e.price,
 	e.note
-].filter((e) => e !== "").join(":")).join("\n"), Zd = (e) => e.map((e) => `${e.name}:${e.weight}:${e.prize}`).join("\n");
-function Qd(e) {
+].filter((e) => e !== "").join(":")).join("\n"), Qd = (e) => e.map((e) => `${e.name}:${e.weight}:${e.prize}`).join("\n");
+function $d(e) {
 	let t = Number.parseInt(String(e ?? "").replace(/[+＋\s]/g, ""), 10);
 	return Number.isFinite(t) && t > 0 ? Math.min(t, 20) : null;
 }
-function $d() {
+function ef() {
 	let e = /* @__PURE__ */ new Uint32Array(1);
 	return crypto.getRandomValues(e), e[0];
 }
-function ef(e) {
+function tf(e) {
 	let t = e >>> 0;
 	return () => {
 		t = t + 0x6d2b79f5 >>> 0;
@@ -4498,14 +4504,14 @@ function ef(e) {
 		return e = Math.imul(e ^ e >>> 15, e | 1), e ^= e + Math.imul(e ^ e >>> 7, e | 61), ((e ^ e >>> 14) >>> 0) / 4294967296;
 	};
 }
-function tf(e, t, n, r) {
+function nf(e, t, n, r) {
 	let i = t[t.length - 1];
 	if (r > 0 && n >= r - 1) return {
 		tier: i.name,
 		prize: i.prize,
 		top: !0
 	};
-	let a = t.reduce((e, t) => e + t.weight, 0), o = ef(e)() * a;
+	let a = t.reduce((e, t) => e + t.weight, 0), o = tf(e)() * a;
 	for (let e of t) if (o -= e.weight, o < 0) return {
 		tier: e.name,
 		prize: e.prize,
@@ -4518,14 +4524,14 @@ function tf(e, t, n, r) {
 	};
 }
 // src/modules/stats/model.ts
-var nf = "ST-GaL-stats", rf = "money", af = "points", of = {
+var rf = "ST-GaL-stats", af = "money", of = "points", sf = {
 	轻: 5,
 	小: 5,
 	少: 5,
 	中: 15,
 	重: 30,
 	大: 30
-}, sf = {
+}, cf = {
 	少量: 20,
 	少: 20,
 	普通: 100,
@@ -4533,8 +4539,8 @@ var nf = "ST-GaL-stats", rf = "money", af = "points", of = {
 	昂贵: 500,
 	贵: 500,
 	巨额: 3e3
-}, cf = /^(收入|获得|赚|入账|得到|\+|＋)/, lf = /^(花费|支出|消费|付|买|扣|-|－)/, uf = 30, df = 999;
-function ff() {
+}, lf = /^(收入|获得|赚|入账|得到|\+|＋)/, uf = /^(花费|支出|消费|付|买|扣|-|－)/, df = 30, ff = 999;
+function pf() {
 	return {
 		bars: [{
 			id: "stamina",
@@ -4555,8 +4561,8 @@ var $ = (e, t, n, r) => {
 	let i = Math.round(Number(e));
 	return Number.isFinite(i) ? Math.max(n, Math.min(r, i)) : t;
 };
-function pf(e) {
-	let t = ff(), n = e && typeof e == "object" ? e : {}, r = [];
+function mf(e) {
+	let t = pf(), n = e && typeof e == "object" ? e : {}, r = [];
 	if (Array.isArray(n.bars)) for (let e of n.bars) {
 		let t = String(e?.name ?? "").trim().slice(0, 12);
 		if (!t || r.some((e) => e.name === t) || r.length >= 6) continue;
@@ -4574,8 +4580,8 @@ function pf(e) {
 		initialMoney: $(n.initialMoney, 0, 0, 99999999)
 	};
 }
-function mf(e) {
-	return pf({ bars: String(e ?? "").split(/[,，;；\n]/).map((e) => {
+function hf(e) {
+	return mf({ bars: String(e ?? "").split(/[,，;；\n]/).map((e) => {
 		let [t = "", n = "100", r = "0"] = e.split(/[:：]/).map((e) => e.trim());
 		return {
 			name: t,
@@ -4584,25 +4590,25 @@ function mf(e) {
 		};
 	}) }).bars;
 }
-var hf = (e) => e.map((e) => `${e.name}:${e.max}:${e.initial}`).join(", "), gf = /[[［【]\s*igs\s*-?\s*(stat|money|use|points)\s*[:：]([^\]］】\n]*)[\]］】]?/gi, _f = /^(.+?)\s*([+＋\-－])\s*(.+)$/;
-function vf(e) {
+var gf = (e) => e.map((e) => `${e.name}:${e.max}:${e.initial}`).join(", "), _f = /[[［【]\s*igs\s*-?\s*(stat|money|use|points)\s*[:：]([^\]］】\n]*)[\]］】]?/gi, vf = /^(.+?)\s*([+＋\-－])\s*(.+)$/;
+function yf(e) {
 	let t = Number.parseInt(e, 10);
 	if (Number.isFinite(t)) return Math.abs(t);
-	let n = Object.keys(of).find((t) => e.startsWith(t));
-	return n ? of[n] : null;
-}
-function yf(e) {
-	let t = e.replace(/[,，\s]/g, "");
-	if (/^\d+$/.test(t)) return Number(t) > 0 ? Math.min(Number(t), 99999999) : null;
 	let n = Object.keys(sf).find((t) => e.startsWith(t));
 	return n ? sf[n] : null;
 }
-function bf(e, t) {
+function bf(e) {
+	let t = e.replace(/[,，\s]/g, "");
+	if (/^\d+$/.test(t)) return Number(t) > 0 ? Math.min(Number(t), 99999999) : null;
+	let n = Object.keys(cf).find((t) => e.startsWith(t));
+	return n ? cf[n] : null;
+}
+function xf(e, t) {
 	let n = [];
-	for (let r of String(e ?? "").matchAll(gf)) {
+	for (let r of String(e ?? "").matchAll(_f)) {
 		let e = r[1].toLowerCase(), i = (r[2] ?? "").split(/[|｜]/).map((e) => e.trim());
 		if (e === "stat") for (let e of i) {
-			let r = _f.exec(e), i = r && t.find((e) => e.name === r[1].trim() || e.id === r[1].trim()), a = r ? vf(r[3].trim()) : null;
+			let r = vf.exec(e), i = r && t.find((e) => e.name === r[1].trim() || e.id === r[1].trim()), a = r ? yf(r[3].trim()) : null;
 			i && a !== null && n.push({
 				kind: "stat",
 				bar: i.id,
@@ -4610,14 +4616,14 @@ function bf(e, t) {
 			});
 		}
 		else if (e === "money") {
-			let [e = "", t = "", ...r] = i, a = yf(t), o = cf.test(e) ? 1 : lf.test(e) ? -1 : 0;
+			let [e = "", t = "", ...r] = i, a = bf(t), o = lf.test(e) ? 1 : uf.test(e) ? -1 : 0;
 			o && a !== null && n.push({
 				kind: "money",
 				delta: o * a,
 				reason: r.join("｜").slice(0, 40)
 			});
 		} else if (e === "points") {
-			let [e = "", ...t] = i, r = Qd(e);
+			let [e = "", ...t] = i, r = $d(e);
 			r !== null && n.push({
 				kind: "points",
 				amount: r,
@@ -4627,18 +4633,18 @@ function bf(e, t) {
 			let [e = "", t = "1"] = i, r = Number.parseInt(t, 10);
 			e && n.push({
 				kind: "use",
-				item: e.slice(0, uf),
-				count: Number.isFinite(r) && r > 0 ? Math.min(r, df) : 1
+				item: e.slice(0, df),
+				count: Number.isFinite(r) && r > 0 ? Math.min(r, ff) : 1
 			});
 		}
 	}
 	return n;
 }
-function xf() {
+function Sf() {
 	return { manual: {} };
 }
-function Sf(e) {
-	let t = xf(), n = e?.manual;
+function Cf(e) {
+	let t = Sf(), n = e?.manual;
 	if (!n || typeof n != "object") return t;
 	for (let [e, r] of Object.entries(n)) {
 		if (!/^\d+$/.test(e) || !Array.isArray(r)) continue;
@@ -4649,8 +4655,8 @@ function Sf(e) {
 				swipe: t,
 				op: {
 					kind: r.kind,
-					item: r.item.slice(0, uf),
-					count: $(r.count, 1, 1, df)
+					item: r.item.slice(0, df),
+					count: $(r.count, 1, 1, ff)
 				}
 			}) : r?.kind === "set" && typeof r.target == "string" && r.target ? n.push({
 				swipe: t,
@@ -4663,7 +4669,7 @@ function Sf(e) {
 				swipe: t,
 				op: {
 					kind: "buy",
-					item: r.item.slice(0, uf),
+					item: r.item.slice(0, df),
 					price: $(r.price, 1, 1, 99999)
 				}
 			}) : r?.kind === "draw" && typeof r.prize == "string" && r.prize ? n.push({
@@ -4673,7 +4679,7 @@ function Sf(e) {
 					seed: $(r.seed, 0, 0, 0xffffffff),
 					cost: $(r.cost, 1, 1, 99999),
 					tier: String(r.tier ?? "").slice(0, 12),
-					prize: r.prize.slice(0, uf),
+					prize: r.prize.slice(0, df),
 					top: r.top === !0
 				}
 			}) : r?.kind === "exchange" && n.push({
@@ -4689,19 +4695,19 @@ function Sf(e) {
 	}
 	return t;
 }
-function Cf(e, t) {
+function wf(e, t) {
 	let n = !1;
 	for (let r of Object.keys(e.manual)) Number(r) >= t && (delete e.manual[r], n = !0);
 	return n;
 }
-function wf(e, t, n, r) {
+function Tf(e, t, n, r) {
 	let i = String(Math.max(0, t));
 	e.manual[i] = [...e.manual[i] ?? [], {
 		swipe: Math.max(0, n),
 		op: r
 	}];
 }
-function Tf(e, t, n, r = null) {
+function Ef(e, t, n, r = null) {
 	let i = new Map(n.bars.map((e) => [e.id, e.initial])), a = new Map(n.bars.map((e) => [e.id, e])), o = n.initialMoney, s = 0, c = 0, l = [], u = /* @__PURE__ */ new Map(), d = [], f = [], p = 0, m = (e, t, n = "") => {
 		let r = u.get(e) ?? {
 			name: e,
@@ -4731,7 +4737,7 @@ function Tf(e, t, n, r = null) {
 			for (let e of a.gains) m(e.name, e.count, e.note);
 			let t = /* @__PURE__ */ new Map();
 			for (; l.length && l[0].floor <= e - 10;) l.shift();
-			for (let u of bf(a.text, n.bars)) if (u.kind === "stat") {
+			for (let u of xf(a.text, n.bars)) if (u.kind === "stat") {
 				let e = t.get(u.bar) ?? 0, n = Math.max(-30 - e, Math.min(30 - e, u.delta));
 				t.set(u.bar, e + n), g(u.bar, (i.get(u.bar) ?? 0) + n);
 			} else if (u.kind === "money") u.delta >= 0 ? o += u.delta : o + u.delta < 0 ? d.push({
@@ -4779,12 +4785,12 @@ function Tf(e, t, n, r = null) {
 		log: f
 	};
 }
-function Ef(e) {
+function Df(e) {
 	let t = 0;
 	for (let n of e.log) n.op.kind === "draw" && n.status === "ok" && (t = n.op.top ? 0 : t + 1);
 	return t;
 }
-function Df(e, t) {
+function Of(e, t) {
 	let n = new Map(e.map((e) => [e.index, e])), r = 0;
 	for (let [e, i] of Object.entries(t.manual)) {
 		let t = n.get(Number(e));
@@ -4792,7 +4798,7 @@ function Df(e, t) {
 	}
 	return r;
 }
-function Of(e, t, n) {
+function kf(e, t, n) {
 	let r = n?.pointsName ?? "积分";
 	switch (e.kind) {
 		case "use": return `使用 ${e.item}×${e.count}`;
@@ -4803,7 +4809,7 @@ function Of(e, t, n) {
 		case "exchange": return `用 ${e.points} ${r}兑换了 ${e.points * e.rate}${t.currency}`;
 	}
 }
-function kf(e, t, n, r, i = null) {
+function Af(e, t, n, r, i = null) {
 	let a = t.bars.map((e) => e.name), o = [
 		`【数值】主角的${a.length ? a.join("、") + "或" : ""}金钱变化时在正文中写标签，只写意图或档位，具体数值由系统结算：`,
 		a.length ? `- [igs-stat:${a[0]}-中|${a[a.length - 1]}+5]：档位 轻/中/重，或写整数；每楼每项最多 ±30。` : "",
@@ -4820,54 +4826,54 @@ function kf(e, t, n, r, i = null) {
 	let s = e.shortfalls.filter((e) => e.floor === n);
 	if (s.length && o.push(`注意：上一段里「${s.map((e) => e.reason || `${e.amount}${t.currency}`).join("、")}」的花费超过余额，没有成立，请在剧情中体现钱不够。`), i) {
 		let r = e.log.filter((e) => e.floor === n && e.status === "ok" && (e.op.kind === "buy" || e.op.kind === "draw" || e.op.kind === "exchange"));
-		r.length && o.push(`主角刚刚在随身系统里：${r.map((e) => Of(e.op, t, i)).join("；")}。请在接下来的剧情里自然地接上。`);
+		r.length && o.push(`主角刚刚在随身系统里：${r.map((e) => kf(e.op, t, i)).join("；")}。请在接下来的剧情里自然地接上。`);
 	}
 	return o.filter(Boolean).join("\n");
 }
 // src/modules/live2d/model.ts
-var Af = {
+var jf = {
 	pixi: "https://cdn.jsdelivr.net/npm/pixi.js@6.5.10/dist/browser/pixi.min.js",
 	core: "https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js",
 	display: "https://cdn.jsdelivr.net/npm/pixi-live2d-display@0.4.0/dist/cubism4.min.js"
-}, jf = 67108864, Mf = 268435456, Nf = (e, t, n, r) => {
+}, Mf = 67108864, Nf = 268435456, Pf = (e, t, n, r) => {
 	let i = Number(e);
 	return Number.isFinite(i) ? Math.max(n, Math.min(r, Math.round(i))) : t;
-}, Pf = (e, t) => {
+}, Ff = (e, t) => {
 	let n = String(e ?? "").trim();
 	return /^https?:\/\//i.test(n) ? n : t;
 };
-function Ff(e) {
+function If(e) {
 	if (!e || typeof e != "object") return null;
 	let t = e, n = {};
-	return typeof t.expression == "string" && t.expression.trim() && (n.expression = t.expression.trim().slice(0, 64)), typeof t.motion == "string" && t.motion.trim() && (n.motion = t.motion.trim().slice(0, 64), n.index = Nf(t.index, 0, 0, 999)), n.expression || n.motion ? n : null;
+	return typeof t.expression == "string" && t.expression.trim() && (n.expression = t.expression.trim().slice(0, 64)), typeof t.motion == "string" && t.motion.trim() && (n.motion = t.motion.trim().slice(0, 64), n.index = Pf(t.index, 0, 0, 999)), n.expression || n.motion ? n : null;
 }
-function If(e) {
+function Lf(e) {
 	let t = e && typeof e == "object" ? e : {}, n = t.runtime && typeof t.runtime == "object" ? t.runtime : {}, r = {};
 	if (t.bindings && typeof t.bindings == "object") for (let [e, n] of Object.entries(t.bindings)) {
 		if (!e || typeof n?.modelId != "string" || !n.modelId) continue;
 		let t = {};
 		if (n.moods && typeof n.moods == "object") for (let [e, r] of Object.entries(n.moods)) {
-			let n = Ff(r);
+			let n = If(r);
 			e && n && (t[e.slice(0, 24)] = n);
 		}
 		r[e] = {
 			modelId: n.modelId,
 			moods: t,
-			scale: Nf(n.scale, 100, 20, 300),
-			posX: Nf(n.posX, 50, 0, 100),
-			posY: Nf(n.posY, 100, 0, 100)
+			scale: Pf(n.scale, 100, 20, 300),
+			posX: Pf(n.posX, 50, 0, 100),
+			posY: Pf(n.posY, 100, 0, 100)
 		};
 	}
 	return {
 		runtime: {
-			pixi: Pf(n.pixi, Af.pixi),
-			core: Pf(n.core, Af.core),
-			display: Pf(n.display, Af.display)
+			pixi: Ff(n.pixi, jf.pixi),
+			core: Ff(n.core, jf.core),
+			display: Ff(n.display, jf.display)
 		},
 		bindings: r
 	};
 }
-function Lf(e) {
+function Rf(e) {
 	let t = {};
 	for (let n of String(e ?? "").split(/\n/)) {
 		let e = n.search(/[=＝]/);
@@ -4880,23 +4886,23 @@ function Lf(e) {
 				index: r
 			});
 		}
-		let a = Ff(i);
+		let a = If(i);
 		r && a && (t[r] = a);
 	}
 	return t;
 }
-function Rf(e) {
+function zf(e) {
 	return Object.entries(e).map(([e, t]) => `${e}=${[t.expression ? `expression:${t.expression}` : "", t.motion ? `motion:${t.motion}:${t.index ?? 0}` : ""].filter(Boolean).join(",")}`).join("\n");
 }
-function zf(e, t, n) {
+function Bf(e, t, n) {
 	let r = e.moods;
 	if (t && r[t]) return r[t];
 	let i = t ? Md(t, n) : null;
 	if (i && r[i]) return r[i];
-	for (let e of Nd(i)) if (r[e]) return r[e];
+	for (let e of Pd(i)) if (r[e]) return r[e];
 	return r["*"] ?? r.默认 ?? {};
 }
-function Bf(e) {
+function Vf(e) {
 	let t = String(e ?? "").replace(/\\/g, "/").replace(/^\.\//, "");
 	if (!t || t.startsWith("/") || /^[a-z]:/i.test(t)) return null;
 	let n = [];
@@ -4906,11 +4912,11 @@ function Bf(e) {
 	}
 	return n.join("/");
 }
-var Vf = (e) => e.includes("/") ? e.slice(0, e.lastIndexOf("/") + 1) : "";
-function Hf(e, t) {
+var Hf = (e) => e.includes("/") ? e.slice(0, e.lastIndexOf("/") + 1) : "";
+function Uf(e, t) {
 	let n = t?.FileReferences;
 	if (!n || typeof n.Moc != "string") return [];
-	let r = Vf(e), i = [n.Moc];
+	let r = Hf(e), i = [n.Moc];
 	for (let e of [
 		"Physics",
 		"Pose",
@@ -4920,16 +4926,16 @@ function Hf(e, t) {
 	for (let e of Array.isArray(n.Textures) ? n.Textures : []) typeof e == "string" && i.push(e);
 	for (let e of Array.isArray(n.Expressions) ? n.Expressions : []) typeof e?.File == "string" && i.push(e.File);
 	for (let e of Object.values(n.Motions ?? {})) for (let t of Array.isArray(e) ? e : []) typeof t?.File == "string" && i.push(t.File), typeof t?.Sound == "string" && i.push(t.Sound);
-	return [...new Set(i.map((e) => Bf(r + String(e).replace(/\\/g, "/"))).filter((e) => !!e))];
+	return [...new Set(i.map((e) => Vf(r + String(e).replace(/\\/g, "/"))).filter((e) => !!e))];
 }
-function Uf(e) {
+function Wf(e) {
 	let t = /* @__PURE__ */ new Map(), n = 0;
 	for (let r of e) {
 		if (r.name.endsWith("/")) continue;
-		let e = Bf(r.name);
+		let e = Vf(r.name);
 		if (!e) throw Error(`包内路径不安全：${r.name}`);
-		if (r.bytes.byteLength > 67108864) throw Error(`文件超过 ${jf / 1024 / 1024}MB：${e}`);
-		if (n += r.bytes.byteLength, n > 268435456) throw Error(`模型包超过 ${Mf / 1024 / 1024}MB`);
+		if (r.bytes.byteLength > 67108864) throw Error(`文件超过 ${Mf / 1024 / 1024}MB：${e}`);
+		if (n += r.bytes.byteLength, n > 268435456) throw Error(`模型包超过 ${Nf / 1024 / 1024}MB`);
 		t.set(e, r.bytes);
 	}
 	let r = [...t.keys()].filter((e) => /\.model3\.json$/i.test(e)).sort((e, t) => e.length - t.length)[0];
@@ -4940,7 +4946,7 @@ function Uf(e) {
 	} catch {
 		throw Error(`model3.json 不是合法 JSON：${r}`);
 	}
-	let a = Hf(r, i);
+	let a = Uf(r, i);
 	if (!a.length) throw Error("model3.json 里没有 FileReferences.Moc");
 	let o = a.filter((e) => !t.has(e));
 	if (o.length) throw Error(`缺少模型文件：${o.slice(0, 5).join("、")}${o.length > 5 ? " 等" : ""}`);
@@ -4956,7 +4962,7 @@ function Uf(e) {
 	};
 }
 // src/ui/toolbar/model.ts
-var Wf = Object.freeze([
+var Gf = Object.freeze([
 	[
 		"first-turn",
 		"nav",
@@ -5142,20 +5148,20 @@ var Wf = Object.freeze([
 		"system",
 		"设置"
 	]
-]), Gf = Object.freeze(Wf.map(([e]) => e)), Kf = new Map(Wf.map(([e, t]) => [e, t]));
-function qf(e) {
-	return Kf.get(e);
+]), Kf = Object.freeze(Gf.map(([e]) => e)), qf = new Map(Gf.map(([e, t]) => [e, t]));
+function Jf(e) {
+	return qf.get(e);
 }
-var Jf = Object.freeze([
+var Yf = Object.freeze([
 	"split",
 	"top",
 	"dialog"
-]), Yf = Object.freeze([
+]), Xf = Object.freeze([
 	"auto",
 	"left",
 	"center",
 	"right"
-]), Xf = Object.freeze([
+]), Zf = Object.freeze([
 	"first-turn",
 	"prev-turn",
 	"prev",
@@ -5164,107 +5170,107 @@ var Jf = Object.freeze([
 	"next-turn",
 	"quick-save",
 	"quick-load"
-]), Zf = Object.freeze(["quick-save", "quick-load"]), Qf = Object.freeze(["live2d-settings"]), $f = Object.freeze([
+]), Qf = Object.freeze(["quick-save", "quick-load"]), $f = Object.freeze(["live2d-settings"]), ep = Object.freeze([
 	"solid",
 	"blur",
 	"off"
 ]);
-function ep() {
+function tp() {
 	return {
 		split: "split",
-		dialogBarBtns: [...Xf],
+		dialogBarBtns: [...Zf],
 		dialogBarAlign: "auto",
 		pinnedBtns: [],
-		hiddenBtns: [...Qf],
-		btnOrder: [...Gf],
+		hiddenBtns: [...$f],
+		btnOrder: [...Kf],
 		plate: "solid",
 		toolbarColor: "",
 		dialogBarColor: ""
 	};
 }
-function tp(e) {
+function np(e) {
 	let t = String(e ?? "").trim().toLowerCase();
 	return /^#[0-9a-f]{6}$/.test(t) ? t : "";
 }
-var np = new Set(Gf);
-function rp(e, t = []) {
+var rp = new Set(Kf);
+function ip(e, t = []) {
 	let n = [];
 	if (!Array.isArray(e)) return n;
 	for (let r of e) {
 		let e = String(r ?? "").trim();
-		e && np.has(e) && !t.includes(e) && !n.includes(e) && n.push(e);
+		e && rp.has(e) && !t.includes(e) && !n.includes(e) && n.push(e);
 	}
 	return n;
 }
-function ip(e) {
-	let t = ep();
+function ap(e) {
+	let t = tp();
 	if (!e || typeof e != "object") return t;
-	let n = e, r = rp(n.btnOrder);
+	let n = e, r = ip(n.btnOrder);
 	return {
-		split: Jf.includes(n.split) ? n.split : t.split,
-		dialogBarBtns: Array.isArray(n.dialogBarBtns) ? rp(n.dialogBarBtns, ["settings"]) : t.dialogBarBtns,
-		dialogBarAlign: Yf.includes(n.dialogBarAlign) ? n.dialogBarAlign : t.dialogBarAlign,
-		pinnedBtns: rp(n.pinnedBtns),
-		hiddenBtns: Array.isArray(n.hiddenBtns) ? rp(n.hiddenBtns, ["settings"]) : t.hiddenBtns,
-		btnOrder: r.concat(Gf.filter((e) => !r.includes(e))),
-		plate: $f.includes(n.plate) ? n.plate : t.plate,
-		toolbarColor: tp(n.toolbarColor),
-		dialogBarColor: tp(n.dialogBarColor)
+		split: Yf.includes(n.split) ? n.split : t.split,
+		dialogBarBtns: Array.isArray(n.dialogBarBtns) ? ip(n.dialogBarBtns, ["settings"]) : t.dialogBarBtns,
+		dialogBarAlign: Xf.includes(n.dialogBarAlign) ? n.dialogBarAlign : t.dialogBarAlign,
+		pinnedBtns: ip(n.pinnedBtns),
+		hiddenBtns: Array.isArray(n.hiddenBtns) ? ip(n.hiddenBtns, ["settings"]) : t.hiddenBtns,
+		btnOrder: r.concat(Kf.filter((e) => !r.includes(e))),
+		plate: ep.includes(n.plate) ? n.plate : t.plate,
+		toolbarColor: np(n.toolbarColor),
+		dialogBarColor: np(n.dialogBarColor)
 	};
 }
-function ap(e) {
-	let t = tp(e.toolbarColor);
+function op(e) {
+	let t = np(e.toolbarColor);
 	return {
 		top: t,
-		dialog: tp(e.dialogBarColor) || t
+		dialog: np(e.dialogBarColor) || t
 	};
 }
-var op = "stgal.toolbar.collapsed";
-function sp(e = globalThis.localStorage) {
+var sp = "stgal.toolbar.collapsed";
+function cp(e = globalThis.localStorage) {
 	try {
-		return e?.getItem(op) !== "0";
+		return e?.getItem(sp) !== "0";
 	} catch {
 		return !0;
 	}
 }
-function cp(e, t = globalThis.localStorage) {
+function lp(e, t = globalThis.localStorage) {
 	try {
-		t?.setItem(op, e ? "1" : "0");
+		t?.setItem(sp, e ? "1" : "0");
 	} catch {}
 }
-function lp(e) {
+function up(e) {
 	let t;
 	return e.map((e) => {
-		let n = qf(e), r = t !== void 0 && n !== t;
+		let n = Jf(e), r = t !== void 0 && n !== t;
 		return t = n, {
 			id: e,
 			groupStart: r
 		};
 	});
 }
-function up({ settings: e, available: t, dialogShown: n }) {
+function dp({ settings: e, available: t, dialogShown: n }) {
 	let r = new Set(e.pinnedBtns), i = new Set(e.hiddenBtns), a = new Set(e.dialogBarBtns), o = e.split, s = (e) => n && e !== "settings" && !r.has(e) && (o === "dialog" || o === "split" && a.has(e)), c = [], l = [], u = [];
 	for (let n of e.btnOrder) {
 		if (!t(n) || i.has(n)) continue;
-		let e = Zf.includes(n);
+		let e = Qf.includes(n);
 		if (s(n)) u.push(n);
 		else if (e) continue;
 		else r.has(n) || n === "settings" ? l.push(n) : c.push(n);
 	}
 	return {
-		top: lp(c),
-		pinned: lp(l),
-		dialog: lp(u)
+		top: up(c),
+		pinned: up(l),
+		dialog: up(u)
 	};
 }
-function dp(e) {
+function fp(e) {
 	return (String(e).match(/[\d.]+/g) ?? []).map(Number);
 }
-function fp([e = 255, t = 255, n = 255]) {
+function pp([e = 255, t = 255, n = 255]) {
 	return (e * 299 + t * 587 + n * 114) / 1e3;
 }
-function pp(e, t, n) {
-	let r = dp(t), i = r[3] ?? +!!r.length, a = fp(dp(e)) > 140, o = r.length >= 3 && fp(r) > 140, s = i >= .15 && o !== a ? `rgb(${r.slice(0, 3).join(",")})` : a ? "rgb(18,18,20)" : "rgb(246,244,240)", c = Number((/blur\(([\d.]+)px\)/.exec(n) ?? [])[1]) || 0;
+function mp(e, t, n) {
+	let r = fp(t), i = r[3] ?? +!!r.length, a = pp(fp(e)) > 140, o = r.length >= 3 && pp(r) > 140, s = i >= .15 && o !== a ? `rgb(${r.slice(0, 3).join(",")})` : a ? "rgb(18,18,20)" : "rgb(246,244,240)", c = Number((/blur\(([\d.]+)px\)/.exec(n) ?? [])[1]) || 0;
 	return {
 		ink: e || "rgb(255,255,255)",
 		plate: s,
@@ -5272,7 +5278,7 @@ function pp(e, t, n) {
 	};
 }
 // src/stage/sprite-direction.ts
-var mp = [
+var hp = [
 	"hop",
 	"recoil",
 	"sink",
@@ -5282,7 +5288,7 @@ var mp = [
 	"shake",
 	"tremble",
 	"retreat"
-], hp = Object.freeze({
+], gp = Object.freeze({
 	hop: "轻跳（开心）",
 	recoil: "后仰（惊讶）",
 	sink: "下沉（沮丧）",
@@ -5292,7 +5298,7 @@ var mp = [
 	shake: "摇头（否认）",
 	tremble: "发抖（害怕）",
 	retreat: "后退（戒备）"
-}), gp = Object.freeze({
+}), _p = Object.freeze({
 	hop: [
 		"开心",
 		"高兴",
@@ -5370,19 +5376,19 @@ var mp = [
 		"戒备",
 		"警惕"
 	]
-}), _p = [
+}), vp = [
 	"off",
 	"light",
 	"recommended",
 	"full"
-], vp = Object.freeze({
+], yp = Object.freeze({
 	off: "全部关闭",
 	light: "轻量（呼吸、入退场、转场、标题卡）",
-	recommended: "推荐（加情绪动作）",
+	recommended: "推荐（加情绪动作、按时段调色）",
 	full: "全开（加换表情淡化）",
 	custom: "自定义"
 });
-function yp(e) {
+function bp(e) {
 	let t = e !== "off";
 	return {
 		motion: {
@@ -5396,21 +5402,21 @@ function yp(e) {
 		actions: e === "recommended" || e === "full"
 	};
 }
-function bp() {
-	return Object.fromEntries(mp.map((e) => [e, [...gp[e]]]));
-}
 function xp() {
-	return Sp({
-		motion: yp("off").motion,
+	return Object.fromEntries(hp.map((e) => [e, [..._p[e]]]));
+}
+function Sp() {
+	return Cp({
+		motion: bp("off").motion,
 		actions: {
 			enabled: !1,
-			words: bp()
+			words: xp()
 		},
 		plantFeet: !0
 	}, "light");
 }
-function Sp(e, t) {
-	let n = yp(t);
+function Cp(e, t) {
+	let n = bp(t);
 	return {
 		...e,
 		motion: { ...n.motion },
@@ -5420,23 +5426,23 @@ function Sp(e, t) {
 		}
 	};
 }
-function Cp(e) {
-	for (let t of _p) {
-		let n = yp(t);
+function wp(e) {
+	for (let t of vp) {
+		let n = bp(t);
 		if (Object.keys(n.motion).every((t) => n.motion[t] === e.motion[t]) && n.actions === e.actions.enabled) return t;
 	}
 	return "custom";
 }
-function wp(e) {
+function Tp(e) {
 	return [...new Set(String(e ?? "").split(/[\s,，、;；]+/).map((e) => e.trim()).filter(Boolean))].slice(0, 64);
 }
-function Tp(e) {
-	let t = xp();
+function Ep(e) {
+	let t = Sp();
 	if (!e || typeof e != "object") return t;
 	let n = e, r = n.motion && typeof n.motion == "object" ? n.motion : {}, i = { ...t.motion };
 	for (let e of Object.keys(i)) typeof r[e] == "boolean" && (i[e] = r[e]);
-	let a = n.actions && typeof n.actions == "object" ? n.actions : {}, o = a.words && typeof a.words == "object" ? a.words : {}, s = bp();
-	for (let e of mp) Array.isArray(o[e]) && (s[e] = wp(o[e].map((e) => String(e ?? "")).join(",")));
+	let a = n.actions && typeof n.actions == "object" ? n.actions : {}, o = a.words && typeof a.words == "object" ? a.words : {}, s = xp();
+	for (let e of hp) Array.isArray(o[e]) && (s[e] = Tp(o[e].map((e) => String(e ?? "")).join(",")));
 	return {
 		motion: i,
 		actions: {
@@ -5446,22 +5452,22 @@ function Tp(e) {
 		plantFeet: n.plantFeet !== !1
 	};
 }
-var Ep = Object.freeze({
+var Dp = Object.freeze({
 	speaker: "brightness(1) saturate(1)",
 	called: "brightness(0.86) saturate(0.9)",
 	cast: "brightness(0.72) saturate(0.8)"
 });
-function Dp(e, t) {
+function Op(e, t) {
 	let n = String(e ?? "");
 	return n ? t.some((e) => {
 		let t = String(e ?? "").trim();
 		return t.length >= 2 && n.includes(t);
 	}) : !1;
 }
-function Op(e, t, n, r = []) {
-	return t && e === t ? "speaker" : Dp(n, [e, ...r]) ? "called" : "cast";
+function kp(e, t, n, r = []) {
+	return t && e === t ? "speaker" : Op(n, [e, ...r]) ? "called" : "cast";
 }
-var kp = Object.freeze({
+var Ap = Object.freeze({
 	hop: {
 		duration: 720,
 		easing: "ease-out",
@@ -5553,7 +5559,7 @@ var kp = Object.freeze({
 			"translate(0,0) scale(1)"
 		]
 	}
-}), Ap = Object.freeze({
+}), jp = Object.freeze({
 	duration: 280,
 	easing: "ease-out",
 	frames: [
@@ -5562,19 +5568,19 @@ var kp = Object.freeze({
 		"translate(0,0)"
 	]
 });
-function jp(e, t, n = kd) {
+function Mp(e, t, n = kd) {
 	let r = String(e ?? "").trim();
 	if (!r) return null;
-	for (let e of mp) if (t[e]?.includes(r)) return e;
+	for (let e of hp) if (t[e]?.includes(r)) return e;
 	let i = Md(r, n);
 	if (!i || i === r) return null;
-	for (let e of mp) if (t[e]?.includes(i)) return e;
+	for (let e of hp) if (t[e]?.includes(i)) return e;
 	return null;
 }
-function Mp(e, t) {
+function Np(e, t) {
 	if (!e.speaker || e.kind === "other") return null;
 	if (t.actions.enabled) {
-		let n = jp(e.mood, t.actions.words);
+		let n = Mp(e.mood, t.actions.words);
 		if (n) return {
 			type: "action",
 			kind: n
@@ -5582,30 +5588,30 @@ function Mp(e, t) {
 	}
 	return t.motion.speakBounce && e.kind === "say" && !e.entered ? { type: "bounce" } : null;
 }
-function Np(e) {
+function Pp(e) {
 	let t = 0x811c9dc5;
 	for (let n = 0; n < e.length; n++) t ^= e.charCodeAt(n), t = Math.imul(t, 16777619) >>> 0;
 	return t >>> 0;
 }
-function Pp(e) {
-	let t = Np(String(e ?? ""));
+function Fp(e) {
+	let t = Pp(String(e ?? ""));
 	return {
 		period: Math.round((4.8 + (t & 65535) / 65535) * 100) / 100,
 		delay: Math.round((t >>> 16 & 65535) / 65535 * 2 * 100) / 100
 	};
 }
-function Fp(e) {
+function Ip(e) {
 	return e > 55 ? 1 : e < 45 ? -1 : 0;
 }
-function Ip(e, t) {
+function Lp(e, t) {
 	let n = e ? `translate(${e * (t ? 3 : 2.5)}%,0)` : `translate(0,${t ? 1.6 : 1.2}%)`;
 	return t ? [n, "translate(0,0)"] : ["translate(0,0)", n];
 }
-var Lp = .8;
-function Rp(e, t) {
-	return t == null || t === e ? 0 : t > e ? Lp : -.8;
+var Rp = .8;
+function zp(e, t) {
+	return t == null || t === e ? 0 : t > e ? Rp : -.8;
 }
-function zp(e, t, n) {
+function Bp(e, t, n) {
 	if (!(t > 0) || !(n > 0) || e.length < t * n * 4) return null;
 	for (let r = n - 1; r >= 0; r--) {
 		let i = 0;
@@ -5613,108 +5619,597 @@ function zp(e, t, n) {
 	}
 	return null;
 }
-function Bp(e) {
+function Vp(e) {
 	if (e == null || !Number.isFinite(e)) return 0;
 	let t = 1 - e;
 	return t > 0 && t <= .35 ? Math.round(t * 1e4) / 1e4 : 0;
 }
+// src/stage/scene-grade.ts
+var Hp = [
+	"light",
+	"medium",
+	"strong"
+], Up = Object.freeze({
+	light: "弱",
+	medium: "中",
+	strong: "强"
+});
+function Wp() {
+	return {
+		enabled: !1,
+		strength: "medium",
+		night: !0
+	};
+}
+function Gp(e) {
+	let t = Wp();
+	if (!e || typeof e != "object") return t;
+	let n = e;
+	return {
+		enabled: typeof n.enabled == "boolean" ? n.enabled : t.enabled,
+		strength: Hp.includes(n.strength) ? n.strength : t.strength,
+		night: n.night !== !1
+	};
+}
+var Kp = Object.freeze([
+	{
+		label: "midnight",
+		words: [
+			"深夜",
+			"午夜",
+			"凌晨",
+			"半夜",
+			"midnight"
+		]
+	},
+	{
+		label: "dusk",
+		words: [
+			"黄昏",
+			"傍晚",
+			"日落",
+			"夕",
+			"放学",
+			"dusk",
+			"evening",
+			"sunset"
+		]
+	},
+	{
+		label: "dawn",
+		words: [
+			"清晨",
+			"黎明",
+			"拂晓",
+			"早晨",
+			"早上",
+			"日出",
+			"晨",
+			"dawn",
+			"morning",
+			"sunrise"
+		]
+	},
+	{
+		label: "night",
+		words: [
+			"夜",
+			"晚",
+			"night"
+		]
+	},
+	{
+		label: "day",
+		words: [
+			"白天",
+			"白日",
+			"日间",
+			"上午",
+			"中午",
+			"正午",
+			"下午",
+			"午后",
+			"午",
+			"day",
+			"noon",
+			"afternoon"
+		]
+	}
+]), qp = Object.freeze([
+	{
+		label: "snow",
+		words: [
+			"雪",
+			"霰",
+			"snow",
+			"blizzard",
+			"sleet"
+		]
+	},
+	{
+		label: "rain",
+		words: [
+			"雨",
+			"雷",
+			"rain",
+			"drizzle",
+			"shower",
+			"thunder"
+		]
+	},
+	{
+		label: "fog",
+		words: [
+			"雾",
+			"fog",
+			"mist"
+		]
+	},
+	{
+		label: "sand",
+		words: [
+			"沙",
+			"尘",
+			"霾",
+			"sand",
+			"dust",
+			"haze",
+			"smog"
+		]
+	},
+	{
+		label: "wind",
+		words: [
+			"风",
+			"wind",
+			"gale",
+			"breez"
+		]
+	},
+	{
+		label: "cloud",
+		words: [
+			"阴",
+			"云",
+			"cloud",
+			"overcast"
+		]
+	},
+	{
+		label: "sun",
+		words: [
+			"晴",
+			"阳",
+			"sun",
+			"clear"
+		]
+	}
+]), Jp = Object.freeze([
+	{
+		label: "storm",
+		words: [
+			"暴",
+			"倾盆",
+			"瓢泼",
+			"狂",
+			"torrential",
+			"storm",
+			"blizzard"
+		]
+	},
+	{
+		label: "heavy",
+		words: [
+			"大",
+			"猛",
+			"强",
+			"浓",
+			"密",
+			"heavy",
+			"dense",
+			"thick"
+		]
+	},
+	{
+		label: "drizzle",
+		words: [
+			"毛毛",
+			"零星",
+			"微",
+			"drizzle",
+			"mist"
+		]
+	},
+	{
+		label: "light",
+		words: [
+			"小",
+			"细",
+			"薄",
+			"轻",
+			"淡",
+			"疏",
+			"light",
+			"slight"
+		]
+	}
+]), Yp = Object.freeze(/* @__PURE__ */ "室内.房间.卧室.客厅.教室.办公室.图书馆.厨房.浴室.车内.商店.餐厅.咖啡馆.大厅.屋.家.店.馆.室.厅.宿舍.走廊.楼道.电梯.车厢.病房.医院.酒吧.影院".split(".")), Xp = Object.freeze(/* @__PURE__ */ "室外.屋外.户外.野外.露天.屋顶.天台.阳台.露台.门口.门前.门外.庭院.院子.街.巷.路.广场.公园.操场.花园.河边.湖边.海边.山.森林.树林.田.桥.站台".split("."));
+function Zp(e) {
+	let t = Nd(e, Kp);
+	if (t) return t;
+	let n = String(e ?? "").match(/(\d{1,2})\s*[:：点时]/);
+	if (!n) return null;
+	let r = Number(n[1]);
+	return r > 24 ? null : r < 5 || r === 24 ? "midnight" : r < 8 ? "dawn" : r < 17 ? "day" : r < 19 ? "dusk" : "night";
+}
+function Qp(e) {
+	let t = Nd(e, qp);
+	return t ? {
+		kind: t,
+		level: Nd(e, Jp) ?? "medium"
+	} : null;
+}
+function $p(e) {
+	let t = String(e ?? "").trim();
+	if (!t) return !1;
+	let n = null, r = (e, r) => {
+		for (let i of e) {
+			let e = t.lastIndexOf(i);
+			if (e < 0) continue;
+			let a = e + i.length;
+			(!n || a > n.end || a === n.end && (i.length > n.len || i.length === n.len && r)) && (n = {
+				end: a,
+				len: i.length,
+				indoor: r
+			});
+		}
+	};
+	return r(Xp, !1), r(Yp, !0), n?.indoor ?? !1;
+}
+var em = Object.freeze({
+	dawn: {
+		top: [
+			250,
+			196,
+			196
+		],
+		bottom: [
+			255,
+			226,
+			200
+		],
+		amount: .7,
+		c: .96,
+		s: .94,
+		b: 1.03
+	},
+	dusk: {
+		top: [
+			255,
+			150,
+			92
+		],
+		bottom: [
+			214,
+			116,
+			132
+		],
+		amount: .72,
+		c: 1.05,
+		s: 1.12,
+		b: .95
+	},
+	night: {
+		top: [
+			58,
+			72,
+			150
+		],
+		bottom: [
+			84,
+			100,
+			178
+		],
+		amount: .74,
+		c: .96,
+		s: .72,
+		b: .86
+	},
+	midnight: {
+		top: [
+			30,
+			38,
+			96
+		],
+		bottom: [
+			50,
+			60,
+			128
+		],
+		amount: .78,
+		c: .94,
+		s: .6,
+		b: .76
+	}
+}), tm = [
+	255,
+	255,
+	255
+], nm = Object.freeze({
+	rain: {
+		color: [
+			190,
+			205,
+			230
+		],
+		amount: .35,
+		c: .92,
+		s: .78,
+		b: .94
+	},
+	snow: {
+		color: [
+			220,
+			230,
+			248
+		],
+		amount: .3,
+		c: .9,
+		s: .8,
+		b: 1.06
+	},
+	fog: {
+		color: [
+			228,
+			230,
+			234
+		],
+		amount: .3,
+		c: .8,
+		s: .82,
+		b: 1.04
+	},
+	sand: {
+		color: [
+			240,
+			205,
+			150
+		],
+		amount: .4,
+		c: .9,
+		s: .85,
+		b: .98
+	},
+	cloud: {
+		color: [
+			215,
+			220,
+			230
+		],
+		amount: .25,
+		c: .95,
+		s: .86,
+		b: .97
+	},
+	wind: {
+		color: tm,
+		amount: 0,
+		c: 1,
+		s: .97,
+		b: 1
+	},
+	sun: {
+		color: [
+			255,
+			240,
+			215
+		],
+		amount: .18,
+		c: 1.05,
+		s: 1.08,
+		b: 1.02
+	}
+}), rm = Object.freeze({
+	light: .62,
+	medium: 1,
+	strong: 1.4
+}), im = Object.freeze({
+	drizzle: .42,
+	light: .6,
+	medium: 1,
+	heavy: 1.35,
+	storm: 1.6
+}), am = .5, om = .35, sm = .95, cm = Object.freeze({
+	c: [.7, 1.15],
+	s: [.5, 1.25],
+	b: [.6, 1.12]
+}), lm = .55, um = Object.freeze({
+	c: .5,
+	s: .8,
+	b: 1.3
+}), dm = ["night", "midnight"], fm = [
+	null,
+	"day",
+	"dawn"
+], pm = (e) => Math.round(e * 1e3) / 1e3, mm = (e, [t, n]) => Math.min(n, Math.max(t, e)), hm = (e, t, n) => [
+	e[0] + (t[0] - e[0]) * n,
+	e[1] + (t[1] - e[1]) * n,
+	e[2] + (t[2] - e[2]) * n
+], gm = (e, t) => [
+	e[0] * t[0] / 255,
+	e[1] * t[1] / 255,
+	e[2] * t[2] / 255
+], _m = (e) => `rgb(${e.map((e) => Math.round(e)).join(",")})`;
+function vm(e) {
+	let t = e.settings;
+	if (!t.enabled) return null;
+	let n = Zp(e.time), r = $p(e.location), i = rm[t.strength], a = !t.night && n !== null && dm.includes(n), o = n && !e.timedBackground && !a ? em[n] ?? null : null, s = Qp(e.weather);
+	s && (s.kind === "wind" && r || s.kind === "sun" && !fm.includes(n)) && (s = null);
+	let c = s ? nm[s.kind] : null;
+	if (!o && !c) return null;
+	let l = o ? i * (r && dm.includes(n) ? am : 1) : 0, u = c ? i * im[s.level] * (r ? om : 1) : 0, d = {}, f = {};
+	for (let e of [
+		"c",
+		"s",
+		"b"
+	]) d[e] = pm(mm(1 + ((o ? (o[e] - 1) * l : 0) + (c ? (c[e] - 1) * u : 0)), cm[e])), f[e] = pm(1 + (d[e] - 1) * lm * um[e]);
+	let p = o ? Math.min(sm, o.amount * l) : 0, m = c ? Math.min(sm, c.amount * u) : 0, h = c ? hm(tm, c.color, m) : tm, g = (e) => gm(o ? hm(tm, o[e], p) : tm, h), _ = g("top"), v = g("bottom");
+	return {
+		key: [
+			n ?? "-",
+			s?.kind ?? "-",
+			s?.level ?? "-",
+			r ? "in" : "out",
+			t.strength,
+			e.timedBackground ? "timed" : ""
+		].join("|"),
+		time: o ? n : null,
+		weather: s?.kind ?? null,
+		indoor: r,
+		layer: {
+			top: _m(_),
+			bottom: _m(v),
+			flatTop: ym(_),
+			flatBottom: ym(v)
+		},
+		bg: d,
+		sprite: f
+	};
+}
+function ym(e) {
+	let t = e.map((e) => e / 255), n = null;
+	for (let e = 0; e <= 100; e++) {
+		let r = e / 100, i = 0, a = t.map((e) => {
+			let t = 1 - r - e, n = Math.min(r, Math.max(0, -t / 2));
+			return i += t * t / 3 + t * n + n * n, n;
+		});
+		(!n || i < n.error - 1e-9) && (n = {
+			alpha: r,
+			offsets: a,
+			error: i
+		});
+	}
+	if (!n || n.alpha === 0) return "rgba(0,0,0,0)";
+	let { alpha: r, offsets: i } = n;
+	return `rgba(${i.map((e) => Math.round(e / r * 255)).join(",")},${r})`;
+}
+var bm = (e) => `contrast(${e.c}) saturate(${e.s}) brightness(${e.b})`;
+function xm(e) {
+	return e ? {
+		"--igs-grade-bg": bm(e.bg),
+		"--stgal-grade-top": e.layer.top,
+		"--stgal-grade-bottom": e.layer.bottom,
+		"--stgal-grade-flat-top": e.layer.flatTop,
+		"--stgal-grade-flat-bottom": e.layer.flatBottom
+	} : {};
+}
+function Sm(e, t) {
+	return t ? `${Dp[e]} ${bm(t.sprite)}` : Dp[e];
+}
 // src/stage/scene-direction.ts
-var Vp = [
+var Cm = [
 	"fade",
 	"black",
 	"wipe",
 	"iris",
 	"blinds"
-], Hp = Object.freeze({
+], wm = Object.freeze({
 	fade: "淡入淡出",
 	black: "黑场",
 	wipe: "横擦",
 	iris: "圈入",
 	blinds: "百叶窗"
-}), Up = [
+}), Tm = [
 	"fast",
 	"medium",
 	"slow"
-], Wp = Object.freeze({
+], Em = Object.freeze({
 	fast: "快",
 	medium: "中",
 	slow: "慢"
-}), Gp = Object.freeze({
+}), Dm = Object.freeze({
 	fast: 350,
 	medium: 650,
 	slow: 1100
-}), Kp = Object.freeze({
+}), Om = Object.freeze({
 	fast: 700,
 	medium: 1e3,
 	slow: 1500
-}), qp = .45;
-function Jp() {
+}), km = .45;
+function Am() {
 	return {
 		transition: {
 			enabled: !0,
 			effect: "fade",
 			speed: "medium"
 		},
-		titleCard: !0
+		titleCard: !0,
+		grade: Wp()
 	};
 }
-var Yp = (e, t, n) => e.includes(t) ? t : n;
-function Xp(e) {
+var jm = (e, t, n) => e.includes(t) ? t : n;
+function Mm(e) {
 	let t = e !== "off";
 	return {
 		transition: t,
-		titleCard: t
+		titleCard: t,
+		grade: e === "recommended" || e === "full"
 	};
 }
-function Zp(e, t) {
-	let n = Xp(t);
+function Nm(e, t) {
+	let n = Mm(t);
 	return {
 		transition: {
 			...e.transition,
 			enabled: n.transition
 		},
-		titleCard: n.titleCard
+		titleCard: n.titleCard,
+		grade: {
+			...e.grade,
+			enabled: n.grade
+		}
 	};
 }
-function Qp(e, t) {
-	let n = Cp(e);
+function Pm(e, t) {
+	let n = wp(e);
 	if (n === "custom") return n;
-	let r = Xp(n);
-	return r.transition === t.transition.enabled && r.titleCard === t.titleCard ? n : "custom";
+	let r = Mm(n);
+	return r.transition === t.transition.enabled && r.titleCard === t.titleCard && r.grade === t.grade.enabled ? n : "custom";
 }
-function $p(e) {
-	let t = Jp();
+function Fm(e) {
+	let t = Am();
 	if (!e || typeof e != "object") return t;
 	let n = e, r = n.transition && typeof n.transition == "object" ? n.transition : {};
 	return {
 		transition: {
 			enabled: typeof r.enabled == "boolean" ? r.enabled : t.transition.enabled,
-			effect: Yp(Vp, r.effect, t.transition.effect),
-			speed: Yp(Up, r.speed, t.transition.speed)
+			effect: jm(Cm, r.effect, t.transition.effect),
+			speed: jm(Tm, r.speed, t.transition.speed)
 		},
-		titleCard: typeof n.titleCard == "boolean" ? n.titleCard : t.titleCard
+		titleCard: typeof n.titleCard == "boolean" ? n.titleCard : t.titleCard,
+		grade: Gp(n.grade)
 	};
 }
-function em(e) {
+function Im(e) {
 	let t = e.settings.transition;
 	if (!t.enabled || e.still || !e.from || !e.to || e.from === e.to) return null;
 	let n = e.sameLocation ? "fade" : t.effect;
 	return {
 		effect: n,
-		duration: (n === "black" ? Kp : Gp)[t.speed]
+		duration: (n === "black" ? Om : Dm)[t.speed]
 	};
 }
-function tm(e) {
+function Lm(e) {
 	return {
 		top: e * 100 / 8,
 		bottom: 100 - (e + 1) * 100 / 8
 	};
 }
-function nm(e) {
-	let { top: t, bottom: n } = tm(e);
+function Rm(e) {
+	let { top: t, bottom: n } = Lm(e);
 	return `inset(${t}% 0 ${n}% 0)`;
 }
-function rm(e) {
+function zm(e) {
 	let { effect: t, duration: n } = e, r = "forwards";
 	switch (t) {
 		case "wipe": return [{
@@ -5738,7 +6233,7 @@ function rm(e) {
 		case "blinds": {
 			let e = Math.round(n * .6), t = (n - e) / 7;
 			return Array.from({ length: 8 }, (n, i) => {
-				let { top: a, bottom: o } = tm(i);
+				let { top: a, bottom: o } = Lm(i);
 				return {
 					part: i,
 					keyframes: [{ clipPath: `inset(${a}% 0 ${o}% 0)` }, { clipPath: `inset(${100 - o}% 0 ${o}% 0)` }],
@@ -5760,11 +6255,11 @@ function rm(e) {
 				},
 				{
 					opacity: 1,
-					offset: qp
+					offset: km
 				},
 				{
 					opacity: 0,
-					offset: qp
+					offset: km
 				},
 				{
 					opacity: 0,
@@ -5785,7 +6280,7 @@ function rm(e) {
 				},
 				{
 					opacity: 1,
-					offset: qp,
+					offset: km,
 					easing: "ease-out"
 				},
 				{
@@ -5814,31 +6309,32 @@ Object.freeze({
 	ghost: null,
 	token: 0
 });
-function im(e, t, n) {
+function Bm(e, t, n, r) {
 	if (t === e.url) return e;
-	let r = e.token + 1;
+	let i = e.token + 1;
 	return !n || !e.url ? {
 		url: t,
 		ghost: null,
-		token: r
+		token: i
 	} : {
 		url: t,
 		ghost: {
-			token: r,
+			token: i,
 			url: e.url,
-			choice: n
+			choice: n,
+			grade: r
 		},
-		token: r
+		token: i
 	};
 }
-function am(e, t) {
+function Vm(e, t) {
 	return e.ghost && e.ghost.token === t ? {
 		...e,
 		ghost: null
 	} : e;
 }
-var om = 2700;
-function sm(e, t) {
+var Hm = 2700;
+function Um(e, t) {
 	let n = t.location.trim(), r = t.time.trim();
 	return n && n !== e.location.trim() ? {
 		main: n,
@@ -5849,15 +6345,15 @@ function sm(e, t) {
 	} : null;
 }
 // src/stage/choices.ts
-var cm = 14, lm = /(选项|选择|你可以|你想|你要|接下来|怎么做|如何行动|行动|可选)/, um = /(状态|面板|属性|数值|数据|日志|背包|任务栏)/, dm = /^\s*(?:[（(]\d{1,2}[）)]|\d{1,2}[.、)]|(?:选项|选择)\s*\d{0,2}\s*[:：])\s*\S/, fm = /^\s*[-*•]\s*\S/, pm = /^\s*[-*•]\s*[^\s：:]{1,10}[：:]\s*[-+]?\d/, mm = 80;
-function hm(e) {
-	return dm.test(e) || fm.test(e);
+var Wm = 14, Gm = /(选项|选择|你可以|你想|你要|接下来|怎么做|如何行动|行动|可选)/, Km = /(状态|面板|属性|数值|数据|日志|背包|任务栏)/, qm = /^\s*(?:[（(]\d{1,2}[）)]|\d{1,2}[.、)]|(?:选项|选择)\s*\d{0,2}\s*[:：])\s*\S/, Jm = /^\s*[-*•]\s*\S/, Ym = /^\s*[-*•]\s*[^\s：:]{1,10}[：:]\s*[-+]?\d/, Xm = 80;
+function Zm(e) {
+	return qm.test(e) || Jm.test(e);
 }
-function gm(e, t, n) {
-	for (let r = t; r >= 0 && t - r <= mm; r--) if (n(e[r] ?? "")) return r;
+function Qm(e, t, n) {
+	for (let r = t; r >= 0 && t - r <= Xm; r--) if (n(e[r] ?? "")) return r;
 	return -1;
 }
-function _m(e) {
+function $m(e) {
 	for (let t = 0; t < 12; t++) {
 		for (; e.length && !e[e.length - 1].trim();) e.pop();
 		if (!e.length) return;
@@ -5866,42 +6362,42 @@ function _m(e) {
 			e.pop();
 			continue;
 		}
-		if (hm(t)) return;
+		if (Zm(t)) return;
 		let r = -1;
-		if (/-->$/.test(n)) r = gm(e, e.length - 1, (e) => e.includes("<!--"));
-		else if (/^```/.test(n)) r = gm(e, e.length - 2, (e) => /^\s*```/.test(e));
+		if (/-->$/.test(n)) r = Qm(e, e.length - 1, (e) => e.includes("<!--"));
+		else if (/^```/.test(n)) r = Qm(e, e.length - 2, (e) => /^\s*```/.test(e));
 		else if (/^<[A-Za-z_][^>]*\/>$/.test(n) || /^<([A-Za-z_][\w:.一-龥-]*)(?=[\s>])[^>]*>.*<\/\1>$/.test(n)) r = e.length - 1;
 		else {
 			let t = /^<\/([A-Za-z_][\w:.一-龥-]*)\s*>$/.exec(n);
 			if (t) {
 				let n = t[1].replace(/[.$]/g, "\\$&");
-				r = gm(e, e.length - 1, (e) => RegExp(`<${n}(?:\\s[^>]*)?>`).test(e));
-			} else /^【.*】$/.test(n) ? r = e.length - 1 : /】$/.test(n) && (r = gm(e, e.length - 1, (e) => /^\s*【/.test(e)));
+				r = Qm(e, e.length - 1, (e) => RegExp(`<${n}(?:\\s[^>]*)?>`).test(e));
+			} else /^【.*】$/.test(n) ? r = e.length - 1 : /】$/.test(n) && (r = Qm(e, e.length - 1, (e) => /^\s*【/.test(e)));
 		}
 		if (r < 0) return;
 		e.length = r;
 	}
 }
-function vm(e) {
+function eh(e) {
 	let t = String(e ?? "").split(/\r?\n/);
-	_m(t);
+	$m(t);
 	let r = [], i = t.length - 1;
-	for (; i >= 0 && t.length - i <= cm; i--) {
+	for (; i >= 0 && t.length - i <= Wm; i--) {
 		let e = t[i];
-		if (hm(e)) r.unshift(e);
+		if (Zm(e)) r.unshift(e);
 		else break;
 	}
 	if (r.length < 2) return [];
-	let a = r.every((e) => dm.test(e));
-	if (!a && r.every((e) => pm.test(e))) return [];
+	let a = r.every((e) => qm.test(e));
+	if (!a && r.every((e) => Ym.test(e))) return [];
 	let o = t[i] ?? "";
 	!o.trim() && i > 0 && (o = t[i - 1] ?? "");
-	let s = lm.test(o) && !um.test(o) && o.trim().length <= 40 || /^\s*(?:选项|选择)/.test(r[0]);
+	let s = Gm.test(o) && !Km.test(o) && o.trim().length <= 40 || /^\s*(?:选项|选择)/.test(r[0]);
 	if (!a && !s || a && !s && !/^\s*(?:[（(]?1[）).、]|选项)/.test(r[0])) return [];
 	let c = n(r);
 	return c.length >= 2 ? c : [];
 }
-var ym = Object.freeze([
+var th = Object.freeze([
 	10,
 	11,
 	12,
@@ -5917,14 +6413,14 @@ var ym = Object.freeze([
 	28,
 	30
 ]);
-function bm() {
+function nh() {
 	return {
 		bodyFallback: !0,
 		clickAction: "send",
 		fontSize: 14
 	};
 }
-function xm(e) {
+function rh(e) {
 	let t = e && typeof e == "object" ? e : {}, n = Math.round(Number(t.fontSize));
 	return {
 		bodyFallback: t.bodyFallback !== !1,
@@ -5932,11 +6428,11 @@ function xm(e) {
 		fontSize: Number.isFinite(n) && n >= 10 && n <= 30 ? n : 14
 	};
 }
-function Sm(e) {
+function ih(e) {
 	let t = /^(?:Digit|Numpad)([1-9])$/.exec(e);
 	return t ? Number(t[1]) - 1 : -1;
 }
-function Cm(e, t, n, r) {
+function ah(e, t, n, r) {
 	let i = null;
 	for (let n of e) n.floor === t && n.event.kind === "choice" && (i = n.event.options);
 	if (i?.length) return {
@@ -5945,29 +6441,29 @@ function Cm(e, t, n, r) {
 		options: i
 	};
 	if (!r || n == null) return null;
-	let a = vm(n);
+	let a = eh(n);
 	return a.length ? {
 		floor: t,
 		source: "body",
 		options: a
 	} : null;
 }
-function wm(e) {
+function oh(e) {
 	return !e.generating && !e.latestIsUser && e.floor >= 0 && e.floor === e.latestFloor && e.atFloorEnd;
 }
 // src/ui/window/model.ts
-var Tm = Object.freeze([
+var sh = Object.freeze([
 	["pc", "电脑浮窗"],
 	["mobile", "窄屏浮窗"],
 	["overlay", "全屏遮罩"]
 ]);
-function Em(e) {
-	return Tm.some(([t]) => t === e) ? e : "pc";
+function ch(e) {
+	return sh.some(([t]) => t === e) ? e : "pc";
 }
-function Dm(e) {
+function lh(e) {
 	return e !== "overlay";
 }
-var Om = Object.freeze({
+var uh = Object.freeze({
 	pc: {
 		width: 900,
 		height: 540
@@ -5976,54 +6472,54 @@ var Om = Object.freeze({
 		width: 480,
 		height: 680
 	}
-}), km = 1.5, Am = (e, t, n) => Math.min(Math.max(e, t), Math.max(t, n));
-function jm(e, t, n) {
+}), dh = 1.5, fh = (e, t, n) => Math.min(Math.max(e, t), Math.max(t, n));
+function ph(e, t, n) {
 	if (!t || Math.min(e.width, e.height) < 600) return 1;
-	let r = Om[n], i = Math.min((e.width - 32) / r.width, (e.height - 16 - 24) / r.height);
-	return Math.min(km, Math.max(1, i));
+	let r = uh[n], i = Math.min((e.width - 32) / r.width, (e.height - 16 - 24) / r.height);
+	return Math.min(dh, Math.max(1, i));
 }
-function Mm(e, t) {
-	let n = Math.max(240, t.width - 32), r = Math.max(180, t.height - 32), i = Math.round(Am(e.width, Math.min(240, n), n)), a = Math.round(Am(e.height, Math.min(180, r), r));
+function mh(e, t) {
+	let n = Math.max(240, t.width - 32), r = Math.max(180, t.height - 32), i = Math.round(fh(e.width, Math.min(240, n), n)), a = Math.round(fh(e.height, Math.min(180, r), r));
 	return {
 		width: i,
 		height: a,
-		left: Math.round(Am(e.left, t.left + 8, t.left + t.width - i - 8)),
-		top: Math.round(Am(e.top, t.top + 8, t.top + t.height - a - 8))
+		left: Math.round(fh(e.left, t.left + 8, t.left + t.width - i - 8)),
+		top: Math.round(fh(e.top, t.top + 8, t.top + t.height - a - 8))
 	};
 }
-function Nm(e, t, n = !1) {
-	let r = Om[e], i = jm(t, n, e), a = Math.min(Math.round(r.width * i), t.width - 32), o = Math.min(Math.round(r.height * i), t.height - 16 - 24);
-	return Mm({
+function hh(e, t, n = !1) {
+	let r = uh[e], i = ph(t, n, e), a = Math.min(Math.round(r.width * i), t.width - 32), o = Math.min(Math.round(r.height * i), t.height - 16 - 24);
+	return mh({
 		width: a,
 		height: o,
 		left: t.left + (t.width - a) / 2,
 		top: t.top + t.height - 24 - o
 	}, t);
 }
-function Pm(e, t, n, r) {
-	return Mm({
+function gh(e, t, n, r) {
+	return mh({
 		...e,
 		left: e.left + t,
 		top: e.top + n
 	}, r);
 }
-var Fm = Object.freeze([
+var _h = Object.freeze([
 	"nw",
 	"ne",
 	"sw",
 	"se"
 ]);
-function Im(e, t, n, r, i) {
+function vh(e, t, n, r, i) {
 	let a = e.left + e.width, o = e.top + e.height, { left: s, top: c, width: l, height: u } = e;
-	return t.includes("w") ? (s = Am(e.left + n, i.left + 8, a - 240), l = a - s) : l = Am(e.width + n, 240, i.left + i.width - 8 - e.left), t.includes("n") ? (c = Am(e.top + r, i.top + 8, o - 180), u = o - c) : u = Am(e.height + r, 180, i.top + i.height - 8 - e.top), {
+	return t.includes("w") ? (s = fh(e.left + n, i.left + 8, a - 240), l = a - s) : l = fh(e.width + n, 240, i.left + i.width - 8 - e.left), t.includes("n") ? (c = fh(e.top + r, i.top + 8, o - 180), u = o - c) : u = fh(e.height + r, 180, i.top + i.height - 8 - e.top), {
 		left: Math.round(s),
 		top: Math.round(c),
 		width: Math.round(l),
 		height: Math.round(u)
 	};
 }
-var Lm = "stgal.window:";
-function Rm(e) {
+var yh = "stgal.window:";
+function bh(e) {
 	let t = e && typeof e == "object" ? e : null;
 	if (!t) return null;
 	let n = [
@@ -6041,29 +6537,29 @@ function Rm(e) {
 		height: o
 	};
 }
-function zm(e, t = globalThis.localStorage) {
+function xh(e, t = globalThis.localStorage) {
 	try {
-		let n = t?.getItem(Lm + e);
-		return n ? Rm(JSON.parse(n)) : null;
+		let n = t?.getItem(yh + e);
+		return n ? bh(JSON.parse(n)) : null;
 	} catch {
 		return null;
 	}
 }
-function Bm(e, t, n = globalThis.localStorage) {
+function Sh(e, t, n = globalThis.localStorage) {
 	try {
-		n?.setItem(Lm + e, JSON.stringify(t));
+		n?.setItem(yh + e, JSON.stringify(t));
 	} catch {}
 }
-function Vm(e, t, n, r = !1) {
-	return n ? Mm(n, t) : Nm(e, t, r);
+function Ch(e, t, n, r = !1) {
+	return n ? mh(n, t) : hh(e, t, r);
 }
 // src/stage/script.ts
-var Hm = Object.freeze({
+var wh = Object.freeze({
 	location: "",
 	time: "",
 	weather: ""
 });
-function Um(e) {
+function Th(e) {
 	let t = [];
 	for (let n of e) for (let e of n.events) t.push({
 		index: t.length,
@@ -6074,46 +6570,46 @@ function Um(e) {
 	});
 	return t;
 }
-function Wm(e) {
+function Eh(e) {
 	return e.event.kind !== "scene" && e.event.kind !== "bgm" && e.event.kind !== "choice";
 }
-function Gm(e, t) {
-	let n = { ...Hm }, r = Math.min(t, e.length - 1);
+function Dh(e, t) {
+	let n = { ...wh }, r = Math.min(t, e.length - 1);
 	for (let t = 0; t <= r; t++) {
 		let r = e[t]?.event;
-		r?.kind === "scene" && (n = Km(n, r));
+		r?.kind === "scene" && (n = Oh(n, r));
 	}
 	return n;
 }
-function Km(e, t) {
+function Oh(e, t) {
 	return {
 		location: t.location || e.location,
 		time: t.time || e.time,
 		weather: t.weather || e.weather
 	};
 }
-function qm(e, t) {
+function kh(e, t) {
 	for (let n = t + 1; n < e.length; n++) {
 		let t = e[n];
-		if (t && Wm(t)) return n;
+		if (t && Eh(t)) return n;
 	}
 	return -1;
 }
-function Jm(e, t) {
+function Ah(e, t) {
 	for (let n = t - 1; n >= 0; n--) {
 		let t = e[n];
-		if (t && Wm(t)) return n;
+		if (t && Eh(t)) return n;
 	}
 	return -1;
 }
-function Ym(e) {
-	return Jm(e, e.length);
+function jh(e) {
+	return Ah(e, e.length);
 }
-function Xm(e) {
+function Mh(e) {
 	let t = Math.round(Number(e));
 	return Number.isFinite(t) && t >= 1 && t <= 5 ? t : 4;
 }
-var Zm = Object.freeze([
+var Nh = Object.freeze([
 	50,
 	55,
 	60,
@@ -6126,75 +6622,75 @@ var Zm = Object.freeze([
 	95,
 	100
 ]);
-function Qm(e, t) {
+function Ph(e, t) {
 	let n = Number(e);
-	return Zm.includes(n) ? n : t;
+	return Nh.includes(n) ? n : t;
 }
-function $m(e, t) {
+function Fh(e, t) {
 	return e && t > 0 && t <= 640;
 }
-var eh = /* @__PURE__ */ new Set([
+var Ih = /* @__PURE__ */ new Set([
 	"image",
 	"item",
 	"challenge",
 	"mahjong"
 ]);
-function th(e) {
-	return eh.has(e.event.kind);
+function Lh(e) {
+	return Ih.has(e.event.kind);
 }
-function nh(e, t) {
+function Rh(e, t) {
 	return t.kind === "scene" && !!(t.location && t.location !== e.location || t.time && t.time !== e.time);
 }
-function rh(e, t, n) {
+function zh(e, t, n) {
 	let r = e[t];
 	if (!r) return -1;
-	if (th(r)) return t;
-	let i = Gm(e, t), a = t, o = 1;
+	if (Lh(r)) return t;
+	let i = Dh(e, t), a = t, o = 1;
 	for (let s = t + 1; s < e.length && o < n; s++) {
 		let t = e[s];
 		if (t.floor !== r.floor) break;
 		let n = t.event;
 		if (n.kind === "scene") {
-			if (nh(i, n)) break;
-			i = Gm(e, s);
-		} else if (Wm(t)) {
-			if (th(t)) break;
+			if (Rh(i, n)) break;
+			i = Dh(e, s);
+		} else if (Eh(t)) {
+			if (Lh(t)) break;
 			a = s, o++;
 		}
 	}
 	return a;
 }
-function ih(e, t, n) {
+function Bh(e, t, n) {
 	let r = e[t];
 	if (!r) return -1;
 	let i = t;
-	for (let n = Jm(e, t); n >= 0 && e[n].floor === r.floor; n = Jm(e, n)) i = n;
+	for (let n = Ah(e, t); n >= 0 && e[n].floor === r.floor; n = Ah(e, n)) i = n;
 	for (;;) {
-		let r = rh(e, i, n);
+		let r = zh(e, i, n);
 		if (r >= t) return i;
-		let a = qm(e, r);
+		let a = kh(e, r);
 		if (a < 0) return i;
 		i = a;
 	}
 }
-function ah(e, t, n) {
+function Vh(e, t, n) {
 	let r = e[t];
-	if (r && Wm(r)) {
-		let r = rh(e, ih(e, t, n), n);
+	if (r && Eh(r)) {
+		let r = zh(e, Bh(e, t, n), n);
 		if (r > t) return r;
 	}
-	let i = qm(e, t);
-	return i < 0 ? -1 : rh(e, i, n);
+	let i = kh(e, t);
+	return i < 0 ? -1 : zh(e, i, n);
 }
-function oh(e, t, n) {
-	let r = ih(e, t, n);
-	return r < 0 ? -1 : Jm(e, r);
+function Hh(e, t, n) {
+	let r = Bh(e, t, n);
+	return r < 0 ? -1 : Ah(e, r);
 }
-function sh(e) {
+function Uh(e) {
 	let t = e.event;
 	return t.kind === "say" || t.kind === "thought" ? t.character : "";
 }
-function ch(e, t, n) {
+function Wh(e, t, n) {
 	let r = [], i = {
 		location: "",
 		time: "",
@@ -6203,24 +6699,24 @@ function ch(e, t, n) {
 	for (let o of e) {
 		let e = o.event;
 		if (e.kind === "scene") {
-			nh(i, e) && (a = [e.time && e.time !== i.time ? e.time : "", e.location || i.location].filter(Boolean).join(" · ")), i = {
+			Rh(i, e) && (a = [e.time && e.time !== i.time ? e.time : "", e.location || i.location].filter(Boolean).join(" · ")), i = {
 				location: e.location || i.location,
 				time: e.time || i.time,
 				weather: e.weather || i.weather
 			};
 			continue;
 		}
-		if (!Wm(o) || o.index > t && !n(o)) continue;
-		let s = r[r.length - 1], c = r.length ? a : "", l = sh(o);
+		if (!Eh(o) || o.index > t && !n(o)) continue;
+		let s = r[r.length - 1], c = r.length ? a : "", l = Uh(o);
 		r.push({
 			step: o,
 			scene: c,
-			cont: !!(s && !c && l && s.step.floor === o.floor && sh(s.step) === l)
+			cont: !!(s && !c && l && s.step.floor === o.floor && Uh(s.step) === l)
 		}), a = "";
 	}
 	return r;
 }
-var lh = Object.freeze([
+var Gh = Object.freeze([
 	"#ff8a7a",
 	"#8fb4ff",
 	"#f2b85b",
@@ -6228,14 +6724,14 @@ var lh = Object.freeze([
 	"#d59cff",
 	"#ff9ec7"
 ]);
-function uh(e) {
+function Kh(e) {
 	let t = 0;
 	for (let n of e) t = t * 31 + n.codePointAt(0) >>> 0;
-	return lh[t % lh.length];
+	return Gh[t % Gh.length];
 }
 // src/host/settings.ts
-var dh = "stgal";
-function fh() {
+var qh = "stgal";
+function Jh() {
 	return {
 		version: 1,
 		enabled: !0,
@@ -6257,10 +6753,10 @@ function fh() {
 			depth: 1
 		},
 		theme: pd(),
-		toolbar: ep(),
-		sprite: xp(),
-		scene: Jp(),
-		choices: bm(),
+		toolbar: tp(),
+		sprite: Sp(),
+		scene: Am(),
+		choices: nh(),
 		draw: {
 			channel: "auto",
 			width: 832,
@@ -6271,11 +6767,11 @@ function fh() {
 			auto: !1,
 			width: 1216,
 			height: 832,
-			negativePrompt: vh
+			negativePrompt: eg
 		},
 		studio: {
 			dna: [],
-			moods: [...Id],
+			moods: [...Ld],
 			cutout: !0,
 			tolerance: 40,
 			strength: .5
@@ -6285,17 +6781,17 @@ function fh() {
 			muted: !1,
 			foregroundOnly: !0
 		},
-		stats: ff(),
-		shop: Ud(),
-		live2d: If(null)
+		stats: pf(),
+		shop: Wd(),
+		live2d: Lf(null)
 	};
 }
-function ph(e) {
-	let t = e.ctx().extensionSettings, n = mh(t.stgal ?? {});
-	return t[dh] = n, n;
+function Yh(e) {
+	let t = e.ctx().extensionSettings, n = Xh(t.stgal ?? {});
+	return t[qh] = n, n;
 }
-function mh(e) {
-	let t = fh();
+function Xh(e) {
+	let t = Jh();
 	if (!e || typeof e != "object") return t;
 	let n = e.entry && typeof e.entry == "object" ? e.entry : {};
 	return {
@@ -6306,34 +6802,34 @@ function mh(e) {
 			qr: n.qr !== !1
 		},
 		layout: e.layout === "nvl" || e.layout === "log" ? e.layout : "adv",
-		reader: hh(e.reader),
+		reader: Zh(e.reader),
 		modules: e.modules && typeof e.modules == "object" ? { ...e.modules } : {},
-		prompt: Ch(e.prompt),
+		prompt: ag(e.prompt),
 		theme: _d(e.theme),
-		toolbar: ip(e.toolbar),
-		sprite: Tp(e.sprite),
-		scene: $p(e.scene),
-		choices: xm(e.choices),
-		draw: Sh(e.draw),
-		cg: yh(e.cg),
-		studio: _h(e.studio),
-		bgm: gh(e.bgm),
-		stats: pf(e.stats),
-		shop: Kd(e.shop),
-		live2d: If(e.live2d)
+		toolbar: ap(e.toolbar),
+		sprite: Ep(e.sprite),
+		scene: Fm(e.scene),
+		choices: rh(e.choices),
+		draw: ig(e.draw),
+		cg: tg(e.cg),
+		studio: $h(e.studio),
+		bgm: Qh(e.bgm),
+		stats: mf(e.stats),
+		shop: qd(e.shop),
+		live2d: Lf(e.live2d)
 	};
 }
-function hh(e) {
+function Zh(e) {
 	let t = e && typeof e == "object" ? e : {};
 	return {
-		window: Em(t.window),
-		perTap: Xm(t.perTap),
+		window: ch(t.window),
+		perTap: Mh(t.perTap),
 		autoLog: t.autoLog === !0,
-		veil: Qm(t.veil, 85),
-		density: Qm(t.density, 100)
+		veil: Ph(t.veil, 85),
+		density: Ph(t.density, 100)
 	};
 }
-function gh(e) {
+function Qh(e) {
 	let t = e && typeof e == "object" ? e : {}, n = Math.round(Number(t.volume) * 100) / 100;
 	return {
 		volume: Number.isFinite(n) && n >= 0 && n <= 1 ? n : .6,
@@ -6341,49 +6837,49 @@ function gh(e) {
 		foregroundOnly: t.foregroundOnly !== !1
 	};
 }
-function _h(e) {
+function $h(e) {
 	let t = e && typeof e == "object" ? e : {}, n = [];
 	for (let e of Array.isArray(t.dna) ? t.dna : []) {
-		let t = Hd(e);
+		let t = Ud(e);
 		t && !n.some((e) => e.name === t.name) && n.push(t);
 	}
-	let r = Array.isArray(t.moods) ? t.moods.filter((e) => typeof e == "string" && Fd.includes(e)) : [...Id], i = Math.round(Number(t.tolerance)), a = Math.round(Number(t.strength) * 100) / 100;
+	let r = Array.isArray(t.moods) ? t.moods.filter((e) => typeof e == "string" && Id.includes(e)) : [...Ld], i = Math.round(Number(t.tolerance)), a = Math.round(Number(t.strength) * 100) / 100;
 	return {
 		dna: n,
-		moods: r.length ? [...new Set(r)] : [...Id],
+		moods: r.length ? [...new Set(r)] : [...Ld],
 		cutout: t.cutout !== !1,
 		tolerance: Number.isFinite(i) && i >= 0 && i <= 160 ? i : 40,
 		strength: Number.isFinite(a) && a >= .1 && a <= .9 ? a : .5
 	};
 }
-var vh = "lowres, bad anatomy, bad hands, text, watermark, signature";
-function yh(e) {
+var eg = "lowres, bad anatomy, bad hands, text, watermark, signature";
+function tg(e) {
 	let t = e && typeof e == "object" ? e : {};
 	return {
 		auto: t.auto === !0,
-		width: xh(t.width, 1216),
-		height: xh(t.height, 832),
-		negativePrompt: typeof t.negativePrompt == "string" ? t.negativePrompt.slice(0, 2e3) : vh
+		width: rg(t.width, 1216),
+		height: rg(t.height, 832),
+		negativePrompt: typeof t.negativePrompt == "string" ? t.negativePrompt.slice(0, 2e3) : eg
 	};
 }
-var bh = [
+var ng = [
 	"auto",
 	"xiaobaix",
 	"nai"
 ];
-function xh(e, t) {
+function rg(e, t) {
 	let n = Math.round(Number(e) / 64) * 64;
 	return Number.isFinite(n) && n >= 256 && n <= 2048 ? n : t;
 }
-function Sh(e) {
+function ig(e) {
 	let n = e && typeof e == "object" ? e : {}, r = n.nai && typeof n.nai == "object" ? n.nai : {}, i = t(), a = (e, t) => typeof e == "string" && e.trim() ? e.trim() : t, o = (e, t, n, r) => {
 		let i = Number(e);
 		return Number.isFinite(i) && i >= n && i <= r ? i : t;
 	};
 	return {
-		channel: bh.includes(n.channel) ? n.channel : "auto",
-		width: xh(n.width, 832),
-		height: xh(n.height, 1216),
+		channel: ng.includes(n.channel) ? n.channel : "auto",
+		width: rg(n.width, 832),
+		height: rg(n.height, 1216),
 		nai: {
 			endpoint: a(r.endpoint, i.endpoint).replace(/\/+$/, ""),
 			key: typeof r.key == "string" ? r.key.trim() : "",
@@ -6395,14 +6891,14 @@ function Sh(e) {
 		}
 	};
 }
-function Ch(e) {
+function ag(e) {
 	let t = e && typeof e == "object" ? e : {}, n = Number(t.depth);
 	return {
 		enabled: t.enabled !== !1,
 		depth: Number.isInteger(n) && n >= 0 && n <= 100 ? n : 1
 	};
 }
-function wh(e) {
+function og(e) {
 	e.ctx().saveSettingsDebounced();
 }
-export { Pp as $, kd as $t, xm as A, Df as At, em as B, Cf as Bt, Pm as C, Rf as Ct, Sm as D, rf as Dt, ym as E, zf as Et, Wp as F, Of as Ft, Ap as G, Zd as Gt, nm as H, Kd as Ht, Zp as I, Ef as It, hp as J, Fd as Jt, kp as K, tf as Kt, im as L, Tf as Lt, Vp as M, hf as Mt, Hp as N, xf as Nt, wm as O, af as Ot, Up as P, kf as Pt, Sp as Q, Bd as Qt, am as R, Sf as Rt, zm as S, Uf as St, Bm as T, Lf as Tt, sm as U, Jd as Ut, Qp as V, $d as Vt, rm as W, qd as Wt, vp as X, Vd as Xt, _p as Y, zd as Yt, Ep as Z, Hd as Zt, Fm as _, sp as _t, $m as a, Cd as an, Rp as at, Vm as b, cp as bt, uh as c, nd as cn, wp as ct, Um as d, le as dn, Gf as dt, jd as en, bp as et, Wm as f, ge as fn, $f as ft, Gm as g, ep as gt, Jm as h, pp as ht, Zm as i, ud as in, Bp as it, om as j, wf as jt, Cm as k, nf as kt, ah as l, Yu as ln, Op as lt, qm as m, ap as mt, mh as n, Ad as nn, Fp as nt, ih as o, Ed as on, Tp as ot, Ym as p, Jf as pt, mp as q, Xd as qt, wh as r, Md as rn, zp as rt, ch as s, _d as sn, Mp as st, ph as t, Nd as tn, Ip as tt, oh as u, $u as un, Yf as ut, Tm as v, ip as vt, Im as w, If as wt, Dm as x, Af as xt, Mm as y, up as yt, $p as z, mf as zt };
+export { hp as $, Id as $t, ah as A, Rf as At, Fm as B, kf as Bt, xh as C, ap as Ct, th as D, Wf as Dt, Sh as E, jf as Et, Tm as F, Of as Ft, zm as G, wf as Gt, Pm as H, Ef as Ht, Em as I, Tf as It, xm as J, Yd as Jt, Hp as K, ef as Kt, Nm as L, gf as Lt, Hm as M, af as Mt, Cm as N, of as Nt, ih as O, zf as Ot, wm as P, rf as Pt, Ap as Q, Zd as Qt, Bm as R, Sf as Rt, lh as S, cp as St, vh as T, lp as Tt, Rm as U, Cf as Ut, Im as V, Df as Vt, Um as W, hf as Wt, Sm as X, Qd as Xt, vm as Y, Jd as Yt, jp as Z, nf as Zt, Dh as _, ge as _n, ep as _t, Fh as a, jd as an, xp as at, mh as b, mp as bt, Kh as c, Md as cn, Bp as ct, wh as d, Ed as dn, Ep as dt, Bd as en, gp as et, Th as f, _d as fn, Np as ft, Ah as g, le as gn, Kf as gt, kh as h, $u as hn, Xf as ht, Nh as i, kd as in, Fp as it, rh as j, Bf as jt, oh as k, Lf as kt, Vh as l, ud as ln, Vp as lt, jh as m, Yu as mn, kp as mt, Xh as n, Ud as nn, yp as nt, Bh as o, Pd as on, Lp as ot, Eh as p, nd as pn, Tp as pt, Up as q, qd as qt, og as r, Vd as rn, Cp as rt, Wh as s, Ad as sn, Ip as st, Yh as t, Hd as tn, vp as tt, Hh as u, Cd as un, zp as ut, _h as v, Yf as vt, gh as w, dp as wt, Ch as x, tp as xt, sh as y, op as yt, Vm as z, Af as zt };

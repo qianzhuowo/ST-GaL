@@ -9,6 +9,7 @@ import { TOOLBAR_KEY } from '@/ui/toolbar/buttons';
 import { stageVersion } from '@/ui/settings/state';
 import { prefersReducedMotion } from '@/ui/sprite-stage';
 import { BLIND_COUNT, changeBackground, finishGhost, pickTransition, stripeClip, transitionTracks, type BgState } from '@/stage/scene-direction';
+import { bgGradeStyle, type GradePlan } from '@/stage/scene-grade';
 
 const props = defineProps<{ store: ReaderStore; variant: 'adv' | 'nvl' }>();
 const ctx = inject(TOOLBAR_KEY)!.ctx;
@@ -22,17 +23,22 @@ const bg = shallowRef<BgState>({ url: props.store.backgroundUrl.value, ghost: nu
 let shownLocation = props.store.scene.value.location;
 
 watch(
-    () => [props.store.backgroundUrl.value, props.store.scene.value.location] as const,
-    ([url, location]) => {
+    () => [props.store.backgroundUrl.value, props.store.scene.value.location, props.store.grade.value] as const,
+    ([url, location], before) => {
         if (url === bg.value.url) return;
         const sameLocation = Boolean(location) && location === shownLocation;
         shownLocation = location;
         const still = Boolean(ctx.playback.skip.value) || prefersReducedMotion();
         const choice = pickTransition({ settings: scene.value, from: bg.value.url, to: url, sameLocation, still });
-        bg.value = changeBackground(bg.value, url, choice);
+        // 残影带着换图前那张图的调色（P9）：消失期间新旧两张各用各时段的色
+        bg.value = changeBackground(bg.value, url, choice, before?.[2] ?? null);
         if (bg.value.ghost) void play(bg.value.ghost.token, url);
     },
 );
+
+/** 调色开着就一直挂叠层（没有计划时是白色 = 不变），换时段时颜色能过渡；关着不挂，不留任何混合层 */
+const gradeOn = computed(() => scene.value.grade.enabled);
+const gradeAttrs = (plan: GradePlan | null) => ({ 'data-stgal-grade': gradeOn.value ? plan?.key ?? '' : undefined, style: bgGradeStyle(plan) });
 
 const ghostEl = ref<HTMLElement | null>(null);
 const curtainEl = ref<HTMLElement | null>(null);
@@ -66,21 +72,23 @@ const urlCss = (url: string) => `url("${url.replace(/"/g, '%22')}")`;
 
 <template>
     <div class="stgal-bg-layer" :class="`stgal-${variant}-bg-layer`" aria-hidden="true">
-        <div v-if="bg.url" :class="`stgal-${variant}-bg`" :style="{ backgroundImage: urlCss(bg.url) }"></div>
+        <div v-if="bg.url" class="stgal-bg-img" :class="`stgal-${variant}-bg`" :data-stgal-grade="gradeAttrs(store.grade.value)['data-stgal-grade']" :style="{ backgroundImage: urlCss(bg.url), ...gradeAttrs(store.grade.value).style }"></div>
         <div
             v-if="bg.ghost"
             :key="bg.ghost.token"
             ref="ghostEl"
             class="stgal-bg-ghost"
-            :class="`stgal-${variant}-bg`"
+            :class="[`stgal-${variant}-bg`, { 'stgal-bg-img': bg.ghost.choice.effect !== 'blinds' }]"
             :data-stgal-transition="bg.ghost.choice.effect"
-            :style="bg.ghost.choice.effect === 'blinds' ? undefined : { backgroundImage: urlCss(bg.ghost.url) }"
+            :data-stgal-grade="gradeAttrs(bg.ghost.grade)['data-stgal-grade']"
+            :style="{ ...(bg.ghost.choice.effect === 'blinds' ? {} : { backgroundImage: urlCss(bg.ghost.url) }), ...gradeAttrs(bg.ghost.grade).style }"
         >
             <template v-if="bg.ghost.choice.effect === 'blinds'">
                 <div
                     v-for="i in BLIND_COUNT"
                     :key="i"
-                    class="stgal-bg-stripe"
+                    class="stgal-bg-stripe stgal-bg-img"
+                    :data-stgal-grade="gradeAttrs(bg.ghost.grade)['data-stgal-grade']"
                     :style="{ backgroundImage: urlCss(bg.ghost.url), clipPath: stripeClip(i - 1) }"
                 ></div>
             </template>

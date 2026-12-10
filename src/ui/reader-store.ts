@@ -5,7 +5,8 @@ import type { Host } from '@/host/context';
 import { saveSettings, type StGalSettings } from '@/host/settings';
 import { currentChatId, readFloors, streamingFloor } from '@/host/chat';
 import { parseFloor } from '@/parse/directive-tags';
-import { buildScript, lastVisibleIndex, nextVisibleIndex, prevVisibleIndex, sceneAt, type Step } from '@/stage/script';
+import { buildScript, EMPTY_SCENE, lastVisibleIndex, nextVisibleIndex, prevVisibleIndex, sceneAt, type SceneState, type Step } from '@/stage/script';
+import { resolveGrade, type GradePlan } from '@/stage/scene-grade';
 import { castCapacity as capacityOf, deriveStageCast, type CastCapacity } from '@/stage/slots';
 import type { StageEvent } from '@/stage/events';
 import { activeCardNames, createAssetLibrary } from '@/assets/library';
@@ -18,7 +19,7 @@ import { REWIND_NOTICE, rewindFrom, takeRewindPending, type RewindResult, type R
 import { farthestUnread, sendDay, stepLine, type IndexFloor } from '@/reading/turn-index';
 import { choicesVisible, floorChoices, type ChoiceSet } from '@/stage/choices';
 import { hostGenerating, submitToHostInput } from '@/host/input';
-import { choiceVersion, readerVersion } from '@/ui/settings/state';
+import { choiceVersion, readerVersion, stageVersion } from '@/ui/settings/state';
 import { autoLogActive, nextBatchTarget, prevBatchTarget } from '@/reading/log-batch';
 
 export interface CgView {
@@ -220,12 +221,20 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         return assets.sprite(character, look?.mood ?? '', look?.outfit ?? '').url;
     }
 
-    /** 背景图：图包图第一次从 IndexedDB 读时先是 pending，这期间留着上一张（不闪成空舞台，转场也能从上一张转过来） */
-    let lastBackground: string | null = null;
-    const backgroundUrl = computed(() => {
+    /** 背景图：图包图第一次从 IndexedDB 读时先是 pending，这期间留着上一张（不闪成空舞台，转场也能从上一张转过来）。
+     *  与「这张图是哪个场景的、是不是时段底图」一起缓存：调色（P9）跟着画出来的那张图走，不提前变 */
+    let lastBackground: { url: string | null; timed: boolean; scene: SceneState } = { url: null, timed: false, scene: EMPTY_SCENE };
+    const shownBackground = computed(() => {
         const hit = assets.background(scene.value);
-        if (!hit.pending) lastBackground = hit.url;
+        if (!hit.pending) lastBackground = { url: hit.url, timed: hit.timed, scene: scene.value };
         return lastBackground;
+    });
+    const backgroundUrl = computed(() => shownBackground.value.url);
+    /** 当前画面的调色计划（背景与立绘共用这一份，stage/scene-grade.ts）；关闭或认不出时段 / 天气时为 null */
+    const grade = computed<GradePlan | null>(() => {
+        void stageVersion.value;
+        const shown = shownBackground.value;
+        return resolveGrade({ settings: settings.scene.grade, ...shown.scene, timedBackground: shown.timed });
     });
 
     function cgTargetOf(step: Step): CgTarget | null {
@@ -745,7 +754,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         steps, cursor, layout, chosenLayout, autoLog, stageSize, follow, arrival,
         current, scene, cast, castCapacity, visibleHistory, atEnd, atStart,
         position, atFloorStart, atFloorEnd, hasPrevTurn, hasNextTurn,
-        assets, looks, spriteUrl, backgroundUrl, cgView, generateCgAt,
+        assets, looks, spriteUrl, backgroundUrl, grade, cgView, generateCgAt,
         go, next, nextTarget, prev, prevTurn, nextTurn, firstPage, lastPage, jumpToEnd, setLayout, refresh,
         progress, readVersion, resumeOffer, acceptResume, dismissResume, flushProgress, isStepRead,
         notice, notify, indexTab, openIndex, closeIndex, jumpTo, quickSlot, saveSlots, saveInput,

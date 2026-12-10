@@ -1,4 +1,4 @@
-// 设置浮层「演出」分区：档位（立绘 + 转场一起）、立绘活动、情绪动作（开关 + 9 张词表）、贴脚、背景转场、过场标题卡。
+// 设置浮层「演出」分区：档位（立绘 + 转场 + 调色一起）、立绘活动、情绪动作（开关 + 9 张词表）、贴脚、背景转场、过场标题卡、按时段调色。
 // 唯一写入口 commitStage：改 settings.sprite / settings.scene → saveSettings → stageVersion 自增（布局据此重算）。
 // 档位只是一次性把各项开关设成那一档；之后单独改某项，档位显示为「自定义」。档位不单独存，由两组开关反推（stagePresetOf）。
 import type { Host } from '@/host/context';
@@ -11,6 +11,7 @@ import {
     applyScenePreset, normalizeSceneSettings, stagePresetOf, TRANSITION_EFFECT_LABELS, TRANSITION_EFFECTS, TRANSITION_SPEED_LABELS,
     TRANSITION_SPEEDS, type SceneSettings, type TransitionEffect, type TransitionSpeed,
 } from '@/stage/scene-direction';
+import { GRADE_STRENGTH_LABELS, GRADE_STRENGTHS, type GradeStrength } from '@/stage/scene-grade';
 import { stageVersion } from '@/ui/settings/state';
 
 const MOTION_LABELS: ReadonlyArray<readonly [keyof SpriteMotionSettings, string]> = [
@@ -41,6 +42,8 @@ function sceneHtml(scene: SceneSettings): string {
     const effects = [['off', '关'] as const, ...TRANSITION_EFFECTS.map((e) => [e, TRANSITION_EFFECT_LABELS[e]] as const)]
         .map(([id, label]) => `<option value="${id}" ${(t.enabled ? t.effect : 'off') === id ? 'selected' : ''}>${label}</option>`).join('');
     const speeds = TRANSITION_SPEEDS.map((s) => `<option value="${s}" ${t.speed === s ? 'selected' : ''}>${TRANSITION_SPEED_LABELS[s]}</option>`).join('');
+    const g = scene.grade;
+    const strengths = GRADE_STRENGTHS.map((s) => `<option value="${s}" ${g.strength === s ? 'selected' : ''}>${GRADE_STRENGTH_LABELS[s]}</option>`).join('');
     return `
         <div class="stgal-sprite-group" data-stgal-sprite-group="scene">
             <b>转场与标题卡</b>
@@ -54,6 +57,15 @@ function sceneHtml(scene: SceneSettings): string {
             </div>
             ${check('data-stgal-scene="titleCard"', '过场标题卡（换地点或时间时报幕，点击或推进可提前收起）', scene.titleCard)}
             <small class="stgal-settings-hint">同一地点只换时段的底图时总用淡入淡出。转场、标题卡都只在第一次读到那一页时播；跳过中不播。</small>
+        </div>
+        <div class="stgal-sprite-group" data-stgal-sprite-group="grade">
+            ${check('data-stgal-grade="enabled"', '<b>按时段调色</b>（清晨 / 黄昏 / 夜晚 / 深夜与天气给背景和立绘调色）', g.enabled)}
+            <div class="stgal-settings-row">
+                <span>调色强度</span>
+                <select class="text_pole" data-stgal-grade="strength">${strengths}</select>
+            </div>
+            ${check('data-stgal-grade="night"', '夜间压暗（关掉后夜晚、深夜不调，清晨、黄昏照常）', g.night)}
+            <small class="stgal-settings-hint">按场景里的时间、天气、地点归类；认不出的不调。室内夜色减半；背景本身就是图包里该时段的底图时只调天气。减少动态效果只去掉换色过渡，调色照常。</small>
         </div>`;
 }
 
@@ -70,7 +82,7 @@ export function stageControlsHtml(settings: StGalSettings): string {
             <span>档位</span>
             <select class="text_pole" data-stgal-stage="preset">${presetOptions(settings)}</select>
         </div>
-        <small class="stgal-settings-hint">档位一次性设好下面各项（立绘与转场一起）；之后单改某项就显示为「自定义」。系统开了「减少动态效果」时，下面的动画一律不播，转场改为直接切换、不出标题卡。</small>
+        <small class="stgal-settings-hint">档位一次性设好下面各项（立绘、转场与调色一起）；之后单改某项就显示为「自定义」。系统开了「减少动态效果」时，下面的动画一律不播，转场改为直接切换、不出标题卡。</small>
         <div class="stgal-sprite-group" data-stgal-sprite-group="motion">
             <b>立绘活动</b>
             ${MOTION_LABELS.map(([key, label]) => check(`data-stgal-sprite-motion="${key}"`, label, s.motion[key])).join('')}
@@ -129,6 +141,9 @@ export function bindStageControls(root: HTMLElement, host: Host, settings: StGal
         }
         if (scene === 'speed') return commit({ scene: { ...sc, transition: { ...sc.transition, speed: el.value as TransitionSpeed } } });
         if (scene === 'titleCard') return commit({ scene: { ...sc, titleCard: (el as HTMLInputElement).checked } });
+        const grade = el.dataset.stgalGrade;
+        if (grade === 'enabled' || grade === 'night') return commit({ scene: { ...sc, grade: { ...sc.grade, [grade]: (el as HTMLInputElement).checked } } });
+        if (grade === 'strength') return commit({ scene: { ...sc, grade: { ...sc.grade, strength: el.value as GradeStrength } } });
         const motion = el.dataset.stgalSpriteMotion as keyof SpriteMotionSettings | undefined;
         if (motion) return commit({ sprite: { ...s, motion: { ...s.motion, [motion]: (el as HTMLInputElement).checked } } });
         if (el.dataset.stgalSprite === 'actions') return commit({ sprite: { ...s, actions: { ...s.actions, enabled: (el as HTMLInputElement).checked } } });

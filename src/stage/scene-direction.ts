@@ -3,6 +3,7 @@
 // 出处与差异见 docs/演出-转场.md。界面接入：背景在 src/ui/StageBackground.vue（ADV / NVL 共用），标题卡在 src/ui/title-card.ts + TitleCard.vue。
 import type { SceneState } from '@/stage/script';
 import { spritePresetOf, type SpritePreset, type SpriteSettings } from '@/stage/sprite-direction';
+import { defaultGradeSettings, normalizeGradeSettings, type GradePlan, type GradeSettings } from '@/stage/scene-grade';
 
 // ===== 设置 =====
 
@@ -29,26 +30,29 @@ export interface SceneSettings {
     transition: { enabled: boolean; effect: TransitionEffect; speed: TransitionSpeed };
     /** 过场标题卡（换地点 / 时间时报幕） */
     titleCard: boolean;
+    /** 按时段给画面调色（P9，stage/scene-grade.ts） */
+    grade: GradeSettings;
 }
 
-/** 默认轻量档：淡入淡出 · 中，标题卡开 */
+/** 默认轻量档：淡入淡出 · 中，标题卡开，调色关（调色是「推荐」档） */
 export function defaultSceneSettings(): SceneSettings {
-    return { transition: { enabled: true, effect: 'fade', speed: 'medium' }, titleCard: true };
+    return { transition: { enabled: true, effect: 'fade', speed: 'medium' }, titleCard: true, grade: defaultGradeSettings() };
 }
 
 const pick = <T extends string>(list: readonly T[], v: unknown, fallback: T): T => (list.includes(v as T) ? (v as T) : fallback);
 
 // ===== 档位（与 P3 立绘共用一组档位） =====
-// 旧版 performance-presets.js：转场、标题卡都是 tier 1，轻量 / 推荐 / 全开都开；档位只切开关，效果与速度保留（同 P3 的词表）。
+// 旧版 performance-presets.js：转场、标题卡都是 tier 1，轻量 / 推荐 / 全开都开；调色 timeTint 是 tier 2，推荐、全开才开。
+// 档位只切开关，效果、速度、调色强度与夜间压暗保留（同 P3 的词表）。
 
-function sceneFlags(preset: SpritePreset): { transition: boolean; titleCard: boolean } {
+function sceneFlags(preset: SpritePreset): { transition: boolean; titleCard: boolean; grade: boolean } {
     const on = preset !== 'off';
-    return { transition: on, titleCard: on };
+    return { transition: on, titleCard: on, grade: preset === 'recommended' || preset === 'full' };
 }
 
 export function applyScenePreset(settings: SceneSettings, preset: SpritePreset): SceneSettings {
     const f = sceneFlags(preset);
-    return { transition: { ...settings.transition, enabled: f.transition }, titleCard: f.titleCard };
+    return { transition: { ...settings.transition, enabled: f.transition }, titleCard: f.titleCard, grade: { ...settings.grade, enabled: f.grade } };
 }
 
 /** 演出档位：立绘与转场两组开关都正好等于同一档才算那一档，否则「自定义」 */
@@ -56,7 +60,7 @@ export function stagePresetOf(sprite: SpriteSettings, scene: SceneSettings): Spr
     const p = spritePresetOf(sprite);
     if (p === 'custom') return p;
     const f = sceneFlags(p);
-    return f.transition === scene.transition.enabled && f.titleCard === scene.titleCard ? p : 'custom';
+    return f.transition === scene.transition.enabled && f.titleCard === scene.titleCard && f.grade === scene.grade.enabled ? p : 'custom';
 }
 
 
@@ -72,6 +76,7 @@ export function normalizeSceneSettings(raw: unknown): SceneSettings {
             speed: pick(TRANSITION_SPEEDS, t.speed, base.transition.speed),
         },
         titleCard: typeof src.titleCard === 'boolean' ? src.titleCard : base.titleCard,
+        grade: normalizeGradeSettings(src.grade),
     };
 }
 
@@ -158,6 +163,8 @@ export interface BgGhost {
     token: number;
     url: string;
     choice: TransitionChoice;
+    /** 旧图自己的调色（P9）：残影消失期间新旧两张各用各的 */
+    grade: GradePlan | null;
 }
 
 export interface BgState {
@@ -170,13 +177,13 @@ export const EMPTY_BG: BgState = Object.freeze({ url: null, ghost: null, token: 
 
 /**
  * 背景地址变了：choice 为空直接换（同时丢掉还没播完的残影）；否则把「当前显示的图」做成唯一的残影。
- * 连续快速换图时，上一层残影直接丢弃（动画被打断），不叠层。
+ * 连续快速换图时，上一层残影直接丢弃（动画被打断），不叠层。shownGrade 是换图前那张图的调色，跟着残影走。
  */
-export function changeBackground(state: BgState, url: string | null, choice: TransitionChoice | null): BgState {
+export function changeBackground(state: BgState, url: string | null, choice: TransitionChoice | null, shownGrade: GradePlan | null): BgState {
     if (url === state.url) return state;
     const token = state.token + 1;
     if (!choice || !state.url) return { url, ghost: null, token };
-    return { url, ghost: { token, url: state.url, choice }, token };
+    return { url, ghost: { token, url: state.url, choice, grade: shownGrade }, token };
 }
 
 /** 残影动画播完：只有序号对得上才撤（被打断的旧回调不影响新残影） */

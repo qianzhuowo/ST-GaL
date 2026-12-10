@@ -80,6 +80,16 @@ export function resolveGroup(word: string, groups: readonly LabelGroup[]): strin
     return null;
 }
 
+/** 自由文本 → 组名：按表序找第一个「组词是文本子串」的组（时段、天气这类短语里夹着关键词的归类用；表序即优先级） */
+export function findGroupIn(text: string, groups: readonly LabelGroup[]): string | null {
+    const target = String(text ?? '').trim().toLowerCase();
+    if (!target) return null;
+    for (const group of groups) {
+        if (group.words.some((w) => target.includes(w))) return group.label;
+    }
+    return null;
+}
+
 /** 同方向回退链（只一层） */
 export function moodFallbackChain(label: string | null): string[] {
     if (!label) return [];

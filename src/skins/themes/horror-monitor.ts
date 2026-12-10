@@ -81,7 +81,7 @@ export const MONITOR_LENS_STYLE = [
     `${BAND}{content:"";display:none;position:absolute;left:0;right:0;top:41%;height:5%;pointer-events:none;opacity:0;background:${NOISE} 0 0/180px,linear-gradient(${INK},${INK});}`,
     ...LEVEL_FX.flatMap((fx, n) => [
         `${at(n)} .stgal-adv-bg{filter:brightness(var(--igs-bg-brightness,1)) var(--igs-grade-bg,) ${fx.bg};-webkit-filter:brightness(var(--igs-bg-brightness,1)) var(--igs-grade-bg,) ${fx.bg};}`,
-        `${at(n)} ${SPRITES}{${filterPair(`var(--igs-sprite-dim,) var(--igs-grade-sprite,) var(--igs-sprite-enhance,) ${fx.spr}${chromaOf(fx.chroma)}`)}}`,
+        `${at(n)} ${SPRITES}{${filterPair(`var(--igs-sprite-dim,) var(--igs-sprite-enhance,) ${fx.spr}${chromaOf(fx.chroma)}`)}}`,
         ...(n ? [
             `${at(n)} .igs-click-layer::before{opacity:${fx.grain};animation:igs-hm-grain 4s steps(1) infinite;}`,
             `${at(n)} .igs-click-layer::after{opacity:1;background:${lensBg(fx, false)};}`,
