@@ -2,9 +2,11 @@
 //   ST：打开工坊 → 填 DNA → 试画底图（平和）→ 批量生成（喜悦）→ 抠图透明 → 写入当前角色卡图包
 //       → 阅读器里该角色「开心」显示工坊生成的喜悦立绘（情绪组匹配）。
 //   tt：无出图通道 → 格子显示失败原因，写入按钮不可用。
-// 结束时删除测试角色的图与 DNA，恢复原设置；测试楼层只在内存，不保存。
+// 结束时删除测试角色的图与 DNA，恢复原设置。
+// 测试楼（extra.stgalTest = 'M7'，一楼）留在聊天里下次复用（lib/test-floors）。
 // 用法：node scripts/verify-m7.mjs [--tt] [--nai]
 import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
+import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 import { local } from './lib/local-config.mjs';
 
 const checker = createChecker();
@@ -14,6 +16,8 @@ const { page } = session;
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 const NAME = 'STGAL测试角色';
+const TAG = 'M7';
+const FLOORS = [{ mes: `[igs-char:${NAME}|开心|测试台词]` }];
 // --nai：用 NAI 兼容端点验证图生图差分（密钥与端点读环境变量 STGAL_NAI_KEY / STGAL_NAI_ENDPOINT）
 const USE_NAI = process.argv.includes('--nai');
 const NAI_KEY = process.env.STGAL_NAI_KEY ?? '';
@@ -21,6 +25,12 @@ const NAI_ENDPOINT = local.naiEndpoint;
 if (USE_NAI && !NAI_KEY) throw new Error('--nai 需要环境变量 STGAL_NAI_KEY');
 
 const click = (sel) => page.evaluate((s) => document.querySelector(s)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), sel);
+const setEnabled = (on) => page.evaluate((v) => {
+    const box = document.querySelector('#stgal-settings-panel [data-stgal="enabled"]');
+    if (!box || box.checked === v) return;
+    box.checked = v;
+    box.dispatchEvent(new Event('change', { bubbles: true }));
+}, on);
 const setField = (key, value) => page.evaluate(([k, v]) => {
     const el = document.querySelector(`[data-stgal-studio-field="${k}"]`);
     el.value = v;
@@ -35,7 +45,7 @@ const cellState = (mood, timeout) => page.waitForFunction((m) => {
 let original = null;
 let cardName = '';
 let packExisted = false;
-let pushed = false;
+let floorsReady = false;
 try {
     await page.evaluate(async () => {
         const ctx = globalThis.SillyTavern.getContext();
@@ -44,6 +54,15 @@ try {
     await page.waitForFunction(() => Boolean(globalThis.SillyTavern.getContext().getCurrentChatId?.()), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1500);
     original = await page.evaluate(() => JSON.parse(JSON.stringify(globalThis.SillyTavern.getContext().extensionSettings.stgal)));
+    // 总开关关着时先打开（收尾整份恢复原设置后用开关关回去）
+    if (original.enabled === false) {
+        await setEnabled(true);
+        await page.waitForFunction(() => Boolean(document.getElementById('stgal-wand-entry')), null, { timeout: 10000 }).catch(() => {});
+    }
+    const { reused } = await useTestFloors(page, TAG, FLOORS);
+    floorsReady = true;
+    check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
+    await page.waitForTimeout(1500);
     if (USE_NAI) {
         // 临时改用 NAI 通道（图生图差分），结束时随原设置一起恢复；密钥只在内存里，不保存
         await page.evaluate(([key, endpoint]) => {
@@ -130,11 +149,7 @@ try {
         check('设置面板图包列表已刷新', listed);
         await click('.stgal-studio-close');
 
-        // 演出层：「开心」→ 喜悦组 → 工坊图
-        await page.evaluate((name) => {
-            globalThis.SillyTavern.getContext().chat.push({ name: 'test', is_user: false, is_system: false, mes: `[igs-char:${name}|开心|测试台词]`, extra: { stgalTest: 'M7' } });
-        }, NAME);
-        pushed = true;
+        // 演出层：「开心」→ 喜悦组 → 工坊图（测试楼在最后）
         await closeSettings(page);
         await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
         await page.waitForSelector('#stgal-root .stgal-stage', { timeout: 8000 });
@@ -155,12 +170,8 @@ try {
 } catch (error) {
     check('验证执行', false, String(error?.message ?? error));
 } finally {
-    await page.evaluate(async ([card, name, existed, orig, hadPush]) => {
+    await page.evaluate(async ([card, name, existed, orig]) => {
         const ctx = globalThis.SillyTavern.getContext();
-        if (hadPush) {
-            const i = ctx.chat.findIndex((m) => m?.extra?.stgalTest === 'M7');
-            if (i >= 0) ctx.chat.splice(i, 1);
-        }
         document.querySelector('.stgal-studio-close')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         // 删除测试角色的图包条目（原来没有图包则整包删除）
         await new Promise((resolve) => {
@@ -193,7 +204,12 @@ try {
             ctx.saveSettingsDebounced();
         }
         window.dispatchEvent(new CustomEvent('stgal:packs-changed'));
-    }, [cardName, NAME, packExisted, original, pushed]).catch((e) => console.log('清理失败', e));
+    }, [cardName, NAME, packExisted, original]).catch((e) => console.log('清理失败', e));
+    if (original?.enabled === false) await setEnabled(false).catch(() => {});
+    if (floorsReady) {
+        const kept = await settleTestFloors(page, TAG, FLOORS).catch((e) => ({ ok: false, error: String(e) }));
+        check('收尾：测试楼留在聊天里（1 楼），已恢复设置、删掉测试角色的图', kept.ok, JSON.stringify(kept));
+    }
     await page.waitForTimeout(1500);
     await session.close();
 }

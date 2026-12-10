@@ -2,9 +2,12 @@
 //   开启数值 + 物品 + 状态栏 → 追加带 [igs-item]/[igs-stat]/[igs-money]/[igs-use] 的测试楼层 → 面板与注入正确
 //   → 余额不够的花费不扣并提醒模型 → 阅读器剥离标签、状态栏显示数值 → 切换 swipe 重新结算
 //   → 背包手动使用只属于当时的 swipe → 修正金钱 → 撤销 → 删楼回退 → 关闭模块后注入清空。
-// 结束时删除测试楼层、恢复原聊天状态与原设置并保存。
+// 结束时恢复原聊天状态与原设置并保存。
+// 测试楼（extra.stgalTest = 'STATS'，一楼：获得物品与收入）留在聊天里下次复用（lib/test-floors）；
+// 要切 swipe、再删掉的第二楼是临时楼。
 // 用法：node scripts/verify-stats.mjs [--tt]
 import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
+import { useTestFloors, pushTempFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const checker = createChecker();
 const { check } = checker;
@@ -14,6 +17,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 const TAG = 'STATS';
 const ITEM = 'STGAL回复药';
+const FLOORS = [{ mes: `[igs-item:${ITEM}|2|恢复体力]早上好。[igs-money:收入|普通|零花钱]` }];
 
 const sleep = (ms) => page.waitForTimeout(ms);
 const click = (sel) => page.evaluate((s) => document.querySelector(s)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), sel);
@@ -38,13 +42,7 @@ const setInput = (sel, value) => page.evaluate(([s, v]) => {
     input.value = String(v);
     input.dispatchEvent(new Event('change', { bubbles: true }));
 }, [sel, value]);
-const pushFloor = (mes, swipes) => page.evaluate(async ([text, list, tag]) => {
-    const ctx = globalThis.SillyTavern.getContext();
-    const msg = { name: 'test', is_user: false, is_system: false, mes: text, extra: { stgalTest: tag } };
-    if (list) Object.assign(msg, { swipes: list, swipe_id: 0 });
-    ctx.chat.push(msg);
-    await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-}, [mes, swipes ?? null, TAG]);
+const pushFloor = (mes, swipes) => pushTempFloors(page, TAG, [{ mes, swipes }]);
 const swipeTo = (id) => page.evaluate(async (n) => {
     const ctx = globalThis.SillyTavern.getContext();
     const msg = ctx.chat[ctx.chat.length - 1];
@@ -57,6 +55,7 @@ const fmt = (s) => JSON.stringify(s);
 let original = null;
 let originalModules;
 let opened = false;
+let floorsReady = false;
 try {
     await page.evaluate(async () => {
         const ctx = globalThis.SillyTavern.getContext();
@@ -72,6 +71,16 @@ try {
     opened = true;
     check('已打开聊天', await page.evaluate(() => Boolean(globalThis.SillyTavern.getContext().getCurrentChatId?.())));
     check('模块默认关闭', original.modules?.stats !== true && !(await promptText()), fmt(original.modules ?? {}));
+    // 总开关关着时先打开（收尾用开关关回去）
+    if (original.enabled === false) {
+        await setBox('enabled', true);
+        await page.waitForFunction(() => Boolean(document.getElementById('stgal-wand-entry')), null, { timeout: 10000 }).catch(() => {});
+    }
+    const { reused } = await useTestFloors(page, TAG, FLOORS);
+    floorsReady = true;
+    check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
+    // 注入测试楼会重载聊天：等 ST-GaL 处理完聊天切换再开模块
+    await sleep(1500);
 
     await setBox('mod-stats', true);
     await openSettings(page, 'modules');
@@ -85,9 +94,15 @@ try {
     await sleep(1500);
     await setInput('#stgal-settings [data-stgal-stats-config="initialMoney"]', 200);
     await settle();
-
-    await pushFloor(`[igs-item:${ITEM}|2|恢复体力]早上好。[igs-money:收入|普通|零花钱]`);
+    // 测试楼在开模块之前就在聊天里：数值模块只在聊天更新时按「物品模块是否开启」解析获得的物品，
+    // 重载一次聊天（等同带着已开的模块打开这个聊天）再断言第一楼
+    await page.evaluate(() => globalThis.SillyTavern.getContext().reloadCurrentChat?.());
+    await page.waitForFunction((tag) => globalThis.SillyTavern.getContext().chat?.at(-1)?.extra?.stgalTest === tag, TAG, { timeout: 15000 });
+    await sleep(1500);
+    await openSettings(page, 'modules');
     await settle();
+
+    // 第一楼（测试楼）已在聊天里
     check('第一楼：获得物品、收入按档位入账', fmt(await snap()) === fmt({ stamina: 100, stress: 0, money: 300, held: 2 }), fmt(await snap()));
 
     const s0 = `[igs-stat:体力-重|压力+中][igs-use:${ITEM}]出发吧。[igs-money:花费|昂贵|买手机]`;
@@ -105,7 +120,8 @@ try {
     await page.evaluate(() => document.querySelector('[data-stgal-layout="log"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await sleep(800);
     const readerText = await page.evaluate(() => document.querySelector('#stgal-root')?.textContent ?? '');
-    check('阅读器剥离 [igs-stat]/[igs-money]/[igs-use]', readerText.includes('出发吧') && !/igs-(stat|money|use)/i.test(readerText), readerText.slice(-120));
+    // 只看这三种标签本身（带冒号）：聊天里其他脚本的测试楼可能带 [igs-state:…]，角色状态模块没开时它照原样显示
+    check('阅读器剥离 [igs-stat]/[igs-money]/[igs-use]', readerText.includes('出发吧') && !/igs-(stat|money|use):/i.test(readerText), readerText.slice(-120));
     await page.evaluate(() => document.querySelector('[data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await sleep(800);
     const hud = await page.evaluate(() => ({
@@ -166,9 +182,8 @@ try {
     check('验证执行', false, String(error?.message ?? error));
 } finally {
     if (opened) {
-        await page.evaluate(async ([tag, orig, mods]) => {
+        await page.evaluate(async ([orig, mods]) => {
             const ctx = globalThis.SillyTavern.getContext();
-            for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
             const stgal = ctx.chatMetadata?.extensions?.stgal;
             if (stgal?.modules) {
                 for (const key of ['stats', 'items']) {
@@ -181,10 +196,16 @@ try {
                 ctx.saveSettingsDebounced();
             }
             await ctx.saveMetadata();
-        }, [TAG, original, originalModules]).catch((e) => console.log('清理失败', e));
+        }, [original, originalModules]).catch((e) => console.log('清理失败', e));
+        if (original?.enabled === false) await setBox('enabled', false).catch(() => {});
+        if (floorsReady) {
+            const kept = await settleTestFloors(page, TAG, FLOORS).catch((e) => ({ ok: false, error: String(e) }));
+            check('收尾：测试楼留在聊天里（1 楼）、临时楼已删，已恢复聊天状态与设置', kept.ok, JSON.stringify(kept));
+        }
         await sleep(1500);
     }
     await session.close();
 }
 
 console.log(checker.ok ? `\n=== 数值与背包 ${isTT ? 'tt' : 'ST'} 验证全部通过 ===` : '\n=== 存在失败项 ===');
+process.exit(checker.ok ? 0 : 1);

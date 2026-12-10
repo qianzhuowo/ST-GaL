@@ -1,8 +1,10 @@
 // 可选模块「资料页」真实运行验证（ST / tt）：开启角色状态 + 资料页 → 追加带场景、台词、状态的测试楼层
 //   → 打开资料页：日记按时间分段、人物关系带好感、地图按到访顺序 → 关闭模块后按钮消失。
-// 结束时删除测试楼层、恢复原聊天状态与原设置并保存。
+// 结束时恢复原聊天状态与原设置并保存。
+// 测试楼（extra.stgalTest = 'PROFILE'，三楼）留在聊天里下次复用（lib/test-floors）。
 // 用法：node scripts/verify-profile.mjs [--tt]
 import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
+import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const checker = createChecker();
 const { check } = checker;
@@ -14,6 +16,11 @@ const TAG = 'PROFILE';
 const NAME = 'STGAL资料测试';
 const L1 = 'STGAL教室';
 const L2 = 'STGAL天台';
+const FLOORS = [
+    `[igs-scene:${L1}|STGAL早上|晴][igs-char:${NAME}|微笑|早上好。][igs-state:${NAME}|好感+20|心情=开心]`,
+    `[igs-scene:${L2}|STGAL午后|晴][igs-char:${NAME}|害羞|给你。]`,
+    `[igs-scene:${L1}|STGAL午后|晴]回到教室。`,
+].map((mes) => ({ mes }));
 
 const sleep = (ms) => page.waitForTimeout(ms);
 const toggle = (key, on) => page.evaluate(([k, v]) => {
@@ -27,6 +34,7 @@ const text = (sel) => page.evaluate((s) => document.querySelector(s)?.textConten
 let original = null;
 let originalStgal;
 let opened = false;
+let floorsReady = false;
 try {
     await page.evaluate(async () => {
         const ctx = globalThis.SillyTavern.getContext();
@@ -42,6 +50,16 @@ try {
     opened = true;
     check('已打开聊天', await page.evaluate(() => Boolean(globalThis.SillyTavern.getContext().getCurrentChatId?.())));
     check('资料页默认关闭', original.modules?.profile !== true, JSON.stringify(original.modules ?? {}));
+    // 总开关关着时先打开（收尾用开关关回去）
+    if (original.enabled === false) {
+        await toggle('enabled', true);
+        await page.waitForFunction(() => Boolean(document.getElementById('stgal-wand-entry')), null, { timeout: 10000 }).catch(() => {});
+    }
+    const { reused } = await useTestFloors(page, TAG, FLOORS);
+    floorsReady = true;
+    check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
+    // 注入测试楼会重载聊天：等 ST-GaL 处理完聊天切换再开模块
+    await sleep(1500);
 
     await toggle('mod-state', true);
     await openSettings(page, 'modules');
@@ -49,19 +67,6 @@ try {
     await openSettings(page, 'modules');
     await page.waitForSelector('#stgal-settings [data-stgal-profile-open]', { timeout: 10000 }).catch(() => {});
     check('开启后出现「打开资料页」', Boolean(await text('#stgal-settings [data-stgal-profile-open]')));
-
-    for (const mes of [
-        `[igs-scene:${L1}|STGAL早上|晴][igs-char:${NAME}|微笑|早上好。][igs-state:${NAME}|好感+20|心情=开心]`,
-        `[igs-scene:${L2}|STGAL午后|晴][igs-char:${NAME}|害羞|给你。]`,
-        `[igs-scene:${L1}|STGAL午后|晴]回到教室。`,
-    ]) {
-        await page.evaluate(async ([m, tag]) => {
-            const ctx = globalThis.SillyTavern.getContext();
-            ctx.chat.push({ name: 'test', is_user: false, is_system: false, mes: m, extra: { stgalTest: tag } });
-            await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-        }, [mes, TAG]);
-        await sleep(500);
-    }
     await sleep(1200);
 
     await click('#stgal-settings [data-stgal-profile-open]');
@@ -98,9 +103,8 @@ try {
     check('验证执行', false, String(error?.message ?? error));
 } finally {
     if (opened) {
-        await page.evaluate(async ([tag, orig, origStgal]) => {
+        await page.evaluate(async ([orig, origStgal]) => {
             const ctx = globalThis.SillyTavern.getContext();
-            for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
             ctx.chatMetadata.extensions ??= {};
             if (origStgal === null) delete ctx.chatMetadata.extensions.stgal;
             else ctx.chatMetadata.extensions.stgal = origStgal;
@@ -109,7 +113,12 @@ try {
                 ctx.saveSettingsDebounced();
             }
             await ctx.saveMetadata();
-        }, [TAG, original, originalStgal]).catch((e) => console.log('清理失败', e));
+        }, [original, originalStgal]).catch((e) => console.log('清理失败', e));
+        if (original?.enabled === false) await toggle('enabled', false).catch(() => {});
+        if (floorsReady) {
+            const kept = await settleTestFloors(page, TAG, FLOORS).catch((e) => ({ ok: false, error: String(e) }));
+            check('收尾：测试楼留在聊天里（3 楼），已恢复聊天状态与设置', kept.ok, JSON.stringify(kept));
+        }
         await sleep(1500);
     }
     await session.close();

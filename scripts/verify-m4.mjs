@@ -1,8 +1,10 @@
 // M4 真实运行验证（L6 起按皮肤体系重写样式断言）：外观设置即时生效——切皮肤（舞台 data-igs-dialog-skin + 配色变量）、
 // 皮肤缩放、文字大小、立绘高度、名牌 / 正文字体、自定义 CSS；设置持久化到 extension_settings；设置导入导出往返。
 // 外观控件都在演出里的设置浮层「外观」页（openSettings(page, 'look')）。结束时恢复原设置。
+// 测试楼（extra.stgalTest = 'm4'，一楼）留在聊天里下次复用（lib/test-floors）。
 // 用法：node scripts/verify-m4.mjs   或   node scripts/verify-m4.mjs --tt
 import { openSession, createChecker, isTT, openSettings, closeSettings, useWindowMode } from './lib/session.mjs';
+import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const checker = createChecker();
 const { check } = checker;
@@ -14,7 +16,15 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 
 const original = await page.evaluate(() => JSON.parse(JSON.stringify(globalThis.SillyTavern.getContext().extensionSettings.stgal)));
-const TAG = `m4-${Date.now()}`;
+const TAG = 'm4';
+const FLOORS = [{ mes: '[igs-char:小雪|喜悦|主题测试]' }];
+const setEnabled = (on) => page.evaluate((v) => {
+    const box = document.querySelector('#stgal-settings-panel [data-stgal="enabled"]');
+    if (!box || box.checked === v) return;
+    box.checked = v;
+    box.dispatchEvent(new Event('change', { bubbles: true }));
+}, on);
+let floorsReady = false;
 
 const setField = (key, value, eventName = 'input') => page.evaluate(([k, val, ev]) => {
     const el = document.querySelector(`#stgal-settings [data-stgal-theme="${k}"]`);
@@ -46,13 +56,22 @@ const waitStyle = (fn, timeout = 3000) => page.waitForFunction(fn, null, { timeo
 try {
     check('主题样式标签已注入', await page.evaluate(() => ['stgal-theme', 'stgal-skin'].every((id) => document.getElementById(id))));
 
-    // 打开演出（ADV）以便读取计算样式
-    await page.evaluate(async (tag) => {
+    // 总开关关着时先打开（收尾导入原设置后再用开关关回去）
+    await page.evaluate(async () => {
         const ctx = globalThis.SillyTavern.getContext();
-        ctx.chat.push({ name: 't', is_user: false, is_system: false, extra: { stgalTest: tag }, mes: '[igs-char:小雪|喜悦|主题测试]' });
-        await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-        document.getElementById('stgal-wand-entry')?.click();
-    }, TAG);
+        if (!ctx.getCurrentChatId?.() && ctx.characters?.length) await ctx.selectCharacterById(0);
+    });
+    await page.waitForFunction(() => Boolean(globalThis.SillyTavern.getContext().getCurrentChatId?.()), null, { timeout: 20000 }).catch(() => {});
+    if (original.enabled === false) {
+        await setEnabled(true);
+        await page.waitForFunction(() => Boolean(document.getElementById('stgal-wand-entry')), null, { timeout: 10000 }).catch(() => {});
+    }
+    const { reused } = await useTestFloors(page, TAG, FLOORS);
+    floorsReady = true;
+    check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
+
+    // 打开演出（ADV）以便读取计算样式
+    await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
     await page.waitForSelector('#stgal-root .stgal-stage', { timeout: 10000 });
     await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await page.waitForSelector('#stgal-root .igs-dialog-layer .igs-speaker', { timeout: 5000 });
@@ -141,11 +160,6 @@ try {
 } finally {
     await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.click()).catch(() => {});
     // 恢复：原设置整体写回并重新应用外观（走导入同一条路，面板与样式一致）
-    await page.evaluate(async ({ orig, tag }) => {
-        const ctx = globalThis.SillyTavern.getContext();
-        for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
-        await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_DELETED, ctx.chat.length);
-    }, { orig: original, tag: TAG }).catch(() => {});
     await openSettings(page, 'data').catch(() => {});
     await page.setInputFiles('#stgal-settings [data-stgal="settings-file"]', {
         name: 'orig.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ format: 'st-gal-settings', settings: original })),
@@ -154,6 +168,12 @@ try {
     await closeSettings(page).catch(() => {});
     const restored = await page.evaluate((o) => JSON.stringify(globalThis.SillyTavern.getContext().extensionSettings.stgal.theme) === JSON.stringify(o.theme), original).catch(() => false);
     check('已恢复原外观设置', restored);
+    // 总开关原来关着：用开关本身关回去（只改设置对象不会收起入口与注入）
+    if (original.enabled === false) await setEnabled(false).catch(() => {});
+    if (floorsReady) {
+        const kept = await settleTestFloors(page, TAG, FLOORS).catch((e) => ({ ok: false, error: String(e) }));
+        check('收尾：测试楼留在聊天里（1 楼）', kept.ok, JSON.stringify(kept));
+    }
     await page.waitForTimeout(1500);
     await restoreWindow();
     await session.close();

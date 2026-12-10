@@ -2,12 +2,14 @@
 //   开启模块 → 导入坏 zip 报错 → 导入本机模型 zip（scripts/local.config.json 的 live2dModelDir 或环境变量 STGAL_LIVE2D_DIR）
 //   → 绑定到测试角色 → ADV 演出里该角色换成沙箱 iframe 并加载成功（需要能访问运行库 CDN）
 //   → 运行库地址改成不可用地址后退回静态立绘 → 删除模型、关闭模块后不再出现 iframe。
-// 结束时删除测试楼层与导入的模型、恢复原设置。
+// 结束时删除导入的模型、恢复原设置。
+// 测试楼（extra.stgalTest = 'LIVE2D'，一楼）留在聊天里下次复用（lib/test-floors）。
 // 用法：node scripts/verify-live2d.mjs [--tt]
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, basename } from 'node:path';
 import { zipSync } from 'fflate';
 import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
+import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 import { local, need } from './lib/local-config.mjs';
 
 const modelDir = need('live2dModelDir', local.live2dModelDir);
@@ -22,6 +24,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 const TAG = 'LIVE2D';
 const NAME = 'STGAL立绘测试L2D';
+const FLOORS = [{ mes: `[igs-char:${NAME}|开心|你好，我是 Live2D。]` }];
 
 const sleep = (ms) => page.waitForTimeout(ms);
 const click = (sel) => page.evaluate((s) => document.querySelector(s)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), sel);
@@ -52,6 +55,7 @@ const frameState = () => page.evaluate((n) => {
 
 let original = null;
 let opened = false;
+let floorsReady = false;
 try {
     await page.evaluate(async () => {
         const ctx = globalThis.SillyTavern.getContext();
@@ -62,6 +66,16 @@ try {
     original = await page.evaluate(() => JSON.parse(JSON.stringify(globalThis.SillyTavern.getContext().extensionSettings.stgal)));
     opened = true;
     check('模块默认关闭', original.modules?.live2d !== true, JSON.stringify(original.modules ?? {}));
+    // 总开关关着时先打开（收尾用开关关回去）
+    if (original.enabled === false) {
+        await setBox('enabled', true);
+        await page.waitForFunction(() => Boolean(document.getElementById('stgal-wand-entry')), null, { timeout: 10000 }).catch(() => {});
+    }
+    const { reused } = await useTestFloors(page, TAG, FLOORS);
+    floorsReady = true;
+    check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
+    // 注入测试楼会重载聊天：等 ST-GaL 处理完聊天切换再开模块
+    await sleep(1500);
 
     await setBox('mod-live2d', true);
     await openSettings(page, 'modules');
@@ -86,12 +100,6 @@ try {
     await sleep(500);
     check('绑定写进设置', await page.evaluate((n) => Boolean(globalThis.SillyTavern.getContext().extensionSettings.stgal.live2d.bindings[n]?.modelId), NAME));
 
-    await page.evaluate(async ([n, tag]) => {
-        const ctx = globalThis.SillyTavern.getContext();
-        ctx.chat.push({ name: 'test', is_user: false, is_system: false, mes: `[igs-char:${n}|开心|你好，我是 Live2D。]`, extra: { stgalTest: tag } });
-        await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-    }, [NAME, TAG]);
-    await sleep(1200);
     await openReader();
     // 跳到最后一步（测试楼层）
     await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-reader="end"], #stgal-root .stgal-stage-end')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
@@ -150,9 +158,8 @@ try {
     check('验证执行', false, String(error?.message ?? error));
 } finally {
     if (opened) {
-        await page.evaluate(async ([tag, orig]) => {
+        await page.evaluate(async (orig) => {
             const ctx = globalThis.SillyTavern.getContext();
-            for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
             // 清掉本次导入的模型
             await new Promise((resolve) => {
                 const req = indexedDB.open('stgal-assets');
@@ -172,11 +179,16 @@ try {
                 ctx.extensionSettings.stgal = orig;
                 ctx.saveSettingsDebounced();
             }
-            await ctx.saveChat?.();
-        }, [TAG, original]).catch((e) => console.log('清理失败', e));
+        }, original).catch((e) => console.log('清理失败', e));
+        if (original?.enabled === false) await setBox('enabled', false).catch(() => {});
+        if (floorsReady) {
+            const kept = await settleTestFloors(page, TAG, FLOORS).catch((e) => ({ ok: false, error: String(e) }));
+            check('收尾：测试楼留在聊天里（1 楼），已恢复设置、删掉导入的模型', kept.ok, JSON.stringify(kept));
+        }
         await sleep(1500);
     }
     await session.close();
 }
 
 console.log(checker.ok ? `\n=== Live2D ${isTT ? 'tt' : 'ST'} 验证全部通过 ===` : '\n=== 存在失败项 ===');
+process.exit(checker.ok ? 0 : 1);

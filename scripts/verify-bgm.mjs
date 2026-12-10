@@ -2,9 +2,12 @@
 //   开启 → 导入两首 → 填关键词 → 演出中按场景自动选曲 → [igs-bgm:曲名] 指定 → [igs-bgm:停] 停止
 //   → 关闭演出后停止 → 音量/静音写入设置 → 删除曲目 → 关闭模块。
 // 无头浏览器可能拦截自动播放：选曲以面板记录的「当前曲目」为准，是否真的出声单独报告。
-// 结束时删除测试曲目与测试楼层、恢复原设置。
+// 结束时删除测试曲目、恢复原设置。
+// 测试楼（extra.stgalTest = 'BGM'，一楼：场景楼）留在聊天里下次复用（lib/test-floors）；演出中「新楼到来」
+// 的指定曲 / 停止两楼是临时楼，收尾删掉。
 // 用法：node scripts/verify-bgm.mjs [--tt]
 import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
+import { useTestFloors, pushTempFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const checker = createChecker();
 const { check } = checker;
@@ -15,6 +18,7 @@ page.on('pageerror', (e) => errors.push(String(e)));
 const TAG = 'BGM';
 const A = 'STGAL测试曲教室';
 const B = 'STGAL测试曲夜';
+const FLOORS = [{ mes: '[igs-scene:STGAL教室|黄昏|晴]铃声响了。' }];
 
 const sleep = (ms) => page.waitForTimeout(ms);
 const toggle = (on) => page.evaluate((v) => {
@@ -28,11 +32,13 @@ const now = async () => { await openSettings(page, 'modules'); await sleep(200);
     return el ? { id: el.dataset.stgalBgmNow ?? '', blocked: el.dataset.stgalBgmBlocked === 'true', text: el.textContent } : null;
 }); if (await page.evaluate(() => Boolean(document.querySelector('#stgal-root .stgal-overlay')))) await closeSettings(page); return r; };
 const trackIds = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#stgal-settings [data-stgal-bgm-row]')].map((r) => [r.cells[0].textContent, r.dataset.stgalBgmRow])));
-const pushFloor = (mes) => page.evaluate(async ([text, tag]) => {
-    const ctx = globalThis.SillyTavern.getContext();
-    ctx.chat.push({ name: 'test', is_user: false, is_system: false, mes: text, extra: { stgalTest: tag } });
-    await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-}, [mes, TAG]);
+const pushFloor = (mes) => pushTempFloors(page, TAG, [{ mes }]);
+const setEnabled = (on) => page.evaluate((v) => {
+    const box = document.querySelector('#stgal-settings-panel [data-stgal="enabled"]');
+    if (!box || box.checked === v) return;
+    box.checked = v;
+    box.dispatchEvent(new Event('change', { bubbles: true }));
+}, on);
 const toEnd = () => page.evaluate(() => document.querySelector('#stgal-root [data-act="last-page"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 const openReader = async () => {
     await closeSettings(page);
@@ -44,6 +50,7 @@ const openReader = async () => {
 
 let original = null;
 let opened = false;
+let floorsReady = false;
 try {
     await page.evaluate(async () => {
         const ctx = globalThis.SillyTavern.getContext();
@@ -55,6 +62,15 @@ try {
     opened = true;
     check('已打开聊天', await page.evaluate(() => Boolean(globalThis.SillyTavern.getContext().getCurrentChatId?.())));
     check('BGM 模块默认关闭', original.modules?.bgm !== true, JSON.stringify(original.modules ?? {}));
+    if (original.enabled === false) {
+        await setEnabled(true);
+        await page.waitForFunction(() => Boolean(document.getElementById('stgal-wand-entry')), null, { timeout: 10000 }).catch(() => {});
+    }
+    const { reused } = await useTestFloors(page, TAG, FLOORS);
+    floorsReady = true;
+    check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
+    // 注入测试楼会重载聊天：等 ST-GaL 处理完聊天切换再开模块（同 verify-items）
+    await sleep(1500);
 
     await toggle(true);
     await openSettings(page, 'modules');
@@ -98,8 +114,7 @@ try {
     }, ids[A]);
     await sleep(800);
 
-    await pushFloor('[igs-scene:STGAL教室|黄昏|晴]铃声响了。');
-    await sleep(800);
+    // 测试楼（场景 STGAL教室）已在最后
     await openReader();
     const n1 = await now();
     check('按场景关键词自动选曲', n1?.id === ids[A], JSON.stringify(n1));
@@ -165,9 +180,8 @@ try {
     check('验证执行', false, String(error?.message ?? error));
 } finally {
     if (opened) {
-        await page.evaluate(async ([tag, orig, a, b]) => {
+        await page.evaluate(async ([orig, a, b]) => {
             const ctx = globalThis.SillyTavern.getContext();
-            for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
             // 兜底删除测试曲目（按名字）
             const db = await new Promise((res, rej) => { const r = indexedDB.open('stgal-assets'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
             if (db.objectStoreNames.contains('audio')) {
@@ -181,8 +195,13 @@ try {
                 ctx.extensionSettings.stgal = orig;
                 ctx.saveSettingsDebounced();
             }
-            await ctx.saveChat?.();
-        }, [TAG, original, A, B]).catch((e) => console.log('清理失败', e));
+        }, [original, A, B]).catch((e) => console.log('清理失败', e));
+        // 总开关原来关着：用开关本身关回去（只改设置对象不会收起入口与注入）
+        if (original?.enabled === false) await setEnabled(false).catch(() => {});
+        if (floorsReady) {
+            const kept = await settleTestFloors(page, TAG, FLOORS).catch((e) => ({ ok: false, error: String(e) }));
+            check('收尾：测试楼留在聊天里（1 楼）、临时楼已删，已恢复设置、删掉测试曲目', kept.ok, JSON.stringify(kept));
+        }
         await sleep(1500);
     }
     await session.close();

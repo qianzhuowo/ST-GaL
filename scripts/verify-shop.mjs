@@ -1,9 +1,11 @@
 // 可选模块 9「随身系统（积分、商城、抽奖）」真实运行验证（ST / tt）：
 //   开启数值 + 物品 + 随身系统 → [igs-points] 剥离并计入积分 → 购买进背包、抽奖、兑换金钱 → 注入告诉模型刚做了什么
 //   → 切换 swipe 后这些操作标灰、切回恢复 → 写入元数据 → 撤销 → 关闭随身系统后积分不再计入。
-// 结束时删除测试楼层、恢复原聊天状态与原设置并保存。
+// 结束时恢复原聊天状态与原设置并保存。
+// 测试楼（extra.stgalTest = 'SHOP'，一楼，不带标签）留在聊天里下次复用（lib/test-floors）；带积分、要切 swipe 的那楼是临时楼。
 // 用法：node scripts/verify-shop.mjs [--tt]
 import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
+import { useTestFloors, pushTempFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const checker = createChecker();
 const { check } = checker;
@@ -12,6 +14,8 @@ const { page } = session;
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 const TAG = 'SHOP';
+/** 保留的测试楼：不带任何标签，不影响积分与金钱 */
+const FLOORS = [{ mes: '随身系统测试楼：平静的一天。' }];
 
 const sleep = (ms) => page.waitForTimeout(ms);
 const click = (sel) => page.evaluate((s) => document.querySelector(s)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), sel);
@@ -35,13 +39,7 @@ const setBox = (key, on) => page.evaluate(([k, v]) => {
     box.checked = v;
     box.dispatchEvent(new Event('change', { bubbles: true }));
 }, [key, on]);
-const pushFloor = (mes, swipes) => page.evaluate(async ([text, list, tag]) => {
-    const ctx = globalThis.SillyTavern.getContext();
-    const msg = { name: 'test', is_user: false, is_system: false, mes: text, extra: { stgalTest: tag } };
-    if (list) Object.assign(msg, { swipes: list, swipe_id: 0 });
-    ctx.chat.push(msg);
-    await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-}, [mes, swipes ?? null, TAG]);
+const pushFloor = (mes, swipes) => pushTempFloors(page, TAG, [{ mes, swipes }]);
 const swipeTo = (id) => page.evaluate(async (n) => {
     const ctx = globalThis.SillyTavern.getContext();
     const msg = ctx.chat[ctx.chat.length - 1];
@@ -54,6 +52,7 @@ const fmt = (s) => JSON.stringify(s);
 let original = null;
 let originalModules;
 let opened = false;
+let floorsReady = false;
 try {
     await page.evaluate(async () => {
         const ctx = globalThis.SillyTavern.getContext();
@@ -69,6 +68,16 @@ try {
     opened = true;
     check('已打开聊天', await page.evaluate(() => Boolean(globalThis.SillyTavern.getContext().getCurrentChatId?.())));
     check('随身系统默认关闭', original.modules?.shop !== true, fmt(original.modules ?? {}));
+    // 总开关关着时先打开（收尾用开关关回去）
+    if (original.enabled === false) {
+        await setBox('enabled', true);
+        await page.waitForFunction(() => Boolean(document.getElementById('stgal-wand-entry')), null, { timeout: 10000 }).catch(() => {});
+    }
+    const { reused } = await useTestFloors(page, TAG, FLOORS);
+    floorsReady = true;
+    check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
+    // 注入测试楼会重载聊天：等 ST-GaL 处理完聊天切换再开模块
+    await sleep(1500);
 
     await setBox('mod-stats', true);
     await openSettings(page, 'modules');
@@ -79,6 +88,9 @@ try {
     await openSettings(page, 'modules');
     await settle();
     check('开启后面板出现随身系统、注入积分写法', await page.evaluate(() => Boolean(document.querySelector('#stgal-settings [data-stgal-shop]'))) && (await promptText()).includes('[igs-points:'), await promptText());
+    // 金钱底数：聊天里留着的其他脚本的测试楼可能带 [igs-money]（如 verify-stats 的收入），下面的金钱断言都在底数上算
+    const base = (await snap())?.money ?? NaN;
+    console.log(`  （金钱底数：${base}）`);
 
     const s0 = '[igs-points:+20|扶老人过马路][igs-points:+20|捡到钱包交公][igs-points:+50|见义勇为]做了很多好事。';
     const s1 = '[igs-points:+5|帮忙]普通的一天。';
@@ -113,16 +125,16 @@ try {
     });
     await click('#stgal-settings [data-stgal-shop="exchange"]');
     await settle();
-    check('兑换：10 积分换 100 金钱', fmt([(await snap())?.points, (await snap())?.money]) === fmt([20, 100]), fmt(await snap()));
+    check('兑换：10 积分换 100 金钱', fmt([(await snap())?.points, (await snap())?.money]) === fmt([20, base + 100]), fmt(await snap()));
 
     await swipeTo(1);
     await settle();
     const off = await snap();
-    check('切换 swipe 后操作标灰、按新回复结算', off?.points === 5 && off?.money === 0 && off?.log === 'off,off,off', fmt(off));
+    check('切换 swipe 后操作标灰、按新回复结算', off?.points === 5 && off?.money === base && off?.log === 'off,off,off', fmt(off));
     await swipeTo(0);
     await settle();
     const on = await snap();
-    check('切回原回复后操作恢复', on?.points === 20 && on?.money === 100 && on?.log === 'ok,ok,ok', fmt(on));
+    check('切回原回复后操作恢复', on?.points === 20 && on?.money === base + 100 && on?.log === 'ok,ok,ok', fmt(on));
 
     await sleep(1500);
     const saved = await page.evaluate(() => {
@@ -133,7 +145,7 @@ try {
 
     await click('#stgal-settings [data-stgal-stats="undo-manual"]');
     await settle();
-    check('撤销后回到只有正文积分', fmt(await snap()) === fmt({ points: 60, money: 0, potion: 0, log: '' }), fmt(await snap()));
+    check('撤销后回到只有正文积分', fmt(await snap()) === fmt({ points: 60, money: base, potion: 0, log: '' }), fmt(await snap()));
 
     await setBox('mod-shop', false);
     await settle();
@@ -147,9 +159,8 @@ try {
     check('验证执行', false, String(error?.message ?? error));
 } finally {
     if (opened) {
-        await page.evaluate(async ([tag, orig, mods]) => {
+        await page.evaluate(async ([orig, mods]) => {
             const ctx = globalThis.SillyTavern.getContext();
-            for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
             const stgal = ctx.chatMetadata?.extensions?.stgal;
             if (stgal?.modules) {
                 for (const key of ['stats', 'items']) {
@@ -162,10 +173,16 @@ try {
                 ctx.saveSettingsDebounced();
             }
             await ctx.saveMetadata();
-        }, [TAG, original, originalModules]).catch((e) => console.log('清理失败', e));
+        }, [original, originalModules]).catch((e) => console.log('清理失败', e));
+        if (original?.enabled === false) await setBox('enabled', false).catch(() => {});
+        if (floorsReady) {
+            const kept = await settleTestFloors(page, TAG, FLOORS).catch((e) => ({ ok: false, error: String(e) }));
+            check('收尾：测试楼留在聊天里（1 楼）、临时楼已删，已恢复聊天状态与设置', kept.ok, JSON.stringify(kept));
+        }
         await sleep(1500);
     }
     await session.close();
 }
 
 console.log(checker.ok ? `\n=== 随身系统 ${isTT ? 'tt' : 'ST'} 验证全部通过 ===` : '\n=== 存在失败项 ===');
+process.exit(checker.ok ? 0 : 1);

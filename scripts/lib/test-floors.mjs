@@ -54,18 +54,22 @@ export async function useTestFloors(page, tag, floors) {
     return result;
 }
 
-/** 临时推楼（测新楼到来）：只在内存里追加并发 MESSAGE_RECEIVED；返回 { start, emitMs } */
+/** 临时推楼（测新楼到来）：只在内存里追加并发 MESSAGE_RECEIVED；返回 { start, emitMs }。
+ *  楼可带 swipes（内容列表，停在 0 号）：测切 swipe 的那楼用临时楼，保留的测试楼不带 swipe */
 export function pushTempFloors(page, tag, floors) {
+    const spec = specOf(floors).map((f, i) => ({ ...f, swipes: floors[i].swipes ?? null }));
     return page.evaluate(async ({ temp, spec }) => {
         const ctx = globalThis.SillyTavern.getContext();
         const start = ctx.chat.length;
         for (const f of spec) {
-            ctx.chat.push({ name: f.name ?? (f.user ? 'me' : 'test'), is_user: f.user, is_system: false, send_date: f.date ?? new Date().toISOString(), extra: { stgalTest: temp }, mes: f.mes });
+            const msg = { name: f.name ?? (f.user ? 'me' : 'test'), is_user: f.user, is_system: false, send_date: f.date ?? new Date().toISOString(), extra: { stgalTest: temp }, mes: f.mes };
+            if (f.swipes) Object.assign(msg, { swipes: [...f.swipes], swipe_id: 0 });
+            ctx.chat.push(msg);
         }
         const t = performance.now();
         await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
         return { start, emitMs: performance.now() - t };
-    }, { temp: tempTag(tag), spec: specOf(floors) });
+    }, { temp: tempTag(tag), spec });
 }
 
 /** 收尾：删临时楼、编辑过的测试楼改回原文，保存聊天（连同此前在内存里恢复好的元数据）并重载。

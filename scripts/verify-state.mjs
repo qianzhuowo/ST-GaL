@@ -2,9 +2,12 @@
 //   开启模块 → 追加带 [igs-state] 的测试楼层 → 面板与注入正确 → 阅读器里标签被剥离
 //   → 切换 swipe 后状态跟着变 → 删除末尾楼层后回退 → 记录写进聊天元数据 → 手动修改与撤销
 //   → 关闭模块后注入清空。
-// 结束时删除测试楼层、恢复原聊天状态与原设置并保存。
+// 结束时恢复原聊天状态与原设置并保存。
+// 测试楼（extra.stgalTest = 'STATE'，一楼：第一条状态）留在聊天里下次复用（lib/test-floors）；
+// 要切 swipe、再删掉的第二楼是临时楼。
 // 用法：node scripts/verify-state.mjs [--tt]
 import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
+import { useTestFloors, pushTempFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const checker = createChecker();
 const { check } = checker;
@@ -14,6 +17,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 const NAME = 'STGAL状态测试';
 const TAG = 'STATE';
+const FLOORS = [{ mes: `早上好。[igs-state:${NAME}|好感+10|服装=校服|心情=开心]` }];
 
 const sleep = (ms) => page.waitForTimeout(ms);
 const click = (sel) => page.evaluate((s) => document.querySelector(s)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), sel);
@@ -26,18 +30,19 @@ const row = async (name) => (await openSettings(page, 'modules'), await page.wai
     const v = (f) => tr.querySelector(`input[data-field="${f}"]`)?.value ?? '';
     return { favor: Number(v('favor')), outfit: v('outfit'), mood: v('mood') };
 }, name))
-/** 追加一条测试楼层并发出宿主事件 */
-const pushFloor = (mes, swipes) => page.evaluate(async ([text, list, tag]) => {
-    const ctx = globalThis.SillyTavern.getContext();
-    const msg = { name: 'test', is_user: false, is_system: false, mes: text, extra: { stgalTest: tag } };
-    if (list) Object.assign(msg, { swipes: list, swipe_id: 0 });
-    ctx.chat.push(msg);
-    await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-}, [mes, swipes ?? null, TAG]);
+/** 追加一条临时楼层并发出宿主事件 */
+const pushFloor = (mes, swipes) => pushTempFloors(page, TAG, [{ mes, swipes }]);
+const setEnabled = (on) => page.evaluate((v) => {
+    const box = document.querySelector('#stgal-settings-panel [data-stgal="enabled"]');
+    if (!box || box.checked === v) return;
+    box.checked = v;
+    box.dispatchEvent(new Event('change', { bubbles: true }));
+}, on);
 
 let original = null;
 let originalState;
 let opened = false;
+let floorsReady = false;
 try {
     await page.evaluate(async () => {
         const ctx = globalThis.SillyTavern.getContext();
@@ -54,6 +59,16 @@ try {
     check('已打开聊天', await page.evaluate(() => Boolean(globalThis.SillyTavern.getContext().getCurrentChatId?.())));
 
     check('模块默认关闭', original.modules?.state !== true && !(await promptText()), JSON.stringify(original.modules ?? {}));
+    // 总开关关着时先打开（收尾用开关关回去）
+    if (original.enabled === false) {
+        await setEnabled(true);
+        await page.waitForFunction(() => Boolean(document.getElementById('stgal-wand-entry')), null, { timeout: 10000 }).catch(() => {});
+    }
+    const { reused } = await useTestFloors(page, TAG, FLOORS);
+    floorsReady = true;
+    check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
+    // 注入测试楼会重载聊天：等 ST-GaL 处理完聊天切换再开模块
+    await sleep(1500);
     await page.evaluate(() => {
         const box = document.querySelector('#stgal-settings-panel [data-stgal="mod-state"]');
         box.checked = true;
@@ -62,7 +77,7 @@ try {
     await page.waitForFunction(() => globalThis.SillyTavern.getContext().extensionPrompts?.['ST-GaL-state']?.value, null, { timeout: 10000 }).catch(() => {});
     check('开启后注入标签说明', /\[igs-state:/.test(await promptText()));
 
-    await pushFloor(`早上好。[igs-state:${NAME}|好感+10|服装=校服|心情=开心]`);
+    // 第一楼（测试楼）已在聊天里
     await settle();
     check('面板显示角色状态', JSON.stringify(await row(NAME)) === JSON.stringify({ favor: 10, outfit: '校服', mood: '开心' }), JSON.stringify(await row(NAME)));
     check('注入当前状态', (await promptText()).includes(`- ${NAME}：好感 10（普通）；服装 校服；心情 开心`), await promptText());
@@ -122,7 +137,7 @@ try {
     const back = (await row(NAME))?.mood;
     check('手动修改只属于当时的 swipe：切走不生效、切回恢复', edited === '委屈' && other !== '委屈' && back === '委屈', `修改后=${edited} 切到 0 号=${other} 切回 1 号=${back}`);
 
-    // 删除末尾楼层：回到第一楼的状态
+    // 删除末尾楼层（临时楼）：回到第一楼的状态
     await page.evaluate(async () => {
         const ctx = globalThis.SillyTavern.getContext();
         ctx.chat.pop();
@@ -167,9 +182,8 @@ try {
     check('验证执行', false, String(error?.message ?? error));
 } finally {
     if (opened) {
-        await page.evaluate(async ([tag, orig, origState]) => {
+        await page.evaluate(async ([orig, origState]) => {
             const ctx = globalThis.SillyTavern.getContext();
-            for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
             const stgal = ctx.chatMetadata?.extensions?.stgal;
             if (stgal?.modules) {
                 if (origState === null) delete stgal.modules.state;
@@ -180,7 +194,12 @@ try {
                 ctx.saveSettingsDebounced();
             }
             await ctx.saveMetadata();
-        }, [TAG, original, originalState]).catch((e) => console.log('清理失败', e));
+        }, [original, originalState]).catch((e) => console.log('清理失败', e));
+        if (original?.enabled === false) await setEnabled(false).catch(() => {});
+        if (floorsReady) {
+            const kept = await settleTestFloors(page, TAG, FLOORS).catch((e) => ({ ok: false, error: String(e) }));
+            check('收尾：测试楼留在聊天里（1 楼）、临时楼已删，已恢复聊天状态与设置', kept.ok, JSON.stringify(kept));
+        }
         await sleep(1500);
     }
     await session.close();

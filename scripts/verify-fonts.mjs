@@ -4,9 +4,11 @@
 // 3. 逐套皮肤：只挂了该皮肤用到的随包字体族（不重复），名牌 / 正文首选的随包字体已从扩展目录下载分片并在 document.fonts 里 loaded，截宽屏图；
 // 4. 外观设置「字体」：指定正文 / 名牌字体后覆盖生效，恢复跟随皮肤；
 // 5. 对照图：5 套字体 × 常用字 / GB2312 以外的字 / 英文数字。
-// 截图在 scripts/.out/fonts/。用法：node scripts/verify-fonts.mjs [--tt]
+// 测试楼（extra.stgalTest = 'fonts'，一楼）留在聊天里下次复用（lib/test-floors）；中途重载页面后仍是同一楼。
+// 收尾恢复皮肤 / 字体 / 总开关 / 窗口。截图在 scripts/.out/fonts/。用法：node scripts/verify-fonts.mjs [--tt]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { openSession, createChecker, isTT, openSettings, closeSettings, useWindowMode } from './lib/session.mjs';
+import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const OUT = new URL('./.out/fonts/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -19,8 +21,9 @@ const restoreWindow = await useWindowMode(page, 'overlay');
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 const sleep = (ms) => page.waitForTimeout(ms);
-const TAG = `fonts-${Date.now()}`;
+const TAG = 'fonts';
 const LINE = '今天也辛苦了。窗外的夕阳刚好落在黑板上，我们一起回家吧？Ver 2.0，第 3 节课。';
+const FLOORS = [{ mes: `[igs-scene:放学后的教室|黄昏|晴][igs-char:白石纱织|开心|${LINE}]` }];
 const FAMILIES = { 'igs-rounded': 'IGS Rounded', 'lxgw-wenkai': 'LXGW WenKai', 'source-han-serif-cn': 'Source Han Serif CN', 'chill-round-f': 'ChillRoundF', 'smiley-sans': 'Smiley Sans' };
 
 let cdp = null;
@@ -138,17 +141,18 @@ const prepare = async () => {
         for (const l of sheets) l.disabled = true;
         return sheets.map((l) => l.href);
     });
-    await page.evaluate(() => {
+    // 总开关原来关着就打开（只在第一次记下原值，收尾关回去）
+    const was = await page.evaluate(() => {
         const box = document.querySelector('#stgal-settings-panel [data-stgal="enabled"]');
-        if (box && !box.checked) { box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true })); }
+        const on = Boolean(box?.checked);
+        if (box && !on) { box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true })); }
+        return on;
     });
+    wasEnabled ??= was;
     await sleep(800);
-    await page.evaluate(async ({ tag, line }) => {
-        const ctx = globalThis.SillyTavern.getContext();
-        for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
-        ctx.chat.push({ name: 'test', is_user: false, is_system: false, extra: { stgalTest: tag }, mes: `[igs-scene:放学后的教室|黄昏|晴][igs-char:白石纱织|开心|${line}]` });
-        await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
-    }, { tag: TAG, line: LINE });
+    const { reused } = await useTestFloors(page, TAG, FLOORS);
+    floorsReady = true;
+    check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
     await sleep(1200);
 };
 const openReader = async () => {
@@ -159,19 +163,17 @@ const openReader = async () => {
     await sleep(300);
     await page.keyboard.press('End');
     await sleep(200);
-    for (let i = 0; i < 80 && !(await state()).hasSpeaker; i++) { await page.keyboard.press('ArrowRight'); await sleep(60); }
+    // 翻页用空格（在最后一楼按 → 会被 ST 当成 swipe 触发重新生成）
+    for (let i = 0; i < 80 && !(await state()).hasSpeaker; i++) { await page.keyboard.press('Space'); await sleep(60); }
 };
 const closeReader = async () => {
     await page.evaluate(() => document.querySelector('#stgal-root [data-act="close"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await sleep(400);
 };
-const removeTestMessage = () => page.evaluate((tag) => {
-    const ctx = globalThis.SillyTavern.getContext();
-    for (let i = ctx.chat.length - 1; i >= 0; i--) if (ctx.chat[i]?.extra?.stgalTest === tag) ctx.chat.splice(i, 1);
-}, TAG);
-
 let original = null;
 let hostIgs = [];
+let wasEnabled = null;
+let floorsReady = false;
 try {
     await prepare();
     original = await page.evaluate(() => {
@@ -197,7 +199,6 @@ try {
     check('拦掉后文楷没有可用的 face（样式表也没下到），请求确实被拦', !st.includes('loaded') && blocked > 0, JSON.stringify({ faces: st, blocked }));
     await shot('fallback-blocked.png');
     await closeReader();
-    await removeTestMessage();
     await page.unroute('**/assets/fonts/**');
 
     // ---- 2. 重新加载，首次打开 ----
@@ -319,9 +320,19 @@ try {
         await sleep(1000);
     }
     await closeReader().catch(() => {});
-    await removeTestMessage().catch(() => {});
+    if (wasEnabled === false) {
+        await page.evaluate(() => {
+            const box = document.querySelector('#stgal-settings-panel [data-stgal="enabled"]');
+            if (box?.checked) { box.checked = false; box.dispatchEvent(new Event('change', { bubbles: true })); }
+        }).catch(() => {});
+    }
+    if (floorsReady) {
+        const kept = await settleTestFloors(page, TAG, FLOORS).catch((e) => ({ ok: false, error: String(e) }));
+        check('收尾：测试楼留在聊天里（1 楼），已恢复皮肤 / 字体 / 总开关', kept.ok, JSON.stringify(kept));
+    }
     await restoreWindow();
     await session.close();
 }
 
 console.log(checker.ok ? `\n=== 字体 ${isTT ? 'tt' : 'ST'} 验证全部通过 ===` : '\n=== 存在失败项 ===');
+process.exit(checker.ok ? 0 : 1);
