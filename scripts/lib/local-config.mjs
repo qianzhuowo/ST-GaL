@@ -25,6 +25,8 @@ export const local = {
     deployTargets: env.STGAL_DEPLOY_TARGETS ? env.STGAL_DEPLOY_TARGETS.split(';').filter(Boolean) : json.deployTargets ?? [],
     /** NAI 兼容端点（实测脚本用） */
     naiEndpoint: pick('STGAL_NAI_ENDPOINT', 'naiEndpoint', 'https://image.novelai.net'),
+    /** NAI 兼容端点的密钥（verify-m5 / m8 用；只从这里读，不要写进脚本或打印到日志） */
+    naiKey: pick('STGAL_NAI_KEY', 'naiKey'),
     /** Live2D 实测用的本地模型目录（含 *.model3.json，verify-live2d 打包成 zip 导入） */
     live2dModelDir: pick('STGAL_LIVE2D_DIR', 'live2dModelDir'),
 };
