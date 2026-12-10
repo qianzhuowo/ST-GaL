@@ -1,14 +1,14 @@
-import { c as e, r as t } from "./runtime-dom.esm-bundler.js";
-import { n } from "./registry.js";
-import { E as r, S as i, a, c as o, d as s, l as c, m as l, o as u, r as d, w as f } from "./runtime-core.esm-bundler.js";
-import { T as p, et as ee, m, rt as h, v as te } from "./reactivity.esm-bundler.js";
-import { a as g, i as _, o as v, r as y, s as b } from "./chat-state.js";
-import { n as x } from "./service.js";
-import { n as S } from "./chat.js";
-import { a as C, l as w, t as T } from "./store.js";
-import { s as E } from "./nai.js";
-var D = 864e5;
-function O(e) {
+import { a as e, t, u as n } from "./fullscreen.js";
+import { n as r } from "./registry.js";
+import { E as i, S as a, a as o, c as s, d as c, l, m as u, o as d, r as f, w as p } from "./runtime-core.esm-bundler.js";
+import { T as m, et as ee, m as h, rt as g, v as te } from "./reactivity.esm-bundler.js";
+import { a as _, i as v, o as y, r as b, s as x } from "./chat-state.js";
+import { n as S } from "./service.js";
+import { n as C } from "./chat.js";
+import { a as w, l as T, t as E } from "./store.js";
+import { s as D } from "./nai.js";
+var O = 864e5;
+function k(e) {
 	let t = [];
 	for (let [n, r] of Object.entries(e.cg)) {
 		let [e, i] = n.split(":").map(Number);
@@ -31,9 +31,9 @@ function O(e) {
 	}
 	return n;
 }
-function k(e, t, n, r, i, a = 7) {
-	let o = i - a * D, s = [];
-	for (let n of O(e)) if (!(n.floor < t)) for (let e of n.items) e.entry.createdAt < o && s.push({
+function A(e, t, n, r, i, a = 7) {
+	let o = i - a * O, s = [];
+	for (let n of k(e)) if (!(n.floor < t)) for (let e of n.items) e.entry.createdAt < o && s.push({
 		key: e.key,
 		slot: e.slot
 	});
@@ -42,36 +42,36 @@ function k(e, t, n, r, i, a = 7) {
 		orphans: n.filter((e) => !r.has(e.id) && e.createdAt < o).map((e) => e.id)
 	};
 }
-function A(e, t = 0) {
+function j(e, t = 0) {
 	return `${`第${e.floor + 1}楼-回复${e.swipeId + 1}-插图${e.slot}`.replace(/[\\/:*?"<>|]/g, "_")}${t ? `-v${t}` : ""}.png`;
 }
 // src/modules/gallery/actions.ts
-function j(e) {
+function M(e) {
 	let t = e.ctx();
 	return String(t.getCurrentChatId?.() ?? "");
 }
-async function M(e) {
-	for (let t of new Set(e)) await T(t);
+async function N(e) {
+	for (let t of new Set(e)) await E(t);
 }
 async function ne(e, t, n) {
-	await b(e, j(e), (e) => {
-		if (!v(e, t.key, t.slot, n)) throw Error("这个版本已不存在");
+	await x(e, M(e), (e) => {
+		if (!y(e, t.key, t.slot, n)) throw Error("这个版本已不存在");
 	});
 }
 async function re(e, t) {
 	let n = [];
-	return await b(e, j(e), (e) => {
-		n = t.flatMap((t) => g(e, t.key, t.slot));
-	}), await M(n), t.length;
+	return await x(e, M(e), (e) => {
+		n = t.flatMap((t) => _(e, t.key, t.slot));
+	}), await N(n), t.length;
 }
 async function ie(e) {
 	let t = [], n = [];
 	for (let r of e) {
 		let e = [r.entry, ...r.entry.history];
 		for (let i = 0; i < e.length; i++) {
-			let a = e[i], o = await C(a.imageId);
+			let a = e[i], o = await w(a.imageId);
 			if (!o) continue;
-			let s = A(r, i);
+			let s = j(r, i);
 			t.push({
 				name: s,
 				bytes: new Uint8Array(await o.blob.arrayBuffer())
@@ -94,72 +94,72 @@ async function ie(e) {
 		name: "index.json",
 		bytes: new TextEncoder().encode(JSON.stringify(n, null, 2))
 	});
-	let r = E(t);
+	let r = D(t);
 	return {
 		blob: new Blob([r], { type: "application/zip" }),
 		files: t.length - 1
 	};
 }
-async function N(e, t = Date.now()) {
-	let n = j(e);
+async function P(e, t = Date.now()) {
+	let n = M(e);
 	if (!n) return 0;
-	let r = await S(e), i = await w(n), a = y(e), o = k(a, r.length, i, _(a), t), s = [];
-	return o.stale.length && await b(e, n, (e) => {
-		s = o.stale.flatMap((t) => g(e, t.key, t.slot));
-	}), await M([...s, ...o.orphans]), (/* @__PURE__ */ new Set([...s, ...o.orphans])).size;
+	let r = await C(e), i = await T(n), a = b(e), o = A(a, r.length, i, v(a), t), s = [];
+	return o.stale.length && await x(e, n, (e) => {
+		s = o.stale.flatMap((t) => _(e, t.key, t.slot));
+	}), await N([...s, ...o.orphans]), (/* @__PURE__ */ new Set([...s, ...o.orphans])).size;
 }
 async function ae(e) {
-	let t = j(e);
+	let t = M(e);
 	if (!t) return 0;
-	let n = await w(t), r = [];
-	await b(e, t, (e) => {
-		r = [..._(e)], e.cg = {};
+	let n = await T(t), r = [];
+	await x(e, t, (e) => {
+		r = [...v(e)], e.cg = {};
 	});
 	let i = /* @__PURE__ */ new Set([...r, ...n.map((e) => e.id)]);
-	return await M(i), i.size;
+	return await N(i), i.size;
 }
 function oe(e, t) {
 	let n = URL.createObjectURL(e), r = document.createElement("a");
 	r.href = n, r.download = t, document.body.appendChild(r), r.click(), r.remove(), setTimeout(() => URL.revokeObjectURL(n), 1e4);
 }
 // src/modules/gallery/GalleryOverlay.vue?vue&type=script&setup=true&lang.ts
-var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
+var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, F = {
 	class: "stgal-gallery-count",
 	"data-stgal-gallery-count": ""
-}, P = ["disabled"], F = ["disabled"], I = ["disabled"], L = ["disabled", "title"], R = ["disabled"], z = {
+}, I = ["disabled"], L = ["disabled"], R = ["disabled"], z = ["disabled", "title"], B = ["disabled"], V = {
 	key: 0,
 	class: "stgal-gallery-msg",
 	"data-stgal-gallery-msg": ""
-}, B = {
+}, H = {
 	key: 1,
 	class: "stgal-gallery-body"
-}, V = {
+}, U = {
 	key: 0,
 	class: "stgal-gallery-empty"
-}, H = { class: "stgal-gallery-grid" }, U = ["data-stgal-gallery-item"], W = ["src", "onClick"], ue = ["onClick"], de = ["checked", "onChange"], fe = { key: 0 }, pe = {
+}, W = { class: "stgal-gallery-grid" }, G = ["data-stgal-gallery-item"], le = ["src", "onClick"], ue = ["onClick"], de = ["checked", "onChange"], fe = { key: 0 }, pe = {
 	key: 2,
 	class: "stgal-gallery-body stgal-gallery-detail",
 	"data-stgal-gallery-detail": ""
-}, me = { class: "stgal-gallery-detail-head" }, he = ["disabled"], ge = ["src"], _e = { class: "stgal-gallery-prompt" }, ve = { class: "stgal-gallery-grid" }, ye = ["data-stgal-gallery-version"], be = ["src"], xe = {
+}, me = { class: "stgal-gallery-detail-head" }, he = ["disabled"], ge = ["src"], _e = { class: "stgal-gallery-prompt" }, ve = { class: "stgal-gallery-grid" }, ye = ["data-stgal-gallery-version"], be = ["src"], K = {
 	key: 1,
 	class: "stgal-gallery-missing"
-}, G = ["disabled", "onClick"], K = /* @__PURE__ */ l({
+}, xe = ["disabled", "onClick"], q = /* @__PURE__ */ u({
 	__name: "GalleryOverlay",
 	props: { host: {} },
 	emits: ["close"],
-	setup(t, { emit: n }) {
-		let l = t, g = n, _ = te(y(l.host)), v = a(() => O(_.value)), b = a(() => v.value.reduce((e, t) => e + t.items.length, 0)), S = m(/* @__PURE__ */ new Set()), C = m(null), w = m(!1), T = m(""), E = (e) => `${e.key}#${e.slot}`, D = a(() => v.value.flatMap((e) => e.items)), k = a(() => D.value.find((e) => E(e) === C.value) ?? null), A = a(() => D.value.filter((e) => S.value.has(E(e))));
+	setup(e, { emit: t }) {
+		let r = e, u = t, _ = te(b(r.host)), v = o(() => k(_.value)), y = o(() => v.value.reduce((e, t) => e + t.items.length, 0)), x = h(/* @__PURE__ */ new Set()), C = h(null), w = h(!1), T = h(""), E = (e) => `${e.key}#${e.slot}`, D = o(() => v.value.flatMap((e) => e.items)), O = o(() => D.value.find((e) => E(e) === C.value) ?? null), A = o(() => D.value.filter((e) => x.value.has(E(e))));
 		function j() {
-			_.value = y(l.host);
+			_.value = b(r.host);
 			let e = new Set(D.value.map(E));
-			S.value = new Set([...S.value].filter((t) => e.has(t))), C.value && !e.has(C.value) && (C.value = null);
+			x.value = new Set([...x.value].filter((t) => e.has(t))), C.value && !e.has(C.value) && (C.value = null);
 		}
 		function M(e) {
-			let t = new Set(S.value);
-			t.has(E(e)) ? t.delete(E(e)) : t.add(E(e)), S.value = t;
+			let t = new Set(x.value);
+			t.has(E(e)) ? t.delete(E(e)) : t.add(E(e)), x.value = t;
 		}
-		function K() {
-			S.value = S.value.size === b.value ? /* @__PURE__ */ new Set() : new Set(D.value.map(E));
+		function N() {
+			x.value = x.value.size === y.value ? /* @__PURE__ */ new Set() : new Set(D.value.map(E));
 		}
 		async function q(e) {
 			if (!w.value) {
@@ -173,168 +173,168 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, le = {
 				}
 			}
 		}
-		let J = (e, t) => q(async () => (await ne(l.host, e, t.imageId), "已切换显示的版本")), Y = (e) => {
-			e.length && confirm(`删除 ${e.length} 个插图位（含历史版本）？此操作不可撤销。`) && q(async () => `已删除 ${await re(l.host, e)} 个插图位`);
+		let J = (e, t) => q(async () => (await ne(r.host, e, t.imageId), "已切换显示的版本")), Y = (e) => {
+			e.length && confirm(`删除 ${e.length} 个插图位（含历史版本）？此操作不可撤销。`) && q(async () => `已删除 ${await re(r.host, e)} 个插图位`);
 		}, X = () => q(async () => {
 			let { blob: e, files: t } = await ie(A.value);
 			return oe(e, `st-gal-cg-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.zip`), `已导出 ${t} 张图片`;
-		}), Z = () => q(async () => `已清理 ${await N(l.host)} 张过期图片`), Q = () => {
-			confirm("清空本聊天的全部 CG（含历史版本与本地图片）？此操作不可撤销。") && q(async () => `已清空 ${await ae(l.host)} 张图片`);
+		}), Z = () => q(async () => `已清理 ${await P(r.host)} 张过期图片`), Q = () => {
+			confirm("清空本聊天的全部 CG（含历史版本与本地图片）？此操作不可撤销。") && q(async () => `已清空 ${await ae(r.host)} 张图片`);
 		}, $ = (e) => e ? new Date(e).toLocaleString() : "";
-		return i(() => {
-			N(l.host).then((e) => {
+		return a(() => {
+			P(r.host).then((e) => {
 				e && (T.value = `已自动清理 ${e} 张过期图片`), j();
 			}).catch(() => {});
-		}), (t, n) => (f(), c("div", {
+		}), (e, t) => (p(), l("div", {
 			class: "stgal-gallery-overlay",
 			role: "dialog",
 			"aria-label": "CG 图库",
 			"data-stgal-gallery": "",
-			onKeydown: n[4] ||= e((e) => g("close"), ["esc"])
-		}, [u("div", se, [
-			u("header", ce, [
-				n[5] ||= u("b", null, "CG 图库", -1),
-				u("span", le, h(b.value) + " 个插图位", 1),
-				n[6] ||= u("span", { class: "stgal-gallery-spacer" }, null, -1),
-				u("button", {
+			onKeydown: t[4] ||= n((e) => u("close"), ["esc"])
+		}, [d("div", se, [
+			d("header", ce, [
+				t[5] ||= d("b", null, "CG 图库", -1),
+				d("span", F, g(y.value) + " 个插图位", 1),
+				t[6] ||= d("span", { class: "stgal-gallery-spacer" }, null, -1),
+				d("button", {
 					type: "button",
 					class: "menu_button",
-					disabled: !b.value,
+					disabled: !y.value,
 					"data-stgal-gallery-act": "select-all",
-					onClick: K
-				}, h(S.value.size === b.value && b.value ? "取消全选" : "全选"), 9, P),
-				u("button", {
+					onClick: N
+				}, g(x.value.size === y.value && y.value ? "取消全选" : "全选"), 9, I),
+				d("button", {
 					type: "button",
 					class: "menu_button",
-					disabled: w.value || !S.value.size,
+					disabled: w.value || !x.value.size,
 					"data-stgal-gallery-act": "export",
 					onClick: X
-				}, "导出所选 ZIP", 8, F),
-				u("button", {
+				}, "导出所选 ZIP", 8, L),
+				d("button", {
 					type: "button",
 					class: "menu_button",
-					disabled: w.value || !S.value.size,
+					disabled: w.value || !x.value.size,
 					"data-stgal-gallery-act": "remove",
-					onClick: n[0] ||= (e) => Y(A.value)
-				}, "删除所选", 8, I),
-				u("button", {
+					onClick: t[0] ||= (e) => Y(A.value)
+				}, "删除所选", 8, R),
+				d("button", {
 					type: "button",
 					class: "menu_button",
 					disabled: w.value,
-					title: `清理已删楼层上、且超过 ${p(7)} 天的 CG，以及没被使用的旧图`,
+					title: `清理已删楼层上、且超过 ${m(7)} 天的 CG，以及没被使用的旧图`,
 					"data-stgal-gallery-act": "cleanup",
 					onClick: Z
-				}, "清理过期", 8, L),
-				u("button", {
+				}, "清理过期", 8, z),
+				d("button", {
 					type: "button",
 					class: "menu_button",
 					disabled: w.value,
 					"data-stgal-gallery-act": "clear",
 					onClick: Q
-				}, "清空全部", 8, R),
-				u("button", {
+				}, "清空全部", 8, B),
+				d("button", {
 					type: "button",
 					class: "stgal-gallery-close",
 					"aria-label": "关闭",
-					onClick: n[1] ||= (e) => g("close")
+					onClick: t[1] ||= (e) => u("close")
 				}, "×")
 			]),
-			T.value ? (f(), c("div", z, h(T.value), 1)) : o("", !0),
-			k.value ? (f(), c("main", pe, [
-				u("div", me, [
-					u("button", {
+			T.value ? (p(), l("div", V, g(T.value), 1)) : s("", !0),
+			O.value ? (p(), l("main", pe, [
+				d("div", me, [
+					d("button", {
 						type: "button",
 						class: "menu_button",
-						onClick: n[2] ||= (e) => C.value = null
+						onClick: t[2] ||= (e) => C.value = null
 					}, "← 返回"),
-					u("span", null, "第 " + h(k.value.floor + 1) + " 楼 · 回复 " + h(k.value.swipeId + 1) + " · 插图 " + h(k.value.slot), 1),
-					u("button", {
+					d("span", null, "第 " + g(O.value.floor + 1) + " 楼 · 回复 " + g(O.value.swipeId + 1) + " · 插图 " + g(O.value.slot), 1),
+					d("button", {
 						type: "button",
 						class: "menu_button",
 						disabled: w.value,
-						onClick: n[3] ||= (e) => Y([k.value])
+						onClick: t[3] ||= (e) => Y([O.value])
 					}, "删除此插图位", 8, he)
 				]),
-				p(x)(k.value.entry.imageId) ? (f(), c("img", {
+				m(S)(O.value.entry.imageId) ? (p(), l("img", {
 					key: 0,
 					class: "stgal-gallery-large",
-					src: p(x)(k.value.entry.imageId),
+					src: m(S)(O.value.entry.imageId),
 					alt: ""
-				}, null, 8, ge)) : o("", !0),
-				u("p", _e, [
-					n[7] ||= u("b", null, "提示词", -1),
-					s(" " + h(k.value.entry.prompt), 1),
-					n[8] ||= u("br", null, null, -1),
-					u("small", null, "种子 " + h(k.value.entry.seed) + " · " + h(k.value.entry.width) + "×" + h(k.value.entry.height) + " · " + h($(k.value.entry.createdAt)), 1)
+				}, null, 8, ge)) : s("", !0),
+				d("p", _e, [
+					t[7] ||= d("b", null, "提示词", -1),
+					c(" " + g(O.value.entry.prompt), 1),
+					t[8] ||= d("br", null, null, -1),
+					d("small", null, "种子 " + g(O.value.entry.seed) + " · " + g(O.value.entry.width) + "×" + g(O.value.entry.height) + " · " + g($(O.value.entry.createdAt)), 1)
 				]),
-				k.value.entry.history.length ? (f(), c(d, { key: 1 }, [n[9] ||= u("h4", null, "历史版本", -1), u("div", ve, [(f(!0), c(d, null, r(k.value.entry.history, (e) => (f(), c("figure", {
+				O.value.entry.history.length ? (p(), l(f, { key: 1 }, [t[9] ||= d("h4", null, "历史版本", -1), d("div", ve, [(p(!0), l(f, null, i(O.value.entry.history, (e) => (p(), l("figure", {
 					key: e.imageId,
 					class: "stgal-gallery-card",
 					"data-stgal-gallery-version": e.imageId
-				}, [p(x)(e.imageId) ? (f(), c("img", {
+				}, [m(S)(e.imageId) ? (p(), l("img", {
 					key: 0,
-					src: p(x)(e.imageId),
+					src: m(S)(e.imageId),
 					alt: "",
 					loading: "lazy"
-				}, null, 8, be)) : (f(), c("div", xe, "图片不在本地")), u("figcaption", null, [u("small", null, h($(e.createdAt)), 1), u("button", {
+				}, null, 8, be)) : (p(), l("div", K, "图片不在本地")), d("figcaption", null, [d("small", null, g($(e.createdAt)), 1), d("button", {
 					type: "button",
 					class: "menu_button",
 					disabled: w.value,
 					"data-stgal-gallery-act": "use",
-					onClick: (t) => J(k.value, e)
-				}, "使用此图", 8, G)])], 8, ye))), 128))])], 64)) : o("", !0)
-			])) : (f(), c("main", B, [b.value ? o("", !0) : (f(), c("div", V, "本聊天还没有 CG。")), (f(!0), c(d, null, r(v.value, (e) => (f(), c("section", {
+					onClick: (t) => J(O.value, e)
+				}, "使用此图", 8, xe)])], 8, ye))), 128))])], 64)) : s("", !0)
+			])) : (p(), l("main", H, [y.value ? s("", !0) : (p(), l("div", U, "本聊天还没有 CG。")), (p(!0), l(f, null, i(v.value, (e) => (p(), l("section", {
 				key: e.floor,
 				class: "stgal-gallery-group"
-			}, [u("h4", null, "第 " + h(e.floor + 1) + " 楼", 1), u("div", H, [(f(!0), c(d, null, r(e.items, (e) => (f(), c("figure", {
+			}, [d("h4", null, "第 " + g(e.floor + 1) + " 楼", 1), d("div", W, [(p(!0), l(f, null, i(e.items, (e) => (p(), l("figure", {
 				key: E(e),
-				class: ee(["stgal-gallery-card", { "stgal-gallery-card-selected": S.value.has(E(e)) }]),
+				class: ee(["stgal-gallery-card", { "stgal-gallery-card-selected": x.value.has(E(e)) }]),
 				"data-stgal-gallery-item": E(e)
-			}, [p(x)(e.entry.imageId) ? (f(), c("img", {
+			}, [m(S)(e.entry.imageId) ? (p(), l("img", {
 				key: 0,
-				src: p(x)(e.entry.imageId),
+				src: m(S)(e.entry.imageId),
 				alt: "",
 				loading: "lazy",
 				onClick: (t) => C.value = E(e)
-			}, null, 8, W)) : (f(), c("div", {
+			}, null, 8, le)) : (p(), l("div", {
 				key: 1,
 				class: "stgal-gallery-missing",
 				onClick: (t) => C.value = E(e)
-			}, "图片不在本地", 8, ue)), u("figcaption", null, [u("label", null, [u("input", {
+			}, "图片不在本地", 8, ue)), d("figcaption", null, [d("label", null, [d("input", {
 				type: "checkbox",
-				checked: S.value.has(E(e)),
+				checked: x.value.has(E(e)),
 				onChange: (t) => M(e)
-			}, null, 40, de), s(" 回复 " + h(e.swipeId + 1) + " · 插图 " + h(e.slot), 1)]), e.entry.history.length ? (f(), c("small", fe, h(e.entry.history.length + 1) + " 个版本", 1)) : o("", !0)])], 10, U))), 128))])]))), 128))]))
+			}, null, 40, de), c(" 回复 " + g(e.swipeId + 1) + " · 插图 " + g(e.slot), 1)]), e.entry.history.length ? (p(), l("small", fe, g(e.entry.history.length + 1) + " 个版本", 1)) : s("", !0)])], 10, G))), 128))])]))), 128))]))
 		])], 32));
 	}
-}), q = "stgal-gallery-root", J = null, Y = null;
-function X() {
-	return n("gallery");
+}), J = "stgal-gallery-root", Y = null, X = null;
+function Z() {
+	return r("gallery");
 }
-function Z(e) {
-	if (document.getElementById(q)) return;
-	let n = document.createElement("div");
-	n.id = q, document.body.appendChild(n), J = t(K, {
-		host: e,
-		onClose: Q
-	}), J.mount(n);
+function Q(n) {
+	if (document.getElementById(J)) return;
+	let r = document.createElement("div");
+	r.id = J, t().appendChild(r), Y = e(q, {
+		host: n,
+		onClose: $
+	}), Y.mount(r);
 }
-function Q() {
-	J?.unmount(), J = null, document.getElementById(q)?.remove();
+function $() {
+	Y?.unmount(), Y = null, document.getElementById(J)?.remove();
 }
-var $ = {
+var Se = {
 	id: "gallery",
 	activate({ host: e }) {
-		Y = e, this.renderPanel?.();
+		X = e, this.renderPanel?.();
 	},
 	renderPanel() {
-		let e = X(), t = Y;
-		e && t && (e.innerHTML = "<button type=\"button\" class=\"menu_button\" data-stgal-gallery-open>打开 CG 图库</button>", e.querySelector("[data-stgal-gallery-open]")?.addEventListener("click", () => Z(t)));
+		let e = Z(), t = X;
+		e && t && (e.innerHTML = "<button type=\"button\" class=\"menu_button\" data-stgal-gallery-open>打开 CG 图库</button>", e.querySelector("[data-stgal-gallery-open]")?.addEventListener("click", () => Q(t)));
 	},
 	deactivate() {
-		Y = null, Q();
-		let e = X();
+		X = null, $();
+		let e = Z();
 		e && (e.innerHTML = "");
 	}
 };
-export { Q as closeGallery, $ as default, Z as openGallery };
+export { $ as closeGallery, Se as default, Q as openGallery };

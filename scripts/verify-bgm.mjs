@@ -37,7 +37,7 @@ const toEnd = () => page.evaluate(() => document.querySelector('#stgal-root [dat
 const openReader = async () => {
     await closeSettings(page);
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
-    await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 8000 }).catch(() => {});
+    await page.waitForSelector('#stgal-root .stgal-stage', { timeout: 8000 }).catch(() => {});
     await toEnd();
     await sleep(1200);
 };

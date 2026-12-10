@@ -19,7 +19,7 @@ import { watchSkinAssets } from '@/skins/assets';
 import { isButtonAvailable, TOOLBAR_BUTTONS, TOOLBAR_KEY, type ToolbarContext } from '@/ui/toolbar/buttons';
 import { barButtonColors, barColors, loadToolbarCollapsed, placeButtons, saveToolbarCollapsed } from '@/ui/toolbar/model';
 import SettingsOverlay from '@/ui/settings/SettingsOverlay.vue';
-import { closeSettingsOverlay, settingsOverlay, toolbarVersion } from '@/ui/settings/state';
+import { closeSettingsOverlay, readerVersion, settingsOverlay, toolbarVersion } from '@/ui/settings/state';
 import { READER_ICONS } from '@/ui/toolbar/icons';
 import ToolbarItem from '@/ui/toolbar/ToolbarItem.vue';
 import ResumeToast from '@/ui/ResumeToast.vue';
@@ -29,7 +29,9 @@ import TitleCardView from '@/ui/TitleCard.vue';
 import ChoiceBubbles from '@/ui/ChoiceBubbles.vue';
 import { createTitleCard, type TitleCard } from '@/ui/title-card';
 import { prefersReducedMotion } from '@/ui/sprite-stage';
-import { castCapacity } from '@/stage/slots';
+import { useFloatingWindow } from '@/ui/window/floating';
+import { useFullscreen } from '@/ui/window/fullscreen';
+import { CORNERS, isFloating } from '@/ui/window/model';
 
 const props = defineProps<{
     host: Host;
@@ -59,10 +61,23 @@ watch([stageEl, () => skin.value.id], ([el], _old, onCleanup) => {
 }, { flush: 'post' });
 const dread = computed(() => (skin.value.dread === undefined ? undefined : String(skin.value.dread)));
 
-// 同屏容量（P7）：按舞台尺寸算（宽 < 768 或竖向时 2 人，否则 3 人，见 stage/slots.ts castCapacity），写回 store；ADV / NVL 共用
+// 演出窗口（P8）：电脑浮窗（默认）/ 窄屏浮窗 / 全屏遮罩。浮窗时没有遮罩（酒馆页面照常可点），拖顶栏移动、拖四角改大小（ui/window/）。
+// 原生全屏是另一件事（window/fullscreen.ts）：三种窗口都能进，全屏时舞台铺满屏幕，浮窗的位置大小不动
+const windowMode = computed(() => (void readerVersion.value, props.settings.reader.window));
+const floating = computed(() => isFloating(windowMode.value));
+const win = useFloatingWindow(windowMode);
+const fullscreen = useFullscreen(() => document.getElementById('stgal-root'));
+/** 纵向底纱：高度与浓度（%），颜色跟皮肤 */
+const veilStyle = computed(() => {
+    void readerVersion.value;
+    const r = props.settings.reader;
+    return { '--stgal-log-veil-h': `${r.veil}%`, '--stgal-log-veil-a': String(r.density / 100) };
+});
+
+// 舞台尺寸写回 store：同屏容量（P7）与窄屏自动纵向都按它算（stage/slots.ts castCapacity、reading/log-batch.ts autoLogActive）
 watch(stageEl, (el, _old, onCleanup) => {
     if (!el) return;
-    const measure = () => { store.castCapacity.value = castCapacity(el.clientWidth, el.clientHeight); };
+    const measure = () => { store.stageSize.value = { width: el.clientWidth, height: el.clientHeight }; };
     measure();
     if (typeof ResizeObserver !== 'function') return;
     const observer = new ResizeObserver(measure);
@@ -75,8 +90,8 @@ const collapsed = ref(loadToolbarCollapsed());
 watch(collapsed, (v) => saveToolbarCollapsed(v));
 const dialogHidden = ref(false);
 const hasDialog = computed(() => store.layout.value === 'adv');
-/** 选项按钮在哪些布局、什么时候画（显示条件本身在 store.choices） */
-const showChoices = computed(() => store.layout.value !== 'log' && !dialogHidden.value && Boolean(store.choices.value));
+/** 选项按钮在哪些布局、什么时候画（显示条件本身在 store.choices）：三种布局都画，藏起对话框时不画 */
+const showChoices = computed(() => !dialogHidden.value && Boolean(store.choices.value));
 watch(() => store.layout.value, () => { dialogHidden.value = false; });
 // 打字机 / 自动播放 / 跳过：浮层（目录、图库、资料）开着、页面在后台时暂停
 const galleryOpen = () => Boolean(document.querySelector('.stgal-gallery-overlay'));
@@ -97,7 +112,7 @@ const titleCard: TitleCard = createTitleCard({
     skipping: () => Boolean(playback.skip.value),
     layout: store.layout,
 });
-const ctx: ToolbarContext = { host: props.host, settings: props.settings, store, dialogHidden, hasDialog, playback };
+const ctx: ToolbarContext = { host: props.host, settings: props.settings, store, dialogHidden, hasDialog, playback, fullscreen };
 // 自动播放 / 跳过的状态挂在舞台上（data-stgal-auto / data-stgal-skip / data-stgal-pause），皮肤与验证脚本可用
 const playLabel = computed(() => {
     if (playback.skip.value) return playback.skip.value === 'all' ? '跳过中（含未读）' : '跳过已读中';
@@ -151,7 +166,7 @@ const layoutComponent = computed(() => {
 
 // 快捷键（键位表见 src/ui/shortcuts.ts）：动作是工具栏按钮的，走按钮注册表同一份 run（不可用、禁用时不执行）
 const overlayEl = ref<HTMLElement | null>(null);
-let beforeLog: LayoutKind = store.layout.value === 'log' ? 'adv' : store.layout.value;
+let beforeLog: LayoutKind = store.chosenLayout.value === 'log' ? 'adv' : store.chosenLayout.value;
 function runAction(action: string): boolean {
     switch (action) {
         case 'close': emit('close'); return true;
@@ -162,8 +177,10 @@ function runAction(action: string): boolean {
             return true;
         case 'force-skip': playback.toggleSkip('all'); return true;
         case 'log':
-            if (store.layout.value === 'log') store.setLayout(beforeLog);
-            else { beforeLog = store.layout.value; store.setLayout('log'); }
+            // 窄屏自动纵向生效时布局由舞台决定，切换不起作用（同工具栏布局按钮禁用）
+            if (store.autoLog.value) return false;
+            if (store.chosenLayout.value === 'log') store.setLayout(beforeLog);
+            else { beforeLog = store.chosenLayout.value; store.setLayout('log'); }
             return true;
         case 'turn-first': return store.indexJump('first');
         case 'turn-latest': store.jumpToEnd(); return true;
@@ -197,6 +214,12 @@ function onKeydown(event: KeyboardEvent): void {
         else store.moveChoiceFocus(action === 'choice-prev' ? -1 : 1);
         return;
     }
+    // 原生全屏时 Esc 先退出全屏（浏览器通常自己处理、不把这次 Esc 交给页面；交给了也只退全屏，不收选项、不退出演出）
+    if (action === 'close' && fullscreen.active.value) {
+        event.preventDefault();
+        fullscreen.exit();
+        return;
+    }
     if (action === 'close' && showChoices.value && store.collapseChoices()) {
         event.preventDefault();
         overlayEl.value?.focus({ preventScroll: true });
@@ -224,6 +247,8 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+    // 关演出时一并退出全屏（旧版 reader-host.js:1412）
+    fullscreen.exit();
     // 演出关了，浮层也不再开着（下次打开演出不自动弹设置）
     if (settingsOverlay.value.open) closeSettingsOverlay();
     playback.dispose();
@@ -238,7 +263,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div ref="overlayEl" class="stgal-overlay" role="dialog" aria-label="ST-GaL" tabindex="-1">
+    <div ref="overlayEl" class="stgal-overlay" :data-stgal-window="windowMode" :data-stgal-fullscreen="fullscreen.active.value || undefined" :data-stgal-dragging="win.dragging.value || undefined" role="dialog" aria-label="ST-GaL" tabindex="-1">
         <div
             ref="stageEl"
             class="stgal-stage igs-toolbar-top"
@@ -246,12 +271,12 @@ onBeforeUnmount(() => {
             :data-igs-dialog-skin="skin.id"
             :data-igs-dread="dread"
             :data-igs-bar-plate="barPlate"
-            :style="barStyle"
+            :style="[barStyle, veilStyle, fullscreen.active.value ? undefined : win.style.value]"
             :data-stgal-auto="playback.auto.value ? '1' : undefined"
             :data-stgal-skip="playback.skip.value || undefined"
             :data-stgal-pause="playback.pause.value || undefined"
         >
-            <header class="stgal-stage-bar">
+            <header class="stgal-stage-bar" @pointerdown="fullscreen.active.value || win.onBarPointerDown($event)">
                 <span class="stgal-stage-title">ST-GaL</span>
                 <!-- 自动播放 / 跳过状态：放在自己的顶栏里（标题与工具栏之间），不浮在画面上——
                      宿主扩展常在视口右上角浮头像等元素（如 #lwb-argon-status，z-index 2147483000），浮在画面上的角标会被盖住 -->
@@ -281,7 +306,7 @@ onBeforeUnmount(() => {
                 <div class="igs-click-layer" aria-hidden="true"></div>
                 <HudBar v-if="showHud" :scene="store.scene.value" :cast="cast" />
                 <component :is="layoutComponent" :store="store" />
-                <!-- 选项（P6）：ADV 在对话框上方、NVL 在舞台底部；日志布局与藏起对话框时不显示 -->
+                <!-- 选项（P6）：ADV 在对话框上方、NVL 与纵向在舞台底部；藏起对话框时不显示 -->
                 <ChoiceBubbles v-if="showChoices" :store="store" :settings="settings" :data-stgal-choice-layout="store.layout.value" />
                 <TitleCardView :title="titleCard" />
                 <ResumeToast :store="store" />
@@ -294,6 +319,18 @@ onBeforeUnmount(() => {
                     <div ref="probeEl" class="igs-dialog" :data-igs-dialog-skin="skin.id"><div class="igs-text">　</div></div>
                 </div>
             </main>
+            <!-- 浮窗四角的改大小手柄（旧版 .igs-resize-handle）；原生全屏时舞台铺满屏幕，不能拖也不能改大小 -->
+            <template v-if="floating && !fullscreen.active.value">
+                <div
+                    v-for="corner in CORNERS"
+                    :key="corner"
+                    class="stgal-resize-handle"
+                    :data-stgal-corner="corner"
+                    aria-hidden="true"
+                    @pointerdown="win.onCornerPointerDown(corner, $event)"
+                    @click.stop
+                ></div>
+            </template>
         </div>
     </div>
 </template>

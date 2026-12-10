@@ -72,7 +72,7 @@ export const MERMAID_DIALOG_STYLE = [
     `__ROOT__[data-igs-paused] .igs-dialog[data-igs-dialog-skin="${DIALOG_SKIN_MERMAID}"]::before{animation-play-state:paused;}`,
     `@media (prefers-reduced-motion: reduce){${scope}::before{animation:none;opacity:.55;}}`,
     // 窄屏左右留白减半，正文多出一两个字宽；姓名随之左移。
-    `@media (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:36px;padding-right:36px;}${scope} .igs-speaker{left:24px;max-width:calc(100% - 48px);}`)}}`,
+    `@container stgal-stage (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:36px;padding-right:36px;}${scope} .igs-speaker{left:24px;max-width:calc(100% - 48px);}`)}}`,
 ].join('\n');
 
 // 选项：深海薄纱横带 + 上下两道渐隐珠光线，上线正中一颗珍珠，悬停时珠光亮起。

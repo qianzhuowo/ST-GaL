@@ -125,13 +125,13 @@ export const XIANXIA_DIALOG_STYLE = [
     // 名字+剑气下划线整体移到框内水平居中，下划线相应收窄——居中款是端在名字正下方的一笔，
     // 不再拖左侧落款的长飞白。左右对称留白，所以 padding 两侧一致。
     scalePx(`${scope}[data-igs-speaker-align="center"] .igs-speaker{left:50%;transform:translateX(-50%);text-align:center;padding:0 14px 10px;}`),
-    `@media (max-width:640px){${scalePx(`${scope}[data-igs-speaker-align="center"] .igs-speaker{left:50%;max-width:calc(100% - 72px);}`)}}`,
+    `@container stgal-stage (max-width:640px){${scalePx(`${scope}[data-igs-speaker-align="center"] .igs-speaker{left:50%;max-width:calc(100% - 72px);}`)}}`,
     // 五条云带分挂两片伪元素：::after 带上面两条淡云（blur 10 化远），::before 带近处三条。
     // 五层全是 hold 实墨剪影，云体在框顶线处截断落进墨池；分层只靠浓度差（1 → .8）与相位错开。
     scalePx(`${scope}::after{content:"";position:absolute;z-index:0;pointer-events:none;left:-2%;right:-2%;top:-${BAND_TOP}px;height:${BAND_H_PX}px;background:${CLOUD_TINT};-webkit-mask-image:${CLOUD_BANDS.slice(3).map((b) => `url("${cloudBand(b)}")`).join(',')};mask-image:${CLOUD_BANDS.slice(3).map((b) => `url("${cloudBand(b)}")`).join(',')};-webkit-mask-size:100% 100%,100% 100%;mask-size:100% 100%,100% 100%;-webkit-mask-position:${CLOUD_BANDS.slice(3).map(() => '0 0').join(',')};mask-position:${CLOUD_BANDS.slice(3).map(() => '0 0').join(',')};-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;filter:blur(10px);}`),
     scalePx(`${scope}::before{content:"";position:absolute;z-index:0;pointer-events:none;left:-2%;right:-2%;top:-${BAND_TOP}px;height:${BAND_H_PX}px;background:${CLOUD_TINT};-webkit-mask-image:${CLOUD_BANDS.slice(0, 3).map((b) => `url("${cloudBand(b)}")`).join(',')};mask-image:${CLOUD_BANDS.slice(0, 3).map((b) => `url("${cloudBand(b)}")`).join(',')};-webkit-mask-size:100% 100%,100% 100%,100% 100%;mask-size:100% 100%,100% 100%,100% 100%;-webkit-mask-position:${CLOUD_BANDS.slice(0, 3).map(() => '0 0').join(',')};mask-position:${CLOUD_BANDS.slice(0, 3).map(() => '0 0').join(',')};-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;filter:blur(4px);}`),
     // 窄屏收窄两侧留白。
-    `@media (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:36px;padding-right:36px;}${scope} .igs-speaker{left:36px;max-width:calc(100% - 72px);}`)}}`,
+    `@container stgal-stage (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:36px;padding-right:36px;}${scope} .igs-speaker{left:36px;max-width:calc(100% - 72px);}`)}}`,
 ].join('\n');
 
 // 选项：两端化开的暗墨横带。悬停时名字牌那笔朱砂剑气在这里重现——一道两端收尖的朱砂下划线

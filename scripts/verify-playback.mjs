@@ -7,7 +7,7 @@
 // 截图到 scripts/.out/playback/。结束时恢复播放设置、阅读进度与元数据；测试楼（extra.stgalTest = 'playback'）留在聊天里下次复用（lib/test-floors）。
 // 用法：node scripts/verify-playback.mjs [--tt]
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { openSession, createChecker, isTT, viewportOf, openSettings, closeSettings } from './lib/session.mjs';
+import { openSession, createChecker, isTT, viewportOf, openSettings, closeSettings, useWindowMode } from './lib/session.mjs';
 import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const OUT = new URL('./.out/playback/', import.meta.url);
@@ -16,6 +16,8 @@ const checker = createChecker();
 const { check } = checker;
 const session = await openSession();
 const { page } = session;
+// 断言按全屏遮罩写（舞台铺满视口、点画面）：开头设成全屏遮罩，收尾恢复（默认是电脑浮窗）
+const restoreWindow = await useWindowMode(page, 'overlay');
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 const sleep = (ms) => page.waitForTimeout(ms);
@@ -124,7 +126,7 @@ const waitUntil = async (fn, timeout) => {
 const openReader = async () => {
     await closeSettings(page);
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
-    await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 10000 });
+    await page.waitForSelector('#stgal-root .stgal-stage', { timeout: 10000 });
     await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await sleep(700);
 };
@@ -360,6 +362,7 @@ try {
     const relevant = errors.filter((e) => /stgal|ST-GaL|playback/i.test(e));
     check('无 ST-GaL 页面错误', relevant.length === 0, relevant.join(' | '));
     await sleep(1200);
+    await restoreWindow();
     await session.close();
 }
 

@@ -42,6 +42,11 @@ export async function openSession(baseUrl = local.stUrl) {
         if (!page) await new Promise((r) => setTimeout(r, 500));
     }
     if (!page) throw new Error('未找到 tt 页面');
+    // WebView 会缓存扩展的 dist/modules/*.js（文件名不带哈希），重新部署后可能仍跑旧模块：清缓存再重载，测的才是刚部署的版本
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Network.clearBrowserCache');
+    await cdp.detach();
+    await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => globalThis.__ST_GAL_LOADED__ === true, null, { timeout: 90000 });
     await resetUi(page);
     return { page, close: () => browser.close().catch(() => {}) };
@@ -124,4 +129,24 @@ export async function openSettings(page, tab) {
 export async function closeSettings(page) {
     await page.evaluate(() => document.querySelector('#stgal-settings [data-stgal-settings-close]')?.click());
     await page.waitForFunction(() => !document.querySelector('#stgal-settings'), null, { timeout: 5000 }).catch(() => {});
+}
+
+/** 演出窗口种类（P8：pc 电脑浮窗是默认、mobile 窄屏浮窗、overlay 全屏遮罩）。按舞台铺满视口、点遮罩等写断言的脚本
+ *  在打开演出前用它设成要测的种类（只改内存，下次打开演出生效）；返回恢复函数，收尾在关会话前调用。 */
+export async function useWindowMode(page, mode) {
+    const was = await page.evaluate((m) => {
+        const reader = globalThis.SillyTavern.getContext().extensionSettings.stgal?.reader;
+        if (!reader) throw new Error('没有 extensionSettings.stgal.reader（ST-GaL 未加载？）');
+        const prev = reader.window;
+        reader.window = m;
+        return prev;
+    }, mode);
+    return () => page.evaluate((w) => {
+        const ctx = globalThis.SillyTavern.getContext();
+        const reader = ctx.extensionSettings.stgal?.reader;
+        if (!reader) return;
+        reader.window = w;
+        // 测试中途的保存（换布局等）可能已把测试用的窗口写进服务器；再存一次（tt 的 close 不代为落盘）
+        ctx.saveSettingsDebounced?.();
+    }, was).catch(() => {});
 }

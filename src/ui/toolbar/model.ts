@@ -6,7 +6,7 @@
 export type ToolbarGroup = 'nav' | 'create' | 'view' | 'system';
 
 /**
- * 按钮全集（规范顺序）。沿用旧版 id 与分组；layout / skin / profile 是 ST-GaL 新增；skip-read 旧版只有动作没有按钮，L5 加进来。
+ * 按钮全集（规范顺序）。沿用旧版 id 与分组；layout / skin / profile / fullscreen 是 ST-GaL 新增；skip-read 旧版只有动作没有按钮，L5 加进来。
  * first-turn 沿用旧版：打开目录（存档在目录的「存档」页签里，没有单独按钮）。
  * 这里只登记 id，真正能用的按钮在 buttons.ts 的 TOOLBAR_BUTTONS 里注册；未注册的 id 不渲染，
  * 但能出现在固定、隐藏、排序、快捷栏设置里（以后某段实现了只需注册，存档里的设置照旧生效）。
@@ -36,7 +36,8 @@ export const TOOLBAR_ACTIONS: ReadonlyArray<readonly [string, ToolbarGroup, stri
     ['fill-item-images', 'create', '补全物品图'],
     ['save', 'view', '保存图片'],
     ['hide', 'view', '隐藏对话框'],
-    ['layout', 'view', '演出布局（ADV / 舞台 / 日志）'],
+    ['fullscreen', 'view', '全屏'],
+    ['layout', 'view', '演出布局（ADV / 舞台 / 纵向）'],
     ['log-mode', 'view', '纵向阅读模式开关'],
     ['chat-mode', 'view', '线上聊天模式开关'],
     ['forum-mode', 'view', '论坛体模式开关'],

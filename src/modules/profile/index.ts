@@ -1,5 +1,6 @@
 // 可选模块 6：资料页。开启后在设置浮层「模块」页放一个「打开资料页」按钮；点开时才挂载界面。只读，不存数据。
 import { createApp, type App as VueApp } from 'vue';
+import { layerHost } from '@/ui/window/fullscreen';
 import type { Host } from '@/host/context';
 import { modulePanel, type StGalModule } from '@/modules/registry';
 import ProfileOverlay from '@/modules/profile/ProfileOverlay.vue';
@@ -16,7 +17,7 @@ export function openProfile(host: Host): void {
     if (document.getElementById(ROOT_ID)) return;
     const root = document.createElement('div');
     root.id = ROOT_ID;
-    document.body.appendChild(root);
+    layerHost().appendChild(root);
     app = createApp(ProfileOverlay, { host, onClose: closeProfile });
     app.mount(root);
 }

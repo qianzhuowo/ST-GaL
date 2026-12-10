@@ -2,19 +2,22 @@
 // 用法：node scripts/verify-m2.mjs [--tt]
 // 测试楼（extra.stgalTest = 'm2'，两楼）留在聊天里下次复用（lib/test-floors）；收尾把模拟流式时改过的最后一楼改回原文；总开关关着时先打开、收尾恢复；
 // 本聊天的阅读进度（元数据与本机）先清空、收尾恢复，免得打开演出时停在上次读到的位置。
-import { openSession, createChecker, isTT, closeSettings } from './lib/session.mjs';
+import { openSession, createChecker, isTT, closeSettings, useWindowMode } from './lib/session.mjs';
 import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const checker = createChecker();
 const { check } = checker;
 const session = await openSession();
 const { page } = session;
+// 断言按全屏遮罩写（舞台铺满视口、点画面）：开头设成全屏遮罩，收尾恢复（默认是电脑浮窗）
+const restoreWindow = await useWindowMode(page, 'overlay');
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 
 const TAG = 'm2';
 const FLOORS = [
-    '[igs-scene:放学后的教室|黄昏|晴]夕阳把桌椅染成橘色。[igs-char:小雪|喜悦|你终于来啦！][igs-char:阿玲|平和|就等你了。]',
+    // 地点用本脚本独有的「二班」：聊天里排在前面的别的测试楼也在「放学后的教室」，地点不变就不清台（P7），会把那边的人带上台
+    '[igs-scene:放学后的教室二班|黄昏|晴]夕阳把桌椅染成橘色。[igs-char:小雪|喜悦|你终于来啦！][igs-char:阿玲|平和|就等你了。]',
     '[igs-thought:小雪|害羞|其实我等了很久……][igs-char:小雪|害羞|校服|那、那个……今天一起回家吗？]',
 ].map((mes) => ({ mes, name: 'Nene' }));
 // ADV 正文与名牌在皮肤对话框里（P1 起由 .stgal-adv-text / .stgal-adv-name 换成 .igs-text / .igs-speaker）
@@ -64,7 +67,7 @@ try {
 
     // 打开阅读器
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
-    await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 10000 });
+    await page.waitForSelector('#stgal-root .stgal-stage', { timeout: 10000 });
 
     // ADV：打开后停在最新一页（最后一条台词）与站位
     await layout('adv');
@@ -100,25 +103,25 @@ try {
     check('NVL 消息流渲染', nvlState.entries >= 4, String(nvlState.entries));
     check('NVL 当前条与游标一致', nvlState.current.includes('等了很久'), nvlState.current);
 
-    // 切日志：全量条目，点击跳转（点测试楼的第一条台词，不点聊天里原有的楼）
+    // 切纵向阅读：列出游标之前与读过的行，点旧行跳转（点测试楼的第一条台词，不点聊天里原有的楼）
     await layout('log');
-    await page.waitForSelector('#stgal-root .stgal-log-entry', { timeout: 3000 });
-    const logCount = await page.evaluate(() => document.querySelectorAll('#stgal-root .stgal-log-entry').length);
-    check('日志全量渲染', logCount >= 6, String(logCount));
+    await page.waitForSelector('#stgal-root .stgal-log-row', { timeout: 3000 });
+    const logCount = await page.evaluate(() => document.querySelectorAll('#stgal-root .stgal-log-row').length);
+    check('纵向阅读列表渲染', logCount >= 6, String(logCount));
     const clickedText = await page.evaluate(() => {
-        const entry = [...document.querySelectorAll('#stgal-root .stgal-log-entry')].find((e) => e.textContent?.includes('你终于来啦'));
+        const entry = [...document.querySelectorAll('#stgal-root .stgal-log-row')].find((e) => e.textContent?.includes('你终于来啦'));
         entry?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         return entry?.querySelector('.stgal-log-text')?.textContent?.trim() ?? '';
     });
-    const jumped = await page.waitForFunction(() => document.querySelector('#stgal-root .stgal-log-entry-current')?.textContent?.includes('你终于来啦'), null, { timeout: 3000 })
+    const jumped = await page.waitForFunction(() => document.querySelector('#stgal-root .stgal-log-row-current')?.textContent?.includes('你终于来啦'), null, { timeout: 3000 })
         .then(() => true).catch(() => false);
-    check('日志点击跳转游标', jumped);
+    check('纵向阅读点旧行跳转游标', jumped);
 
-    // 切回 ADV 验证游标保持：ADV 正文应等于刚在日志里点中的那条文本
+    // 切回 ADV 验证游标保持：ADV 正文应等于刚在纵向阅读里点中的那条文本
     await layout('adv');
     await waitAdv(() => Boolean(document.querySelector('#stgal-root .igs-dialog-layer .igs-text')));
     const backText = await advText();
-    check('切回 ADV 游标保持', clickedText !== '' && backText === clickedText, `log="${clickedText.slice(0, 30)}" adv="${backText.slice(0, 30)}"`);
+    check('切回 ADV 游标保持', clickedText !== '' && backText === clickedText, `纵向="${clickedText.slice(0, 30)}" adv="${backText.slice(0, 30)}"`);
 
     // 流式模拟：直接改最后一楼文本并触发事件 → 节流刷新后，跳到最新（End，同目录「最新」）NVL 出现新内容
     await layout('nvl');
@@ -170,6 +173,7 @@ try {
     }
     const relevant = errors.filter((e) => /stgal|st-gal/i.test(e));
     check('无 ST-GaL 页面错误', relevant.length === 0, relevant.join(' | '));
+    await restoreWindow();
     await session.close();
 }
 

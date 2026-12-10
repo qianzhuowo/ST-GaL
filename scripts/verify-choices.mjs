@@ -12,7 +12,7 @@
 // 测「新楼到来」时临时推的楼（'choices-temp'）收尾删掉；清空输入框（恢复原内容），恢复选项设置、皮肤、布局、播放设置、阅读进度与总开关。
 // 翻下一页用空格，不用 →：ST 在 document 上监听 →，在最后一楼按 → 会触发 swipe 生成。
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { openSession, createChecker, isTT, openSettings, closeSettings, viewportOf } from './lib/session.mjs';
+import { openSession, createChecker, isTT, openSettings, closeSettings, viewportOf, useWindowMode } from './lib/session.mjs';
 import { useTestFloors, pushTempFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const OUT = new URL('./.out/choices/', import.meta.url);
@@ -21,6 +21,8 @@ const checker = createChecker();
 const { check } = checker;
 const session = await openSession();
 const { page } = session;
+// 断言按全屏遮罩写（舞台铺满视口、点画面）：开头设成全屏遮罩，收尾恢复（默认是电脑浮窗）
+const restoreWindow = await useWindowMode(page, 'overlay');
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 
@@ -174,7 +176,7 @@ try {
     const { reused } = await useTestFloors(page, TAG, FLOORS);
     check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
-    await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 10000 });
+    await page.waitForSelector('#stgal-root .stgal-stage', { timeout: 10000 });
     await page.waitForFunction(() => /正文乙/.test(document.querySelector('#stgal-root .igs-dialog-layer .igs-text')?.textContent ?? ''), null, { timeout: 10000 })
         .catch(async (e) => { throw new Error(`打开后没停在最新楼末页：${await text()} / ${await page.evaluate(() => document.querySelector('#stgal-root .stgal-stage')?.innerText.slice(0, 200))}`, { cause: e }); });
 
@@ -355,6 +357,7 @@ try {
     }
     const relevant = errors.filter((e) => /stgal|st-gal|choice|option/i.test(e));
     check('无 ST-GaL 页面错误', relevant.length === 0, relevant.join(' | '));
+    await restoreWindow();
     await session.close();
 }
 

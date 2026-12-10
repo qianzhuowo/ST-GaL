@@ -2,7 +2,7 @@
 // 舞台背景（P5）：当前背景 + 至多一层旧背景的残影。背景地址变了，新图直接换上，旧图做成残影盖在上面，
 // 按设置用 WAAPI 让残影消失（只动 opacity / clip-path，不引起重排）。规则在 stage/scene-direction.ts。
 // 连续快速换图：上一层残影整层丢掉（换 key 重建），不叠层；跳过中、系统「减少动态效果」时直接切换。
-// ADV 与 NVL 共用；日志布局不画背景。
+// ADV、NVL 与纵向阅读（variant adv）共用。
 import { computed, inject, nextTick, ref, shallowRef, watch } from 'vue';
 import type { ReaderStore } from '@/ui/reader-store';
 import { TOOLBAR_KEY } from '@/ui/toolbar/buttons';

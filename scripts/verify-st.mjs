@@ -40,7 +40,7 @@ try {
 
     // 打开阅读器（直接调点击，不依赖菜单可见性）
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
-    const readerOpen = await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 5000 }).then(() => true).catch(() => false);
+    const readerOpen = await page.waitForSelector('#stgal-root .stgal-stage', { timeout: 5000 }).then(() => true).catch(() => false);
     check('阅读器打开', readerOpen);
 
     if (readerOpen) {
@@ -48,7 +48,7 @@ try {
         const closed = await page.waitForFunction(() => !document.getElementById('stgal-root'), null, { timeout: 5000 }).then(() => true).catch(() => false);
         check('阅读器关闭', closed);
         await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
-        await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 5000 }).catch(() => {});
+        await page.waitForSelector('#stgal-root .stgal-stage', { timeout: 5000 }).catch(() => {});
     }
 
     await page.screenshot({ path: 'scripts/.verify-st.png' });

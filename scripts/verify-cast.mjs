@@ -12,7 +12,7 @@
 // 截图到 scripts/.out/cast/：adv-three.png、adv-move.png、nvl-three.png、adv-390.png、nvl-390.png、adv-light.png。
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
-import { openSession, createChecker, isTT, openSettings, closeSettings, isolateHostHiding } from './lib/session.mjs';
+import { openSession, createChecker, isTT, openSettings, closeSettings, isolateHostHiding, useWindowMode } from './lib/session.mjs';
 import { zipStore } from './lib/zip-store.mjs';
 import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 
@@ -22,6 +22,8 @@ const checker = createChecker();
 const { check } = checker;
 const session = await openSession();
 const { page } = session;
+// 断言按全屏遮罩写（舞台铺满视口、点画面）：开头设成全屏遮罩，收尾恢复（默认是电脑浮窗）
+const restoreWindow = await useWindowMode(page, 'overlay');
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 const sleep = (ms) => page.waitForTimeout(ms);
@@ -240,7 +242,7 @@ try {
 
     await page.waitForFunction(() => Boolean(document.getElementById('stgal-wand-entry')), null, { timeout: 10000 });
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
-    await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 10000 });
+    await page.waitForSelector('#stgal-root .stgal-stage', { timeout: 10000 });
     await layout('adv');
     await pick('stage', 'data-stgal-stage="preset"', 'light');
     await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-resume="latest"]')?.click());
@@ -459,6 +461,7 @@ try {
     }
     const relevant = errors.filter((e) => /stgal|st-gal|sprite|cast/i.test(e));
     check('无 ST-GaL 页面错误', relevant.length === 0, relevant.join(' | '));
+    await restoreWindow();
     await session.close();
 }
 

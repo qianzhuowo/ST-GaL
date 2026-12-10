@@ -67,7 +67,7 @@ try {
 
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
     const readerOpen = await page
-        .waitForSelector('#stgal-root .stgal-overlay', { timeout: 5000 })
+        .waitForSelector('#stgal-root .stgal-stage', { timeout: 5000 })
         .then(() => true)
         .catch(() => false);
     check('阅读器打开', readerOpen);

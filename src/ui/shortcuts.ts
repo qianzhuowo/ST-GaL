@@ -28,7 +28,9 @@ export const SHORTCUTS: readonly ShortcutDef[] = Object.freeze([
     { action: 'skip-read', keys: ['KeyF'], label: '跳过（按设置：只跳已读 / 含未读）' },
     { action: 'force-skip', keys: ['Shift+KeyF'], label: '强制跳过（含未读）' },
     { action: 'hide', keys: ['KeyH'], label: '隐藏 / 显示对话框' },
-    { action: 'log', keys: ['KeyV'], label: '日志 开 / 关' },
+    { action: 'log', keys: ['KeyV'], label: '纵向阅读 开 / 关' },
+    // F 已是「跳过」（L5，gal 习惯），F11 是浏览器自己的整页全屏：演出全屏用 Shift+Enter（大多数播放器的 Alt+Enter 被修饰键规则排除）
+    { action: 'fullscreen', keys: ['Shift+Enter'], label: '全屏 进入 / 退出（Esc 也能退出）' },
     { action: 'first-turn', keys: ['KeyM'], label: '目录' },
     { action: 'quick-save', keys: ['KeyS'], label: '快速存档' },
     { action: 'quick-load', keys: ['KeyL'], label: '快速读档' },

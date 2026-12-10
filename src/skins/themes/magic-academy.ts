@@ -55,7 +55,7 @@ const dialogCss = [
     `${ROOT}[data-igs-paused] .igs-dialog[data-igs-dialog-skin="${ID}"]::before{animation-play-state:paused;}`,
     `@media (prefers-reduced-motion: reduce){${scope}::before{animation:none;opacity:.6;}}`,
     // 窄屏左右留白减半，正文多出一两个字宽；姓名随之左移。
-    `@media (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:36px;padding-right:36px;}${scope} .igs-speaker{left:24px;max-width:calc(100% - 48px);}`)}}`,
+    `@container stgal-stage (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:36px;padding-right:36px;}${scope} .igs-speaker{left:24px;max-width:calc(100% - 48px);}`)}}`,
 ].join('\n');
 
 export const magicAcademy: SkinDef = {

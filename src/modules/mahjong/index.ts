@@ -5,6 +5,7 @@
 //   结算状态从楼层正文推出，删掉那条消息就回到「可重打」；
 // - 注入标签说明（独立 extension prompt ST-GaL-mahjong）。
 import { createApp, h, shallowRef, type App } from 'vue';
+import { layerHost } from '@/ui/window/fullscreen';
 import type { StGalModule, ModuleContext } from '@/modules/registry';
 import type { Host } from '@/host/context';
 import { readFloors, type Floor } from '@/host/chat';
@@ -111,7 +112,7 @@ function mountTable(): void {
     if (app) return;
     root = document.createElement('div');
     root.className = 'stgal-challenge-root';
-    document.body.appendChild(root);
+    layerHost().appendChild(root);
     app = createApp({
         render: () => {
             const t = table.value;

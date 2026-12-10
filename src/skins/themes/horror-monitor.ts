@@ -85,11 +85,11 @@ export const MONITOR_LENS_STYLE = [
         ...(n ? [
             `${at(n)} .igs-click-layer::before{opacity:${fx.grain};animation:igs-hm-grain 4s steps(1) infinite;}`,
             `${at(n)} .igs-click-layer::after{opacity:1;background:${lensBg(fx, false)};}`,
-            `@media (max-width:640px){${at(n)} .igs-click-layer::after{background:${lensBg(fx, true)};}}`,
+            `@container stgal-stage (max-width:640px){${at(n)} .igs-click-layer::after{background:${lensBg(fx, true)};}}`,
             `${at(n)} .igs-dialog-layer::before{display:block;${tcText(TC_STEPS[0])}animation:${n === 3 ? 'igs-hm-tc-glitch' : 'igs-hm-tc'} 6s steps(1) infinite;}`,
         ] : []),
     ]),
-    `@media (max-width:640px){${HUD}{top:${s(14)};right:${s(16)};}}`,
+    `@container stgal-stage (max-width:640px){${HUD}{top:${s(14)};right:${s(16)};}}`,
     `${at(3)} .igs-dialog-layer::before{text-shadow:-1px 0 rgba(211,48,58,.75),1px 0 rgba(${ICE},.4);}`,
     `${at(3)} .igs-dialog-layer::after{display:block;animation:igs-hm-band 7s steps(1) infinite;}`,
     '@keyframes igs-hm-grain{0%{background-position:0 0;}25%{background-position:-47px 31px;}50%{background-position:63px -22px;}75%{background-position:-18px -57px;}}',
@@ -121,7 +121,7 @@ export const MONITOR_DIALOG_STYLE = [
     `${dlg(3)} .igs-speaker{text-shadow:-2px 0 rgba(211,48,58,.85),2px 0 rgba(${ICE},.5);}`,
     `${dlg(3)} .igs-speaker::after{content:"你自己";position:absolute;inset:0;text-align:left;padding-left:89px;background:${INK_RAISED};color:${BONE};clip-path:inset(50% 0 0 0);opacity:0;animation:igs-hm-flip 5s steps(1) infinite;}`,
     '@keyframes igs-hm-flip{0%,93%,100%{opacity:0;}94%{opacity:1;}96%{opacity:0;}97%{opacity:1;}99%{opacity:0;}}',
-    `@media (max-width:640px){${scalePx(`${D},${D}[data-igs-has-speaker="1"]{padding-left:28px;padding-right:24px;}${D} .igs-speaker{left:16px;max-width:calc(100% - 32px);}`)}}`,
+    `@container stgal-stage (max-width:640px){${scalePx(`${D},${D}[data-igs-has-speaker="1"]{padding-left:28px;padding-right:24px;}${D} .igs-speaker{left:16px;max-width:calc(100% - 32px);}`)}}`,
     MONITOR_LENS_STYLE,
 ].join('\n');
 

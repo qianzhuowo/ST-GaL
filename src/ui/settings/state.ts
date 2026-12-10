@@ -33,6 +33,9 @@ export const stageVersion = ref(0);
 /** 选项设置（settings.choices）被改动时自增：选项来源（正文兜底）与字号依赖它 */
 export const choiceVersion = ref(0);
 
+/** 阅读与窗口设置（settings.reader：窗口种类、纵向每次出几页）被改动时自增：演出的浮窗与纵向翻批依赖它 */
+export const readerVersion = ref(0);
+
 export function openSettingsOverlay(options: { closeReader?: boolean; tab?: SettingsTab } = {}): void {
     const cur = settingsOverlay.value;
     settingsOverlay.value = {

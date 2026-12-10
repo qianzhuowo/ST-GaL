@@ -89,7 +89,7 @@ export const YUME_KAWAII_DIALOG_STYLE = [
     `${scope} .igs-send-btn{color:${YK_ICE_DEEP};font-weight:700;}`,
     `${scope} .igs-send-btn:hover{background:rgba(255,255,255,.72);}`,
     // 窄屏：圆角收小，徽记和拍立得缩小，五线谱缩短。
-    `@media (max-width:640px){${scalePx([
+    `@container stgal-stage (max-width:640px){${scalePx([
         `${scope}{border-radius:18px;height:176px;min-height:176px;max-height:176px;}`,
         `${scope},${scope}[data-igs-has-speaker="1"]{padding-left:22px;padding-right:22px;}`,
         `${scope}{padding-top:28px;}${scope}[data-igs-has-speaker="1"]{padding-top:32px;}`,
@@ -142,7 +142,7 @@ export const YUME_KAWAII_CHOICE_STYLE = [
     `${choiceScope}:hover{z-index:2;transform:translateY(-2px);color:${YK_ICE_DEEP};background:${YK_BOW_HOVER} right 16px center/24px 18px no-repeat,${YK_STAR_PINK} left 17px center/15px 15px no-repeat,${YK_GLASS_HI};border-color:#fff;box-shadow:0 0 0 3px rgba(169,189,216,.35),0 0 16px rgba(255,255,255,.75),0 8px 18px rgba(44,56,82,.26);}`,
     `${choiceScope}:hover::before,${choiceScope}:hover::after{opacity:1;transform:none;}`,
     `${choiceScope}:active{transform:translateY(1px);}`,
-    `@media (max-width:640px){${choiceScope}{min-height:40px;padding:9px 32px 9px 30px;background-size:18px 13px,11px 11px,auto;background-position:right 10px center,left 12px center,0 0;}${choiceScope}::before,${choiceScope}::after{width:24px;height:23px;margin-top:-18px;}${choiceScope}::before{left:-10px;}${choiceScope}::after{right:-10px;}}`,
+    `@container stgal-stage (max-width:640px){${choiceScope}{min-height:40px;padding:9px 32px 9px 30px;background-size:18px 13px,11px 11px,auto;background-position:right 10px center,left 12px center,0 0;}${choiceScope}::before,${choiceScope}::after{width:24px;height:23px;margin-top:-18px;}${choiceScope}::before{left:-10px;}${choiceScope}::after{right:-10px;}}`,
     `@media (prefers-reduced-motion: reduce){${choiceScope}::before,${choiceScope}::after{transition:none;}}`,
 ].join('\n');
 

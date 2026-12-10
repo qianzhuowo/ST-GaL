@@ -79,7 +79,7 @@ export const FAIRY_DIALOG_STYLE = [
     scalePx(`${scope}::before{content:"";position:absolute;inset:6px;border:3px dotted ${BLUSH};border-radius:17px;pointer-events:none;}`),
     scalePx(`${scope} .igs-speaker::before{content:"";position:absolute;left:17px;top:50%;width:22px;height:26px;margin-top:-14px;background:${BERRY_ICON} center/contain no-repeat;}`),
     // 窄屏：布边与留白收窄，两角小景同比缩小。
-    `@media (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:26px;padding-right:22px;${layers('160px 67px', '80px 40px', '150px 27px')}}${scope} .igs-speaker{left:12px;max-width:calc(100% - 24px);}`)}}`,
+    `@container stgal-stage (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:26px;padding-right:22px;${layers('160px 67px', '80px 40px', '150px 27px')}}${scope} .igs-speaker{left:12px;max-width:calc(100% - 24px);}`)}}`,
 ].join('\n');
 
 // 选项：奶油纸胶囊、一圈极细的鼠尾草绿描边；悬停时纸面泛绿，左侧亮起一颗小星。

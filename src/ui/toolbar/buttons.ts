@@ -10,6 +10,7 @@ import { playbackSettings } from '@/reading/playback';
 import { EXTRA_ICONS, READER_ICONS } from '@/ui/toolbar/icons';
 import { TOOLBAR_IDS, type DialogBarAlign, type Placement } from '@/ui/toolbar/model';
 import { closeSettingsOverlay, openSettingsOverlay, settingsOverlay } from '@/ui/settings/state';
+import type { Fullscreen } from '@/ui/window/fullscreen';
 
 export interface ToolbarContext {
     host: Host;
@@ -21,6 +22,8 @@ export interface ToolbarContext {
     hasDialog: ComputedRef<boolean>;
     /** 打字机、自动播放、跳过（L5） */
     playback: Playback;
+    /** 浏览器原生全屏（演出根节点） */
+    fullscreen: Fullscreen;
 }
 
 export interface ToolbarButtonDef {
@@ -141,8 +144,18 @@ const DEFS: ToolbarButtonDef[] = [
     {
         id: 'layout',
         kind: 'layout',
-        title: fixed('演出布局'),
+        title: ({ store }) => (store.autoLog.value ? '演出布局（窄屏自动纵向中，窗口变宽后回到所选布局）' : '演出布局'),
         icon: fixed(''),
+        disabled: ({ store }) => store.autoLog.value,
+    },
+    {
+        // 浏览器原生全屏：和窗口种类无关；页面不能全屏（iframe 没有权限、WebView 不支持）时不显示
+        id: 'fullscreen',
+        title: ({ fullscreen }) => (fullscreen.active.value ? '退出全屏' : '全屏'),
+        icon: ({ fullscreen }) => (fullscreen.active.value ? EXTRA_ICONS.fullscreenExit : EXTRA_ICONS.fullscreenEnter),
+        available: ({ fullscreen }) => fullscreen.supported,
+        pressed: ({ fullscreen }) => fullscreen.active.value,
+        run: ({ fullscreen }) => fullscreen.toggle(),
     },
     {
         id: 'skin',

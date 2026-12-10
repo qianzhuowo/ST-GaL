@@ -2,12 +2,14 @@
 // 皮肤缩放、文字大小、立绘高度、名牌 / 正文字体、自定义 CSS；设置持久化到 extension_settings；设置导入导出往返。
 // 外观控件都在演出里的设置浮层「外观」页（openSettings(page, 'look')）。结束时恢复原设置。
 // 用法：node scripts/verify-m4.mjs   或   node scripts/verify-m4.mjs --tt
-import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
+import { openSession, createChecker, isTT, openSettings, closeSettings, useWindowMode } from './lib/session.mjs';
 
 const checker = createChecker();
 const { check } = checker;
 const session = await openSession();
 const { page } = session;
+// 断言按全屏遮罩写（舞台铺满视口、点画面）：开头设成全屏遮罩，收尾恢复（默认是电脑浮窗）
+const restoreWindow = await useWindowMode(page, 'overlay');
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 
@@ -51,7 +53,7 @@ try {
         await ctx.eventSource.emit(ctx.eventTypes.MESSAGE_RECEIVED, ctx.chat.length - 1);
         document.getElementById('stgal-wand-entry')?.click();
     }, TAG);
-    await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 10000 });
+    await page.waitForSelector('#stgal-root .stgal-stage', { timeout: 10000 });
     await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await page.waitForSelector('#stgal-root .igs-dialog-layer .igs-speaker', { timeout: 5000 });
 
@@ -153,6 +155,7 @@ try {
     const restored = await page.evaluate((o) => JSON.stringify(globalThis.SillyTavern.getContext().extensionSettings.stgal.theme) === JSON.stringify(o.theme), original).catch(() => false);
     check('已恢复原外观设置', restored);
     await page.waitForTimeout(1500);
+    await restoreWindow();
     await session.close();
 }
 

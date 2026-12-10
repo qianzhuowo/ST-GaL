@@ -4,7 +4,7 @@
 // 翻下一页用空格，不用 →：ST 在 document 上监听 →，在最后一楼按 → 会触发 swipe 生成。
 // 用法：node scripts/verify-skins.mjs [--tt] [--only=id1,id2]（只截指定皮肤）
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { openSession, createChecker, isTT, viewportOf } from './lib/session.mjs';
+import { openSession, createChecker, isTT, viewportOf, useWindowMode } from './lib/session.mjs';
 import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const OUT = new URL('./.out/skins/', import.meta.url);
@@ -14,6 +14,8 @@ const checker = createChecker();
 const { check } = checker;
 const session = await openSession();
 const { page } = session;
+// 断言按全屏遮罩写（舞台铺满视口、点画面）：开头设成全屏遮罩，收尾恢复（默认是电脑浮窗）
+const restoreWindow = await useWindowMode(page, 'overlay');
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 const sleep = (ms) => page.waitForTimeout(ms);
@@ -83,7 +85,7 @@ try {
     await sleep(1500);
     originalSkin = await page.evaluate(() => globalThis.SillyTavern.getContext().extensionSettings.stgal?.theme?.skin ?? null);
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
-    await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 10000 });
+    await page.waitForSelector('#stgal-root .stgal-stage', { timeout: 10000 });
     await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="adv"]')?.click());
     await sleep(800);
     // 前进到最后一句（即刚追加的带名牌台词）
@@ -146,6 +148,7 @@ try {
     if (!originalEnabled) { await setEnabled(false).catch(() => {}); await sleep(1500); }
     const kept = await settleTestFloors(page, TAG, FLOORS).catch((e) => ({ ok: false, error: String(e) }));
     check('收尾：测试楼留在聊天里，已恢复皮肤 / 总开关', kept.ok, JSON.stringify(kept));
+    await restoreWindow();
     await session.close();
 }
 

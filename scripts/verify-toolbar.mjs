@@ -3,7 +3,7 @@
 // 截图到 scripts/.out/toolbar/。结束时恢复原皮肤、模块开关；测试楼（extra.stgalTest = 'toolbar'）留在聊天里下次复用（lib/test-floors）。
 // 用法：node scripts/verify-toolbar.mjs [--tt]
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { openSession, createChecker, isTT, viewportOf } from './lib/session.mjs';
+import { openSession, createChecker, isTT, viewportOf, useWindowMode } from './lib/session.mjs';
 import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const OUT = new URL('./.out/toolbar/', import.meta.url);
@@ -12,6 +12,8 @@ const checker = createChecker();
 const { check } = checker;
 const session = await openSession();
 const { page } = session;
+// 断言按全屏遮罩写（舞台铺满视口、点画面）：开头设成全屏遮罩，收尾恢复（默认是电脑浮窗）
+const restoreWindow = await useWindowMode(page, 'overlay');
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 const sleep = (ms) => page.waitForTimeout(ms);
@@ -104,7 +106,7 @@ try {
 
     const openReader = async () => {
         await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
-        await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 10000 });
+        await page.waitForSelector('#stgal-root .stgal-stage', { timeout: 10000 });
         // 工具栏可能是收起的（布局按钮不可见），直接派发点击
         await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
         await sleep(500);
@@ -133,8 +135,10 @@ try {
     let s = await state();
     check('旧的 ⟨ ⟩ ⇥ × 文字按钮与页签已删除', s.oldButtons === 0, String(s.oldButtons));
     check('常驻区是收起钮与关闭钮', JSON.stringify(s.fixed) === '["toggle-bar","close"]', JSON.stringify(s.fixed));
-    // 存过排序的用户，新按钮（skip-read）补在排序末尾，所以按集合比
-    check('顶栏：本楼首页、本楼末页、跳过、隐藏对话框、布局、皮肤（模块关时没有图库/资料）', JSON.stringify([...s.top].sort()) === '["first-page","hide","last-page","layout","skin","skip-read"]', JSON.stringify(s.top));
+    // 存过排序的用户，新按钮（skip-read、fullscreen）补在排序末尾，所以按集合比；页面不能全屏时没有全屏按钮
+    const fsOn = await page.evaluate(() => document.fullscreenEnabled === true);
+    const expectTop = ['first-page', 'hide', 'last-page', 'layout', 'skin', 'skip-read', ...(fsOn ? ['fullscreen'] : [])].sort();
+    check('顶栏：本楼首页、本楼末页、跳过、隐藏对话框、全屏（能全屏时）、布局、皮肤（模块关时没有图库/资料）', JSON.stringify([...s.top].sort()) === JSON.stringify(expectTop), JSON.stringify(s.top));
     check('对话框下快捷栏：目录、上一轮、上一页、下一页、下一轮、自动播放、快速存档、快速读档', JSON.stringify(s.dialogBar) === '["first-turn","prev-turn","prev","next","next-turn","auto-play","quick-save","quick-load"]', JSON.stringify(s.dialogBar));
     check('当前是最后一句', s.text === LINES[2], s.text);
     await shot('default-wide.png');
@@ -267,6 +271,7 @@ try {
     check('收尾：测试楼留在聊天里，已恢复皮肤 / 模块开关', kept.ok, JSON.stringify(kept));
     if (!originalEnabled) await setEnabled(false).catch(() => {});
     await sleep(1500);
+    await restoreWindow();
     await session.close();
 }
 

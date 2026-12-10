@@ -138,9 +138,9 @@ export const GORE_DIALOG_STYLE = [
     `${at(2)} .igs-text,${at(3)} .igs-text{text-shadow:-1px 0 rgba(156,27,36,.5);}`,
     `${scope}[data-igs-paused]::before{animation-play-state:paused;}`,
     `@media (prefers-reduced-motion: reduce){${scope}::before{animation:none !important;}}`,
-    `@media (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:30px;padding-right:22px;}${scope} .igs-speaker{left:30px;max-width:calc(100% - 60px);font-size:17px;letter-spacing:.3em;}${scope}::before{left:12px;}`)}}`,
+    `@container stgal-stage (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:30px;padding-right:22px;}${scope} .igs-speaker{left:30px;max-width:calc(100% - 60px);font-size:17px;letter-spacing:.3em;}${scope}::before{left:12px;}`)}}`,
     `${overlay} .igs-dialog-layer::before{content:"";position:absolute;left:0;right:0;bottom:0;height:56%;pointer-events:none;background:linear-gradient(to top,#0c0c0e 0,rgba(12,12,14,.95) 40%,rgba(12,12,14,0) 100%);}`,
-    '@media (max-width:640px){' + `${overlay} .igs-dialog-layer::before{height:46%;}` + '}',
+    '@container stgal-stage (max-width:640px){' + `${overlay} .igs-dialog-layer::before{height:46%;}` + '}',
     ...PICTURE,
 ].join('\n');
 
@@ -151,7 +151,7 @@ export const GORE_CHOICE_STYLE = [
     `${choice}:hover{color:${BONE};}`,
     `${choice}:hover::before{opacity:1;}`,
     `${choice}:active{transform:translateY(1px);}`,
-    `@media (max-width:640px){${choice}{padding:10px 16px 10px 34px;}${choice}::before{left:14px;}}`,
+    `@container stgal-stage (max-width:640px){${choice}{padding:10px 16px 10px 34px;}${choice}::before{left:14px;}}`,
 ].join('\n');
 
 const panel = (alpha: string) => `background:rgba(18,18,20,${alpha});border:0;border-radius:0;box-shadow:inset 0 0 0 1px ${LINE};`;

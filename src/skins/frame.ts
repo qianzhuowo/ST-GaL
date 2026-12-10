@@ -109,7 +109,7 @@ export function buildDialogFrameCss(skin: string, opts: FrameOptions): string {
         // 高度自适应：字少压矮到六成，字多不超过原高度、超出照旧滚动。
         ...(autoHeight ? [`${scope}[data-igs-auto-h]{height:auto;min-height:min(${sp(Math.round(height * 0.6))},${maxH});max-height:min(${sp(height)},${maxH});}`] : []),
         // 手机窄屏名牌整体缩小（zoom 连同位置偏移一起缩，贴边关系不变）；自带窄屏几何的主题传 1。
-        ...(mobilePlate !== 1 ? [`@media (max-width:640px){${scope} .igs-speaker{zoom:${mobilePlate};}}`] : []),
+        ...(mobilePlate !== 1 ? [`@container stgal-stage (max-width:640px){${scope} .igs-speaker{zoom:${mobilePlate};}}`] : []),
         ...(flush ? [`${scope}{left:0;right:0;bottom:0;width:auto;margin:0;transform:none;}`] : []),
     ].join('\n');
 }

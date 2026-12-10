@@ -5,6 +5,7 @@
 //   结算状态每次从楼层正文推出，删掉那条消息就回到「可重打」；
 // - 注入标签说明（独立 extension prompt ST-GaL-challenge）。
 import { createApp, h, shallowRef, type App } from 'vue';
+import { layerHost } from '@/ui/window/fullscreen';
 import type { StGalModule, ModuleContext } from '@/modules/registry';
 import type { Host } from '@/host/context';
 import { readFloors, type Floor } from '@/host/chat';
@@ -154,7 +155,7 @@ function mountPanel(): void {
     if (panelApp) return;
     panelEl = document.createElement('div');
     panelEl.className = 'stgal-challenge-root';
-    document.body.appendChild(panelEl);
+    layerHost().appendChild(panelEl);
     panelApp = createApp({
         render: () => {
             const v = panelView.value;

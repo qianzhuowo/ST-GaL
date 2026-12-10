@@ -46,7 +46,7 @@ export const WUXIA_DIALOG_STYLE = [
     // 粗细、竖直位置与长度都以姓名文字为基准（em + 姓名框中线），字号或行高怎么变，引笔与字的比例都不变。
     `${scope} .igs-speaker::after{content:"";position:absolute;left:calc(100% + 14px);top:calc(50% - .075em);width:min(15.4em,44vw);height:.35em;pointer-events:none;background:${moon('.5')};${maskOf(WX_LEAD)}}`,
     // 手机竖屏（策划书 §1.5）：两侧 28，姓名 23px，引笔约 6.5 字宽（23px 时 150px）；粗细与位置沿用上面的 em 规则。
-    `@media (max-width:640px){${scope},${scope}[data-igs-has-speaker="1"]{padding-left:28px;padding-right:28px;}${scope} .igs-speaker{left:28px;max-width:calc(100% - 56px);font-size:23px;}${scope} .igs-speaker::after{width:min(6.5em,40vw);}}`,
+    `@container stgal-stage (max-width:640px){${scope},${scope}[data-igs-has-speaker="1"]{padding-left:28px;padding-right:28px;}${scope} .igs-speaker{left:28px;max-width:calc(100% - 56px);font-size:23px;}${scope} .igs-speaker::after{width:min(6.5em,40vw);}}`,
 ].join('\n');
 
 // 选项（v6 .opt）：墨拓签条叠石纹，起首一道月白短竖笔；悬停翻作月白纸、焦墨字。字号仍由选项设置控制。
@@ -69,7 +69,7 @@ export const WUXIA_CHOICE_STYLE = [
     `${OPT_FREE} .igs-option-bubbles[data-igs-pos]{max-height:min(60%,calc(100% - ${OPT_TOP} - (24px + var(--igs-dialog-h,220px) + var(--igs-toolbar-h,50px) + 12px)));overscroll-behavior:contain;}`,
     `${OPT_FREE}.igs-floating .igs-option-bubbles[data-igs-pos]{max-height:min(60%,calc(100% - ${OPT_TOP} - (14px + var(--igs-dialog-h,220px) + var(--igs-toolbar-h,50px) + 10px)));}`,
     // 手机竖屏：收窄签条留白与字距，少换行、压低整列高度；起首竖笔随左内距内移。
-    `@media (max-width:640px){${choice}{min-width:0;width:calc(100% - 40px);padding:8px 24px 9px 44px;letter-spacing:.06em;}${choice}::before{left:22px;}}`,
+    `@container stgal-stage (max-width:640px){${choice}{min-width:0;width:calc(100% - 40px);padding:8px 24px 9px 44px;letter-spacing:.06em;}${choice}::before{left:22px;}}`,
 ].join('\n');
 
 // 状态栏（v6 .hud）：墨底 .8 叠石纹，左缘一道上实下枯的月白干笔；头像外留 2px 再一线月白 .5（形状随用户设置）；进度条是干笔。
@@ -118,7 +118,7 @@ export const WUXIA_ITEM_STYLE = [
     `${IO} .igs-fx-item-showcase .igs-fx-item-showcase-name{display:block;margin:0 12px 0 14px;font:400 34px "IGS-MaShanZheng","LXGW WenKai",serif;letter-spacing:.24em;color:#f3eee4;}`,
     `${IO} .igs-fx-item-showcase .igs-fx-item-showcase-desc{display:block;font:400 14px/2 ${SONG};letter-spacing:.08em;color:#c7c1b6;text-align:start;opacity:1;}`,
     `${IO} .igs-fx-item-showcase .igs-fx-item-showcase-seal{position:absolute;right:20px;bottom:18px;width:30px;height:30px;margin:0;font-size:17px;${SEAL}}`,
-    `@media (max-width:640px){${IO} .igs-fx-item-showcase{padding:56px 16px 0 0;}${IO} .igs-fx-item-showcase .igs-fx-item-showcase-plate{height:320px;}}`,
+    `@container stgal-stage (max-width:640px){${IO} .igs-fx-item-showcase{padding:56px 16px 0 0;}${IO} .igs-fx-item-showcase .igs-fx-item-showcase-plate{height:320px;}}`,
     `${IO} .igs-fx-item-stack .igs-fx-item-card{gap:10px;padding:8px 12px 8px 14px;border:0;border-radius:0;outline:none;filter:none;background:${RUB};color:#ece7dd;text-shadow:none;font-family:${SONG};box-shadow:inset 0 0 0 1px rgba(${MOON_RGB},.1),inset 0 0 0 6px rgba(12,11,10,.92),inset 0 0 0 7px rgba(${MOON_RGB},.2),0 4px 14px rgba(0,0,0,.45);}`,
     `${IO} .igs-fx-item-stack .igs-fx-item-card::before{display:none;}`,
     `${IO} .igs-fx-item-stack .igs-fx-item-icon,${IO} .igs-fx-item-stack .igs-fx-item-icon[data-igs-item-placeholder]{border-radius:0;background:rgba(${MOON_RGB},.06);box-shadow:inset 0 0 0 1px rgba(${MOON_RGB},.3);color:${MOON};opacity:1;}`,

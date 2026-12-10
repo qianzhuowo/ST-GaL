@@ -47,7 +47,7 @@ export const WASTELAND_DIALOG_STYLE = [
     // 内圈虚线焊缝；右下一截黄黑警示条，左端化开，压在正文安全区下方。
     scalePx(`${scope}::before{content:"";position:absolute;inset:5px;border:1px dashed rgba(214,190,150,.18);border-radius:2px;pointer-events:none;}`),
     scalePx(`${scope}::after{content:"";position:absolute;right:20px;bottom:8px;width:34%;height:6px;background:${wastelandStripes(7)};-webkit-mask:linear-gradient(90deg,transparent,#000 30%);mask:linear-gradient(90deg,transparent,#000 30%);opacity:.8;pointer-events:none;}`),
-    `@media (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:26px;padding-right:24px;}${scope} .igs-speaker{left:18px;max-width:calc(100% - 36px);}`)}}`,
+    `@container stgal-stage (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:26px;padding-right:24px;}${scope} .igs-speaker{left:18px;max-width:calc(100% - 36px);}`)}}`,
 ].join('\n');
 
 // 选项：一块两头铆钉的铁牌；悬停时底下泛起锈色，左侧亮起警示三角、字转琥珀。

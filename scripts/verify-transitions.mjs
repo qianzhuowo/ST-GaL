@@ -3,7 +3,7 @@
 // 1. 「演出」分区有转场效果 / 速度 / 标题卡三个控件，默认轻量（fade · 中 · 标题卡开）；
 // 2. 第一次读到换地点的页出标题卡（地点 · 时间），点击收起、推进键收起且不翻页；翻回再读不重播；
 // 3. 标题卡：深色、浅色、切图皮肤各截一张；标题卡开着时自动播放暂停（pause=title）；
-// 4. 五种转场都能播（残影上有动画，黑场有黑幕），iris / blinds 截进行中的一帧；快速连换不叠层；NVL 也有转场；日志布局没有背景层；
+// 4. 五种转场都能播（残影上有动画，黑场有黑幕），iris / blinds 截进行中的一帧；快速连换不叠层；NVL 也有转场；纵向阅读有背景层；
 // 5. 减少动态效果：直接切换、不出标题卡；跳过、读档都不出标题卡、跳过不转场；
 // 6. 390px 窄屏标题卡在画面内（tt 改不了视口，跳过）；
 // 7. 档位「全部关闭」后没有转场、不出标题卡，切回轻量又有。
@@ -12,7 +12,7 @@
 // 翻下一页用空格，不用 →：ST 在 document 上监听 →，在最后一楼按 → 会触发 swipe 生成。
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
-import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
+import { openSession, createChecker, isTT, openSettings, closeSettings, useWindowMode } from './lib/session.mjs';
 import { zipStore } from './lib/zip-store.mjs';
 import { useTestFloors, pushTempFloors, settleTestFloors } from './lib/test-floors.mjs';
 
@@ -22,6 +22,8 @@ const checker = createChecker();
 const { check } = checker;
 const session = await openSession();
 const { page } = session;
+// 断言按全屏遮罩写（舞台铺满视口、点画面）：开头设成全屏遮罩，收尾恢复（默认是电脑浮窗）
+const restoreWindow = await useWindowMode(page, 'overlay');
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 
@@ -236,7 +238,7 @@ try {
         localStorage.setItem('stgal.playback', JSON.stringify({ typeSpeed: 'instant', autoSpeed: 'medium', skipMode: 'read' }));
     }, { chatId: original.chatId });
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
-    await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 10000 });
+    await page.waitForSelector('#stgal-root .stgal-stage', { timeout: 10000 });
     await layout('adv');
     await page.waitForFunction(() => /第9页/.test(document.querySelector('#stgal-root .igs-dialog-layer .igs-text')?.textContent ?? ''), null, { timeout: 10000 });
     await page.waitForFunction(() => Boolean(document.querySelector('#stgal-root .stgal-adv-bg')), null, { timeout: 8000 }).catch(() => {});
@@ -385,7 +387,7 @@ try {
     check('快速连换后不残留', await waitGhost(false, 4000));
     await pick('data-stgal-scene="speed"', 'medium');
 
-    // NVL 也有转场；日志没有背景层
+    // NVL 也有转场；纵向阅读（P8）照常画背景（与 ADV 同一套背景层）
     await layout('nvl');
     await page.waitForFunction(() => Boolean(document.querySelector('#stgal-root .stgal-nvl-bg-layer')), null, { timeout: 3000 });
     await probe();
@@ -397,7 +399,7 @@ try {
     await shot('nvl.png');
     await layout('log');
     await page.waitForFunction(() => !document.querySelector('#stgal-root .stgal-nvl'), null, { timeout: 3000 });
-    check('日志布局没有背景层', await page.evaluate(() => !document.querySelector('#stgal-root .stgal-bg-layer')));
+    check('纵向阅读有背景层', await page.evaluate(() => Boolean(document.querySelector('#stgal-root .stgal-log .stgal-bg-layer .stgal-adv-bg'))));
     await layout('adv');
     await page.waitForFunction(() => Boolean(document.querySelector('#stgal-root .igs-dialog-layer .igs-text')), null, { timeout: 3000 });
 
@@ -486,6 +488,7 @@ try {
     }
     const relevant = errors.filter((e) => /stgal|st-gal|transition|title/i.test(e));
     check('无 ST-GaL 页面错误', relevant.length === 0, relevant.join(' | '));
+    await restoreWindow();
     await session.close();
 }
 

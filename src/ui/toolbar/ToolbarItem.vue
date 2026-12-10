@@ -18,7 +18,7 @@ const disabled = computed(() => def.value.disabled?.(props.ctx) ?? false);
 const layouts: Array<{ kind: LayoutKind; label: string; title: string }> = [
     { kind: 'adv', label: 'ADV', title: 'ADV：立绘 + 对话框' },
     { kind: 'nvl', label: '舞台', title: '舞台：整屏文字' },
-    { kind: 'log', label: '日志', title: '日志：回看全部台词' },
+    { kind: 'log', label: '纵向', title: '纵向阅读：一列读下来，点旧行跳回' },
 ];
 
 function onSkinChange(event: Event): void {
@@ -44,6 +44,7 @@ function onSkinChange(event: Event): void {
             class="igs-bar-seg-btn"
             :title="item.title"
             :aria-pressed="ctx.store.layout.value === item.kind"
+            :disabled="disabled"
             :data-stgal-layout="item.kind"
             @click="ctx.store.setLayout(item.kind)"
         >{{ item.label }}</button>

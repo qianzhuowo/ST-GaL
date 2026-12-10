@@ -51,7 +51,7 @@ export const QINGLV_DIALOG_STYLE = [
     scalePx(`${scope}{--qlv-horizon:${HORIZON};--qlv-line-y:${LINE_Y}px;}`),
     scalePx(`${scope}:not([data-igs-has-speaker="1"]){--qlv-horizon:${HORIZON_NARRATION};--qlv-line-y:${NARRATION_LINE_Y}px;}`),
     // 窄屏收窄两侧留白，远山同比缩小，免得占满整条底边。
-    `@media (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:36px;padding-right:36px;background-size:${bgSize('300px 63px')};}${scope} .igs-speaker{left:36px;max-width:calc(100% - 72px);}`)}}`,
+    `@container stgal-stage (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:36px;padding-right:36px;background-size:${bgSize('300px 63px')};}${scope} .igs-speaker{left:36px;max-width:calc(100% - 72px);}`)}}`,
 ].join('\n');
 
 // 选项：两端化开的绢带，上下各一道同样收笔的石青细线；悬停时线转石绿、字转石青。

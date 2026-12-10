@@ -1,11 +1,11 @@
 // L2 阅读进度自查（ST / tt）：造一段 5 楼测试聊天（AI 3 句 / 用户 / AI 2 句 / 用户 / AI 3 句），
 // 翻页 → 关闭 → 重开出现续读提示 → 继续回到原位；上一轮 / 下一轮跳过用户楼；第一页 / 最后一页在本楼内；
-// 编辑正在读的楼后按页首指纹找回同一句；日志布局区分已读 / 未读；续读提示「从最新开始」与自动收起；
+// 编辑正在读的楼后按页首指纹找回同一句；纵向阅读区分已读 / 未读；续读提示「从最新开始」与自动收起；
 // 翻页期间不写聊天元数据，只在关闭、页面隐藏时写，内容没变不写；刷新页面、清掉本机进度后靠聊天元数据仍能续读。
 // 截图到 scripts/.out/progress/。结束时恢复原来的进度与元数据并保存聊天；测试楼（extra.stgalTest = 'progress'）留在聊天里下次复用（lib/test-floors），编辑过的三楼改回原文。
 // 用法：node scripts/verify-progress.mjs [--tt]
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { openSession, createChecker, isTT, viewportOf } from './lib/session.mjs';
+import { openSession, createChecker, isTT, viewportOf, useWindowMode } from './lib/session.mjs';
 import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
 
 const OUT = new URL('./.out/progress/', import.meta.url);
@@ -14,6 +14,8 @@ const checker = createChecker();
 const { check } = checker;
 const session = await openSession();
 const { page } = session;
+// 断言按全屏遮罩写（舞台铺满视口、点画面）：开头设成全屏遮罩，收尾恢复（默认是电脑浮窗）
+const restoreWindow = await useWindowMode(page, 'overlay');
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 const sleep = (ms) => page.waitForTimeout(ms);
@@ -93,7 +95,7 @@ const act = (id) => page.evaluate((v) => document.querySelector(`#stgal-root [da
 const clickBar = async (id) => { await page.locator(`#stgal-root #igs-dialog-bar [data-act="${id}"]`).click(); await sleep(250); };
 const openReader = async () => {
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
-    await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 10000 });
+    await page.waitForSelector('#stgal-root .stgal-stage', { timeout: 10000 });
     await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await sleep(700);
 };
@@ -206,31 +208,35 @@ try {
     await sleep(900);
     check('编辑后（前面插了一句）仍停在三楼第二句', (await state()).text === '三楼第二句', (await state()).text);
 
-    // 6. 日志：已读 / 未读可区分
+    // 6. 纵向阅读：已读 / 未读可区分。纵向只列游标之前的行与读过的行：游标在三楼时，五楼的行出现 ⇔ 五楼读过
     await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="log"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await sleep(500);
-    const log = await page.evaluate((tagFloorText) => {
-        const all = [...document.querySelectorAll('#stgal-root .stgal-log-entry')];
+    const log = await page.evaluate(() => {
+        const all = [...document.querySelectorAll('#stgal-root .stgal-log-row')];
         // 只看本脚本的测试楼：它们在聊天最后，从最后一个「一楼第一句」起（其他脚本保留的测试楼也有同样的台词）
         const from = all.findLastIndex((e) => e.textContent.includes('一楼第一句'));
         const entries = from < 0 ? [] : all.slice(from);
         const mine = entries.filter((e) => /楼第|插进来|我先说|我再说/.test(e.textContent));
         const pick = (t) => mine.find((e) => e.textContent.includes(t));
         const lineColor = (e) => (e ? getComputedStyle(e).borderLeftColor : '');
+        // 未读的行：开头清了进度，测试楼之前聊天里原有的行都是未读
+        const firstUnread = all.find((e) => e.dataset.read === '0');
         return {
             total: mine.length,
             read: mine.filter((e) => e.dataset.read === '1').map((e) => e.textContent.trim().slice(-6)),
             unread: mine.filter((e) => e.dataset.read === '0').map((e) => e.textContent.trim().slice(-6)),
+            otherUnread: all.slice(0, Math.max(0, from)).filter((e) => e.dataset.read === '0').length,
+            fifth: mine.some((e) => e.textContent.includes('五楼')),
             readLine: lineColor(pick('一楼第一句')),
-            unreadLine: lineColor(pick('五楼第一句')),
+            unreadLine: lineColor(firstUnread),
         };
     });
     // 五楼只在打开时自动停过（不算读过），一楼、三楼是翻页读到的
-    check('日志：读过的页 data-read=1，没读的 0（一楼、三楼已读；五楼只是打开时停过，未读）',
-        log.read.some((t) => t.includes('一楼第一句')) && log.read.some((t) => t.includes('三楼第二句')) && log.unread.some((t) => t.includes('五楼第一句')), JSON.stringify(log));
-    check('日志：未读页左边有细线、已读页没有', log.readLine !== log.unreadLine && /rgba?\(0, 0, 0, 0\)|transparent/.test(log.readLine), JSON.stringify({ r: log.readLine, u: log.unreadLine }));
+    check('纵向：读过的页 data-read=1（一楼、三楼）；五楼只是打开时停过、未读，游标在三楼时不列出',
+        log.read.some((t) => t.includes('一楼第一句')) && log.read.some((t) => t.includes('三楼第二句')) && !log.fifth, JSON.stringify(log));
+    check('纵向：未读页左边有细线、已读页没有', log.otherUnread > 0 && log.readLine !== log.unreadLine && /rgba?\(0, 0, 0, 0\)|transparent/.test(log.readLine), JSON.stringify({ r: log.readLine, u: log.unreadLine, n: log.otherUnread }));
     await page.evaluate(() => {
-        const e = [...document.querySelectorAll('#stgal-root .stgal-log-entry')].findLast((x) => x.textContent.includes('一楼第一句'));
+        const e = [...document.querySelectorAll('#stgal-root .stgal-log-row')].findLast((x) => x.textContent.includes('一楼第一句'));
         e?.scrollIntoView({ block: 'center' });
     });
     await shot('log-read-marks.png');
@@ -329,6 +335,7 @@ const wide = await viewportOf(page);
     const relevant = errors.filter((e) => /stgal|ST-GaL|reading/i.test(e));
     check('无 ST-GaL 页面错误', relevant.length === 0, relevant.join(' | '));
     await sleep(1200);
+    await restoreWindow();
     await session.close();
 }
 

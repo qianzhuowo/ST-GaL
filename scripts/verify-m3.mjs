@@ -117,7 +117,7 @@ try {
     });
     await closeSettings(page);
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
-    await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 5000 });
+    await page.waitForSelector('#stgal-root .stgal-stage', { timeout: 5000 });
     await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 
     const adv = await page.waitForFunction(() => {

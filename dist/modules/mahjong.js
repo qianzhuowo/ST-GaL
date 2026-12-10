@@ -1,22 +1,22 @@
-import { l as e, r as t } from "./runtime-dom.esm-bundler.js";
-import { E as n, _ as r, a as i, c as a, d as o, j as s, l as c, m as l, o as u, r as d, w as f } from "./runtime-core.esm-bundler.js";
-import { T as p, et as m, m as h, rt as g, v as _ } from "./reactivity.esm-bundler.js";
-import { n as v } from "./chat.js";
-import { t as y } from "./events.js";
-import { a as b, n as x, o as S } from "./directive-tags.js";
-import { r as ee, s as te } from "./chat-state.js";
-import { n as C, t as w } from "./mahjong-hook.js";
+import { a as e, d as t, t as n } from "./fullscreen.js";
+import { E as r, _ as i, a, c as o, d as s, j as c, l, m as u, o as d, r as f, w as p } from "./runtime-core.esm-bundler.js";
+import { T as m, et as h, m as g, rt as _, v } from "./reactivity.esm-bundler.js";
+import { n as y } from "./chat.js";
+import { t as b } from "./events.js";
+import { a as x, n as S, o as C } from "./directive-tags.js";
+import { r as ee, s as w } from "./chat-state.js";
+import { n as T, t as E } from "./mahjong-hook.js";
 // \0rolldown/runtime.js
-var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDescriptor, re = Object.getOwnPropertyNames, ie = Object.getPrototypeOf, ae = Object.prototype.hasOwnProperty, D = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e = null), t.exports), O = (e, t, n, r) => {
-	if (t && typeof t == "object" || typeof t == "function") for (let i of re(t)) !ae.call(e, i) && i !== n && (r = E(t, i), T(e, i, {
+var D = Object.create, O = Object.defineProperty, te = Object.getOwnPropertyDescriptor, ne = Object.getOwnPropertyNames, re = Object.getPrototypeOf, k = Object.prototype.hasOwnProperty, A = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e = null), t.exports), ie = (e, t, n, r) => {
+	if (t && typeof t == "object" || typeof t == "function") for (let i of ne(t)) !k.call(e, i) && i !== n && (r = te(t, i), O(e, i, {
 		get: r && r.get && !r.configurable ? r.get : () => t[i],
 		enumerable: !r || r.enumerable
 	}));
 	return e;
-}, oe = (e, t, n) => (n = e == null ? {} : ne(ie(e)), O(t || !e || !e.__esModule || !ae.call(e, "default") ? T(n, "default", {
+}, ae = (e, t, n) => (n = e == null ? {} : D(re(e)), ie(t || !e || !e.__esModule || !k.call(e, "default") ? O(n, "default", {
 	value: e,
 	enumerable: !0
-}) : n, e)), se = /* @__PURE__ */ D(((e, t) => {
+}) : n, e)), oe = /* @__PURE__ */ A(((e, t) => {
 	t.exports = function(e = {}) {
 		let t = {
 			配給原点: 25e3,
@@ -60,7 +60,7 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 		for (let n of Object.keys(e)) t[n] = e[n];
 		return t;
 	};
-})), k = /* @__PURE__ */ D(((e, t) => {
+})), j = /* @__PURE__ */ A(((e, t) => {
 	t.exports = class e {
 		static valid_pai(e) {
 			if (e.match(/^(?:[mps]\d|z[1-7])_?\*?[\+\=\-]?$/)) return e;
@@ -321,8 +321,8 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 			return n;
 		}
 	};
-})), ce = /* @__PURE__ */ D(((e, t) => {
-	var n = { Shoupai: k() };
+})), se = /* @__PURE__ */ A(((e, t) => {
+	var n = { Shoupai: j() };
 	t.exports = class {
 		static zhenbaopai(e) {
 			if (!n.Shoupai.valid_pai(e)) throw Error(e);
@@ -366,8 +366,8 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 			return this._closed && this._fubaopai ? this._fubaopai.concat() : null;
 		}
 	};
-})), A = /* @__PURE__ */ D(((e, t) => {
-	var n = { Shoupai: k() };
+})), M = /* @__PURE__ */ A(((e, t) => {
+	var n = { Shoupai: j() };
 	t.exports = class {
 		constructor() {
 			this._pai = [], this._find = {};
@@ -386,10 +386,10 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 			return this._find[e[0] + (+e[1] || 5)];
 		}
 	};
-})), le = /* @__PURE__ */ D(((e, t) => {
+})), ce = /* @__PURE__ */ A(((e, t) => {
 	var n = {
-		Shoupai: k(),
-		He: A()
+		Shoupai: j(),
+		He: M()
 	}, r = class {
 		constructor(e) {
 			this.paishu = 70, this.baopai = [].concat(e || []), this.fubaopai;
@@ -466,7 +466,7 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 			this.lunban = -1;
 		}
 	};
-})), ue = /* @__PURE__ */ D(((e, t) => {
+})), le = /* @__PURE__ */ A(((e, t) => {
 	function n(e, t, n, r) {
 		let i = r ? 4 : 5;
 		return e > 4 && (t += e - 4, e = 4), e + t > 4 && (n += e + t - 4, t = 4 - e), e + t + n > i && (n = i - e - t), r && t++, 13 - e * 3 - t * 2 - n;
@@ -603,10 +603,10 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 		xiangting: l,
 		tingpai: u
 	};
-})), de = /* @__PURE__ */ D(((e, t) => {
+})), ue = /* @__PURE__ */ A(((e, t) => {
 	var n = {
-		Shan: ce(),
-		rule: se()
+		Shan: se(),
+		rule: oe()
 	};
 	function r(e, t, n = 1) {
 		if (n > 9) return [[]];
@@ -1026,7 +1026,7 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 				fanshu: 3
 			}] : [];
 		}
-		function ee() {
+		function C() {
 			for (let n of [
 				"m",
 				"p",
@@ -1040,7 +1040,7 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 			}
 			return [];
 		}
-		function te() {
+		function ee() {
 			return e.length == 13 ? t.danqi ? [{
 				name: "国士無双十三面",
 				fanshu: "**"
@@ -1049,7 +1049,7 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 				fanshu: "*"
 			}] : [];
 		}
-		function C() {
+		function w() {
 			return t.n_ankezi == 4 ? t.danqi ? [{
 				name: "四暗刻単騎",
 				fanshu: "**"
@@ -1058,7 +1058,7 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 				fanshu: "*"
 			}] : [];
 		}
-		function w() {
+		function T() {
 			let n = t.kezi;
 			if (n.z[5] + n.z[6] + n.z[7] == 3) {
 				let t = e.filter((e) => e.match(/^z([567])\1\1(?:[\+\=\-]|\1)(?!\!)/)), n = t[2] && t[2].match(/[\+\=\-]/);
@@ -1073,7 +1073,7 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 			}
 			return [];
 		}
-		function ne() {
+		function E() {
 			let n = t.kezi;
 			if (n.z[1] + n.z[2] + n.z[3] + n.z[4] == 4) {
 				let t = e.filter((e) => e.match(/^z([1234])\1\1(?:[\+\=\-]|\1)(?!\!)/)), n = t[3] && t[3].match(/[\+\=\-]/);
@@ -1091,31 +1091,31 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 				fanshu: "*"
 			}] : [];
 		}
-		function T() {
+		function D() {
 			return t.n_zipai == e.length ? [{
 				name: "字一色",
 				fanshu: "*"
 			}] : [];
 		}
-		function E() {
+		function O() {
 			return e.filter((e) => e.match(/^[mp]/)).length > 0 || e.filter((e) => e.match(/^z[^6]/)).length > 0 || e.filter((e) => e.match(/^s.*[1579]/)).length > 0 ? [] : [{
 				name: "緑一色",
 				fanshu: "*"
 			}];
 		}
-		function re() {
+		function te() {
 			return t.n_yaojiu == 5 && t.n_kezi == 4 && t.n_zipai == 0 ? [{
 				name: "清老頭",
 				fanshu: "*"
 			}] : [];
 		}
-		function ie() {
+		function ne() {
 			return t.n_gangzi == 4 ? [{
 				name: "四槓子",
 				fanshu: "*"
 			}] : [];
 		}
-		function ae() {
+		function re() {
 			return e.length == 1 ? e[0].match(/^[mpsz]1112345678999/) ? [{
 				name: "純正九蓮宝燈",
 				fanshu: "**"
@@ -1124,12 +1124,12 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 				fanshu: "*"
 			}] : [];
 		}
-		let D = n.length > 0 && n[0].fanshu[0] == "*" ? n : [];
-		D = D.concat(te()).concat(C()).concat(w()).concat(ne()).concat(T()).concat(E()).concat(re()).concat(ie()).concat(ae());
-		for (let e of D) i.ダブル役満あり || (e.fanshu = "*"), i.役満パオあり || delete e.baojia;
-		if (D.length > 0) return D;
-		let O = n.concat(a()).concat(o()).concat(s()).concat(c()).concat(l()).concat(u()).concat(d()).concat(f()).concat(p()).concat(m()).concat(h()).concat(g()).concat(_()).concat(v()).concat(y()).concat(b()).concat(x()).concat(S()).concat(ee());
-		return O.length > 0 && (O = O.concat(r)), O;
+		let k = n.length > 0 && n[0].fanshu[0] == "*" ? n : [];
+		k = k.concat(ee()).concat(w()).concat(T()).concat(E()).concat(D()).concat(O()).concat(te()).concat(ne()).concat(re());
+		for (let e of k) i.ダブル役満あり || (e.fanshu = "*"), i.役満パオあり || delete e.baojia;
+		if (k.length > 0) return k;
+		let A = n.concat(a()).concat(o()).concat(s()).concat(c()).concat(l()).concat(u()).concat(d()).concat(f()).concat(p()).concat(m()).concat(h()).concat(g()).concat(_()).concat(v()).concat(y()).concat(b()).concat(x()).concat(S()).concat(C());
+		return A.length > 0 && (A = A.concat(r)), A;
 	}
 	function m(e, t, r, i) {
 		let a = e.clone();
@@ -1250,13 +1250,13 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 		hule_param: _,
 		hule_mianzi: u
 	};
-})), fe = /* @__PURE__ */ D(((e, t) => {
+})), de = /* @__PURE__ */ A(((e, t) => {
 	var n = {
-		rule: se(),
-		Shoupai: k(),
-		Shan: ce(),
-		He: A(),
-		Util: Object.assign(ue(), de())
+		rule: oe(),
+		Shoupai: j(),
+		Shan: se(),
+		He: M(),
+		Util: Object.assign(le(), ue())
 	};
 	t.exports = class e {
 		constructor(e, t, r, i) {
@@ -1909,13 +1909,13 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 			return r > 0 || t._zimo || !e.ノーテン宣言あり || t.lizhi ? !1 : n.Util.xiangting(t) == 0 && n.Util.tingpai(t).length > 0;
 		}
 	};
-})), pe = /* @__PURE__ */ D(((e, t) => {
+})), fe = /* @__PURE__ */ A(((e, t) => {
 	var n = {
-		Shoupai: k(),
-		He: A(),
-		Game: fe(),
-		Board: le(),
-		Util: Object.assign(ue(), de())
+		Shoupai: j(),
+		He: M(),
+		Game: de(),
+		Board: ce(),
+		Util: Object.assign(le(), ue())
 	};
 	t.exports = class {
 		constructor() {
@@ -2007,19 +2007,19 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 			return n.Game.allow_no_daopai(this._rule, e, this.shan.paishu);
 		}
 	};
-})), j = /* @__PURE__ */ D(((e, t) => {
+})), N = /* @__PURE__ */ A(((e, t) => {
 	t.exports = {
-		rule: se(),
-		Shoupai: k(),
-		Shan: ce(),
-		He: A(),
-		Board: le(),
-		Game: fe(),
-		Player: pe(),
-		Util: Object.assign(ue(), de())
+		rule: oe(),
+		Shoupai: j(),
+		Shan: se(),
+		He: M(),
+		Board: ce(),
+		Game: de(),
+		Player: fe(),
+		Util: Object.assign(le(), ue())
 	};
-})), me = /* @__PURE__ */ D(((e, t) => {
-	var n = j(), r = class {
+})), pe = /* @__PURE__ */ A(((e, t) => {
+	var n = N(), r = class {
 		constructor(e, t) {
 			this._paishu = {}, this._sum_paishu = 0;
 			for (let t of [
@@ -2199,8 +2199,8 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 			if (t) return (e) => t[e[0] + (+e[1] || 5)];
 		}
 	};
-})), he = /* @__PURE__ */ D(((e, t) => {
-	var n = j(), r = me(), i = [
+})), me = /* @__PURE__ */ A(((e, t) => {
+	var n = N(), r = pe(), i = [
 		8,
 		32,
 		64
@@ -2622,8 +2622,8 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 			return o > s ? o * 3 : o * 2 + s;
 		}
 	};
-})), ge = /* @__PURE__ */ D(((e, t) => {
-	var n = j();
+})), he = /* @__PURE__ */ A(((e, t) => {
+	var n = N();
 	function r(e, t, r) {
 		let i = [], a = [];
 		for (let r = 0; r < 4; r++) {
@@ -2742,20 +2742,20 @@ var ne = Object.create, T = Object.defineProperty, E = Object.getOwnPropertyDesc
 		for (r ? m = i(e, r, c, o, a) : d && (e.shan.paishu -= (d - 1) * 4 + c); l.length;) e.kaigang({ baopai: l.shift() });
 		return e._suanpai._n_zimo && (e._suanpai._n_zimo = e.shan.paishu), m;
 	};
-})), _e = /* @__PURE__ */ D(((e, t) => {
-	var n = he();
-	n.minipaipu = ge(), t.exports = n;
-})), M = /* @__PURE__ */ oe(j(), 1), ve = /* @__PURE__ */ oe(_e(), 1), ye = [
+})), ge = /* @__PURE__ */ A(((e, t) => {
+	var n = me();
+	n.minipaipu = he(), t.exports = n;
+})), P = /* @__PURE__ */ ae(N(), 1), _e = /* @__PURE__ */ ae(ge(), 1), ve = [
 	0,
 	1,
 	2,
 	3
-], be = [
+], ye = [
 	"自家",
 	"下家",
 	"对家",
 	"上家"
-], N = [
+], be = [
 	"东",
 	"南",
 	"西",
@@ -2842,7 +2842,7 @@ function Ee(e) {
 	return we[e] ?? e;
 }
 function De(e, t) {
-	return `${N[e % 4]}${xe[t % 4 + 1]}局`;
+	return `${be[e % 4]}${xe[t % 4 + 1]}局`;
 }
 // src/modules/mahjong/engine.ts
 function Oe(e) {
@@ -2867,7 +2867,7 @@ function ke(e, t) {
 	}
 	return r;
 }
-var Ae = class extends M.default.Shan {
+var Ae = class extends P.default.Shan {
 	constructor(e, t) {
 		super(e), this._pai = t, this._baopai = [t[4]], this._fubaopai = e.裏ドラあり ? [t[9]] : null;
 	}
@@ -2875,8 +2875,8 @@ var Ae = class extends M.default.Shan {
 	"+": 1,
 	"=": 2,
 	"-": 3
-}, P = (e) => (e % 4 + 4) % 4;
-function F(e, t) {
+}, F = (e) => (e % 4 + 4) % 4;
+function I(e, t) {
 	let n = e[0] ?? "", r = [], i = null;
 	for (let t of e.slice(1).matchAll(/(\d)([+=-]?)/g)) {
 		let e = !!t[2];
@@ -2890,7 +2890,7 @@ function F(e, t) {
 		kind: s,
 		code: e,
 		tiles: r,
-		from: i ? P(t + (je[i] ?? 0)) : null
+		from: i ? F(t + (je[i] ?? 0)) : null
 	};
 }
 function Me(e) {
@@ -2953,7 +2953,7 @@ function Ie(e) {
 		default: return;
 	}
 }
-var Le = class extends M.default.Player {
+var Le = class extends P.default.Player {
 	game;
 	pending = null;
 	events = [];
@@ -2965,7 +2965,7 @@ var Le = class extends M.default.Player {
 		return this.game.model.player_id.indexOf(0);
 	}
 	idOf(e) {
-		return P(this.game.model.player_id[e] ?? 0);
+		return F(this.game.model.player_id[e] ?? 0);
 	}
 	wait(e, t) {
 		let n = this._callback;
@@ -3001,14 +3001,14 @@ var Le = class extends M.default.Player {
 			this.events.push({
 				type: "call",
 				player: this.idOf(t.l),
-				meld: F(t.m, this.idOf(t.l))
+				meld: I(t.m, this.idOf(t.l))
 			});
 		} else if (e.gang) {
 			let t = e.gang;
 			this.events.push({
 				type: "kan",
 				player: this.idOf(t.l),
-				meld: F(t.m, this.idOf(t.l))
+				meld: I(t.m, this.idOf(t.l))
 			});
 		} else e.kaigang && this.events.push({
 			type: "dora",
@@ -3180,7 +3180,7 @@ function ze(e) {
 	return { dealer: e?.dealer === "random" ? "random" : "self" };
 }
 function Be() {
-	return M.default.rule({ 場数: 1 });
+	return P.default.rule({ 場数: 1 });
 }
 var Ve = class {
 	seed;
@@ -3192,11 +3192,11 @@ var Ve = class {
 		this.seed = e >>> 0, this.opts = ze(t);
 		let n = Oe(this.seed), r = Be();
 		this.human = new Le();
-		let i = new M.default.Game([
+		let i = new P.default.Game([
 			this.human,
-			new ve.default(),
-			new ve.default(),
-			new ve.default()
+			new _e.default(),
+			new _e.default(),
+			new _e.default()
 		], void 0, r, "ST-GaL");
 		this.game = i, this.human.game = i;
 		let a = i.qipai.bind(i);
@@ -3255,7 +3255,7 @@ var Ve = class {
 		return this.human.pending = null, this.choices.push({ ...r }), t.reply(Ie(r)), this.advance(), this.human.events.slice(i);
 	}
 	view() {
-		let e = this.game.model, t = this.human.pending, n = ye.map((t) => {
+		let e = this.game.model, t = this.human.pending, n = ve.map((t) => {
 			let n = e.player_id.indexOf(t), r = e.shoupai[n], i = e.he[n], [a, o] = r && t === 0 ? Ne(r) : [null, null];
 			return {
 				id: t,
@@ -3265,7 +3265,7 @@ var Ve = class {
 				handCount: r ? Pe(r) : 0,
 				hand: a,
 				drawn: o,
-				melds: (r?._fulou ?? []).map((e) => F(e, t)),
+				melds: (r?._fulou ?? []).map((e) => I(e, t)),
 				river: (i?._pai ?? []).map(Me)
 			};
 		}), r = this.game._dapai, i = e.lunban;
@@ -3280,11 +3280,11 @@ var Ve = class {
 				lizhibang: e.lizhibang,
 				remaining: e.shan ? e.shan.paishu : 0
 			},
-			dealer: P(e.player_id[0] ?? 0),
-			turn: i >= 0 ? P(e.player_id[i] ?? 0) : null,
+			dealer: F(e.player_id[0] ?? 0),
+			turn: i >= 0 ? F(e.player_id[i] ?? 0) : null,
 			doraIndicators: e.shan ? e.shan.baopai.concat() : [],
 			lastDiscard: r && i >= 0 ? {
-				player: P(e.player_id[i] ?? 0),
+				player: F(e.player_id[i] ?? 0),
 				tile: r.slice(0, 2)
 			} : null,
 			players: n
@@ -3325,8 +3325,8 @@ function Ke(e) {
 }
 function qe(e) {
 	if (e.kind === "draw") return e.drawName ?? "流局";
-	let t = e.winner === 0 ? "" : be[e.winner ?? 0];
-	return e.kind === "tsumo" ? `${t}自摸` : `${t}荣和${e.loser == null ? "" : `·${be[e.loser]}放铳`}`;
+	let t = e.winner === 0 ? "" : ye[e.winner ?? 0];
+	return e.kind === "tsumo" ? `${t}自摸` : `${t}荣和${e.loser == null ? "" : `·${ye[e.loser]}放铳`}`;
 }
 function Je(e) {
 	if (e.kind === "draw") return e.drawName === "荒牌流局" ? e.tenpai.includes(0) ? "自家听牌" : "自家未听" : "-";
@@ -3342,7 +3342,7 @@ function Ye(e) {
 	].map(We).join("|")}]`;
 }
 function Xe(e) {
-	let t = be.map((t, n) => `${t}${e.scores[n] ?? 0}`).join("·");
+	let t = ye.map((t, n) => `${t}${e.scores[n] ?? 0}`).join("·");
 	return `[igs-mahjong-final:东风战|第${e.ranks[0] ?? 0}位|${t}]`;
 }
 // src/modules/mahjong/model.ts
@@ -3389,10 +3389,10 @@ function at() {
 	return "[ST-GaL 麻将]\n剧情里角色们坐下来打立直麻将时，可在正文写 [igs-mahjong:对手A|对手B|对手C]（三位对手的名字，按用户的下家、对家、上家顺序），写完停在开局前；牌局由用户亲自打，不要描写牌局过程或结果。\n用户打完会在消息里附 [igs-mahjong-final:东风战|第N位|各家点数] 和自己参与的各局 [igs-mahjong-result:局|和法|役|点数变化]，请据此续写赛后反应。";
 }
 // src/modules/mahjong/tiles.ts
-var ot = "#1c1b22", I = "#cf1f2b", L = "#15804a", R = "#1f4e9e", z = "#fffdf6", B = "#e2a52b", st = {
-	[I]: "#8c1119",
-	[L]: "#0c5530",
-	[R]: "#13336d"
+var ot = "#1c1b22", L = "#cf1f2b", R = "#15804a", z = "#1f4e9e", B = "#fffdf6", V = "#e2a52b", st = {
+	[L]: "#8c1119",
+	[R]: "#0c5530",
+	[z]: "#13336d"
 }, ct = "\"Hiragino Mincho ProN\",\"Yu Mincho\",\"Songti SC\",\"STSong\",\"Noto Serif CJK SC\",\"Source Han Serif SC\",\"Noto Serif SC\",serif", lt = [
 	"",
 	"一",
@@ -3404,36 +3404,36 @@ var ot = "#1c1b22", I = "#cf1f2b", L = "#15804a", R = "#1f4e9e", z = "#fffdf6", 
 	"七",
 	"八",
 	"九"
-], V = R, H = L, U = I, ut = {
+], H = z, U = R, W = L, ut = {
 	2: [[
 		30,
 		22,
 		11,
-		H
+		U
 	], [
 		30,
 		58,
 		11,
-		V
+		H
 	]],
 	3: [
 		[
 			15,
 			16,
 			9,
-			V
+			H
 		],
 		[
 			30,
 			40,
 			9,
-			U
+			W
 		],
 		[
 			45,
 			64,
 			9,
-			H
+			U
 		]
 	],
 	4: [
@@ -3441,25 +3441,25 @@ var ot = "#1c1b22", I = "#cf1f2b", L = "#15804a", R = "#1f4e9e", z = "#fffdf6", 
 			18,
 			22,
 			10,
-			V
+			H
 		],
 		[
 			42,
 			22,
 			10,
-			H
+			U
 		],
 		[
 			18,
 			58,
 			10,
-			H
+			U
 		],
 		[
 			42,
 			58,
 			10,
-			V
+			H
 		]
 	],
 	5: [
@@ -3467,31 +3467,31 @@ var ot = "#1c1b22", I = "#cf1f2b", L = "#15804a", R = "#1f4e9e", z = "#fffdf6", 
 			16,
 			16,
 			9,
-			V
+			H
 		],
 		[
 			44,
 			16,
 			9,
-			H
+			U
 		],
 		[
 			30,
 			40,
 			9,
-			U
+			W
 		],
 		[
 			16,
 			64,
 			9,
-			H
+			U
 		],
 		[
 			44,
 			64,
 			9,
-			V
+			H
 		]
 	],
 	6: [
@@ -3499,37 +3499,37 @@ var ot = "#1c1b22", I = "#cf1f2b", L = "#15804a", R = "#1f4e9e", z = "#fffdf6", 
 			18,
 			14,
 			8,
-			H
+			U
 		],
 		[
 			42,
 			14,
 			8,
-			H
+			U
 		],
 		[
 			18,
 			44,
 			8,
-			U
+			W
 		],
 		[
 			42,
 			44,
 			8,
-			U
+			W
 		],
 		[
 			18,
 			66,
 			8,
-			U
+			W
 		],
 		[
 			42,
 			66,
 			8,
-			U
+			W
 		]
 	],
 	7: [
@@ -3537,43 +3537,43 @@ var ot = "#1c1b22", I = "#cf1f2b", L = "#15804a", R = "#1f4e9e", z = "#fffdf6", 
 			13,
 			10,
 			6.6,
-			H
+			U
 		],
 		[
 			30,
 			17,
 			6.6,
-			H
+			U
 		],
 		[
 			47,
 			24,
 			6.6,
-			H
+			U
 		],
 		[
 			18,
 			46,
 			7.6,
-			U
+			W
 		],
 		[
 			42,
 			46,
 			7.6,
-			U
+			W
 		],
 		[
 			18,
 			66,
 			7.6,
-			U
+			W
 		],
 		[
 			42,
 			66,
 			7.6,
-			U
+			W
 		]
 	],
 	8: [
@@ -3581,49 +3581,49 @@ var ot = "#1c1b22", I = "#cf1f2b", L = "#15804a", R = "#1f4e9e", z = "#fffdf6", 
 			18,
 			11,
 			7.6,
-			V
+			H
 		],
 		[
 			42,
 			11,
 			7.6,
-			V
+			H
 		],
 		[
 			18,
 			30.5,
 			7.6,
-			V
+			H
 		],
 		[
 			42,
 			30.5,
 			7.6,
-			V
+			H
 		],
 		[
 			18,
 			49.5,
 			7.6,
-			V
+			H
 		],
 		[
 			42,
 			49.5,
 			7.6,
-			V
+			H
 		],
 		[
 			18,
 			69,
 			7.6,
-			V
+			H
 		],
 		[
 			42,
 			69,
 			7.6,
-			V
+			H
 		]
 	],
 	9: [
@@ -3631,55 +3631,55 @@ var ot = "#1c1b22", I = "#cf1f2b", L = "#15804a", R = "#1f4e9e", z = "#fffdf6", 
 			13,
 			15,
 			7.6,
-			V
+			H
 		],
 		[
 			30,
 			15,
 			7.6,
-			V
+			H
 		],
 		[
 			47,
 			15,
 			7.6,
-			V
+			H
 		],
 		[
 			13,
 			40,
 			7.6,
-			U
+			W
 		],
 		[
 			30,
 			40,
 			7.6,
-			U
+			W
 		],
 		[
 			47,
 			40,
 			7.6,
-			U
+			W
 		],
 		[
 			13,
 			65,
 			7.6,
-			H
+			U
 		],
 		[
 			30,
 			65,
 			7.6,
-			H
+			U
 		],
 		[
 			47,
 			65,
 			7.6,
-			H
+			U
 		]
 	]
 }, dt = {
@@ -3687,31 +3687,31 @@ var ot = "#1c1b22", I = "#cf1f2b", L = "#15804a", R = "#1f4e9e", z = "#fffdf6", 
 		30,
 		7,
 		31,
-		H
+		U
 	], [
 		30,
 		42,
 		31,
-		H
+		U
 	]],
 	3: [
 		[
 			30,
 			7,
 			31,
-			H
+			U
 		],
 		[
 			17,
 			42,
 			31,
-			H
+			U
 		],
 		[
 			43,
 			42,
 			31,
-			H
+			U
 		]
 	],
 	4: [
@@ -3719,25 +3719,25 @@ var ot = "#1c1b22", I = "#cf1f2b", L = "#15804a", R = "#1f4e9e", z = "#fffdf6", 
 			18,
 			7,
 			31,
-			H
+			U
 		],
 		[
 			42,
 			7,
 			31,
-			H
+			U
 		],
 		[
 			18,
 			42,
 			31,
-			H
+			U
 		],
 		[
 			42,
 			42,
 			31,
-			H
+			U
 		]
 	],
 	5: [
@@ -3745,31 +3745,31 @@ var ot = "#1c1b22", I = "#cf1f2b", L = "#15804a", R = "#1f4e9e", z = "#fffdf6", 
 			13,
 			7,
 			31,
-			H
+			U
 		],
 		[
 			47,
 			7,
 			31,
-			H
+			U
 		],
 		[
 			30,
 			24.5,
 			31,
-			U
+			W
 		],
 		[
 			13,
 			42,
 			31,
-			H
+			U
 		],
 		[
 			47,
 			42,
 			31,
-			H
+			U
 		]
 	],
 	6: [
@@ -3777,37 +3777,37 @@ var ot = "#1c1b22", I = "#cf1f2b", L = "#15804a", R = "#1f4e9e", z = "#fffdf6", 
 			14,
 			7,
 			31,
-			H
+			U
 		],
 		[
 			30,
 			7,
 			31,
-			H
+			U
 		],
 		[
 			46,
 			7,
 			31,
-			H
+			U
 		],
 		[
 			14,
 			42,
 			31,
-			H
+			U
 		],
 		[
 			30,
 			42,
 			31,
-			H
+			U
 		],
 		[
 			46,
 			42,
 			31,
-			H
+			U
 		]
 	],
 	7: [
@@ -3815,43 +3815,43 @@ var ot = "#1c1b22", I = "#cf1f2b", L = "#15804a", R = "#1f4e9e", z = "#fffdf6", 
 			30,
 			4,
 			21,
+			W
+		],
+		[
+			14,
+			30,
+			21,
+			U
+		],
+		[
+			30,
+			30,
+			21,
+			U
+		],
+		[
+			46,
+			30,
+			21,
 			U
 		],
 		[
 			14,
-			30,
-			21,
-			H
-		],
-		[
-			30,
-			30,
-			21,
-			H
-		],
-		[
-			46,
-			30,
-			21,
-			H
-		],
-		[
-			14,
 			55,
 			21,
-			H
+			U
 		],
 		[
 			30,
 			55,
 			21,
-			H
+			U
 		],
 		[
 			46,
 			55,
 			21,
-			H
+			U
 		]
 	],
 	8: [
@@ -3859,53 +3859,53 @@ var ot = "#1c1b22", I = "#cf1f2b", L = "#15804a", R = "#1f4e9e", z = "#fffdf6", 
 			10.5,
 			7,
 			31,
-			H
+			U
 		],
 		[
 			23,
 			7,
 			31,
-			H,
+			U,
 			24
 		],
 		[
 			37,
 			7,
 			31,
-			H,
+			U,
 			-24
 		],
 		[
 			49.5,
 			7,
 			31,
-			H
+			U
 		],
 		[
 			10.5,
 			42,
 			31,
-			H
+			U
 		],
 		[
 			23,
 			42,
 			31,
-			H,
+			U,
 			-24
 		],
 		[
 			37,
 			42,
 			31,
-			H,
+			U,
 			24
 		],
 		[
 			49.5,
 			42,
 			31,
-			H
+			U
 		]
 	],
 	9: [
@@ -3913,65 +3913,65 @@ var ot = "#1c1b22", I = "#cf1f2b", L = "#15804a", R = "#1f4e9e", z = "#fffdf6", 
 			14,
 			4,
 			21,
-			H
+			U
 		],
 		[
 			30,
 			4,
 			21,
-			U
+			W
 		],
 		[
 			46,
 			4,
 			21,
-			H
+			U
 		],
 		[
 			14,
 			29.5,
 			21,
-			H
+			U
 		],
 		[
 			30,
 			29.5,
 			21,
-			U
+			W
 		],
 		[
 			46,
 			29.5,
 			21,
-			H
+			U
 		],
 		[
 			14,
 			55,
 			21,
-			H
+			U
 		],
 		[
 			30,
 			55,
 			21,
-			U
+			W
 		],
 		[
 			46,
 			55,
 			21,
-			H
+			U
 		]
 	]
 }, ft = (e) => String(e).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-function W(e, t, n) {
+function G(e, t, n) {
 	let r = t ? Object.entries(t).map(([e, t]) => ` ${e}="${ft(t)}"`).join("") : "";
 	return n == null ? `<${e}${r}/>` : `<${e}${r}>${ft(n)}</${e}>`;
 }
-var G = (e) => e.toFixed(2);
+var K = (e) => e.toFixed(2);
 function pt(e, t, n, r, i, a = 700) {
-	return W("text", {
+	return G("text", {
 		x: e,
 		y: t,
 		fill: r,
@@ -3982,7 +3982,7 @@ function pt(e, t, n, r, i, a = 700) {
 	}, i);
 }
 function mt() {
-	return W("rect", {
+	return G("rect", {
 		x: 5,
 		y: 5,
 		width: 50,
@@ -3991,12 +3991,12 @@ function mt() {
 		fill: "none",
 		stroke: "rgba(255,255,255,.4)",
 		"stroke-width": 1.2
-	}) + "<g fill=\"#fff\" fill-opacity=\".94\">" + W("path", { d: "M30 39C23 29 12 28 12.5 37.5C13 46 23 45.5 30 39Z" }) + W("path", { d: "M30 39C37 29 48 28 47.5 37.5C47 46 37 45.5 30 39Z" }) + W("path", { d: "M28.6 40.5L21.5 55.5L25.6 54L27.2 58L31.2 41.5Z" }) + W("path", { d: "M31.4 40.5L38.5 55.5L34.4 54L32.8 58L28.8 41.5Z" }) + "</g>" + W("path", {
+	}) + "<g fill=\"#fff\" fill-opacity=\".94\">" + G("path", { d: "M30 39C23 29 12 28 12.5 37.5C13 46 23 45.5 30 39Z" }) + G("path", { d: "M30 39C37 29 48 28 47.5 37.5C47 46 37 45.5 30 39Z" }) + G("path", { d: "M28.6 40.5L21.5 55.5L25.6 54L27.2 58L31.2 41.5Z" }) + G("path", { d: "M31.4 40.5L38.5 55.5L34.4 54L32.8 58L28.8 41.5Z" }) + "</g>" + G("path", {
 		d: "M28 38C23 33 17 32.5 16.5 37M32 38C37 33 43 32.5 43.5 37",
 		fill: "none",
 		stroke: "rgba(179,48,75,.55)",
 		"stroke-width": 1
-	}) + W("ellipse", {
+	}) + G("ellipse", {
 		cx: 30,
 		cy: 39.5,
 		rx: 3.6,
@@ -4005,97 +4005,97 @@ function mt() {
 	});
 }
 function ht(e, t) {
-	return pt(30, 35, 29, t ? I : ot, lt[e] ?? "", 800) + pt(30, 71, 30, I, "萬", 800);
+	return pt(30, 35, 29, t ? L : ot, lt[e] ?? "", 800) + pt(30, 71, 30, L, "萬", 800);
 }
 function gt(e, t, n, r) {
-	return W("circle", {
+	return G("circle", {
 		cx: e,
 		cy: t,
 		r: n,
 		fill: r
-	}) + W("circle", {
+	}) + G("circle", {
 		cx: e,
 		cy: t,
 		r: n * .8,
 		fill: "none",
-		stroke: z,
+		stroke: B,
 		"stroke-width": n * .13,
-		"stroke-dasharray": `${G(n * .36)} ${G(n * .26)}`
-	}) + W("circle", {
+		"stroke-dasharray": `${K(n * .36)} ${K(n * .26)}`
+	}) + G("circle", {
 		cx: e,
 		cy: t,
 		r: n * .56,
-		fill: z
-	}) + W("circle", {
+		fill: B
+	}) + G("circle", {
 		cx: e,
 		cy: t,
 		r: n * .4,
 		fill: r
-	}) + W("circle", {
+	}) + G("circle", {
 		cx: e,
 		cy: t,
 		r: n * .15,
-		fill: z
+		fill: B
 	});
 }
 function _t(e, t) {
 	if (e === 1) {
-		let e = W("circle", {
+		let e = G("circle", {
 			cx: 30,
 			cy: 40,
 			r: 22,
-			fill: L
-		}) + W("circle", {
+			fill: R
+		}) + G("circle", {
 			cx: 30,
 			cy: 40,
 			r: 18.6,
 			fill: "none",
-			stroke: z,
+			stroke: B,
 			"stroke-width": 2.2,
 			"stroke-dasharray": "4.2 2.6"
-		}) + W("circle", {
+		}) + G("circle", {
 			cx: 30,
 			cy: 40,
 			r: 15,
-			fill: z
-		}) + W("circle", {
+			fill: B
+		}) + G("circle", {
 			cx: 30,
 			cy: 40,
 			r: 12.6,
-			fill: I
+			fill: L
 		});
 		for (let t = 0; t < 8; t += 1) {
 			let n = Math.PI / 4 * t;
-			e += W("circle", {
-				cx: G(30 + Math.cos(n) * 8.6),
-				cy: G(40 + Math.sin(n) * 8.6),
+			e += G("circle", {
+				cx: K(30 + Math.cos(n) * 8.6),
+				cy: K(40 + Math.sin(n) * 8.6),
 				r: 2.2,
-				fill: z
+				fill: B
 			});
 		}
-		return e + W("circle", {
+		return e + G("circle", {
 			cx: 30,
 			cy: 40,
 			r: 5,
-			fill: R
-		}) + W("circle", {
+			fill: z
+		}) + G("circle", {
 			cx: 30,
 			cy: 40,
 			r: 1.8,
-			fill: z
+			fill: B
 		});
 	}
-	return (ut[e] ?? []).map(([e, n, r, i]) => gt(e, n, r, t ? I : i)).join("");
+	return (ut[e] ?? []).map(([e, n, r, i]) => gt(e, n, r, t ? L : i)).join("");
 }
 function vt(e, t, n, r, i) {
-	let a = i ? 7.4 : n > 25 ? 9 : 8, o = st[r] ?? r, s = W("rect", {
+	let a = i ? 7.4 : n > 25 ? 9 : 8, o = st[r] ?? r, s = G("rect", {
 		x: e - a / 2,
 		y: t,
 		width: a,
 		height: n,
 		rx: a / 2,
 		fill: r
-	}) + W("rect", {
+	}) + G("rect", {
 		x: e - a * .14,
 		y: t + 2,
 		width: a * .22,
@@ -4107,7 +4107,7 @@ function vt(e, t, n, r, i) {
 		t + 1.4,
 		t + n / 2,
 		t + n - 1.4
-	]) s += W("rect", {
+	]) s += G("rect", {
 		x: e - a / 2 - .5,
 		y: r - 1.1,
 		width: a + 1,
@@ -4118,55 +4118,55 @@ function vt(e, t, n, r, i) {
 	return i ? `<g transform="rotate(${i} ${e} ${t + n / 2})">${s}</g>` : `<g>${s}</g>`;
 }
 function yt(e, t) {
-	return (dt[e] ?? []).map(([e, n, r, i, a]) => vt(e, n, r, t ? I : i, a)).join("");
+	return (dt[e] ?? []).map(([e, n, r, i, a]) => vt(e, n, r, t ? L : i, a)).join("");
 }
 function bt() {
 	let e = "", t = (t, n) => {
-		e += W(t, n);
+		e += G(t, n);
 	}, [n, r] = [30, 50], i = (e, t, i) => [n + t * Math.cos(e * Math.PI / 180), r - i * Math.sin(e * Math.PI / 180)], [a, o] = i(-8, 27, 35), [s, c] = i(188, 27, 35);
 	t("path", {
-		d: `M${n} ${r}L${G(a)} ${G(o)}A27 35 0 1 0 ${G(s)} ${G(c)}Z`,
-		fill: st[L]
+		d: `M${n} ${r}L${K(a)} ${K(o)}A27 35 0 1 0 ${K(s)} ${K(c)}Z`,
+		fill: st[R]
 	}), t("path", {
-		d: `M${G(a)} ${G(o)}A27 35 0 1 0 ${G(s)} ${G(c)}`,
+		d: `M${K(a)} ${K(o)}A27 35 0 1 0 ${K(s)} ${K(c)}`,
 		fill: "none",
-		stroke: B,
+		stroke: V,
 		"stroke-width": .7,
 		"stroke-opacity": ".85"
 	});
 	let l = (e, n, r, a) => {
-		let [o, s] = i(e, n, r), c = `rotate(${G(90 - e)} ${G(o)} ${G(s)})`;
+		let [o, s] = i(e, n, r), c = `rotate(${K(90 - e)} ${K(o)} ${K(s)})`;
 		t("ellipse", {
-			cx: G(o),
-			cy: G(s),
+			cx: K(o),
+			cy: K(s),
 			rx: 2.5 * a,
 			ry: 3.2 * a,
-			fill: B,
+			fill: V,
 			transform: c
 		}), t("ellipse", {
-			cx: G(o),
-			cy: G(s),
+			cx: K(o),
+			cy: K(s),
 			rx: 1.7 * a,
 			ry: 2.2 * a,
-			fill: L,
+			fill: R,
 			transform: c
 		}), t("ellipse", {
-			cx: G(o),
-			cy: G(s),
+			cx: K(o),
+			cy: K(s),
 			rx: +a,
 			ry: 1.3 * a,
-			fill: R,
+			fill: z,
 			transform: c
 		});
 	}, u = Array.from({ length: 11 }, (e, t) => -4 + t * 18.8);
 	for (let e of u) {
 		let [a, o] = i(e, 25, 33), [s, c] = [n + (a - n) * .6, r + (o - r) * .6], l = Math.hypot(a - n, o - r), [u, d] = [-(o - r) / l * 2.6, (a - n) / l * 2.6];
 		t("path", {
-			d: `M${n} ${r}Q${G(s + u)} ${G(c + d)} ${G(a)} ${G(o)}Q${G(s - u)} ${G(c - d)} ${n} ${r}Z`,
+			d: `M${n} ${r}Q${K(s + u)} ${K(c + d)} ${K(a)} ${K(o)}Q${K(s - u)} ${K(c - d)} ${n} ${r}Z`,
 			fill: "#1f9d63"
 		}), t("path", {
-			d: `M${n} ${r}L${G(a)} ${G(o)}`,
-			stroke: st[L],
+			d: `M${n} ${r}L${K(a)} ${K(o)}`,
+			stroke: st[R],
 			"stroke-width": .45
 		});
 	}
@@ -4175,22 +4175,22 @@ function bt() {
 	t("path", {
 		d: "M27.6 65.5L26.8 72M26.8 72L24.8 73.2M26.8 72L27.8 73.6M32 65.8L32.4 72M32.4 72L30.6 73.4M32.4 72L34.2 73.2",
 		fill: "none",
-		stroke: B,
+		stroke: V,
 		"stroke-width": 1.1,
 		"stroke-linecap": "round"
 	}), t("path", {
 		d: "M24 49C20.5 55 22 64 29.5 66C36.5 67.5 39.5 60 37.5 53.5C36 48.5 28 45.5 24 49Z",
-		fill: R
+		fill: z
 	}), t("path", {
 		d: "M23.6 35.5C22.6 41 23.4 46 25 50L32 49C30 45 29.4 40 30 35Z",
-		fill: R
+		fill: z
 	}), t("path", {
 		d: "M29.5 51C35.5 49.5 40 54.5 39 60.5C38.4 64 35.4 66.4 32 65.4C30 61 29.2 56 29.5 51Z",
-		fill: L
+		fill: R
 	}), t("path", {
 		d: "M31 54.4Q34 53 36.8 55M31.6 58Q34.8 56.6 38 58.6M32.6 61.6Q35.4 60.4 38.2 62",
 		fill: "none",
-		stroke: z,
+		stroke: B,
 		"stroke-width": .75,
 		"stroke-opacity": ".55",
 		"stroke-linecap": "round"
@@ -4208,29 +4208,29 @@ function bt() {
 		[29.8, 23.6]
 	]) t("path", {
 		d: `M26.8 29.4L${e} ${n}`,
-		stroke: R,
+		stroke: z,
 		"stroke-width": .7,
 		"stroke-linecap": "round"
 	}), t("circle", {
 		cx: e,
 		cy: n,
 		r: 1.15,
-		fill: I
+		fill: L
 	});
 	return t("circle", {
 		cx: 26.8,
 		cy: 33.2,
 		r: 4.4,
-		fill: R
+		fill: z
 	}), t("path", {
 		d: "M24.2 31.6Q26.2 30.7 28.2 31.4M24.6 35.1Q26.2 35.8 28 34.9",
 		fill: "none",
-		stroke: z,
+		stroke: B,
 		"stroke-width": .75,
 		"stroke-linecap": "round"
 	}), t("path", {
 		d: "M22.7 32.3L18.6 33.8L22.8 35Z",
-		fill: B
+		fill: V
 	}), t("circle", {
 		cx: 26,
 		cy: 33.2,
@@ -4240,11 +4240,11 @@ function bt() {
 		cx: 26.35,
 		cy: 32.85,
 		r: .38,
-		fill: z
+		fill: B
 	}), e;
 }
 function xt(e) {
-	if (e === 5) return W("rect", {
+	if (e === 5) return G("rect", {
 		x: 14,
 		y: 16,
 		width: 32,
@@ -4253,7 +4253,7 @@ function xt(e) {
 		fill: "none",
 		stroke: "#2f6fd0",
 		"stroke-width": 2.6
-	}) + W("rect", {
+	}) + G("rect", {
 		x: 18.5,
 		y: 20.5,
 		width: 23,
@@ -4273,7 +4273,7 @@ function xt(e) {
 		"發",
 		"中"
 	][e] ?? "";
-	return pt(30, 54, 40, e === 7 ? I : e === 6 ? L : ot, t, 900);
+	return pt(30, 54, 40, e === 7 ? L : e === 6 ? R : ot, t, 900);
 }
 [...[
 	"m",
@@ -4304,7 +4304,7 @@ function St(e) {
 }
 function Ct(e, t = {}) {
 	let n = t.frame !== !1, r = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80" class="${ft(["igs-mj-svg", t.className].filter(Boolean).join(" "))}" aria-hidden="true">`;
-	if (e === "back") return `${r}${n ? W("rect", {
+	if (e === "back") return `${r}${n ? G("rect", {
 		x: .5,
 		y: .5,
 		width: 59,
@@ -4316,13 +4316,13 @@ function Ct(e, t = {}) {
 	}) : ""}${mt()}</svg>`;
 	if (!St(e)) throw Error(`未知牌码：${e}`);
 	let i = e.replace(/[_*+=-]/g, ""), a = i[0], o = i[1] === "0", s = o ? 5 : Number(i[1]);
-	return `${r}${n ? W("rect", {
+	return `${r}${n ? G("rect", {
 		x: .5,
 		y: .5,
 		width: 59,
 		height: 79,
 		rx: 7,
-		fill: z,
+		fill: B,
 		stroke: "#cfc6b0",
 		"stroke-width": 1
 	}) : ""}${a === "m" ? ht(s, o) : a === "p" ? _t(s, o) : a === "s" ? s === 1 ? bt() : yt(s, o) : xt(s)}</svg>`;
@@ -4364,7 +4364,7 @@ var wt = { class: "stgal-challenge-panel stgal-mj" }, Tt = { class: "stgal-chall
 }, Qt = ["data-stgal-mj-act", "onClick"], $t = {
 	key: 0,
 	class: "stgal-mj-meld"
-}, en = ["innerHTML"], tn = { key: 1 }, nn = { key: 2 }, rn = /* @__PURE__ */ l({
+}, en = ["innerHTML"], tn = { key: 1 }, nn = { key: 2 }, rn = /* @__PURE__ */ u({
 	__name: "MahjongTable",
 	props: {
 		view: {},
@@ -4380,9 +4380,9 @@ var wt = { class: "stgal-challenge-panel stgal-mj" }, Tt = { class: "stgal-chall
 		"send",
 		"retry"
 	],
-	setup(t, { emit: r }) {
-		let l = t, _ = r, v = h(!1);
-		s(() => l.choices, () => {
+	setup(e, { emit: n }) {
+		let i = e, u = n, v = g(!1);
+		c(() => i.choices, () => {
 			v.value = !1;
 		});
 		let y = /* @__PURE__ */ new Map();
@@ -4398,14 +4398,14 @@ var wt = { class: "stgal-challenge-panel stgal-mj" }, Tt = { class: "stgal-chall
 			}
 			return n;
 		}
-		let x = i(() => {
+		let x = a(() => {
 			let e = /* @__PURE__ */ new Map(), t = /* @__PURE__ */ new Map();
-			for (let n of l.choices) n.type === "discard" && (n.riichi ? t : e).set(n.tile, n);
+			for (let n of i.choices) n.type === "discard" && (n.riichi ? t : e).set(n.tile, n);
 			return {
 				plain: e,
 				riichi: t
 			};
-		}), S = i(() => x.value.riichi.size > 0), ee = {
+		}), S = a(() => x.value.riichi.size > 0), C = {
 			tsumo: "自摸",
 			ron: "荣和",
 			kyuushu: "九种九牌",
@@ -4414,171 +4414,171 @@ var wt = { class: "stgal-challenge-panel stgal-mj" }, Tt = { class: "stgal-chall
 			pon: "碰",
 			minkan: "明杠",
 			kan: "杠"
-		}, te = i(() => l.choices.filter((e) => e.type !== "discard" && e.type !== "next")), C = (e) => "meld" in e ? F(e.meld, 0) : null, w = i(() => l.view.players[0]), ne = i(() => [
+		}, ee = a(() => i.choices.filter((e) => e.type !== "discard" && e.type !== "next")), w = (e) => "meld" in e ? I(e.meld, 0) : null, T = a(() => i.view.players[0]), E = a(() => [
 			2,
 			3,
 			1
-		].map((e) => l.view.players[e]));
-		function T(e) {
+		].map((e) => i.view.players[e]));
+		function D(e) {
 			let t = (v.value ? x.value.riichi : x.value.plain).get(e);
-			t && _("act", t);
+			t && u("act", t);
 		}
-		let E = (e) => (v.value ? x.value.riichi : x.value.plain).has(e), re = i(() => l.final ? [
+		let O = (e) => (v.value ? x.value.riichi : x.value.plain).has(e), te = a(() => i.final ? [
 			0,
 			1,
 			2,
 			3
-		].sort((e, t) => l.final.ranks[e] - l.final.ranks[t]) : []);
-		return (r, i) => (f(), c("div", {
+		].sort((e, t) => i.final.ranks[e] - i.final.ranks[t]) : []);
+		return (n, i) => (p(), l("div", {
 			class: "stgal-challenge-mask",
 			"data-stgal": "mahjong-panel",
-			onClick: i[6] ||= e((e) => _("close"), ["self"])
-		}, [u("div", wt, [
-			u("header", Tt, [
-				u("b", Et, [o(g(t.view.round.label), 1), t.view.round.changbang ? (f(), c(d, { key: 0 }, [o(g(t.view.round.changbang) + "本场", 1)], 64)) : a("", !0)]),
-				u("span", null, "余 " + g(t.view.round.remaining) + " · 供托 " + g(t.view.round.lizhibang), 1),
-				u("span", Dt, [i[7] ||= o("宝牌指示 ", -1), (f(!0), c(d, null, n(t.view.doraIndicators, (e, t) => (f(), c("i", {
+			onClick: i[6] ||= t((e) => u("close"), ["self"])
+		}, [d("div", wt, [
+			d("header", Tt, [
+				d("b", Et, [s(_(e.view.round.label), 1), e.view.round.changbang ? (p(), l(f, { key: 0 }, [s(_(e.view.round.changbang) + "本场", 1)], 64)) : o("", !0)]),
+				d("span", null, "余 " + _(e.view.round.remaining) + " · 供托 " + _(e.view.round.lizhibang), 1),
+				d("span", Dt, [i[7] ||= s("宝牌指示 ", -1), (p(!0), l(f, null, r(e.view.doraIndicators, (e, t) => (p(), l("i", {
 					key: t,
 					class: "stgal-mj-tile stgal-mj-small",
 					innerHTML: b(e)
 				}, null, 8, Ot))), 128))]),
-				u("button", {
+				d("button", {
 					type: "button",
 					class: "stgal-challenge-x",
 					title: "关闭（进度会保留）",
 					"data-stgal-mj-close": "",
-					onClick: i[0] ||= (e) => _("close")
+					onClick: i[0] ||= (e) => u("close")
 				}, "×")
 			]),
-			(f(!0), c(d, null, n(ne.value, (e) => (f(), c("section", {
-				key: e.id,
+			(p(!0), l(f, null, r(E.value, (t) => (p(), l("section", {
+				key: t.id,
 				class: "stgal-mj-seat",
-				"data-stgal-mj-seat": e.id
+				"data-stgal-mj-seat": t.id
 			}, [
-				u("div", { class: m(["stgal-mj-who", { "is-turn": t.view.turn === e.id }]) }, [
-					u("b", null, g(t.names[e.id]), 1),
-					i[8] ||= o(),
-					u("span", null, g(p(N)[e.seatWind]) + " · " + g(e.score), 1),
-					e.riichi ? (f(), c("span", At, "立直")) : a("", !0)
+				d("div", { class: h(["stgal-mj-who", { "is-turn": e.view.turn === t.id }]) }, [
+					d("b", null, _(e.names[t.id]), 1),
+					i[8] ||= s(),
+					d("span", null, _(m(be)[t.seatWind]) + " · " + _(t.score), 1),
+					t.riichi ? (p(), l("span", At, "立直")) : o("", !0)
 				], 2),
-				u("div", jt, [(f(!0), c(d, null, n(e.melds, (e, t) => (f(), c("i", {
+				d("div", jt, [(p(!0), l(f, null, r(t.melds, (e, t) => (p(), l("i", {
 					key: "m" + t,
 					class: "stgal-mj-meld"
-				}, [(f(!0), c(d, null, n(e.tiles, (e, t) => (f(), c("i", {
+				}, [(p(!0), l(f, null, r(e.tiles, (e, t) => (p(), l("i", {
 					key: t,
-					class: m(["stgal-mj-tile stgal-mj-small", { "is-side": e.sideways }]),
+					class: h(["stgal-mj-tile stgal-mj-small", { "is-side": e.sideways }]),
 					innerHTML: b(e.tile)
-				}, null, 10, Mt))), 128))]))), 128)), u("small", null, "手牌 " + g(e.handCount), 1)]),
-				u("div", Nt, [(f(!0), c(d, null, n(e.river, (e, t) => (f(), c("i", {
+				}, null, 10, Mt))), 128))]))), 128)), d("small", null, "手牌 " + _(t.handCount), 1)]),
+				d("div", Nt, [(p(!0), l(f, null, r(t.river, (e, t) => (p(), l("i", {
 					key: t,
-					class: m(["stgal-mj-tile stgal-mj-small", {
+					class: h(["stgal-mj-tile stgal-mj-small", {
 						"is-side": e.riichi,
 						"is-called": e.called
 					}]),
 					innerHTML: b(e.tile)
 				}, null, 10, Pt))), 128))])
 			], 8, kt))), 128)),
-			u("section", Ft, [
-				u("div", { class: m(["stgal-mj-who", { "is-turn": t.view.turn === 0 }]) }, [
-					u("b", null, g(t.names[0]), 1),
-					i[9] ||= o(),
-					u("span", It, g(p(N)[w.value.seatWind]) + " · " + g(w.value.score), 1),
-					w.value.riichi ? (f(), c("span", Lt, "立直")) : a("", !0)
+			d("section", Ft, [
+				d("div", { class: h(["stgal-mj-who", { "is-turn": e.view.turn === 0 }]) }, [
+					d("b", null, _(e.names[0]), 1),
+					i[9] ||= s(),
+					d("span", It, _(m(be)[T.value.seatWind]) + " · " + _(T.value.score), 1),
+					T.value.riichi ? (p(), l("span", Lt, "立直")) : o("", !0)
 				], 2),
-				u("div", Rt, [(f(!0), c(d, null, n(w.value.river, (e, t) => (f(), c("i", {
+				d("div", Rt, [(p(!0), l(f, null, r(T.value.river, (e, t) => (p(), l("i", {
 					key: t,
-					class: m(["stgal-mj-tile stgal-mj-small", {
+					class: h(["stgal-mj-tile stgal-mj-small", {
 						"is-side": e.riichi,
 						"is-called": e.called
 					}]),
 					innerHTML: b(e.tile)
 				}, null, 10, zt))), 128))]),
-				u("div", Bt, [
-					(f(!0), c(d, null, n(w.value.hand ?? [], (e, t) => (f(), c("button", {
+				d("div", Bt, [
+					(p(!0), l(f, null, r(T.value.hand ?? [], (e, t) => (p(), l("button", {
 						key: t + e,
 						type: "button",
 						class: "stgal-mj-tile stgal-mj-big",
-						disabled: !E(e),
+						disabled: !O(e),
 						"data-stgal-mj-tile": e,
-						onClick: (t) => T(e),
+						onClick: (t) => D(e),
 						innerHTML: b(e)
 					}, null, 8, Vt))), 128)),
-					w.value.drawn ? (f(), c("button", {
+					T.value.drawn ? (p(), l("button", {
 						key: 0,
 						type: "button",
 						class: "stgal-mj-tile stgal-mj-big stgal-mj-drawn",
-						disabled: !E(w.value.drawn + "_"),
-						"data-stgal-mj-tile": w.value.drawn + "_",
-						onClick: i[1] ||= (e) => T(w.value.drawn + "_"),
-						innerHTML: b(w.value.drawn)
-					}, null, 8, Ht)) : a("", !0),
-					(f(!0), c(d, null, n(w.value.melds, (e, t) => (f(), c("i", {
+						disabled: !O(T.value.drawn + "_"),
+						"data-stgal-mj-tile": T.value.drawn + "_",
+						onClick: i[1] ||= (e) => D(T.value.drawn + "_"),
+						innerHTML: b(T.value.drawn)
+					}, null, 8, Ht)) : o("", !0),
+					(p(!0), l(f, null, r(T.value.melds, (e, t) => (p(), l("i", {
 						key: "m" + t,
 						class: "stgal-mj-meld"
-					}, [(f(!0), c(d, null, n(e.tiles, (e, t) => (f(), c("i", {
+					}, [(p(!0), l(f, null, r(e.tiles, (e, t) => (p(), l("i", {
 						key: t,
-						class: m(["stgal-mj-tile stgal-mj-small", { "is-side": e.sideways }]),
+						class: h(["stgal-mj-tile stgal-mj-small", { "is-side": e.sideways }]),
 						innerHTML: b(e.tile)
 					}, null, 10, Ut))), 128))]))), 128))
 				])
 			]),
-			t.final ? (f(), c("div", Wt, [
-				u("div", Gt, "终局：第 " + g(t.final.ranks[0]) + " 位", 1),
-				(f(!0), c(d, null, n(re.value, (e) => (f(), c("div", { key: e }, g(t.final.ranks[e]) + ". " + g(t.names[e]) + " " + g(t.final.scores[e]), 1))), 128)),
-				t.sent ? (f(), c("small", Kt, "结果已填进输入框，发送下一条消息后生效。")) : a("", !0),
-				u("div", qt, [u("button", {
+			e.final ? (p(), l("div", Wt, [
+				d("div", Gt, "终局：第 " + _(e.final.ranks[0]) + " 位", 1),
+				(p(!0), l(f, null, r(te.value, (t) => (p(), l("div", { key: t }, _(e.final.ranks[t]) + ". " + _(e.names[t]) + " " + _(e.final.scores[t]), 1))), 128)),
+				e.sent ? (p(), l("small", Kt, "结果已填进输入框，发送下一条消息后生效。")) : o("", !0),
+				d("div", qt, [d("button", {
 					type: "button",
 					class: "menu_button",
 					"data-stgal-mj-send": "",
-					onClick: i[2] ||= (e) => _("send")
-				}, g(t.sent ? "再填一次" : "填进输入框"), 1), u("button", {
+					onClick: i[2] ||= (e) => u("send")
+				}, _(e.sent ? "再填一次" : "填进输入框"), 1), d("button", {
 					type: "button",
 					class: "menu_button",
 					"data-stgal-mj-retry": "",
-					onClick: i[3] ||= (e) => _("retry")
+					onClick: i[3] ||= (e) => u("retry")
 				}, "重新开局")])
-			])) : t.view.pending === "handEnd" && t.lastHand ? (f(), c("div", Jt, [
-				u("div", Yt, g(p(Ke)(t.lastHand)) + " · " + g(p(qe)(t.lastHand)), 1),
-				u("div", null, [o(g(p(Je)(t.lastHand)), 1), t.lastHand.kind === "draw" ? a("", !0) : (f(), c(d, { key: 0 }, [o(" · " + g(t.lastHand.yakuman ? `役满×${t.lastHand.yakuman}` : `${t.lastHand.fan} 番 ${t.lastHand.fu} 符`), 1)], 64))]),
-				u("div", null, "自家 " + g(p(Ge)(t.lastHand.delta[0] ?? 0)), 1),
-				u("div", Xt, [u("button", {
+			])) : e.view.pending === "handEnd" && e.lastHand ? (p(), l("div", Jt, [
+				d("div", Yt, _(m(Ke)(e.lastHand)) + " · " + _(m(qe)(e.lastHand)), 1),
+				d("div", null, [s(_(m(Je)(e.lastHand)), 1), e.lastHand.kind === "draw" ? o("", !0) : (p(), l(f, { key: 0 }, [s(" · " + _(e.lastHand.yakuman ? `役满×${e.lastHand.yakuman}` : `${e.lastHand.fan} 番 ${e.lastHand.fu} 符`), 1)], 64))]),
+				d("div", null, "自家 " + _(m(Ge)(e.lastHand.delta[0] ?? 0)), 1),
+				d("div", Xt, [d("button", {
 					type: "button",
 					class: "menu_button",
 					"data-stgal-mj-next": "",
-					onClick: i[4] ||= (e) => _("act", { type: "next" })
+					onClick: i[4] ||= (e) => u("act", { type: "next" })
 				}, "继续")])
-			])) : (f(), c("div", Zt, [
-				S.value ? (f(), c("button", {
+			])) : (p(), l("div", Zt, [
+				S.value ? (p(), l("button", {
 					key: 0,
 					type: "button",
-					class: m(["menu_button", { "is-on": v.value }]),
+					class: h(["menu_button", { "is-on": v.value }]),
 					"data-stgal-mj-riichi": "",
 					onClick: i[5] ||= (e) => v.value = !v.value
-				}, g(v.value ? "取消立直" : "立直"), 3)) : a("", !0),
-				(f(!0), c(d, null, n(te.value, (e, t) => (f(), c("button", {
+				}, _(v.value ? "取消立直" : "立直"), 3)) : o("", !0),
+				(p(!0), l(f, null, r(ee.value, (e, t) => (p(), l("button", {
 					key: t,
 					type: "button",
 					class: "menu_button",
 					"data-stgal-mj-act": e.type,
-					onClick: (t) => _("act", e)
-				}, [o(g(ee[e.type]) + " ", 1), C(e) ? (f(), c("i", $t, [(f(!0), c(d, null, n(C(e).tiles, (e, t) => (f(), c("i", {
+					onClick: (t) => u("act", e)
+				}, [s(_(C[e.type]) + " ", 1), w(e) ? (p(), l("i", $t, [(p(!0), l(f, null, r(w(e).tiles, (e, t) => (p(), l("i", {
 					key: t,
 					class: "stgal-mj-tile stgal-mj-small",
 					innerHTML: b(e.tile)
-				}, null, 8, en))), 128))])) : a("", !0)], 8, Qt))), 128)),
-				v.value ? (f(), c("small", tn, "选一张打出宣言立直")) : t.view.pending === "turn" || t.view.pending === "afterCall" ? (f(), c("small", nn, "点手牌打出")) : a("", !0)
+				}, null, 8, en))), 128))])) : o("", !0)], 8, Qt))), 128)),
+				v.value ? (p(), l("small", tn, "选一张打出宣言立直")) : e.view.pending === "turn" || e.view.pending === "afterCall" ? (p(), l("small", nn, "点手牌打出")) : o("", !0)
 			]))
 		])]));
 	}
-}), an = 1, on = 0, K = null, sn = null, q = [], J = { sessions: {} }, Y = /* @__PURE__ */ new Map(), X = (e) => String(e.ctx().getCurrentChatId?.() ?? ""), cn = () => {
-	C.value++;
-}, ln = (e) => $e(e, q[e]?.swipeId ?? 0);
-function un(e, t) {
+}), an = 1, on = 0, q = null, sn = null, J = [], Y = { sessions: {} }, X = /* @__PURE__ */ new Map(), cn = (e) => String(e.ctx().getCurrentChatId?.() ?? ""), ln = () => {
+	T.value++;
+}, un = (e) => $e(e, J[e]?.swipeId ?? 0);
+function dn(e, t) {
 	let n = e.ctx();
-	typeof n.setExtensionPrompt == "function" && n.setExtensionPrompt(Ze, t, an, K?.settings.prompt.depth ?? 1, !1, on);
+	typeof n.setExtensionPrompt == "function" && n.setExtensionPrompt(Ze, t, an, q?.settings.prompt.depth ?? 1, !1, on);
 }
-function dn(e) {
-	let t = nt(q.map((e) => ({
+function fn(e) {
+	let t = nt(J.map((e) => ({
 		floor: e.index,
 		isUser: e.isUser,
 		text: e.text
@@ -4587,7 +4587,7 @@ function dn(e) {
 		phase: "settled",
 		note: t
 	};
-	let n = J.sessions[ln(e)];
+	let n = Y.sessions[un(e)];
 	return n ? n.version === 1 ? {
 		phase: n.done ? "pending" : "playing",
 		note: n.note ?? ""
@@ -4599,19 +4599,19 @@ function dn(e) {
 		note: ""
 	};
 }
-async function fn(e, t) {
-	let n = X(e);
+async function pn(e, t) {
+	let n = cn(e);
 	if (!n) throw Error("没有打开的聊天");
-	await te(e, n, (e) => {
+	await w(e, n, (e) => {
 		let n = Qe(e.modules.mahjong);
-		t(n), e.modules.mahjong = n, J = n;
-	}), cn();
+		t(n), e.modules.mahjong = n, Y = n;
+	}), ln();
 }
-function pn(e) {
+function mn(e) {
 	let t = document.querySelector("#send_textarea");
 	return t ? (t.value = t.value.trim() ? `${t.value.replace(/\s+$/, "")}\n${e}` : e, t.dispatchEvent(new Event("input", { bubbles: !0 })), !0) : !1;
 }
-function mn(e) {
+function hn(e) {
 	let t = e.save(), n = e.final(), r = n ? `第${n.ranks[0]}位` : `${e.view().round.label} · ${e.view().players[0].score}点`;
 	return {
 		version: 1,
@@ -4621,46 +4621,46 @@ function mn(e) {
 		note: r
 	};
 }
-var Z = _(null), Q = null, $ = null;
-function hn() {
+var Z = v(null), Q = null, $ = null;
+function gn() {
 	Q?.unmount(), $?.remove(), Q = null, $ = null, Z.value = null;
 }
-function gn() {
-	Q || ($ = document.createElement("div"), $.className = "stgal-challenge-root", document.body.appendChild($), Q = t({ render: () => {
+function _n() {
+	Q || ($ = document.createElement("div"), $.className = "stgal-challenge-root", n().appendChild($), Q = e({ render: () => {
 		let e = Z.value;
-		return e ? (e.tick, r(rn, {
+		return e ? (e.tick, i(rn, {
 			view: e.engine.view(),
 			choices: e.engine.pendingChoices(),
 			names: e.names,
 			lastHand: e.engine.lastHand(),
 			final: e.engine.final(),
 			sent: e.sent,
-			onAct: (e) => bn(e),
-			onClose: hn,
-			onSend: () => _n(),
-			onRetry: () => void xn(e.key, e.names, !0).catch((e) => console.warn("[ST-GaL] 重新开局失败", e))
+			onAct: (e) => xn(e),
+			onClose: gn,
+			onSend: () => vn(),
+			onRetry: () => void Sn(e.key, e.names, !0).catch((e) => console.warn("[ST-GaL] 重新开局失败", e))
 		})) : null;
 	} }), Q.mount($));
 }
-function _n() {
+function vn() {
 	let e = Z.value, t = e?.engine.final();
 	e && t && (Z.value = {
 		...e,
-		sent: pn(rt(t, e.engine.hands())),
+		sent: mn(rt(t, e.engine.hands())),
 		tick: e.tick + 1
 	});
 }
-var vn = Promise.resolve();
-function yn(e, t, n) {
-	vn = vn.then(() => {
+var yn = Promise.resolve();
+function bn(e, t, n) {
+	yn = yn.then(() => {
 		let r = Z.value;
-		if (r?.key !== t || r.session === n) return fn(e, (e) => {
+		if (r?.key !== t || r.session === n) return pn(e, (e) => {
 			e.sessions[t] = n;
 		});
 	}).catch((e) => console.warn("[ST-GaL] 麻将存档失败", e));
 }
-function bn(e) {
-	let t = Z.value, n = K?.host;
+function xn(e) {
+	let t = Z.value, n = q?.host;
 	if (!t || !n || t.engine.finished) return;
 	try {
 		t.engine.act(e);
@@ -4668,20 +4668,20 @@ function bn(e) {
 		console.warn("[ST-GaL] 麻将操作无效", e);
 		return;
 	}
-	let r = mn(t.engine);
-	J.sessions[t.key] = r, Z.value = {
+	let r = hn(t.engine);
+	Y.sessions[t.key] = r, Z.value = {
 		...t,
 		session: r,
 		tick: t.tick + 1,
 		sent: !1
-	}, t.engine.finished && _n(), yn(n, t.key, r);
+	}, t.engine.finished && vn(), bn(n, t.key, r);
 }
-async function xn(e, t, n) {
-	let r = K?.host;
+async function Sn(e, t, n) {
+	let r = q?.host;
 	if (!r) return;
-	let i = J.sessions[e], a = null;
+	let i = Y.sessions[e], a = null;
 	if (!n && i && i.version === 1) {
-		let t = Y.get(e);
+		let t = X.get(e);
 		if (t && t.choices.length === i.choices.length) a = t;
 		else try {
 			a = Ue(i.seed, i.opts, i.choices);
@@ -4690,55 +4690,55 @@ async function xn(e, t, n) {
 		}
 	}
 	if (!a) {
-		a = He(crypto.getRandomValues(/* @__PURE__ */ new Uint32Array(1))[0], { dealer: "self" }), i = mn(a);
+		a = He(crypto.getRandomValues(/* @__PURE__ */ new Uint32Array(1))[0], { dealer: "self" }), i = hn(a);
 		let t = i;
-		await fn(r, (n) => {
+		await pn(r, (n) => {
 			n.sessions[e] = t;
 		});
 	}
-	Y.set(e, a), Z.value = {
+	X.set(e, a), Z.value = {
 		key: e,
 		engine: a,
 		names: t,
 		tick: 0,
 		sent: !1,
 		session: i
-	}, gn();
+	}, _n();
 }
-async function Sn(e) {
-	if (!K) return;
-	let t = X(e);
-	if (!t) q = [], J = { sessions: {} }, Y.clear();
+async function Cn(e) {
+	if (!q) return;
+	let t = cn(e);
+	if (!t) J = [], Y = { sessions: {} }, X.clear();
 	else {
-		let n = await v(e);
-		if (!K || X(e) !== t) return;
-		q = n, J = Qe(ee(e).modules.mahjong);
+		let n = await y(e);
+		if (!q || cn(e) !== t) return;
+		J = n, Y = Qe(ee(e).modules.mahjong);
 		let r = Z.value;
-		if (r && (J.sessions[r.key] = r.session), et(J, q.length)) {
-			let t = new Set(Object.keys(J.sessions));
-			for (let e of Y.keys()) t.has(e) || Y.delete(e);
-			fn(e, (e) => {
+		if (r && (Y.sessions[r.key] = r.session), et(Y, J.length)) {
+			let t = new Set(Object.keys(Y.sessions));
+			for (let e of X.keys()) t.has(e) || X.delete(e);
+			pn(e, (e) => {
 				for (let n of Object.keys(e.sessions)) t.has(n) || delete e.sessions[n];
 			}).catch(() => {});
 		}
 	}
-	cn();
+	ln();
 }
-var Cn = {
+var wn = {
 	id: "mahjong",
 	async activate(e) {
-		K = e;
+		q = e;
 		let t = e.host;
-		x("mahjong", !0), b("mahjong-result"), b("mahjong-final"), w.value = {
-			status: dn,
+		S("mahjong", !0), x("mahjong-result"), x("mahjong-final"), E.value = {
+			status: fn,
 			open(e, n) {
 				let r = t.ctx(), i = it(n.opponents, String(r.name1 ?? ""));
-				xn(ln(e), i, !1).catch((e) => console.warn("[ST-GaL] 打开牌局失败", e));
+				Sn(un(e), i, !1).catch((e) => console.warn("[ST-GaL] 打开牌局失败", e));
 			}
-		}, un(t, at()), sn = y(t, () => void Sn(t), 400), await Sn(t);
+		}, dn(t, at()), sn = b(t, () => void Cn(t), 400), await Cn(t);
 	},
 	deactivate() {
-		sn?.(), sn = null, hn(), x("mahjong", !1), S("mahjong-result"), S("mahjong-final"), w.value = null, K && un(K.host, ""), K = null, q = [], J = { sessions: {} }, Y.clear(), cn();
+		sn?.(), sn = null, gn(), S("mahjong", !1), C("mahjong-result"), C("mahjong-final"), E.value = null, q && dn(q.host, ""), q = null, J = [], Y = { sessions: {} }, X.clear(), ln();
 	}
 };
-export { Cn as default };
+export { wn as default };

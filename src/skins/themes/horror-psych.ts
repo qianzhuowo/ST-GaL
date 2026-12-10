@@ -185,7 +185,7 @@ export const PSYCH_DIALOG_STYLE = [
     ...motionGuards(psychScope, [' .igs-text', ' .igs-speaker', '::before', '::after']),
     ...[1, 2, 3].map((n) => `${psych(n).replace('__ROOT__', '__ROOT__[data-igs-paused]')}::before{${decoImages(n, false)}}`),
     `@media (prefers-reduced-motion: reduce){${[1, 2, 3].map((n) => `${psych(n)}::before{${decoImages(n, false)}}`).join('')}}`,
-    `@media (max-width:640px){${scalePx(`${psychScope},${psychScope}[data-igs-has-speaker="1"]{padding-left:24px;padding-right:22px;}${psychScope} .igs-speaker{left:16px;max-width:calc(100% - 32px);}${LEVELS.map((n) => `${psych(n)}::before{background-size:${n === 3 ? `${PACK[0]}px ${PACK[1]}px` : '96px 59px,52px 21px'};}`).join('')}${psych(3)}{padding-right:22px;}${psych(3)}::before{width:240px;background-size:240px 265px;}`)}}`,
+    `@container stgal-stage (max-width:640px){${scalePx(`${psychScope},${psychScope}[data-igs-has-speaker="1"]{padding-left:24px;padding-right:22px;}${psychScope} .igs-speaker{left:16px;max-width:calc(100% - 32px);}${LEVELS.map((n) => `${psych(n)}::before{background-size:${n === 3 ? `${PACK[0]}px ${PACK[1]}px` : '96px 59px,52px 21px'};}`).join('')}${psych(3)}{padding-right:22px;}${psych(3)}::before{width:240px;background-size:240px 265px;}`)}}`,
 ].join('\n');
 
 const psychChoice = `${psychOverlay} .igs-option-bubble`;

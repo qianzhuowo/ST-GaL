@@ -62,7 +62,7 @@ export const SCIFI_DIALOG_STYLE = [
     `@keyframes igs-holo-flicker{0%,93%,100%{opacity:1;transform:none;}94%{opacity:.72;transform:translateX(1.5px);text-shadow:-1.6px 0 0 rgba(255,96,170,.45),1.6px 0 0 ${holo('.6')},0 0 8px ${holo('.45')};}95%{opacity:1;transform:translateX(-1px);}}`,
     `@media (prefers-reduced-motion: reduce){${scope}::after,${scope} .igs-text{animation:none !important;}}`,
     `${calm}::after,${calm} .igs-text{animation:none !important;}`,
-    `@media (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:26px;padding-right:24px;}${scope} .igs-speaker{left:26px;max-width:calc(100% - 52px);}${scope}::before{left:3%;right:3%;}`)}}`,
+    `@container stgal-stage (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:26px;padding-right:24px;}${scope} .igs-speaker{left:26px;max-width:calc(100% - 52px);}${scope}::before{left:3%;right:3%;}`)}}`,
 ].join('\n');
 
 // 选项：没有底板，悬浮的一行字，下面一道基座细光；悬停时光线变亮、左侧亮起投影准星。

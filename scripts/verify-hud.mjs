@@ -22,7 +22,7 @@ const toggle = (key, on) => page.evaluate(([k, v]) => {
 }, [key, on]);
 const openReader = async () => {
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
-    await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 8000 }).catch(() => {});
+    await page.waitForSelector('#stgal-root .stgal-stage', { timeout: 8000 }).catch(() => {});
     await page.evaluate(() => document.querySelector('[data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await page.evaluate(() => document.querySelector('#stgal-root [data-act="last-page"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await sleep(1200);

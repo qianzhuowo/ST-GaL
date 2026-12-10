@@ -6,7 +6,7 @@ import { saveSettings, type StGalSettings } from '@/host/settings';
 import { currentChatId, readFloors, streamingFloor } from '@/host/chat';
 import { parseFloor } from '@/parse/directive-tags';
 import { buildScript, lastVisibleIndex, nextVisibleIndex, prevVisibleIndex, sceneAt, type Step } from '@/stage/script';
-import { deriveStageCast, type CastCapacity } from '@/stage/slots';
+import { castCapacity as capacityOf, deriveStageCast, type CastCapacity } from '@/stage/slots';
 import type { StageEvent } from '@/stage/events';
 import { activeCardNames, createAssetLibrary } from '@/assets/library';
 import { cgContextAt } from '@/cg/context';
@@ -18,7 +18,8 @@ import { REWIND_NOTICE, rewindFrom, takeRewindPending, type RewindResult, type R
 import { farthestUnread, sendDay, stepLine, type IndexFloor } from '@/reading/turn-index';
 import { choicesVisible, floorChoices, type ChoiceSet } from '@/stage/choices';
 import { hostGenerating, submitToHostInput } from '@/host/input';
-import { choiceVersion } from '@/ui/settings/state';
+import { choiceVersion, readerVersion } from '@/ui/settings/state';
+import { autoLogActive, nextBatchTarget, prevBatchTarget } from '@/reading/log-batch';
 
 export interface CgView {
     target: CgTarget;
@@ -123,7 +124,15 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     let floorDays = new Map<number, string>();
     const floorTextOf = (floor: number) => floorTexts.get(floor);
     const cursor = ref(-1);
-    const layout = ref<LayoutKind>(settings.layout);
+    /** 用户选的布局（存设置）；实际用的是 layout：开了「窄屏自动纵向」且舞台窄时是纵向（reading/log-batch.ts effectiveLayout） */
+    const chosenLayout = ref<LayoutKind>(settings.layout);
+    /** 舞台尺寸：阅读器壳量舞台后写入（ResizeObserver）。同屏容量与窄屏自动纵向都从这一份尺寸算 */
+    const stageSize = ref({ width: 0, height: 0 });
+    /** 窄屏自动纵向此刻生效（布局切换按钮这时不可点） */
+    const autoLog = computed(() => (void readerVersion.value, autoLogActive(settings.reader.autoLog, stageSize.value.width)));
+    const layout = computed<LayoutKind>(() => (autoLog.value ? 'log' : chosenLayout.value));
+    /** 纵向布局每次出几页（设置改了立刻生效） */
+    const perTap = () => (void readerVersion.value, settings.reader.perTap);
     /** 跟随模式：游标在末尾时，新内容到来自动跟进 */
     const follow = ref(true);
     const assets = createAssetLibrary();
@@ -178,8 +187,8 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     const visibleHistory = computed(() =>
         steps.value.slice(0, cursor.value + 1).filter((s) => s.event.kind !== 'scene'));
 
-    /** 同屏容量（P7）：舞台宽度决定，由阅读器壳量舞台后写入（stage/slots.ts castCapacity） */
-    const castCapacity = ref<CastCapacity>(3);
+    /** 同屏容量（P7）：舞台尺寸决定（stage/slots.ts castCapacity） */
+    const castCapacity = computed<CastCapacity>(() => capacityOf(stageSize.value.width, stageSize.value.height));
     /** 站位：台上的人，从左到右（stage/slots.ts deriveStageCast）。由游标及之前的事件推导，ADV / NVL 共用 */
     const cast = computed(() => {
         const events: StageEvent[] = [];
@@ -274,16 +283,26 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         noteCursor();
     }
 
+    /** 「下一页」落在哪一步（没有了为 -1）：next 与播放的跳过共用这一处。纵向布局一次出一批（reading/log-batch.ts），游标落在批末；
+     *  批不跨楼，已读按「楼内读到的最大页」记，所以记批末一页就把整批记成已读 */
+    function nextTarget(): number {
+        return layout.value === 'log'
+            ? nextBatchTarget(steps.value, cursor.value, perTap())
+            : nextVisibleIndex(steps.value, cursor.value);
+    }
+
     /** 下一页：楼内下一页，末页自动进下一楼 */
     function next(): void {
-        const target = nextVisibleIndex(steps.value, cursor.value);
+        const target = nextTarget();
         if (target >= 0) go(target, true);
         else { arm(); follow.value = true; }
     }
 
-    /** 上一页：楼内上一页，首页退到上一楼末页 */
+    /** 上一页：楼内上一页，首页退到上一楼末页。纵向布局退到上一批的批末 */
     function prev(): void {
-        const target = prevVisibleIndex(steps.value, cursor.value);
+        const target = layout.value === 'log'
+            ? prevBatchTarget(steps.value, cursor.value, perTap())
+            : prevVisibleIndex(steps.value, cursor.value);
         if (target >= 0) go(target);
         follow.value = false;
     }
@@ -331,7 +350,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     }
 
     function setLayout(kind: LayoutKind): void {
-        layout.value = kind;
+        chosenLayout.value = kind;
         settings.layout = kind;
         saveSettings(host);
     }
@@ -723,11 +742,11 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     }
 
     return {
-        steps, cursor, layout, follow, arrival,
+        steps, cursor, layout, chosenLayout, autoLog, stageSize, follow, arrival,
         current, scene, cast, castCapacity, visibleHistory, atEnd, atStart,
         position, atFloorStart, atFloorEnd, hasPrevTurn, hasNextTurn,
         assets, looks, spriteUrl, backgroundUrl, cgView, generateCgAt,
-        go, next, prev, prevTurn, nextTurn, firstPage, lastPage, jumpToEnd, setLayout, refresh,
+        go, next, nextTarget, prev, prevTurn, nextTurn, firstPage, lastPage, jumpToEnd, setLayout, refresh,
         progress, readVersion, resumeOffer, acceptResume, dismissResume, flushProgress, isStepRead,
         notice, notify, indexTab, openIndex, closeIndex, jumpTo, quickSlot, saveSlots, saveInput,
         indexFloors, floorSummary, recallLines, floorState, farUnreadFloor, floorStart, indexJump, pagesByFloor,

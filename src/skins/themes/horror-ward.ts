@@ -97,7 +97,7 @@ export const WARD_DIALOG_STYLE = [
     // 3 爆发：心电线拉平；真实姓名收成 0 字号，用伪元素显示「无名氏」（TTS 与目录读的是 DOM 文本，不受影响）。
     scalePx(`${ward(3)} .igs-speaker{background-image:${ECG_PLATE_FLAT},linear-gradient(${ICE},${ICE});font-size:0 !important;}`),
     `${ward(3)} .igs-speaker::after{content:"${UNNAMED}";font-size:19px;letter-spacing:.22em;color:${INK};}`,
-    `@media (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:20px;padding-right:20px;}${scope} .igs-speaker{left:12px;max-width:calc(100% - 24px);}`)}}`,
+    `@container stgal-stage (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:20px;padding-right:20px;}${scope} .igs-speaker{left:12px;max-width:calc(100% - 24px);}`)}}`,
 ].join('\n');
 
 const wardChoice = `${overlayOf} .igs-option-bubble`;

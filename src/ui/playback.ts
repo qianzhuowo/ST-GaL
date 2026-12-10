@@ -9,19 +9,17 @@ import type { ReaderStore } from '@/ui/reader-store';
 import { streamingFloor } from '@/host/chat';
 import type { Host } from '@/host/context';
 import type { Step } from '@/stage/script';
-import { nextVisibleIndex } from '@/stage/script';
 import {
     autoWaitMs, charCount, eventText, playbackSettings, revealedChars, splitAt, SKIP_INTERVAL, TYPE_SPEED_MS, type SkipMode,
 } from '@/reading/playback';
 
 /** 自动播放 / 跳过暂停的原因（空串 = 不暂停） */
-export type PauseReason = '' | 'overlay' | 'title' | 'hidden' | 'dialog' | 'log' | 'choice' | 'generating' | 'end';
+export type PauseReason = '' | 'overlay' | 'title' | 'hidden' | 'dialog' | 'choice' | 'generating' | 'end';
 export const PAUSE_LABELS: Readonly<Record<Exclude<PauseReason, ''>, string>> = Object.freeze({
     overlay: '浮层打开',
     title: '标题卡',
     hidden: '页面不在前台',
     dialog: '对话框已隐藏',
-    log: '日志布局',
     choice: '等你选择',
     generating: '等待 AI 生成',
     end: '已到最新',
@@ -132,7 +130,6 @@ export function createPlayback(options: PlaybackOptions) {
         if (options.overlayOpen()) return 'overlay';
         if (options.hold?.active()) return 'title';
         if (!options.pageActive()) return 'hidden';
-        if (store.layout.value === 'log') return 'log';
         if (dialogHidden.value) return 'dialog';
         // 选项（P6）：停在这里等玩家选（选项只在最新楼最后一页出现，先于「已到最新」判断）
         if (store.choices.value) return 'choice';
@@ -185,7 +182,7 @@ export function createPlayback(options: PlaybackOptions) {
             return;
         }
         const steps = store.steps.value;
-        const target = nextVisibleIndex(steps, store.cursor.value);
+        const target = store.nextTarget();
         if (target < 0) { stopSkip(); return; }
         // 用户自己的楼不算未读（同目录「最远未读」只找 AI 楼）
         const step = steps[target]!;

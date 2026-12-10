@@ -22,7 +22,7 @@ const dialogCss = [
     }),
     `${ROOT} .igs-dialog-gradient-veil{display:none;}`,
     `${rootScope(ID)} .igs-dialog-gradient-veil{display:block;position:absolute;inset-inline:0;bottom:0;z-index:0;width:100%;height:var(--igs-gradient-veil-height,60%);pointer-events:none;background:linear-gradient(to top,var(--igs-gradient-veil-color,rgba(0,0,0,.85)) 0%,transparent 100%);}`,
-    `@media (max-width:640px){${rootScope(ID)} .igs-dialog{padding-left:22px;padding-right:22px;}${rootScope(ID)} .igs-dialog .igs-speaker{left:22px;max-width:calc(100% - 44px);}}`,
+    `@container stgal-stage (max-width:640px){${rootScope(ID)} .igs-dialog{padding-left:22px;padding-right:22px;}${rootScope(ID)} .igs-dialog .igs-speaker{left:22px;max-width:calc(100% - 44px);}}`,
 ].join('\n');
 
 export const gradientVeil: SkinDef = {

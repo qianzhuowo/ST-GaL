@@ -45,7 +45,7 @@ export const retroJapanese: SkinDef = {
         nameColor: '#f6e6c4', textColor: '#2f2119', thoughtColor: '#2f6e58', narrationColor: '#6b5645',
     },
     waitMark: waitMark('triangle-brush', '#c23a24'),
-    dialogCss: `${wide}\n@media (max-width:640px){\n${compact}\n}`,
+    dialogCss: `${wide}\n@container stgal-stage (max-width:640px){\n${compact}\n}`,
     choiceCss: imageChoiceRules(ID, { source: 64, slice: [20, 96, 24, 40], height: 52, padding: '0 64px 6px 48px', css: 'color:#4a3527;letter-spacing:.14em;', hover: 'color:#f6e7c8;', active: 'color:#f6e7c8;' },
         [asset('choice.png'), asset('choice-hover.png'), asset('choice-active.png')]),
     hud: {

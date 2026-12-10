@@ -77,7 +77,7 @@ try {
     // 阅读器：标签不出现在演出正文
     await closeSettings(page);
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
-    await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 8000 }).catch(() => {});
+    await page.waitForSelector('#stgal-root .stgal-stage', { timeout: 8000 }).catch(() => {});
     await page.evaluate(() => document.querySelector('[data-stgal-layout="log"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await sleep(800);
     const readerText = await page.evaluate(() => document.querySelector('#stgal-root')?.textContent ?? '');

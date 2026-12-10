@@ -13,8 +13,8 @@ import { bindChoiceControls, choiceControlsHtml } from '@/ui/choice-panel';
 import { bindStageControls, stageControlsHtml } from '@/ui/stage-panel';
 import { bindDrawControls, drawControlsHtml } from '@/ui/draw-panel';
 import {
-    bindDataControls, bindLayoutControls, bindPackControls, bindPromptControls, bindToolbarControls,
-    dataControlsHtml, layoutControlsHtml, packControlsHtml, promptControlsHtml, toolbarControlsHtml,
+    bindDataControls, bindLayoutControls, bindPackControls, bindPromptControls, bindReaderControls, bindToolbarControls,
+    dataControlsHtml, layoutControlsHtml, packControlsHtml, promptControlsHtml, readerControlsHtml, toolbarControlsHtml,
 } from '@/ui/settings/sections';
 import { SETTINGS_TABS, settingsOverlay, toolbarVersion, type SettingsTab } from '@/ui/settings/state';
 import { renderModulePanels } from '@/modules/registry';
@@ -52,9 +52,10 @@ function render(tab: SettingsTab): void {
     const { host, settings, store } = props;
     switch (tab) {
         case 'look':
-            el.innerHTML = `<div data-stgal="theme">${themeControlsHtml(settings)}</div>${layoutControlsHtml(store.layout.value)}`;
+            el.innerHTML = `<div data-stgal="theme">${themeControlsHtml(settings)}</div>${layoutControlsHtml(store.chosenLayout.value)}<div data-stgal="reader">${readerControlsHtml(settings)}</div>`;
             bindThemeControls(wrap(el, 'theme'), host, settings);
             bindLayoutControls(el, (kind) => store.setLayout(kind));
+            bindReaderControls(wrap(el, 'reader'), host, settings);
             break;
         case 'play':
             el.innerHTML = `<div data-stgal="playback">${playbackControlsHtml()}</div><hr><div data-stgal="choices">${choiceControlsHtml(settings)}</div>`;

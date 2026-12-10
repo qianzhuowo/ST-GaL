@@ -11,7 +11,9 @@ import { openStudio } from '@/ui/studio-root';
 import {
     DIALOG_BAR_ALIGNS, TOOLBAR_PLATE_MODES, TOOLBAR_SPLIT_MODES, defaultToolbarSettings, normalizeToolbarSettings, type ToolbarSettings,
 } from '@/ui/toolbar/model';
-import { stageVersion, toolbarVersion } from '@/ui/settings/state';
+import { readerVersion, stageVersion, toolbarVersion } from '@/ui/settings/state';
+import { WINDOW_MODES } from '@/ui/window/model';
+import { LOG_PERCENTS, PER_TAP_MAX, PER_TAP_MIN } from '@/reading/log-batch';
 import type { LayoutKind } from '@/ui/reader-store';
 
 function esc(text: string): string {
@@ -33,7 +35,7 @@ function selectHtml(attr: string, key: string, options: ReadonlyArray<readonly [
 }
 
 // ===== 演出布局（外观页） =====
-const LAYOUTS = [['adv', 'ADV（对话框）'], ['nvl', '舞台（NVL）'], ['log', '日志']] as const;
+const LAYOUTS = [['adv', 'ADV（对话框）'], ['nvl', '舞台（NVL）'], ['log', '纵向阅读']] as const;
 
 export function layoutControlsHtml(layout: LayoutKind): string {
     return `
@@ -47,6 +49,49 @@ export function layoutControlsHtml(layout: LayoutKind): string {
 export function bindLayoutControls(root: HTMLElement, setLayout: (kind: LayoutKind) => void): void {
     root.querySelector<HTMLSelectElement>('[data-stgal="layout"]')?.addEventListener('change', (event) => {
         setLayout((event.target as HTMLSelectElement).value as LayoutKind);
+    });
+}
+
+// ===== 阅读与窗口（外观页，P8）：演出窗口种类，纵向阅读的每次出几页、窄屏自动纵向、底纱高度与浓度 =====
+export function readerControlsHtml(settings: StGalSettings): string {
+    const r = settings.reader;
+    const per = Array.from({ length: PER_TAP_MAX - PER_TAP_MIN + 1 }, (_, i) => {
+        const n = String(PER_TAP_MIN + i);
+        return [n, `${n} 页`] as const;
+    });
+    const percents = LOG_PERCENTS.map((n) => [String(n), `${n}%`] as const);
+    return `
+        <div class="stgal-settings-row">
+            <span>演出窗口</span>
+            ${selectHtml('data-stgal-reader', 'window', WINDOW_MODES, r.window)}
+        </div>
+        <small class="stgal-settings-hint">浮窗：拖顶栏移动、拖四角改大小，位置大小记在本机。工具栏的「全屏」按钮（Shift+回车）在哪种窗口里都能用。</small>
+        <label class="checkbox_label"><input type="checkbox" data-stgal-reader="autoLog" ${r.autoLog ? 'checked' : ''}><span>窄屏自动纵向（画面宽 ≤ 640 时用纵向阅读，变宽后回到上面选的布局）</span></label>
+        <div class="stgal-settings-row">
+            <span>纵向每次出</span>
+            ${selectHtml('data-stgal-reader', 'perTap', per, String(r.perTap))}
+        </div>
+        <small class="stgal-settings-hint">一次出多页时逐页打字、一页打完再出下一页；选 1 页即旧版的「连续播放：关」。</small>
+        <div class="stgal-settings-row">
+            <span>纵向底纱高度</span>
+            ${selectHtml('data-stgal-reader', 'veil', percents, String(r.veil))}
+        </div>
+        <div class="stgal-settings-row">
+            <span>纵向底纱浓度</span>
+            ${selectHtml('data-stgal-reader', 'density', percents, String(r.density))}
+        </div>
+    `;
+}
+
+export function bindReaderControls(root: HTMLElement, host: Host, settings: StGalSettings): void {
+    root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-stgal-reader]').forEach((el) => {
+        el.addEventListener('change', () => {
+            const key = el.dataset.stgalReader as keyof StGalSettings['reader'];
+            const value = el instanceof HTMLInputElement && el.type === 'checkbox' ? el.checked : key === 'window' ? el.value : Number(el.value);
+            settings.reader = normalizeSettings({ ...settings, reader: { ...settings.reader, [key]: value } }).reader;
+            saveSettings(host);
+            readerVersion.value++;
+        });
     });
 }
 

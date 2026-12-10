@@ -1,7 +1,7 @@
-// 过场标题卡（P5）的界面状态：一份演出一个实例（ReaderShell 创建），ADV / NVL 共用，日志布局不出。
+// 过场标题卡（P5）的界面状态：一份演出一个实例（ReaderShell 创建），ADV / NVL 共用，纵向阅读不出。
 // 触发：游标第一次读到某一页（store.arrival.fresh，与 P3 轻弹 / 情绪动作同一个判断）且这一页的地点或时间与上一页不同。
 // 翻回、跳过、读档、目录跳楼、重来落到的位置都不是 fresh，所以不重播。
-// 显示期间自动播放暂停计时（playback 的 pause 原因 'title'）；点击或推进键提前收起；跳过开始、换页、切到日志时收起。
+// 显示期间自动播放暂停计时（playback 的 pause 原因 'title'）；点击或推进键提前收起；跳过开始、换页、切到纵向阅读时收起。
 import { ref, watch, type Ref } from 'vue';
 import type { StGalSettings } from '@/host/settings';
 import type { LayoutKind, ReaderStore } from '@/ui/reader-store';
@@ -22,7 +22,7 @@ export interface TitleCardOptions {
     still: () => boolean;
     /** 跳过正在进行（开始跳过时收起） */
     skipping: () => boolean;
-    layout: Ref<LayoutKind>;
+    layout: Readonly<Ref<LayoutKind>>;
     timers?: { set(fn: () => void, ms: number): unknown; clear(handle: unknown): void };
 }
 

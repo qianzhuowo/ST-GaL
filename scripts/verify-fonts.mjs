@@ -6,7 +6,7 @@
 // 5. 对照图：5 套字体 × 常用字 / GB2312 以外的字 / 英文数字。
 // 截图在 scripts/.out/fonts/。用法：node scripts/verify-fonts.mjs [--tt]
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { openSession, createChecker, isTT, openSettings, closeSettings } from './lib/session.mjs';
+import { openSession, createChecker, isTT, openSettings, closeSettings, useWindowMode } from './lib/session.mjs';
 
 const OUT = new URL('./.out/fonts/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -14,6 +14,8 @@ const checker = createChecker();
 const { check } = checker;
 const session = await openSession();
 const { page } = session;
+// 断言按全屏遮罩写（舞台铺满视口、点画面）：开头设成全屏遮罩，收尾恢复（默认是电脑浮窗）
+const restoreWindow = await useWindowMode(page, 'overlay');
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 const sleep = (ms) => page.waitForTimeout(ms);
@@ -152,7 +154,7 @@ const prepare = async () => {
 const openReader = async () => {
     await closeSettings(page);
     await page.evaluate(() => document.getElementById('stgal-wand-entry')?.click());
-    await page.waitForSelector('#stgal-root .stgal-overlay', { timeout: 10000 });
+    await page.waitForSelector('#stgal-root .stgal-stage', { timeout: 10000 });
     await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="adv"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await sleep(300);
     await page.keyboard.press('End');
@@ -318,6 +320,7 @@ try {
     }
     await closeReader().catch(() => {});
     await removeTestMessage().catch(() => {});
+    await restoreWindow();
     await session.close();
 }
 

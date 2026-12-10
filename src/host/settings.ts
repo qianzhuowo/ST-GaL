@@ -12,8 +12,21 @@ import { defaultToolbarSettings, normalizeToolbarSettings, type ToolbarSettings 
 import { defaultSpriteSettings, normalizeSpriteSettings, type SpriteSettings } from '@/stage/sprite-direction';
 import { defaultSceneSettings, normalizeSceneSettings, type SceneSettings } from '@/stage/scene-direction';
 import { defaultChoiceSettings, normalizeChoiceSettings, type ChoiceSettings } from '@/stage/choices';
+import { normalizeWindowMode, DEFAULT_WINDOW_MODE, type WindowMode } from '@/ui/window/model';
+import { DENSITY_DEFAULT, PER_TAP_DEFAULT, VEIL_DEFAULT, normalizePercent, normalizePerTap } from '@/reading/log-batch';
 
 export const SETTINGS_KEY = 'stgal';
+
+export interface ReaderSettings {
+    window: WindowMode;
+    /** 纵向阅读每次出几页（1 = 旧版「连续播放」关） */
+    perTap: number;
+    /** 窄屏自动纵向（旧版 logReader.on）：舞台宽 ≤ 640 时用纵向，宽了回到用户选的布局 */
+    autoLog: boolean;
+    /** 纵向底纱高度（占画面高 %）与浓度（不透明度 %），取 LOG_PERCENTS */
+    veil: number;
+    density: number;
+}
 
 export interface StGalSettings {
     version: 1;
@@ -26,8 +39,10 @@ export interface StGalSettings {
         /** 在快速回复（QR）栏显示 ST-Gal 按钮 */
         qr: boolean;
     };
-    /** 演出布局：adv | nvl | log（M2 实装） */
+    /** 演出布局：adv | nvl | log（log = 纵向阅读，P8 起取代原日志） */
     layout: 'adv' | 'nvl' | 'log';
+    /** 阅读与窗口（P8）：演出窗口（电脑浮窗 / 窄屏浮窗 / 全屏遮罩）与纵向阅读。浮窗位置与大小存本机，不在这里 */
+    reader: ReaderSettings;
     /** 可选模块开关（M5+ 实装，开启才动态加载对应 chunk） */
     modules: Record<string, boolean>;
     /** 演出标签提示词注入 */
@@ -91,6 +106,7 @@ export function defaultSettings(): StGalSettings {
         enabled: true,
         entry: { wand: true, qr: true },
         layout: 'adv',
+        reader: { window: DEFAULT_WINDOW_MODE, perTap: PER_TAP_DEFAULT, autoLog: false, veil: VEIL_DEFAULT, density: DENSITY_DEFAULT },
         modules: {},
         prompt: { enabled: true, depth: 1 },
         theme: defaultTheme(),
@@ -127,6 +143,7 @@ export function normalizeSettings(raw: Partial<StGalSettings> | null | undefined
         enabled: raw.enabled !== false,
         entry: { wand: (entry as { wand?: unknown }).wand !== false, qr: (entry as { qr?: unknown }).qr !== false },
         layout: raw.layout === 'nvl' || raw.layout === 'log' ? raw.layout : 'adv',
+        reader: normalizeReader(raw.reader),
         modules: raw.modules && typeof raw.modules === 'object' ? { ...raw.modules } : {},
         prompt: normalizePrompt(raw.prompt),
         theme: normalizeTheme(raw.theme),
@@ -141,6 +158,17 @@ export function normalizeSettings(raw: Partial<StGalSettings> | null | undefined
         stats: normalizeStatsConfig(raw.stats),
         shop: normalizeShopConfig(raw.shop),
         live2d: normalizeLive2dSettings(raw.live2d),
+    };
+}
+
+function normalizeReader(raw: unknown): ReaderSettings {
+    const src = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+    return {
+        window: normalizeWindowMode(src.window),
+        perTap: normalizePerTap(src.perTap),
+        autoLog: src.autoLog === true,
+        veil: normalizePercent(src.veil, VEIL_DEFAULT),
+        density: normalizePercent(src.density, DENSITY_DEFAULT),
     };
 }
 
