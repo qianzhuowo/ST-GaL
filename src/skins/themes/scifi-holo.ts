@@ -4,6 +4,7 @@ import type { SkinDef } from '../types';
 import { waitMark } from '../parts/wait-mark';
 import { maskCss } from '../frame';
 import { FONT_NEO_XIHEI, FONT_SOURCE_HAN_SANS } from '../parts/typography';
+import { titleCardScope, titleMark } from '../parts/title-card';
 
 export const DIALOG_SKIN_SCIFI_HOLO = 'scifi-holo';
 
@@ -97,8 +98,16 @@ export const SCIFI_HUD_THEME = Object.freeze({
 });
 
 // —— 新项目统一形状 ——
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(DIALOG_SKIN_SCIFI_HOLO);
+const TITLE_CARD_CSS = [
+    `${TITLE} .stgal-title-main::before,${TITLE} .stgal-title-main::after{${titleMark(11, SCIFI_HOLO, SCIFI_RETICLE_MASK)}filter:drop-shadow(0 0 3px ${scifiHolo('.8')});}`,
+    `${TITLE} .stgal-title-sub{color:${scifiHolo('.9')};letter-spacing:.3em;}`,
+].join('\n');
+
 export const scifiHoloSkin: SkinDef = {
     id: DIALOG_SKIN_SCIFI_HOLO,
+    titleCard: { css: TITLE_CARD_CSS },
     name: '全息投影',
     desc: '深色玻璃上的青蓝全息框，四角定位标与扫描光，准星等待符号。',
     tone: 'dark',

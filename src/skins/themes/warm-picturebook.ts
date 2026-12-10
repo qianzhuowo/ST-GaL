@@ -6,6 +6,7 @@ import { choiceRules } from '../parts/choices';
 import { FONT_WENKAI, FONT_YOZAI } from '../parts/typography';
 import { waitMark } from '../parts/wait-mark';
 import type { SkinDef } from '../types';
+import { titleCardScope, titleCardSurface, titlePill } from '../parts/title-card';
 
 const ID = 'warm-picturebook';
 const scope = dialogScope(ID);
@@ -29,8 +30,16 @@ const dialogCss = [
 
 const WARM_DOTS = 'linear-gradient(#a6dcd4 0 0) 0 0/5px 5px,linear-gradient(#a6dcd4 0 0) 7px 0/5px 5px,linear-gradient(#a6dcd4 0 0) 0 7px/5px 5px,linear-gradient(#a6dcd4 0 0) 7px 7px/5px 5px';
 
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(ID);
+const TITLE_CARD_CSS = [
+    ...titleCardSurface(ID, 'background:#f1ede9;border:2px solid #4f4a45;border-radius:14px;box-shadow:inset 0 -5px 0 #55514b,0 2px 0 rgba(79,74,69,.18);padding-bottom:10px;'),
+    `${TITLE} .stgal-title-sub{${titlePill('#4f9a92', '#f4efe9')}}`,
+].join('\n');
+
 export const warmPicturebook: SkinDef = {
     id: ID,
+    titleCard: { css: TITLE_CARD_CSS },
     name: '温暖绘本',
     desc: '米白纸面粗墨描边，斜纹胶囊名牌配薄荷小方块，像翻开一本童书。',
     tone: 'light',

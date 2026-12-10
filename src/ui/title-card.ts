@@ -1,18 +1,25 @@
-// 过场标题卡（P5）的界面状态：一份演出一个实例（ReaderShell 创建），ADV / NVL 共用，纵向阅读不出。
-// 触发：游标第一次读到某一页（store.arrival.fresh，与 P3 轻弹 / 情绪动作同一个判断）且这一页的地点或时间与上一页不同。
-// 翻回、跳过、读档、目录跳楼、重来落到的位置都不是 fresh，所以不重播。
+// 过场标题卡（P5 / P10）的界面状态：一份演出一个实例（ReaderShell 创建），ADV / NVL 共用，纵向阅读不出。
+// 触发：游标第一次读到某一页（store.arrival.fresh，与 P3 轻弹 / 情绪动作同一个判断）且这一页的地点或时间与上一页不同
+// （地点 / 时间各有开关，titleCardOf）。翻回、跳过、读档、目录跳楼、重来落到的位置都不是 fresh，所以不重播。
+// 时长 = 过场速度档（scene.transition.speed），不短于当前皮肤声明的下限（skin.titleCard.minMs）；古代背景按图包世界观。
 // 显示期间自动播放暂停计时（playback 的 pause 原因 'title'）；点击或推进键提前收起；跳过开始、换页、切到纵向阅读时收起。
 import { ref, watch, type Ref } from 'vue';
 import type { StGalSettings } from '@/host/settings';
 import type { LayoutKind, ReaderStore } from '@/ui/reader-store';
 import { sceneAt } from '@/stage/script';
-import { TITLE_CARD_MS, titleCardOf, type TitleCardContent } from '@/stage/scene-direction';
+import { isAncientWorldview, titleCardMs, titleCardOf, type TitleCardContent } from '@/stage/scene-direction';
+import { getSkin } from '@/skins/catalog';
+import { activeSkinId } from '@/theme/theme';
 import { stageVersion } from '@/ui/settings/state';
 
 export interface TitleCardView extends TitleCardContent {
     /** 自增：同样的文字连续出现也重建节点、重新计时 */
     id: number;
     ms: number;
+    /** 古代背景：宣纸竖幅 */
+    ancient: boolean;
+    /** 印文：地点首字（带字小印的皮肤用 attr() 读，旧版 fx-runtime.js:809） */
+    seal: string;
 }
 
 export interface TitleCardOptions {
@@ -41,19 +48,22 @@ export function createTitleCard(options: TitleCardOptions) {
         return true;
     }
 
-    function show(content: TitleCardContent): void {
+    function show(content: TitleCardContent, ancient: boolean): void {
         dismiss();
-        card.value = { ...content, id: ++seq, ms: TITLE_CARD_MS };
-        timer = timers.set(() => { timer = null; card.value = null; }, TITLE_CARD_MS);
+        const ms = titleCardMs(settings.scene.transition.speed, getSkin(activeSkinId.value).titleCard?.minMs);
+        card.value = { ...content, id: ++seq, ms, ancient, seal: Array.from(content.main)[0] ?? '' };
+        timer = timers.set(() => { timer = null; card.value = null; }, ms);
     }
 
     const stopArrival = watch(() => store.arrival.value, (arrival) => {
         dismiss();
         void stageVersion.value;
-        if (!arrival?.fresh || !settings.scene.titleCard || options.layout.value === 'log' || options.still()) return;
+        const t = settings.scene.titleCard;
+        if (!arrival?.fresh || !t.enabled || options.layout.value === 'log' || options.still()) return;
         const steps = store.steps.value;
-        const content = titleCardOf(sceneAt(steps, arrival.from), sceneAt(steps, arrival.index));
-        if (content) show(content);
+        const ancient = isAncientWorldview(store.assets.worldviews());
+        const content = titleCardOf(sceneAt(steps, arrival.from), sceneAt(steps, arrival.index), { onLocation: t.onLocation, onTime: t.onTime, ancient });
+        if (content) show(content, ancient);
     });
     const stopSkip = watch(() => options.skipping(), (on) => { if (on) dismiss(); });
     const stopLayout = watch(() => options.layout.value, (kind) => { if (kind === 'log') dismiss(); });

@@ -2,6 +2,7 @@
 import { buildDialogFrameCss, scalePx } from '../frame';
 import type { SkinDef } from '../types';
 import { waitMark } from '../parts/wait-mark';
+import { titleCardScope } from '../parts/title-card';
 
 // 恐怖皮肤「无影灯」（设计稿 gal/恐怖主题设计稿，定稿）。随 overlay 上的 data-igs-dread 0–3 升级（见 horror-dread.js）。
 // 舞台不做灯光：画面层只有冷偏色、暗角、颗粒与扫描线；医院元素只落在界面部件上（病床卡名牌、心电线句末图标、处置选择、护理记录提示卡）。
@@ -202,8 +203,15 @@ export const WARD_CLICK_WAIT_STYLE = [
 ].join('\n');
 
 // —— 新项目统一形状 ——
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(DIALOG_SKIN_HORROR_WARD);
+const TITLE_CARD_CSS = [
+    ...WARD_TITLE_THEME(TITLE),
+].join('\n');
+
 export const horrorWard: SkinDef = {
     id: DIALOG_SKIN_HORROR_WARD,
+    titleCard: { css: TITLE_CARD_CSS },
     name: '无影灯',
     desc: '冷白无影灯下的病房监护屏，等待符号是一段心电波，恐惧越深越冷越暗。',
     tone: 'dark',

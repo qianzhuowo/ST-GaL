@@ -4,40 +4,52 @@ import { defaultSettings, normalizeSettings } from '@/host/settings';
 import type { Host } from '@/host/context';
 import {
     applyScenePreset, BG_TRANSITION_MS, BLACK_TRANSITION_MS, BLIND_COUNT, changeBackground, defaultSceneSettings, EMPTY_BG, finishGhost,
-    normalizeSceneSettings, pickTransition, stagePresetOf, TITLE_CARD_MS, titleCardOf, transitionTracks, TRANSITION_EFFECTS,
-    type SceneSettings,
+    isAncientWorldview, normalizeSceneSettings, pickTransition, stagePresetOf, TITLE_CARD_MS, titleCardMs, titleCardOf, transitionTracks,
+    TRANSITION_EFFECTS, type SceneSettings,
 } from '@/stage/scene-direction';
 import { applySpritePreset, defaultSpriteSettings } from '@/stage/sprite-direction';
 import { createReaderStore, hostReadingProgress } from '@/ui/reader-store';
 import { createPlayback, type PlaybackTimers } from '@/ui/playback';
 import { createTitleCard } from '@/ui/title-card';
 import { defaultPlaybackSettings, playbackSettings } from '@/reading/playback';
+import { getSkin } from '@/skins/catalog';
+import { activeSkinId } from '@/theme/theme';
 
 const scene = (location: string, time = '', weather = '') => ({ location, time, weather });
 
 describe('转场设置与档位', () => {
-    it('默认轻量：fade · 中、标题卡开、调色关；坏值回默认', () => {
+    it('默认轻量：fade · 中、标题卡开（地点 / 时间都触发）、调色关；坏值回默认；P5 存的布尔读作总开关', () => {
         const grade = { enabled: false, strength: 'medium', night: true };
-        expect(defaultSceneSettings()).toEqual({ transition: { enabled: true, effect: 'fade', speed: 'medium' }, titleCard: true, grade });
+        const title = { enabled: true, onLocation: true, onTime: true };
+        expect(defaultSceneSettings()).toEqual({ transition: { enabled: true, effect: 'fade', speed: 'medium' }, titleCard: title, grade });
         expect(normalizeSettings({}).scene).toEqual(defaultSceneSettings());
         expect(normalizeSceneSettings({ transition: { enabled: false, effect: 'swirl', speed: 'slow' }, titleCard: 'y' }))
-            .toEqual({ transition: { enabled: false, effect: 'fade', speed: 'slow' }, titleCard: true, grade });
+            .toEqual({ transition: { enabled: false, effect: 'fade', speed: 'slow' }, titleCard: title, grade });
+        expect(normalizeSceneSettings({ titleCard: false }).titleCard).toEqual({ ...title, enabled: false });
+        expect(normalizeSceneSettings({ titleCard: { onTime: false, onLocation: 1 } }).titleCard).toEqual({ ...title, onTime: false });
     });
 
     it('档位映射：全部关闭全关；转场与标题卡轻量起开、调色推荐起开（同旧版 tier），细项保留；单改一项变「自定义」', () => {
-        const custom: SceneSettings = { transition: { enabled: true, effect: 'iris', speed: 'slow' }, titleCard: true, grade: { enabled: true, strength: 'strong', night: false } };
+        const custom: SceneSettings = {
+            transition: { enabled: true, effect: 'iris', speed: 'slow' }, titleCard: { enabled: true, onLocation: false, onTime: true },
+            grade: { enabled: true, strength: 'strong', night: false },
+        };
         const off = applyScenePreset(custom, 'off');
-        expect(off).toEqual({ transition: { enabled: false, effect: 'iris', speed: 'slow' }, titleCard: false, grade: { enabled: false, strength: 'strong', night: false } });
+        expect(off).toEqual({
+            transition: { enabled: false, effect: 'iris', speed: 'slow' }, titleCard: { enabled: false, onLocation: false, onTime: true },
+            grade: { enabled: false, strength: 'strong', night: false },
+        });
         for (const p of ['light', 'recommended', 'full'] as const) {
             const on = applyScenePreset(off, p);
-            expect(on).toMatchObject({ transition: { enabled: true, effect: 'iris', speed: 'slow' }, titleCard: true });
+            expect(on).toMatchObject({ transition: { enabled: true, effect: 'iris', speed: 'slow' }, titleCard: { enabled: true, onLocation: false, onTime: true } });
             expect(on.grade.enabled).toBe(p !== 'light');
         }
         const sprite = defaultSpriteSettings();
         expect(stagePresetOf(sprite, defaultSceneSettings())).toBe('light');
         expect(stagePresetOf(applySpritePreset(sprite, 'off'), off)).toBe('off');
         expect(stagePresetOf(applySpritePreset(sprite, 'full'), custom)).toBe('full');
-        expect(stagePresetOf(sprite, { ...defaultSceneSettings(), titleCard: false })).toBe('custom');
+        expect(stagePresetOf(sprite, { ...defaultSceneSettings(), titleCard: { enabled: false, onLocation: true, onTime: true } })).toBe('custom');
+        expect(stagePresetOf(sprite, { ...defaultSceneSettings(), titleCard: { enabled: true, onLocation: false, onTime: false } })).toBe('light');
         expect(stagePresetOf(sprite, applyScenePreset(defaultSceneSettings(), 'recommended'))).toBe('custom');
         expect(stagePresetOf(applySpritePreset(sprite, 'off'), defaultSceneSettings())).toBe('custom');
     });
@@ -104,15 +116,41 @@ describe('背景层：后来的打断前面的，不叠层', () => {
     });
 });
 
-describe('标题卡触发条件', () => {
+describe('标题卡触发条件、时长、古代背景', () => {
+    const both = { onLocation: true, onTime: true, ancient: false };
     it('地点变了 → 地点 / 时间；只有时间变了 → 「—— 时间」；只换天气、都没变、变成空都不出', () => {
-        expect(titleCardOf(scene('教室', '黄昏'), scene('天台', '黄昏'))).toEqual({ main: '天台', sub: '黄昏' });
-        expect(titleCardOf(scene(''), scene('天台'))).toEqual({ main: '天台', sub: '' });
-        expect(titleCardOf(scene('天台', '黄昏'), scene('天台', '夜晚'))).toEqual({ main: '', sub: '—— 夜晚' });
-        expect(titleCardOf(scene('天台', '黄昏', '晴'), scene('天台', '黄昏', '雨'))).toBeNull();
-        expect(titleCardOf(scene('天台', '黄昏'), scene('天台', '黄昏'))).toBeNull();
-        expect(titleCardOf(scene('天台', '黄昏'), scene('', ''))).toBeNull();
-        expect(TITLE_CARD_MS).toBe(2700);
+        expect(titleCardOf(scene('教室', '黄昏'), scene('天台', '黄昏'), both)).toEqual({ main: '天台', sub: '黄昏' });
+        expect(titleCardOf(scene(''), scene('天台'), both)).toEqual({ main: '天台', sub: '' });
+        expect(titleCardOf(scene('天台', '黄昏'), scene('天台', '夜晚'), both)).toEqual({ main: '', sub: '—— 夜晚' });
+        expect(titleCardOf(scene('天台', '黄昏', '晴'), scene('天台', '黄昏', '雨'), both)).toBeNull();
+        expect(titleCardOf(scene('天台', '黄昏'), scene('天台', '黄昏'), both)).toBeNull();
+        expect(titleCardOf(scene('天台', '黄昏'), scene('', ''), both)).toBeNull();
+    });
+
+    it('地点 / 时间分开触发（同旧版 planTitle）：关掉换地点后，地点和时间一起变按时间出；关掉换时间后只换时间不出', () => {
+        const noLoc = { ...both, onLocation: false };
+        expect(titleCardOf(scene('教室', '黄昏'), scene('天台', '黄昏'), noLoc)).toBeNull();
+        expect(titleCardOf(scene('教室', '黄昏'), scene('天台', '夜晚'), noLoc)).toEqual({ main: '', sub: '—— 夜晚' });
+        const noTime = { ...both, onTime: false };
+        expect(titleCardOf(scene('天台', '黄昏'), scene('天台', '夜晚'), noTime)).toBeNull();
+        expect(titleCardOf(scene('教室', '黄昏'), scene('天台', '夜晚'), noTime)).toEqual({ main: '天台', sub: '夜晚' });
+    });
+
+    it('古代背景：只换时间时副题不加「——」（竖排）；判断看图包世界观是不是 ancient', () => {
+        expect(titleCardOf(scene('天台', '黄昏'), scene('天台', '子时'), { ...both, ancient: true })).toEqual({ main: '', sub: '子时' });
+        expect(isAncientWorldview(['ancient'])).toBe(true);
+        expect(isAncientWorldview(['', 'modern', ' ancient '])).toBe(true);
+        expect(isAncientWorldview(['modern', 'fantasy'])).toBe(false);
+        expect(isAncientWorldview([])).toBe(false);
+    });
+
+    it('时长按过场速度：快 / 中 / 慢 = 1800 / 2700 / 4200ms（旧版）；皮肤下限只往上抬（水墨武侠 3600）', () => {
+        expect(TITLE_CARD_MS).toEqual({ fast: 1800, medium: 2700, slow: 4200 });
+        expect(titleCardMs('fast')).toBe(1800);
+        expect(titleCardMs('fast', 3600)).toBe(3600);
+        expect(titleCardMs('medium', 3600)).toBe(3600);
+        expect(titleCardMs('slow', 3600)).toBe(4200);
+        expect(getSkin('wuxia-ink').titleCard?.minMs).toBe(3600);
     });
 });
 
@@ -206,7 +244,7 @@ describe('只播一次（store.arrival，P3 轻弹 / 动作与 P5 标题卡共�
         playback.advance();
         await nextTick();
         expect(title.card.value).toMatchObject({ main: '', sub: '—— 夜晚' });
-        timers.advance(TITLE_CARD_MS);
+        timers.advance(TITLE_CARD_MS.medium);
         expect(title.card.value).toBeNull();
         store.prev();
         await nextTick();
@@ -216,6 +254,30 @@ describe('只播一次（store.arrival，P3 轻弹 / 动作与 P5 标题卡共�
         playback.advance(); // 三 → 四：地点时间没变
         await nextTick();
         expect(title.card.value).toBeNull();
+    });
+
+    it('停留时长跟过场速度与皮肤下限；关掉「换地点」后换地点的页不出卡', async () => {
+        const { store, settings, title } = await setup();
+        settings.scene.transition.speed = 'fast';
+        store.go(store.floorStart(0));
+        store.next();
+        await nextTick();
+        expect(title.card.value).toMatchObject({ main: '天台', ms: 1800, ancient: false, seal: '天' });
+        activeSkinId.value = 'wuxia-ink';
+        store.next();
+        await nextTick();
+        expect(title.card.value).toMatchObject({ sub: '—— 夜晚', ms: 3600, seal: '' });
+        activeSkinId.value = 'gradient-veil';
+
+        const b = await setup();
+        b.settings.scene.titleCard.onLocation = false;
+        b.store.go(b.store.floorStart(0));
+        b.store.next(); // 教室 → 天台（时间没变）
+        await nextTick();
+        expect(b.title.card.value).toBeNull();
+        b.store.next(); // 只换时间
+        await nextTick();
+        expect(b.title.card.value).toMatchObject({ sub: '—— 夜晚' });
     });
 
     it('标题卡显示期间自动播放暂停计时', async () => {
@@ -229,7 +291,7 @@ describe('只播一次（store.arrival，P3 轻弹 / 动作与 P5 标题卡共�
         timers.advance(1000);
         expect(playback.pause.value).toBe('title');
         expect(textOf(store)).toBe('二');
-        timers.advance(TITLE_CARD_MS); // 标题卡收起后才开始按字数等待
+        timers.advance(TITLE_CARD_MS.medium); // 标题卡收起后才开始按字数等待
         expect(title.isOpen()).toBe(false);
         expect(textOf(store)).toBe('二');
         timers.advance(1700); // 一个字：中速等 1600ms
@@ -254,7 +316,7 @@ describe('只播一次（store.arrival，P3 轻弹 / 动作与 P5 标题卡共�
         expect(b.title.card.value).toBeNull();
 
         const c = await setup();
-        c.settings.scene.titleCard = false;
+        c.settings.scene.titleCard.enabled = false;
         c.store.go(c.store.floorStart(0));
         c.store.next();
         await nextTick();

@@ -8,6 +8,7 @@ import { imageChoiceRules } from '../parts/choices';
 import { FONT_QUICKSAND, FONT_WENKAI_LITE } from '../parts/typography';
 import { waitMark } from '../parts/wait-mark';
 import type { SkinDef } from '../types';
+import { titleCardScope, titleCardSurface, titlePill } from '../parts/title-card';
 
 const ID = 'plant-coffee';
 const asset = (file: string) => skinAsset(ID, file);
@@ -20,8 +21,16 @@ const dialogCss = buildSlicedDialogSkinCss(ID, {
     textCss: `letter-spacing:.06em;${halo('#f6f1eb')}`,
 }, { dialog: asset('dialog.png'), name: asset('name.png') });
 
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(ID);
+const TITLE_CARD_CSS = [
+    ...titleCardSurface(ID, 'background:#f6f1eb;border:1.5px solid #5c4949;border-radius:18px;box-shadow:0 3px 0 rgba(92,73,73,.2);'),
+    `${TITLE} .stgal-title-sub{${titlePill('#a5bf6b', '#fff')}}`,
+].join('\n');
+
 export const plantCoffee: SkinDef = {
     id: ID,
+    titleCard: { css: TITLE_CARD_CSS },
     name: '植物咖啡',
     desc: '奶咖色纸面缀着绿植与咖啡杯，深棕名牌配嫩芽绿，午后小店的松弛感。',
     tone: 'light',

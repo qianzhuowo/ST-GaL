@@ -7,6 +7,7 @@ import { choiceRules } from '../parts/choices';
 import { FONT_SANS } from '../parts/typography';
 import { waitMark } from '../parts/wait-mark';
 import type { SkinDef } from '../types';
+import { titleCardScope } from '../parts/title-card';
 
 const ID = 'gradient-veil';
 
@@ -25,8 +26,16 @@ const dialogCss = [
     `@container stgal-stage (max-width:640px){${rootScope(ID)} .igs-dialog{padding-left:22px;padding-right:22px;}${rootScope(ID)} .igs-dialog .igs-speaker{left:22px;max-width:calc(100% - 44px);}}`,
 ].join('\n');
 
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(ID);
+const TITLE_CARD_CSS = [
+    `${TITLE}{padding:28px 0 24px;background:radial-gradient(ellipse 46% 50% at 50% 50%,var(--igs-gradient-veil-color,rgba(0,0,0,.85)),transparent 74%);}`,
+    `${TITLE}::before,${TITLE}::after{display:none;}`,
+].join('\n');
+
 export const gradientVeil: SkinDef = {
     id: ID,
+    titleCard: { css: TITLE_CARD_CSS },
     name: '渐变黑幕',
     desc: '没有边框，舞台底部一层由下往上渐隐的黑幕托住文字，最不挡画面。',
     tone: 'dark',

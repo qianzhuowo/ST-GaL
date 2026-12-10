@@ -7,6 +7,7 @@ import { choiceRules } from '../parts/choices';
 import { FONT_CORMORANT, FONT_HUIWEN } from '../parts/typography';
 import { waitMark } from '../parts/wait-mark';
 import type { SkinDef } from '../types';
+import { titleCardScope, titleMark } from '../parts/title-card';
 
 const ID = 'magic-academy';
 const scope = dialogScope(ID);
@@ -58,8 +59,15 @@ const dialogCss = [
     `@container stgal-stage (max-width:640px){${scalePx(`${scope},${scope}[data-igs-has-speaker="1"]{padding-left:36px;padding-right:36px;}${scope} .igs-speaker{left:24px;max-width:calc(100% - 48px);}`)}}`,
 ].join('\n');
 
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(ID);
+const TITLE_CARD_CSS = [
+    `${TITLE} .stgal-title-main::before,${TITLE} .stgal-title-main::after{${titleMark(13, MAGIC_METAL_HI, MAGIC_SPARKLE_MASK)}filter:drop-shadow(0 0 4px ${magicTint(MAGIC_METAL_HI, 80)});}`,
+].join('\n');
+
 export const magicAcademy: SkinDef = {
     id: ID,
+    titleCard: { css: TITLE_CARD_CSS },
     name: '魔法星夜',
     desc: '暮色薄纱上一道银线，正中月牙星徽，淡星座与四芒星缓缓闪烁。',
     tone: 'dark',

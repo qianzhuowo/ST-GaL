@@ -25,25 +25,34 @@ export const BLIND_COUNT = 8;
 /** 黑场：黑幕在总时长的 45% 处最浓，旧图在这一刻撤掉 */
 export const BLACK_PEAK = 0.45;
 
+/** 过场标题卡（换地点 / 时间时报幕）：总开关 + 两个触发开关（旧版 onLocation / onTime，默认都开） */
+export interface TitleCardSettings {
+    enabled: boolean;
+    onLocation: boolean;
+    onTime: boolean;
+}
+
 export interface SceneSettings {
-    /** 背景转场：enabled=false 即「关」；效果与速度在关掉时保留 */
+    /**
+     * 背景转场：enabled=false 即「关」；效果与速度在关掉时保留。
+     * speed 是整组「过场速度」：同时决定转场与标题卡的时长（标题卡没有自己的速度，见 docs/演出-标题卡.md）
+     */
     transition: { enabled: boolean; effect: TransitionEffect; speed: TransitionSpeed };
-    /** 过场标题卡（换地点 / 时间时报幕） */
-    titleCard: boolean;
+    titleCard: TitleCardSettings;
     /** 按时段给画面调色（P9，stage/scene-grade.ts） */
     grade: GradeSettings;
 }
 
 /** 默认轻量档：淡入淡出 · 中，标题卡开，调色关（调色是「推荐」档） */
 export function defaultSceneSettings(): SceneSettings {
-    return { transition: { enabled: true, effect: 'fade', speed: 'medium' }, titleCard: true, grade: defaultGradeSettings() };
+    return { transition: { enabled: true, effect: 'fade', speed: 'medium' }, titleCard: { enabled: true, onLocation: true, onTime: true }, grade: defaultGradeSettings() };
 }
 
 const pick = <T extends string>(list: readonly T[], v: unknown, fallback: T): T => (list.includes(v as T) ? (v as T) : fallback);
 
 // ===== 档位（与 P3 立绘共用一组档位） =====
 // 旧版 performance-presets.js：转场、标题卡都是 tier 1，轻量 / 推荐 / 全开都开；调色 timeTint 是 tier 2，推荐、全开才开。
-// 档位只切开关，效果、速度、调色强度与夜间压暗保留（同 P3 的词表）。
+// 档位只切开关，效果、速度、标题卡的两个触发开关、调色强度与夜间压暗保留（同 P3 的词表）。
 
 function sceneFlags(preset: SpritePreset): { transition: boolean; titleCard: boolean; grade: boolean } {
     const on = preset !== 'off';
@@ -52,7 +61,11 @@ function sceneFlags(preset: SpritePreset): { transition: boolean; titleCard: boo
 
 export function applyScenePreset(settings: SceneSettings, preset: SpritePreset): SceneSettings {
     const f = sceneFlags(preset);
-    return { transition: { ...settings.transition, enabled: f.transition }, titleCard: f.titleCard, grade: { ...settings.grade, enabled: f.grade } };
+    return {
+        transition: { ...settings.transition, enabled: f.transition },
+        titleCard: { ...settings.titleCard, enabled: f.titleCard },
+        grade: { ...settings.grade, enabled: f.grade },
+    };
 }
 
 /** 演出档位：立绘与转场两组开关都正好等于同一档才算那一档，否则「自定义」 */
@@ -60,7 +73,15 @@ export function stagePresetOf(sprite: SpriteSettings, scene: SceneSettings): Spr
     const p = spritePresetOf(sprite);
     if (p === 'custom') return p;
     const f = sceneFlags(p);
-    return f.transition === scene.transition.enabled && f.titleCard === scene.titleCard && f.grade === scene.grade.enabled ? p : 'custom';
+    return f.transition === scene.transition.enabled && f.titleCard === scene.titleCard.enabled && f.grade === scene.grade.enabled ? p : 'custom';
+}
+
+/** P5 存的是布尔（只有总开关）：读作 enabled，两个触发开关取默认 */
+function normalizeTitleCardSettings(raw: unknown, base: TitleCardSettings): TitleCardSettings {
+    if (typeof raw === 'boolean') return { ...base, enabled: raw };
+    const src = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+    const flag = (k: keyof TitleCardSettings) => (typeof src[k] === 'boolean' ? (src[k] as boolean) : base[k]);
+    return { enabled: flag('enabled'), onLocation: flag('onLocation'), onTime: flag('onTime') };
 }
 
 
@@ -75,7 +96,7 @@ export function normalizeSceneSettings(raw: unknown): SceneSettings {
             effect: pick(TRANSITION_EFFECTS, t.effect, base.transition.effect),
             speed: pick(TRANSITION_SPEEDS, t.speed, base.transition.speed),
         },
-        titleCard: typeof src.titleCard === 'boolean' ? src.titleCard : base.titleCard,
+        titleCard: normalizeTitleCardSettings(src.titleCard, base.titleCard),
         grade: normalizeGradeSettings(src.grade),
     };
 }
@@ -193,8 +214,13 @@ export function finishGhost(state: BgState, token: number): BgState {
 
 // ===== 过场标题卡 =====
 
-/** 旧版 TITLE_CARD_LIFETIME_MS.medium（fx-runtime.js:42）。旧版另有快 / 慢两档与水墨武侠的 3600ms（展卷动画用），这里只留中档 */
-export const TITLE_CARD_MS = 2700;
+/** 旧版 TITLE_CARD_LIFETIME_MS（fx-runtime.js:42），档位取「过场速度」（scene.transition.speed） */
+export const TITLE_CARD_MS: Readonly<Record<TransitionSpeed, number>> = Object.freeze({ fast: 1800, medium: 2700, slow: 4200 });
+
+/** 标题卡时长：速度档的时长，不短于皮肤要求的下限（水墨武侠展卷 3600ms，旧版 fx-runtime.js:784-786） */
+export function titleCardMs(speed: TransitionSpeed, minMs = 0): number {
+    return Math.max(TITLE_CARD_MS[speed], minMs);
+}
 
 export interface TitleCardContent {
     /** 地点（只换时间时为空） */
@@ -202,11 +228,26 @@ export interface TitleCardContent {
     sub: string;
 }
 
-/** 同旧版 planTitle：地点变了 → 「地点 / 时间」；地点没变、时间变了 → 「—— 时间」；都没变（或变成空）不出卡 */
-export function titleCardOf(before: SceneState, after: SceneState): TitleCardContent | null {
+export interface TitleCardTrigger {
+    onLocation: boolean;
+    onTime: boolean;
+    /** 古代背景（宣纸竖幅）：副题不加「——」引线（竖排里不要，旧版 fx-runtime.js:810） */
+    ancient: boolean;
+}
+
+/**
+ * 同旧版 planTitle（fx-runtime.js:233-245）：开着「换地点」且地点变了 → 「地点 / 时间」；
+ * 否则开着「换时间」且时间变了 → 「—— 时间」（关掉换地点后，地点和时间一起变也按时间出）；都不满足不出卡。
+ */
+export function titleCardOf(before: SceneState, after: SceneState, trigger: TitleCardTrigger): TitleCardContent | null {
     const location = after.location.trim();
     const time = after.time.trim();
-    if (location && location !== before.location.trim()) return { main: location, sub: time };
-    if (time && time !== before.time.trim()) return { main: '', sub: `—— ${time}` };
+    if (trigger.onLocation && location && location !== before.location.trim()) return { main: location, sub: time };
+    if (trigger.onTime && time && time !== before.time.trim()) return { main: '', sub: trigger.ancient ? time : `—— ${time}` };
     return null;
+}
+
+/** 古代背景：照旧版按世界观（reader-host.js:7221 `_ancientEra = worldview === 'ancient'`）；新版的世界观来源是图包清单的 worldview */
+export function isAncientWorldview(worldviews: readonly string[]): boolean {
+    return worldviews.some((w) => w.trim() === 'ancient');
 }

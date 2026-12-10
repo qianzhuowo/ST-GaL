@@ -3,7 +3,8 @@ import { buildDialogFrameCss } from '../frame';
 import type { SkinDef } from '../types';
 import { waitMark } from '../parts/wait-mark';
 import { FONT_MASHANZHENG, FONT_NEO_ZHISONG } from '../parts/typography';
-import { WX_BAR, WX_HAITANG_LINE, WX_HAITANG_MASK, WX_LEAD, WX_RUBBING, WX_SEAL_MASK, WX_SEAL_MASK_WIDE, maskOf, wxEdge } from './wuxia-ink-svg';
+import { WX_BAR, WX_HAITANG_LINE, WX_HAITANG_MASK, WX_LEAD, WX_RUBBING, WX_SEAL_MASK, WX_SEAL_MASK_WIDE, WX_TBAND_MASK, maskOf, wxEdge } from './wuxia-ink-svg';
+import { titleCardScope } from '../parts/title-card';
 
 export const DIALOG_SKIN_WUXIA_INK = 'wuxia-ink';
 
@@ -167,9 +168,25 @@ export const WUXIA_LOG_READER_STYLE = [
     `${LOG} .igs-log-card b{color:#f3eee4;font-family:${BRUSH_FONT};font-weight:400;}`,
 ].join('\n');
 
+// —— 过场标题卡（P10，fx-title-themes.js:57-71 v6 定稿）——
+// 焦墨毛边条由中线向两侧展开，纸色地名字距由宽收紧，副题纸色 .62，条上一方带地点首字的小朱印。
+// 古代背景也走这一版（覆盖宣纸竖幅）。展开 .88s、盖印在 1.76s，整卡至少停 3600ms（minMs）。
+// 整卡的淡入淡出（stgal-title-fade）照常，展卷是卡内的分步动画；减少动态效果时整张卡不出。
+const WX_TITLE = titleCardScope(DIALOG_SKIN_WUXIA_INK, 'any');
+const WX_TITLE_CSS = [
+    `${WX_TITLE}{left:0;right:0;top:36.3%;bottom:auto;height:150px;transform:none;min-width:0;max-width:none;writing-mode:horizontal-tb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;isolation:isolate;color:#f3eee4;text-shadow:none;}`,
+    `${WX_TITLE}::before{display:block;content:"";position:absolute;left:0;right:0;top:0;bottom:0;width:auto;height:auto;margin:0;z-index:-1;border:0;background:rgba(22,21,19,.93);${maskOf(WX_TBAND_MASK)}animation:stgal-wx-title-unroll .88s cubic-bezier(.3,.7,.2,1) .08s both;}`,
+    `${WX_TITLE}::after{display:grid;place-items:center;content:attr(data-igs-seal);color:#f5ece0;font:400 17px/1 ${FONT_MASHANZHENG};letter-spacing:0;text-shadow:none;writing-mode:horizontal-tb;position:absolute;left:calc(50% + 184px);right:auto;top:92px;bottom:auto;width:30px;height:30px;margin:0;align-self:auto;transform:none;border:0;border-radius:0;box-shadow:none;background:#a8382a;${maskOf(WX_SEAL_MASK)}animation:stgal-wx-title-stamp .32s ease-out 1.76s both;}`,
+    `${WX_TITLE} .stgal-title-main{writing-mode:horizontal-tb;font:400 54px/1.1 ${FONT_MASHANZHENG};letter-spacing:.42em;padding:0 0 0 .42em;color:#f3eee4;text-shadow:none;animation:stgal-wx-title-name .8s ease-out .72s both;}`,
+    `${WX_TITLE} .stgal-title-sub{writing-mode:horizontal-tb;font:400 15px ${SONG};letter-spacing:.6em;padding:0 0 0 .6em;color:rgba(243,238,228,.62);text-shadow:none;opacity:1;animation:stgal-wx-title-fade .64s 1.28s both;}`,
+    `@container stgal-stage (max-width:640px){${WX_TITLE}{top:40.3%;height:140px;gap:12px;}${WX_TITLE}::after{left:auto;right:36px;top:86px;width:26px;height:26px;font-size:15px;}${WX_TITLE} .stgal-title-main{font-size:34px;letter-spacing:.3em;padding-left:.3em;}${WX_TITLE} .stgal-title-sub{font-size:13px;letter-spacing:.4em;padding-left:.4em;}}`,
+    '@keyframes stgal-wx-title-unroll{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes stgal-wx-title-name{from{opacity:0;letter-spacing:.7em}to{opacity:1;letter-spacing:.42em}}@keyframes stgal-wx-title-fade{from{opacity:0}to{opacity:1}}@keyframes stgal-wx-title-stamp{0%{opacity:0;transform:scale(1.7)}55%{opacity:1;transform:scale(.94)}100%{opacity:1;transform:scale(1)}}',
+].join('\n');
+
 // —— 新项目统一形状 ——
 export const wuxiaInkSkin: SkinDef = {
     id: DIALOG_SKIN_WUXIA_INK,
+    titleCard: { css: WX_TITLE_CSS, minMs: 3600 },
     name: '水墨武侠',
     desc: '拓片质感的浓墨横幅，毛笔题名与一枝海棠，月白字迹，江湖气十足。',
     tone: 'dark',

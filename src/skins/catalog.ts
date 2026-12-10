@@ -82,7 +82,7 @@ export function baseSkinCss(scope: string): string {
     return withScope([DIALOG_BASE_CSS, WAIT_MARK_BASE_CSS, TYPESETTING_CSS, CHOICE_BASE_CSS].join('\n'), scope);
 }
 
-/** 单套皮肤的全部规则（对话框、排版、等待符号、选项、状态栏、物品卡、特例），作用域替换成 scope，素材占位符换成 URL */
+/** 单套皮肤的全部规则（对话框、排版、等待符号、选项、状态栏、物品卡、特例、过场标题卡），作用域替换成 scope，素材占位符换成 URL */
 export function skinCss(skin: SkinDef, scope: string): string {
     return resolveSkinAssets(withScope([
         skin.dialogCss,
@@ -92,5 +92,6 @@ export function skinCss(skin: SkinDef, scope: string): string {
         hudCss(skin.id, skin.hud),
         itemFrameCss(skin.id, skin.item),
         skin.extraCss ?? '',
+        skin.titleCard?.css ?? '',
     ].join('\n'), scope));
 }

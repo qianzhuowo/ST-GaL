@@ -20,6 +20,7 @@ import {
     YK_WING_L,
     YK_WING_R,
 } from './yume-kawaii-art';
+import { titleCardScope, titleCardSurface, titlePill } from '../parts/title-card';
 
 // 全皮肤只用两款字体：姓名与卡片标题用猫啃珠圆体，其余（台词、选项、说明、输入、情绪签、状态栏数值）用寒蝉全圆体。
 export const YK_FONT_TITLE = DIALOG_FONT_MAOKEN_ZHUYUAN;
@@ -206,8 +207,16 @@ export const YUME_KAWAII_FONT_STYLE = [
 ].join('\n');
 
 // —— 新项目统一形状 ——
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(DIALOG_SKIN_YUME_KAWAII);
+const TITLE_CARD_CSS = [
+    ...titleCardSurface(DIALOG_SKIN_YUME_KAWAII, `background:${YK_CARD_BG};${YK_EDGE}border-radius:16px;box-shadow:0 0 12px rgba(255,255,255,.45),0 6px 14px rgba(44,56,82,.22);-webkit-backdrop-filter:blur(10px) saturate(1.15);backdrop-filter:blur(10px) saturate(1.15);color:${YK_INK};`),
+    `${TITLE} .stgal-title-sub{${titlePill(YK_GLASS_HI, YK_ICE_DEEP)}box-shadow:0 0 0 1px rgba(255,255,255,.95);}`,
+].join('\n');
+
 export const yumeKawaii: SkinDef = {
     id: DIALOG_SKIN_YUME_KAWAII,
+    titleCard: { css: TITLE_CARD_CSS },
     name: '可盐可甜',
     desc: '冰蓝玻璃铺满白色星纹，粗白描边配蝴蝶结与小翅膀，甜而不腻。',
     tone: 'light',

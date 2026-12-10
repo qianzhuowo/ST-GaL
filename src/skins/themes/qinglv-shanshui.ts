@@ -3,6 +3,7 @@ import { buildDialogFrameCss, scalePx, stroke } from '../frame';
 import type { SkinDef } from '../types';
 import { waitMark } from '../parts/wait-mark';
 import { FONT_HUIWEN } from '../parts/typography';
+import { titleCardScope, TITLE_CARD_BOX } from '../parts/title-card';
 
 export const DIALOG_SKIN_QINGLV = 'qinglv-shanshui';
 
@@ -87,8 +88,19 @@ export const QINGLV_HUD_THEME = Object.freeze({
 });
 
 // —— 新项目统一形状 ——
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(DIALOG_SKIN_QINGLV);
+const TITLE_CARD_CSS = [
+    `${TITLE}{${TITLE_CARD_BOX}padding:18px 52px 16px;border:0;border-radius:0;background:${qinglvSilk('.95')};box-shadow:0 6px 20px rgba(20,30,28,.16);}`,
+    `${TITLE}::before{display:block;content:"";position:absolute;inset:0;width:auto;height:auto;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(47,93,124,.55) 18%,rgba(47,93,124,.55) 82%,transparent) top/100% 1px no-repeat,linear-gradient(90deg,transparent,rgba(47,93,124,.55) 18%,rgba(47,93,124,.55) 82%,transparent) bottom/100% 1px no-repeat;}`,
+    `${TITLE}::after{display:block;content:"";position:absolute;right:12px;bottom:10px;width:14px;height:14px;border-radius:2px;background:#b23a2a;}`,
+    `${TITLE} .stgal-title-main{font-weight:400;letter-spacing:.4em;padding-left:.4em;}`,
+    `${TITLE} .stgal-title-sub{color:#2f5d7c;}`,
+].join('\n');
+
 export const qinglvShanshui: SkinDef = {
     id: DIALOG_SKIN_QINGLV,
+    titleCard: { css: TITLE_CARD_CSS },
     name: '青绿山水',
     desc: '素绢底上一抹石青石绿远山，细线框与朱红小印，清雅的国风卷轴。',
     tone: 'light',

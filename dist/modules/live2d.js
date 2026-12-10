@@ -1,5 +1,5 @@
 import { n as e } from "./registry.js";
-import { At as t, Dt as n, Et as r, Ot as i, in as a, jt as o, kt as s, r as c } from "./settings.js";
+import { At as t, Dt as n, Mt as r, Ot as i, an as a, jt as o, kt as s, r as c } from "./settings.js";
 import { m as l, n as u, s as d, u as f } from "./store.js";
 import { t as p } from "./live2d-hook.js";
 // node_modules/fflate/esm/browser.js
@@ -326,22 +326,22 @@ var W = null, G = /* @__PURE__ */ new Map(), K = /* @__PURE__ */ new Map(), q = 
 	"\"": "&quot;"
 })[e]), X = () => e("live2d");
 async function Z(e, t) {
-	let r;
+	let n;
 	try {
-		r = Object.entries(U(t)).map(([e, t]) => ({
+		n = Object.entries(U(t)).map(([e, t]) => ({
 			name: e,
 			bytes: t
 		}));
 	} catch (e) {
 		throw Error(`不是可读的 zip：${e?.message ?? e}`);
 	}
-	let i = n(r), a = `l2d-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+	let r = i(n), a = `l2d-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 	return await l({
 		id: a,
-		name: e.replace(/\.zip$/i, "").slice(0, 60) || i.entry,
-		entry: i.entry,
-		files: i.files,
-		bytes: i.bytes,
+		name: e.replace(/\.zip$/i, "").slice(0, 60) || r.entry,
+		entry: r.entry,
+		files: r.files,
+		bytes: r.bytes,
 		importedAt: Date.now()
 	}), a;
 }
@@ -351,7 +351,7 @@ async function Q(e) {
 function $(e) {
 	let t = X();
 	if (!t || !W) return;
-	let n = W.settings.live2d, i = q.map((e) => `<option value="${Y(e.id)}">${Y(e.name)}</option>`).join(""), a = Object.entries(n.bindings).map(([e, t]) => `
+	let r = W.settings.live2d, i = q.map((e) => `<option value="${Y(e.id)}">${Y(e.name)}</option>`).join(""), a = Object.entries(r.bindings).map(([e, t]) => `
         <tr data-stgal-live2d-binding="${Y(e)}">
             <td>${Y(e)}</td>
             <td><small>${Y(q.find((e) => e.id === t.modelId)?.name ?? "（模型已删除）")}</small></td>
@@ -392,16 +392,16 @@ function $(e) {
 		"core",
 		"display"
 	].map((e) => `
-                    <label>${e} <input type="text" class="text_pole" data-stgal-live2d-runtime="${e}" value="${Y(n.runtime[e])}" placeholder="${Y(r[e])}"></label>`).join("")}
+                    <label>${e} <input type="text" class="text_pole" data-stgal-live2d-runtime="${e}" value="${Y(r.runtime[e])}" placeholder="${Y(n[e])}"></label>`).join("")}
             </details>
         </div>`, ue(t, e);
 }
 function ue(e, n) {
-	let r = W.settings, a = () => {
-		r.live2d = s(r.live2d), c(n), $(n);
-	}, o = e.querySelector("[data-stgal-live2d=\"file\"]");
-	e.querySelector("[data-stgal-live2d=\"import\"]")?.addEventListener("click", () => o.click()), o.addEventListener("change", async () => {
-		let e = o.files?.[0];
+	let r = W.settings, i = () => {
+		r.live2d = t(r.live2d), c(n), $(n);
+	}, a = e.querySelector("[data-stgal-live2d=\"file\"]");
+	e.querySelector("[data-stgal-live2d=\"import\"]")?.addEventListener("click", () => a.click()), a.addEventListener("change", async () => {
+		let e = a.files?.[0];
 		if (e) {
 			J = "正在导入…", $(n);
 			try {
@@ -420,20 +420,20 @@ function ue(e, n) {
 	let l = (t) => e.querySelector(`[data-stgal-live2d-form="${t}"]`);
 	e.querySelectorAll("[data-stgal-live2d-edit]").forEach((e) => e.addEventListener("click", () => {
 		let t = e.dataset.stgalLive2dEdit, n = r.live2d.bindings[t];
-		n && (l("name").value = t, l("model").value = n.modelId, l("moods").value = i(n.moods), l("scale").value = String(n.scale), l("posX").value = String(n.posX), l("posY").value = String(n.posY));
+		n && (l("name").value = t, l("model").value = n.modelId, l("moods").value = s(n.moods), l("scale").value = String(n.scale), l("posX").value = String(n.posX), l("posY").value = String(n.posY));
 	})), e.querySelectorAll("[data-stgal-live2d-unbind]").forEach((e) => e.addEventListener("click", () => {
-		delete r.live2d.bindings[e.dataset.stgalLive2dUnbind], a();
+		delete r.live2d.bindings[e.dataset.stgalLive2dUnbind], i();
 	})), e.querySelector("[data-stgal-live2d=\"bind\"]")?.addEventListener("click", () => {
-		let e = l("name").value.trim(), n = l("model").value;
-		e && n && (r.live2d.bindings[e] = {
-			modelId: n,
-			moods: t(l("moods").value),
+		let e = l("name").value.trim(), t = l("model").value;
+		e && t && (r.live2d.bindings[e] = {
+			modelId: t,
+			moods: o(l("moods").value),
 			scale: Number(l("scale").value),
 			posX: Number(l("posX").value),
 			posY: Number(l("posY").value)
-		}, K.delete(e), a());
+		}, K.delete(e), i());
 	}), e.querySelectorAll("[data-stgal-live2d-runtime]").forEach((e) => e.addEventListener("change", () => {
-		r.live2d.runtime[e.dataset.stgalLive2dRuntime] = e.value.trim(), a();
+		r.live2d.runtime[e.dataset.stgalLive2dRuntime] = e.value.trim(), i();
 	}));
 }
 var de = {
@@ -448,7 +448,7 @@ var de = {
 			binding: (e) => W?.settings.live2d.bindings[e] ?? null,
 			action: (e, t) => {
 				let n = W?.settings.live2d.bindings[e];
-				return n ? o(n, t, a) : {};
+				return n ? r(n, t, a) : {};
 			},
 			load(e) {
 				let t = G.get(e);
@@ -457,7 +457,7 @@ var de = {
 					return e;
 				}), t.catch(() => G.delete(e)), G.set(e, t)), t;
 			},
-			runtime: () => ({ ...W?.settings.live2d.runtime ?? r }),
+			runtime: () => ({ ...W?.settings.live2d.runtime ?? n }),
 			markFailed(e, n) {
 				K.set(e, n), $(t);
 			},

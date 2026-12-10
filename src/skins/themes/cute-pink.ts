@@ -9,6 +9,7 @@ import { FONT_YOZAI, FONT_ZCOOL_KUAILE } from '../parts/typography';
 import { waitMark } from '../parts/wait-mark';
 import type { SkinDef } from '../types';
 import { HORROR_HEART_MASK } from './horror-psych';
+import { titleCardScope, titleCardSurface, titlePill } from '../parts/title-card';
 
 const ID = 'cute-pink';
 const asset = (file: string) => skinAsset(ID, file);
@@ -21,8 +22,16 @@ const dialogCss = buildSlicedDialogSkinCss(ID, {
     textCss: `letter-spacing:.05em;${halo('rgba(255,255,255,.95)')}`,
 }, { dialog: asset('dialog.png'), name: asset('name.png') });
 
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(ID);
+const TITLE_CARD_CSS = [
+    ...titleCardSurface(ID, 'background:#fff;border:2px solid #5e5356;border-radius:16px;box-shadow:0 4px 0 #d9416f;'),
+    `${TITLE} .stgal-title-sub{${titlePill('linear-gradient(180deg,#f29ab5,#e5779a)', '#fff')}}`,
+].join('\n');
+
 export const cutePink: SkinDef = {
     id: ID,
+    titleCard: { css: TITLE_CARD_CSS },
     name: '超可爱粉',
     desc: '奶白软框描深色线，粉色胶囊名牌带小爱心，甜度拉满的少女风。',
     tone: 'light',

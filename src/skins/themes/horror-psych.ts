@@ -4,6 +4,7 @@ import type { SkinDef } from '../types';
 import { waitMark } from '../parts/wait-mark';
 import { maskCss } from '../frame';
 import { FONT_ROUNDED, FONT_ZCOOL_KUAILE } from '../parts/typography';
+import { titleCardScope, TITLE_CARD_BOX } from '../parts/title-card';
 
 // 心理恐怖皮肤随 overlay 上的 data-igs-dread（0 平静 / 1 不安 / 2 危险 / 3 爆发，见 horror-dread.js）升级，
 // 平静档要耐看、克制，最高档做到最极端；档位只靠 CSS 读取，升档的一次性动画用 transform/opacity。
@@ -220,8 +221,17 @@ export const PSYCH_HUD_THEME = Object.freeze({
 });
 
 // —— 新项目统一形状 ——
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(DIALOG_SKIN_HORROR_PSYCH);
+const TITLE_CARD_CSS = [
+    `${TITLE}{${TITLE_CARD_BOX}border:2px solid rgba(224,119,157,.55);border-radius:16px;background:rgba(255,250,252,.95);box-shadow:0 4px 0 rgba(224,119,157,.35);}`,
+    `${TITLE}::before{display:none;}`,
+    `${TITLE}::after{display:block;content:"";width:15px;height:13px;background:#e0779d;${maskCss(HORROR_HEART_MASK)}}`,
+].join('\n');
+
 export const horrorPsych: SkinDef = {
     id: DIALOG_SKIN_HORROR_PSYCH,
+    titleCard: { css: TITLE_CARD_CSS },
     name: '褪色病历',
     desc: '粉嫩可爱的波点病历卡，恐惧加深后颜色褪去、爱心倒转，角落冒出一团眼睛。',
     tone: 'light',

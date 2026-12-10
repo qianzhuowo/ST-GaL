@@ -6,6 +6,7 @@ import { choiceRules } from '../parts/choices';
 import { FONT_CORMORANT, FONT_NEO_XIHEI } from '../parts/typography';
 import { waitMark } from '../parts/wait-mark';
 import type { SkinDef } from '../types';
+import { titleCardScope } from '../parts/title-card';
 
 const ID = 'day-minimal';
 const scope = dialogScope(ID);
@@ -28,8 +29,18 @@ const dialogCss = [
 
 const DAY_STRIPES = 'linear-gradient(90deg,#e0826c 0 3px,transparent 3px 5px,#d8d3bf 5px 8px,transparent 8px 10px,#b9c4a2 10px 13px)';
 
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(ID);
+const TITLE_CARD_CSS = [
+    `${TITLE}{left:0;right:auto;transform:none;min-width:0;max-width:86%;align-items:flex-start;padding:10px 96px 11px 24px;gap:2px;border:0;border-radius:0;box-shadow:none;color:#f7f5ee;text-shadow:0 1px 2px rgba(0,0,0,.45);background:linear-gradient(180deg,#e0826c 0 33.3%,#ebe5d0 33.3% 66.6%,#b9c4a2 66.6%) left top/4px 100% no-repeat,linear-gradient(90deg,#333,#3a3935 55%,rgba(95,94,83,.75) 78%,transparent);}`,
+    `${TITLE}::before,${TITLE}::after{display:none;}`,
+    `${TITLE} .stgal-title-main{padding-left:0;}`,
+    `${TITLE} .stgal-title-sub{color:#ebe5d0;}`,
+].join('\n');
+
 export const dayMinimal: SkinDef = {
     id: ID,
+    titleCard: { css: TITLE_CARD_CSS },
     name: '日间简约',
     desc: '白纱通栏配深色渐隐名条，三色小叉点缀，清爽的日常感。',
     tone: 'light',

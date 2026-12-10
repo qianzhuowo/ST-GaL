@@ -8,6 +8,7 @@ import { choiceRules, imageChoiceRules } from '../parts/choices';
 import { FONT_SMILEY, FONT_SOURCE_HAN_SANS } from '../parts/typography';
 import { waitMark } from '../parts/wait-mark';
 import type { SkinDef } from '../types';
+import { titleCardScope, titleCardSurface } from '../parts/title-card';
 
 const ID = 'black-white-manga';
 const asset = (file: string) => skinAsset(ID, file);
@@ -21,8 +22,17 @@ const dialogCss = buildSlicedDialogSkinCss(ID, {
     textCss: `letter-spacing:.04em;${halo('#efe9dd')}`,
 }, { dialog: asset('dialog.png'), name: asset('name.png') });
 
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(ID);
+const TITLE_CARD_CSS = [
+    ...titleCardSurface(ID, 'background:radial-gradient(rgba(23,20,18,.1) 1px,transparent 1.3px) 0 0/5px 5px,#f3eee4;border:2.5px solid #171412;border-radius:2px;box-shadow:4px 4px 0 #171412;color:#171412;'),
+    `${TITLE} .stgal-title-main{font-style:italic;font-weight:800;text-shadow:${stroke('#fff')},3px 3px 0 rgba(23,20,18,.2);}`,
+    `${TITLE} .stgal-title-sub{margin-top:4px;padding:1px 10px;background:#171412;color:#fff;text-shadow:none;opacity:1;}`,
+].join('\n');
+
 export const blackWhiteManga: SkinDef = {
     id: ID,
+    titleCard: { css: TITLE_CARD_CSS },
     name: '黑白漫画',
     desc: '网点纸上的粗墨分镜框，撕边纸条名牌歪着贴，像翻到一格黑白漫画。',
     tone: 'light',

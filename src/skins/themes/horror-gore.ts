@@ -1,6 +1,8 @@
 import { buildDialogFrameCss, scalePx } from '../frame';
 import type { SkinDef } from '../types';
 import { waitMark } from '../parts/wait-mark';
+import { titleCardScope } from '../parts/title-card';
+import { maskCss } from '../frame';
 
 // 血色·细流：对话框近似黑幕，血只出现在名牌左侧一处，是一条上粗下细、末端为细长水滴的暗红实色细流，
 // 随 data-igs-dread 0–3 逐档变长（2 档起带旁支与窄湿亮边）。画面层只有冷偏色、暗角与颗粒，档位越高越明显。
@@ -210,8 +212,16 @@ export const GORE_REGISTRY_VALUES = Object.freeze({
 
 // —— 新项目统一形状 ——
 const GORE_ITEM = GORE_REGISTRY_VALUES.itemFrame;
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(DIALOG_SKIN_HORROR_GORE);
+const TITLE_CARD_CSS = [
+    `${TITLE} .stgal-title-main{text-shadow:${GORE_REGISTRY_VALUES.titleShadow};}`,
+    `${TITLE}::after{width:7px;height:15px;background:${GORE_REGISTRY_VALUES.titleColor};${maskCss(HORROR_DROP_MASK)}}`,
+].join('\n');
+
 export const horrorGore: SkinDef = {
     id: DIALOG_SKIN_HORROR_GORE,
+    titleCard: { css: TITLE_CARD_CSS },
     name: GORE_REGISTRY_VALUES.label,
     desc: '近黑底与骨白字，名牌下渗出一道暗红细流，恐惧越深流得越长、画面越冷。',
     tone: 'dark',

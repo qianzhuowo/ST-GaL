@@ -136,12 +136,17 @@ export function createAssetLibrary() {
         return urlOf(pack, GEN_PREFIX + rest.slice(cut + 1));
     }
 
+    /** 当前聊天各卡图包清单里的世界观（空串不列）：标题卡据此判断古代背景 */
+    function worldviews(): string[] {
+        return packs.value.map((p) => p.worldview ?? '').filter(Boolean);
+    }
+
     function dispose(): void {
         for (const url of urls.values()) URL.revokeObjectURL(url);
         urls.clear();
     }
 
-    return { packs, version, load, canonicalName, aliasesOf, sprite, background, backgroundRef, imageUrl, dispose };
+    return { packs, version, load, canonicalName, aliasesOf, sprite, background, backgroundRef, imageUrl, worldviews, dispose };
 }
 
 export type AssetLibrary = ReturnType<typeof createAssetLibrary>;

@@ -83,8 +83,20 @@ export interface SkinDef {
     item: ItemFrame;
     /** 皮肤专属的额外规则（点击等待符号特例、恐怖档位等） */
     extraCss?: string;
+    /** 过场标题卡的专属样式（P10）；不写就只用 palette 取色的通用卡 */
+    titleCard?: SkinTitleCard;
     /** 恐怖皮肤：默认恐惧档位 */
     dread?: DreadLevel;
+}
+
+/**
+ * 过场标题卡跟皮肤（移植自 fx-title-themes.js 的 TITLE_EXTRAS）。选择器用 parts/title-card.ts 的 titleCardScope(id)：
+ * modern = 普通卡，ancient = 古代宣纸竖幅，any = 两种都算。
+ */
+export interface SkinTitleCard {
+    css?: string;
+    /** 最短停留时长（ms）：入场动画比快档长的皮肤用（水墨武侠展卷 3600） */
+    minMs?: number;
 }
 
 /** 皮肤给演出壳（工具栏、NVL、日志、空舞台）的配色 */

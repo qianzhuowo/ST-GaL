@@ -302,10 +302,11 @@ try {
     check('翻回再读：不重播标题卡', (await probed()).cards === 0);
 
     // 3. 浅色皮肤、切图皮肤的标题卡；自动播放暂停
-    await pick('data-stgal-theme="skin"', 'day-minimal', 'look');
+    // 浅色通用卡片：温馨绘本的标题卡点缀（P10）只换卡底与框、副题胶囊，墨色仍取皮肤 fg；日间简约现在是贴边名条（verify-titlecard 测）
+    await pick('data-stgal-theme="skin"', 'warm-picturebook', 'look');
     await key('Space');
     c = (await waitCard()) ? await card() : null;
-    check('浅色皮肤（日间简约）：实底卡片、墨色取皮肤 fg', c?.main === '图书馆' && c?.tone === 'light' && /58, 57, 53/.test(c?.color ?? '') && c.width < c.vw * 0.9, JSON.stringify(c));
+    check('浅色皮肤（温馨绘本）：实底卡片、墨色取皮肤 fg', c?.main === '图书馆' && c?.tone === 'light' && /79, 74, 69/.test(c?.color ?? '') && c.width < c.vw * 0.9, JSON.stringify(c));
     await waitGhost(false);
     await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('#stgal-root .stgal-title-card') ?? document.body).opacity) > 0.9, null, { timeout: 2000 }).catch(() => {});
     await shot('title-light.png');

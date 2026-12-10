@@ -3,6 +3,7 @@ import { buildDialogFrameCss, scalePx, stroke } from '../frame';
 import type { SkinDef } from '../types';
 import { waitMark } from '../parts/wait-mark';
 import { FONT_HUIWEN } from '../parts/typography';
+import { titleCardScope } from '../parts/title-card';
 
 export const DIALOG_SKIN_XIANXIA_INK = 'xianxia-ink';
 
@@ -167,9 +168,20 @@ export const XIANXIA_HUD_THEME = Object.freeze({
     value: 'font-weight:400;',
 });
 
+// —— 过场标题卡（P10，fx-style.js:236-240）—— 古代背景的宣纸竖幅换成焦墨一块：象牙白字落在化开的墨晕上，保留竖排与朱砂印。
+// 只改古代版（旧版 is-xianxia 只在古代时加）；普通卡走深色纱底通栏。
+const XX_TITLE = titleCardScope(DIALOG_SKIN_XIANXIA_INK, 'ancient');
+const XIANXIA_TITLE_CSS = [
+    `${XX_TITLE}{border:0;border-radius:0;background:rgba(18,22,27,.94);box-shadow:0 6px 22px rgba(6,8,11,.34);color:#f3ecdd;}`,
+    `${XX_TITLE}::before{content:"";display:block;position:absolute;z-index:-1;left:-18%;right:-18%;top:-12%;bottom:-12%;width:auto;height:auto;background:radial-gradient(ellipse 56% 62% at 42% 44%,rgba(9,12,17,.5),rgba(9,12,17,.24) 50%,transparent 74%);}`,
+    `${XX_TITLE}::after{background:#b23a2a;box-shadow:none;}`,
+    `${XX_TITLE} .stgal-title-sub{color:#a8c6cd;}`,
+].join('\n');
+
 // —— 新项目统一形状 ——
 export const xianxiaInkSkin: SkinDef = {
     id: DIALOG_SKIN_XIANXIA_INK,
+    titleCard: { css: XIANXIA_TITLE_CSS },
     name: '仙侠水墨',
     desc: '焦墨框体上方压着层层云头，名字下一道剑气，朱红剑形等待符号。',
     tone: 'dark',

@@ -8,6 +8,7 @@ import { imageChoiceRules } from '../parts/choices';
 import { FONT_CINZEL, FONT_NEO_ZHISONG } from '../parts/typography';
 import { waitMark } from '../parts/wait-mark';
 import type { SkinDef } from '../types';
+import { titleCardScope, titleCardSurface } from '../parts/title-card';
 
 const ID = 'adventure-journey';
 const asset = (file: string) => skinAsset(ID, file);
@@ -20,8 +21,16 @@ const dialogCss = buildSlicedDialogSkinCss(ID, {
     textCss: `letter-spacing:.05em;${halo('#e6dccb')}`,
 }, { dialog: asset('dialog.png'), name: asset('name.png') });
 
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(ID);
+const TITLE_CARD_CSS = [
+    ...titleCardSurface(ID, 'background:linear-gradient(180deg,#4d3c32,#3a2d26);border:2px solid #2a201b;border-radius:6px;box-shadow:inset 0 0 0 1px #b98a5a,inset 0 0 0 4px #3a2d26,inset 0 0 0 5px rgba(217,170,110,.45),0 3px 8px rgba(0,0,0,.35);color:#ecdcbc;text-shadow:0 2px 4px rgba(0,0,0,.5);'),
+    `${TITLE} .stgal-title-sub{color:#e0b06e;}`,
+].join('\n');
+
 export const adventureJourney: SkinDef = {
     id: ID,
+    titleCard: { css: TITLE_CARD_CSS },
     name: '冒险旅途',
     desc: '旧地图色的纸面压着深棕皮革边，铜扣名牌和罗盘指针，像一本冒险手账。',
     tone: 'light',

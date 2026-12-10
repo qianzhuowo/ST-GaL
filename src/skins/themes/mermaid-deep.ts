@@ -3,6 +3,7 @@ import { buildDialogFrameCss, scalePx, stroke } from '../frame';
 import type { SkinDef } from '../types';
 import { waitMark } from '../parts/wait-mark';
 import { FONT_CORMORANT, FONT_HUIWEN } from '../parts/typography';
+import { titleCardScope } from '../parts/title-card';
 
 export const DIALOG_SKIN_MERMAID = 'mermaid-deep';
 
@@ -106,8 +107,15 @@ export const MERMAID_HUD_THEME = Object.freeze({
 });
 
 // —— 新项目统一形状 ——
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(DIALOG_SKIN_MERMAID);
+const TITLE_CARD_CSS = [
+    `${TITLE} .stgal-title-main::before,${TITLE} .stgal-title-main::after{content:"";display:inline-block;width:10px;height:10px;margin:0 .6em;vertical-align:.1em;border-radius:50%;background:${MERMAID_PEARL_DOT};box-shadow:0 0 6px ${mermaidPearl(0.8)};}`,
+].join('\n');
+
 export const mermaidDeepSkin: SkinDef = {
     id: DIALOG_SKIN_MERMAID,
+    titleCard: { css: TITLE_CARD_CSS },
     name: '深海人鱼',
     desc: '薄纱沉入深海蓝，一道水波细线托着人鱼尾鳍，气泡与水面波光缓缓明灭。',
     tone: 'dark',

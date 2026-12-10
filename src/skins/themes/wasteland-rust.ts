@@ -4,6 +4,7 @@ import type { SkinDef } from '../types';
 import { waitMark } from '../parts/wait-mark';
 import { maskCss } from '../frame';
 import { FONT_SMILEY, FONT_SOURCE_HAN_SANS } from '../parts/typography';
+import { titleCardScope, titleCardSurface } from '../parts/title-card';
 
 export const DIALOG_SKIN_WASTELAND_RUST = 'wasteland-rust';
 
@@ -83,8 +84,17 @@ export const WASTELAND_HUD_THEME = Object.freeze({
 });
 
 // —— 新项目统一形状 ——
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(DIALOG_SKIN_WASTELAND_RUST);
+const TITLE_CARD_CSS = [
+    ...titleCardSurface(DIALOG_SKIN_WASTELAND_RUST, `background:radial-gradient(ellipse 40% 90% at 100% 100%,${wastelandRust('.45')},transparent 72%),${WASTELAND_STEEL};border:2px solid #1b1915;border-radius:3px;box-shadow:inset 0 1px 0 rgba(255,236,200,.1),0 3px 8px rgba(0,0,0,.45);color:#ece3cf;text-shadow:0 2px 0 rgba(0,0,0,.85);`),
+    `${TITLE}::after{display:block;content:"";position:absolute;left:0;right:0;top:auto;bottom:0;width:auto;height:5px;margin:0;transform:none;opacity:.9;background:${wastelandStripes(6)};}`,
+    `${TITLE} .stgal-title-sub{margin-top:6px;color:${WASTELAND_HAZARD};letter-spacing:.3em;text-indent:.3em;text-shadow:0 0 5px rgba(227,174,47,.3),0 2px 0 rgba(0,0,0,.6);opacity:1;}`,
+].join('\n');
+
 export const wastelandRustSkin: SkinDef = {
     id: DIALOG_SKIN_WASTELAND_RUST,
+    titleCard: { css: TITLE_CARD_CSS },
     name: '废土锈铁',
     desc: '暗钢铁板配铆钉与锈斑，黄黑警示条名牌，末日废土的粗粝感。',
     tone: 'dark',

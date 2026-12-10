@@ -2399,6 +2399,8 @@
 #stgal-settings .stgal-settings-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 #stgal-settings .stgal-settings-head b { margin: 0; }
 #stgal-settings .stgal-settings-hint { opacity: 0.65; font-size: 12px; }
+/* 子选项（标题卡的地点 / 时间触发）缩进一级 */
+#stgal-settings .stgal-settings-sub { padding-left: 1.6em; }
 #stgal-settings .stgal-settings-actions { flex-wrap: wrap; }
 #stgal-settings .stgal-set-module { padding: 10px 0; border-bottom: 1px solid var(--ix-line); }
 #stgal-settings .stgal-set-module:last-child { border-bottom: 0; }
@@ -2716,7 +2718,8 @@
 
 /* ===== P5 过场标题卡（ui/TitleCard.vue）：同旧版 fx-style.js:226-229 的版式（top 20%、上下两条渐隐细线、主题字距 .28em），
    配色与字体取当前皮肤：墨色 --stgal-fg、细线 --stgal-accent、字体 --stgal-name-font。深色皮肤是两端化开的纱底通栏，
-   浅色皮肤是实底卡片（旧版的纱底 / 卡片两类主题）。时长 2700ms：0→15% 淡入，80% 起淡出（旧版 igs-fx-fade）。 */
+   浅色皮肤是实底卡片（旧版的纱底 / 卡片两类主题）。时长按过场速度 1800 / 2700 / 4200ms：0→15% 淡入，80% 起淡出（旧版 igs-fx-fade）。
+   P10：各皮肤的专属点缀在皮肤的 titleCard.css（src/skins/themes/*，选择器见 skins/parts/title-card.ts）。 */
 #stgal-root .stgal-title-card {
     position: absolute;
     left: 0;
@@ -2775,6 +2778,47 @@
     opacity: 0.92;
 }
 @keyframes stgal-title-fade { 0% { opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+/* 古代背景（图包世界观 ancient）：宣纸竖幅，楷体竖排，地点在右、时间在左，末尾盖朱印。不分明暗、不受皮肤配色影响
+   （旧版 fx-style.js:230-235）；水墨武侠、仙侠水墨在自己的 titleCard.css 里覆盖。 */
+#stgal-root .stgal-title-card[data-stgal-ancient] {
+    left: 50%;
+    right: auto;
+    top: 9%;
+    transform: translateX(-50%);
+    writing-mode: vertical-rl;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 22px 16px 18px;
+    border: 1px solid rgba(120, 70, 30, 0.4);
+    border-radius: 2px;
+    background: #f6ecd4;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 0 0 4px #f6ecd4, inset 0 0 0 5px rgba(184, 69, 47, 0.45);
+    color: #2b1d12;
+    text-shadow: none;
+    font-family: "LXGW WenKai", "STKaiti", "KaiTi", "Kaiti SC", "楷体", serif;
+}
+#stgal-root .stgal-title-card[data-stgal-ancient]::before { display: none; }
+#stgal-root .stgal-title-card[data-stgal-ancient]::after {
+    width: 22px;
+    height: 22px;
+    align-self: flex-end;
+    border-radius: 3px;
+    background: #b8452f;
+    box-shadow: inset 0 0 0 2px #f6ecd4, inset 0 0 0 3px #b8452f;
+}
+#stgal-root .stgal-title-card[data-stgal-ancient] .stgal-title-main {
+    font-size: clamp(28px, 6vmin, 48px);
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    padding: 0;
+}
+#stgal-root .stgal-title-card[data-stgal-ancient] .stgal-title-sub {
+    font-size: clamp(14px, 2.2vmin, 18px);
+    color: #7a2a1a;
+    opacity: 1;
+    letter-spacing: 0.3em;
+    padding-top: 1.2em;
+}
 @container stgal-stage (max-width: 480px) {
     #stgal-root .stgal-title-card { top: 16%; }
     #stgal-root .stgal-title-main { letter-spacing: 0.18em; padding-left: 0.18em; }

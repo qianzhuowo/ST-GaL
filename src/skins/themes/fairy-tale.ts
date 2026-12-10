@@ -2,6 +2,7 @@ import { buildDialogFrameCss, scalePx } from '../frame';
 import type { SkinDef } from '../types';
 import { waitMark } from '../parts/wait-mark';
 import { FONT_WENKAI, FONT_ZCOOL_KUAILE } from '../parts/typography';
+import { titleCardScope, titleMark, TITLE_CARD_BOX } from '../parts/title-card';
 
 export const DIALOG_SKIN_FAIRY_TALE = 'fairy-tale';
 
@@ -114,8 +115,18 @@ export const FAIRY_HUD_THEME = Object.freeze({
 });
 
 // —— 新项目统一形状 ——
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(DIALOG_SKIN_FAIRY_TALE);
+const TITLE_CARD_CSS = [
+    `${TITLE}{${TITLE_CARD_BOX}border:7px solid transparent;border-radius:14px;background:linear-gradient(${fairyPaper(1)},${fairyPaper(1)}) padding-box,repeating-conic-gradient(#e9a3a0 0 25%,#fbf3e6 0 50%) 0 0/14px 14px border-box;box-shadow:0 6px 0 rgba(74,64,52,.18),0 10px 24px rgba(40,30,20,.22);}`,
+    `${TITLE}::before,${TITLE}::after{display:none;}`,
+    `${TITLE} .stgal-title-main::before,${TITLE} .stgal-title-main::after{${titleMark(12, '#e0b45a', FAIRY_SPARKLE_MASK)}}`,
+    `${TITLE} .stgal-title-sub{color:#6f8250;}`,
+].join('\n');
+
 export const fairyTale: SkinDef = {
     id: DIALOG_SKIN_FAIRY_TALE,
+    titleCard: { css: TITLE_CARD_CSS },
     name: '童话小镇',
     desc: '奶油纸面镶鼠尾草格子布边，角落野餐篮、雏菊与草莓，像一页童话插画。',
     tone: 'light',

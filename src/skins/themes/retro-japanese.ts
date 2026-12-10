@@ -8,6 +8,7 @@ import { imageChoiceRules } from '../parts/choices';
 import { FONT_HUIWEN, FONT_WENKAI } from '../parts/typography';
 import { waitMark } from '../parts/wait-mark';
 import type { SkinDef } from '../types';
+import { titleCardScope, titleCardSurface } from '../parts/title-card';
 
 const ID = 'retro-japanese';
 const asset = (file: string) => skinAsset(ID, file);
@@ -33,8 +34,16 @@ const compact = buildSlicedDialogSkinCss(ID, {
     textCss: `letter-spacing:.04em;${halo('#f5ead3')}`,
 }, ASSETS, { mobilePlate: 1 });
 
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(ID);
+const TITLE_CARD_CSS = [
+    ...titleCardSurface(ID, 'background:#f3e7cf;border:2px solid #6b4a36;border-radius:3px;box-shadow:inset 0 0 0 3px #f3e7cf,inset 0 0 0 4px #b98c5d,0 2px 6px rgba(0,0,0,.28);color:#4a3527;'),
+    `${TITLE} .stgal-title-sub{color:#8e2c2c;}`,
+].join('\n');
+
 export const retroJapanese: SkinDef = {
     id: ID,
+    titleCard: { css: TITLE_CARD_CSS },
     name: '复古日式',
     desc: '和纸色信笺两侧开着花簇，木色名牌与朱红笔触三角，大正浪漫的旧书信。',
     tone: 'light',

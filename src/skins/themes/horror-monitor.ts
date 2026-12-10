@@ -2,6 +2,7 @@
 import { buildDialogFrameCss, scalePx } from '../frame';
 import type { SkinDef } from '../types';
 import { waitMark } from '../parts/wait-mark';
+import { titleCardScope } from '../parts/title-card';
 
 // 断帧监控：整个画面被一台旧监控录像处理过。镜头层（去色偏冷、颗粒、暗角、扫描线、取景框、REC 与时间码）随 overlay 上的
 // data-igs-dread 0–3 递进，全部是挂在现有节点伪元素上的 CSS，不新增 DOM；对话框退回近似黑幕的载体，名牌是「CAM-03 + 名字」。
@@ -217,8 +218,15 @@ export const MONITOR_TITLE_SCREEN_TONE = 'dark';
 export const MONITOR_UI_SFX_PROFILE = 'dread';
 
 // —— 新项目统一形状 ——
+// 过场标题卡（P10，移植自 fx-title-themes.js 的 TITLE_EXTRAS）
+const TITLE = titleCardScope(DIALOG_SKIN_HORROR_MONITOR);
+const TITLE_CARD_CSS = [
+    ...monitorTitleStyle(TITLE),
+].join('\n');
+
 export const horrorMonitor: SkinDef = {
     id: DIALOG_SKIN_HORROR_MONITOR,
+    titleCard: { css: TITLE_CARD_CSS },
     name: MONITOR_SKIN_LABEL,
     desc: '监控录像的取景框与时间码，扫描线和噪点随恐惧加深，偶尔丢帧错位。',
     tone: 'dark',

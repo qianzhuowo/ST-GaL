@@ -1,4 +1,5 @@
-// 设置浮层「演出」分区：档位（立绘 + 转场 + 调色一起）、立绘活动、情绪动作（开关 + 9 张词表）、贴脚、背景转场、过场标题卡、按时段调色。
+// 设置浮层「演出」分区：档位（立绘 + 转场 + 调色一起）、立绘活动、情绪动作（开关 + 9 张词表）、贴脚、背景转场与过场速度、
+// 过场标题卡（总开关 + 换地点 / 时间变化两个触发）、按时段调色。
 // 唯一写入口 commitStage：改 settings.sprite / settings.scene → saveSettings → stageVersion 自增（布局据此重算）。
 // 档位只是一次性把各项开关设成那一档；之后单独改某项，档位显示为「自定义」。档位不单独存，由两组开关反推（stagePresetOf）。
 import type { Host } from '@/host/context';
@@ -52,11 +53,15 @@ function sceneHtml(scene: SceneSettings): string {
                 <select class="text_pole" data-stgal-scene="effect">${effects}</select>
             </div>
             <div class="stgal-settings-row">
-                <span>转场速度</span>
+                <span>过场速度</span>
                 <select class="text_pole" data-stgal-scene="speed">${speeds}</select>
             </div>
-            ${check('data-stgal-scene="titleCard"', '过场标题卡（换地点或时间时报幕，点击或推进可提前收起）', scene.titleCard)}
-            <small class="stgal-settings-hint">同一地点只换时段的底图时总用淡入淡出。转场、标题卡都只在第一次读到那一页时播；跳过中不播。</small>
+            ${check('data-stgal-scene="titleCard"', '过场标题卡（换场时报幕，点击或推进可提前收起）', scene.titleCard.enabled)}
+            <div class="stgal-settings-sub">
+                ${check('data-stgal-scene="titleOnLocation"', '换地点时显示', scene.titleCard.onLocation)}
+                ${check('data-stgal-scene="titleOnTime"', '时间变化时显示', scene.titleCard.onTime)}
+            </div>
+            <small class="stgal-settings-hint">过场速度同时管转场与标题卡停留多久（标题卡快 / 中 / 慢 = 1.8 / 2.7 / 4.2 秒；水墨武侠展卷至少 3.6 秒）。同一地点只换时段的底图时总用淡入淡出。转场、标题卡都只在第一次读到那一页时播；跳过中不播。图包的世界观是古代时，标题卡换成宣纸竖幅。</small>
         </div>
         <div class="stgal-sprite-group" data-stgal-sprite-group="grade">
             ${check('data-stgal-grade="enabled"', '<b>按时段调色</b>（清晨 / 黄昏 / 夜晚 / 深夜与天气给背景和立绘调色）', g.enabled)}
@@ -140,7 +145,10 @@ export function bindStageControls(root: HTMLElement, host: Host, settings: StGal
             return commit({ scene: { ...sc, transition: v === 'off' ? { ...sc.transition, enabled: false } : { ...sc.transition, enabled: true, effect: v as TransitionEffect } } });
         }
         if (scene === 'speed') return commit({ scene: { ...sc, transition: { ...sc.transition, speed: el.value as TransitionSpeed } } });
-        if (scene === 'titleCard') return commit({ scene: { ...sc, titleCard: (el as HTMLInputElement).checked } });
+        if (scene === 'titleCard' || scene === 'titleOnLocation' || scene === 'titleOnTime') {
+            const key = ({ titleCard: 'enabled', titleOnLocation: 'onLocation', titleOnTime: 'onTime' } as const)[scene];
+            return commit({ scene: { ...sc, titleCard: { ...sc.titleCard, [key]: (el as HTMLInputElement).checked } } });
+        }
         const grade = el.dataset.stgalGrade;
         if (grade === 'enabled' || grade === 'night') return commit({ scene: { ...sc, grade: { ...sc.grade, [grade]: (el as HTMLInputElement).checked } } });
         if (grade === 'strength') return commit({ scene: { ...sc, grade: { ...sc.grade, strength: el.value as GradeStrength } } });
