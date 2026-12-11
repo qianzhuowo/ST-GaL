@@ -11,6 +11,8 @@ const props = defineProps<{
     scene: SceneState;
     /** 当前在场角色（台上的人，从左到右） */
     cast: readonly string[];
+    /** 选项显示中：压掉状态栏（不可见、不接事件，旧版 igs-hud-suppressed） */
+    suppressed?: boolean;
 }>();
 
 // 窄屏默认收起，只显示一个图标
@@ -41,7 +43,7 @@ const empty = computed(() => !sceneParts.value.length && !people.value.length &&
 </script>
 
 <template>
-    <div v-if="!empty" class="stgal-hud" :class="{ 'stgal-hud-collapsed': collapsed }" data-stgal-hud>
+    <div v-if="!empty" class="stgal-hud" :class="{ 'stgal-hud-collapsed': collapsed, 'stgal-hud-suppressed': suppressed }" data-stgal-hud :data-stgal-hud-suppressed="suppressed || undefined" :aria-hidden="suppressed || undefined">
         <button type="button" class="stgal-hud-toggle" :title="collapsed ? '展开状态栏' : '收起状态栏'" data-stgal-hud-toggle @click="collapsed = !collapsed">
             {{ collapsed ? 'ⓘ' : '−' }}
         </button>

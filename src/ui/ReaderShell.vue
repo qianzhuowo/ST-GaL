@@ -9,6 +9,7 @@ import { createPlayback, PAUSE_LABELS } from '@/ui/playback';
 import { CHOICE_ACTIONS, shortcutAction } from '@/ui/shortcuts';
 import { choiceDigit } from '@/stage/choices';
 import { subscribeChatUpdates } from '@/host/events';
+import { subscribeTableUpdates } from '@/host/acu';
 import { bgmController } from '@/state/bgm-hook';
 import AdvLayout from '@/ui/layouts/AdvLayout.vue';
 import NvlLayout from '@/ui/layouts/NvlLayout.vue';
@@ -231,6 +232,7 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 let unsubscribe: (() => void) | null = null;
+let unsubscribeTables: (() => void) | null = null;
 
 // 阅读进度写回聊天元数据的时机：关闭演出（卸载）、页面隐藏（切后台、关标签页、手机锁屏）；切换聊天在 store.refresh 里换进度时处理
 function onVisibility(): void {
@@ -240,6 +242,8 @@ function onVisibility(): void {
 onMounted(() => {
     void store.refresh();
     unsubscribe = subscribeChatUpdates(props.host, () => void store.refresh());
+    // 选项表（ACU，可选）：生成后异步填表，不走聊天事件；没装插件时什么都不做
+    unsubscribeTables = subscribeTableUpdates(() => void store.refresh());
     document.addEventListener('keydown', onKeydown);
     document.addEventListener('visibilitychange', onVisibility);
     // 打开时把焦点从酒馆输入框移到演出上：否则快捷键会被当成在酒馆里打字
@@ -257,6 +261,7 @@ onBeforeUnmount(() => {
     store.flushProgress();
     bgmController.value?.stop();
     unsubscribe?.();
+    unsubscribeTables?.();
     document.removeEventListener('keydown', onKeydown);
     document.removeEventListener('visibilitychange', onVisibility);
     window.removeEventListener('pagehide', store.flushProgress);
@@ -306,7 +311,8 @@ onBeforeUnmount(() => {
             </header>
             <main class="stgal-stage-body">
                 <div class="igs-click-layer" aria-hidden="true"></div>
-                <HudBar v-if="showHud" :scene="store.scene.value" :cast="cast" />
+                <!-- 选项出现时压掉状态栏（旧版 igs-hud-suppressed，reader-host.js:2340-2353） -->
+                <HudBar v-if="showHud" :scene="store.scene.value" :cast="cast" :suppressed="showChoices" />
                 <component :is="layoutComponent" :store="store" />
                 <!-- 选项（P6）：ADV 在对话框上方、NVL 与纵向在舞台底部；藏起对话框时不显示 -->
                 <ChoiceBubbles v-if="showChoices" :store="store" :settings="settings" :data-stgal-choice-layout="store.layout.value" />

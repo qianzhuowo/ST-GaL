@@ -149,8 +149,11 @@ const still = () => page.waitForFunction(() => {
     const els = document.querySelectorAll('#stgal-root .stgal-bg-img, #stgal-root [data-stgal-actor]');
     return [...els].every((el) => !el.getAnimations().some((a) => a instanceof CSSTransition)) && !document.querySelector('#stgal-root .stgal-bg-ghost');
 }, null, { timeout: 6000 }).then(() => true).catch(() => false);
-/** 当前画面：背景（当前图）调色、叠层、立绘 filter */
-const view = () => page.evaluate(() => {
+/** 本脚本测试楼里的角色。测试楼第一页是「天台」，前一个脚本（如 verify-reader）的楼若也停在天台，
+ *  地点没变就不清台，别人的角色（小美）会留在舞台上；立绘断言只看自己测试楼的在场角色 */
+const OWN_CAST = ['小雪', '阿玲'];
+/** 当前画面：背景（当前图）调色、叠层、立绘 filter（只取本测试楼的角色） */
+const view = () => page.evaluate((own) => {
     const bgOf = (el) => {
         if (!el) return null;
         const after = getComputedStyle(el, '::after');
@@ -163,11 +166,11 @@ const view = () => page.evaluate(() => {
     };
     const bg = bgOf(document.querySelector('#stgal-root .stgal-bg-img:not(.stgal-bg-ghost):not(.stgal-bg-stripe)'));
     const ghostEl = document.querySelector('#stgal-root .stgal-bg-ghost');
-    const sprites = Object.fromEntries([...document.querySelectorAll('#stgal-root [data-stgal-actor]')].map((el) => [
+    const sprites = Object.fromEntries([...document.querySelectorAll('#stgal-root [data-stgal-actor]')].filter((el) => own.includes(el.getAttribute('data-stgal-actor'))).map((el) => [
         el.getAttribute('data-stgal-actor'), { tier: el.getAttribute('data-igs-tier'), filter: getComputedStyle(el).filter },
     ]));
     return { bg, ghost: bgOf(ghostEl), sprites };
-});
+}, OWN_CAST);
 const TIER = { speaker: 'brightness(1) saturate(1)', called: 'brightness(0.86) saturate(0.9)', cast: 'brightness(0.72) saturate(0.8)' };
 /** 立绘 filter = 亮度档开头、后面跟环境调色（contrast / saturate / brightness 各一次） */
 const graded = (s) => Boolean(s) && s.filter.startsWith(TIER[s.tier]) && /contrast\([\d.]+\) saturate\([\d.]+\) brightness\([\d.]+\)$/.test(s.filter);

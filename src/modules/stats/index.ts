@@ -90,6 +90,7 @@ function recompute(host: Host): void {
         money: view.money,
         currency: config.currency,
         points: shop ? { name: shop.pointsName, value: view.points } : null,
+        inventory: view.inventory.map((i) => ({ name: i.name, held: i.held, note: i.note })),
     });
     inject(host, buildStatsPrompt(view, config, floors.length - 1, itemsOn(), shop));
     render(host);

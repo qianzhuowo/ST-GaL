@@ -18,7 +18,10 @@ import { adjacentFloor, floorEdge, floorPages, positionAt, resolvePosition, type
 import { createReadingProgress, SAVE_SLOT_LIMIT, READING_METADATA_KEY, type ReadingData, type ReadingProgress, type SaveInput, type SaveSlot } from '@/reading/progress';
 import { REWIND_NOTICE, rewindFrom, takeRewindPending, type RewindResult, type RewindTarget } from '@/reading/rewind';
 import { farthestUnread, sendDay, stepLine, type IndexFloor } from '@/reading/turn-index';
-import { choicesVisible, floorChoices, type ChoiceSet } from '@/stage/choices';
+import { choiceEntries, choicesVisible, floorChoices, giveTargets, itemActionText, type ChoiceEntry, type ChoiceSet, type ItemAction, type TableChoice } from '@/stage/choices';
+import { formatCheckMessage, resolveDiceCommand } from '@/stage/dice-check';
+import { findAcuDice, readTableChoices } from '@/host/acu';
+import { statsView } from '@/state/stats-hook';
 import { hostGenerating, submitToHostInput } from '@/host/input';
 import { choiceVersion, readerVersion, stageVersion } from '@/ui/settings/state';
 import { autoLogActive, nextBatchTarget, prevBatchTarget } from '@/reading/log-batch';
@@ -300,6 +303,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         // 用户导航：Esc 收起的选项下次回到最后一页时重新显示；高亮清掉
         choiceCollapsed.value = -1;
         choiceFocus.value = -1;
+        itemPanel.value = null;
         const from = cursor.value;
         arrive(index, from, forward);
         cursor.value = index;
@@ -391,6 +395,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         const latest = [...floors].reverse().find((f) => !f.isSystem);
         latestFloor.value = latest ? { index: latest.index, isUser: latest.isUser } : null;
         generating.value = streamingFloor(host) >= 0 || hostGenerating();
+        tableChoices.value = readTableChoices();
         floorTexts = new Map(floors.filter((f) => !f.missing).map((f) => [f.index, f.text]));
         floorDays = new Map(floors.map((f) => [f.index, sendDay(f.sendDate)]));
         stateVersion.value++;
@@ -695,27 +700,39 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         return page >= 0 && progress.isPageRead(step.floor, page);
     }
 
-    // ===== 选项（P6） =====
+    // ===== 选项（P6 / P13） =====
     /** 最新一楼（最后一个非系统楼）与生成状态：每次 refresh 时读（发送 / 生成开始结束都会触发 refresh） */
     const latestFloor = shallowRef<{ index: number; isUser: boolean } | null>(null);
     const generating = ref(false);
-    /** 已选过（或填入过）的那一组选项的键：楼:swipe:选项文字。用户楼落下前不再显示 */
+    /** 选项表（ACU）：每次 refresh 时读（ACU 填完表也会触发 refresh，见 ReaderShell）；没装插件时为空 */
+    const tableChoices = shallowRef<TableChoice[]>([]);
+    /** 已选过（或填入过）的那一组选项的键：楼:swipe:按钮文字。用户楼落下前不再显示 */
     const choiceDone = ref('');
     /** Esc 收起时的游标；用户再导航（go）就清掉，回到最后一页重新显示 */
     const choiceCollapsed = ref(-1);
-    /** ↑↓ 高亮的选项（-1 = 没有） */
+    /** ↑↓ 高亮的按钮（choiceEntries 的下标，-1 = 没有） */
     const choiceFocus = ref(-1);
+    /** 「使用物品」面板：null 没开；{ item: null } 选物品；{ item } 选动作 */
+    const itemPanel = shallowRef<{ item: string | null } | null>(null);
 
-    /** 当前楼的选项（来源优先级见 stage/choices.ts）；不管显不显示 */
+    /** 当前楼的选项（来源判断只在 stage/choices.ts 的 floorChoices）；不管显不显示。选项表是「当前状态」，只给最新楼 */
     const choiceSet = computed<ChoiceSet | null>(() => {
         void choiceVersion.value;
         const pos = position.value;
         if (!pos) return null;
-        return floorChoices(steps.value, pos.floor, floorTexts.get(pos.floor), settings.choices.bodyFallback);
+        return floorChoices({
+            steps: steps.value,
+            floor: pos.floor,
+            rawText: floorTexts.get(pos.floor),
+            settings: settings.choices,
+            table: pos.floor === latestFloor.value?.index ? tableChoices.value : [],
+            inventory: statsView.value?.inventory ?? [],
+        });
     });
 
     function choiceKey(set: ChoiceSet): string {
-        return `${set.floor}:${swipes.value.get(set.floor) ?? 0}:${set.options.join('\u0001')}`;
+        const labels = [...set.options, ...set.quick, ...set.items.map((i) => i.name)];
+        return `${set.floor}:${swipes.value.get(set.floor) ?? 0}:${labels.join('\u0001')}`;
     }
 
     /** 现在要显示的选项：最新 AI 楼的最后一页、不在生成、没选过、没收起 */
@@ -734,35 +751,87 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         if (!shown || choiceDone.value === choiceKey(set) || choiceCollapsed.value === cursor.value) return null;
         return set;
     });
+    /** 按钮顺序（主选项 → 常用行动 → 使用物品）；数字键与 ↑↓ 按它数 */
+    const entries = computed<ChoiceEntry[]>(() => (choices.value ? choiceEntries(choices.value) : []));
+    /** 能把物品交给谁：台上的人，去掉主角 */
+    const giveTo = computed(() => giveTargets(cast.value, String(host.ctx().name1 ?? '')));
 
-    /** Esc：收起选项（翻到别页再回来会重新显示） */
+    /** Esc：物品面板开着先关面板，否则收起选项（翻到别页再回来会重新显示） */
     function collapseChoices(): boolean {
         if (!choices.value) return false;
-        choiceCollapsed.value = cursor.value;
         choiceFocus.value = -1;
+        if (itemPanel.value) { itemPanel.value = null; return true; }
+        choiceCollapsed.value = cursor.value;
         return true;
     }
 
     function moveChoiceFocus(delta: -1 | 1): boolean {
-        const set = choices.value;
-        if (!set) return false;
-        const n = set.options.length;
+        const n = entries.value.length;
+        if (!n || itemPanel.value) return Boolean(n);
         choiceFocus.value = choiceFocus.value < 0 ? (delta > 0 ? 0 : n - 1) : (choiceFocus.value + delta + n) % n;
         return true;
     }
 
-    /** 选中第 i 项：写进酒馆输入框（按设置发送或只填入，只走 host/input.ts），选项收起。不写聊天元数据 */
-    function choose(i: number): boolean {
-        const set = choices.value;
-        const text = set?.options[i];
-        if (!set || text == null) return false;
-        const mode = settings.choices.clickAction;
+    /** 所有按钮最后都走这里：写进酒馆输入框（按设置发送或只填入，只走 host/input.ts），选项收起。不写聊天元数据 */
+    function submitChoice(set: ChoiceSet, text: string, forceFill = false): boolean {
+        const mode = forceFill ? 'fill' : settings.choices.clickAction;
         const result = submitToHostInput(text, mode);
         if (!result.ok) { notify(`选项没有发出：${result.reason}`); return false; }
         choiceDone.value = choiceKey(set);
         choiceFocus.value = -1;
-        if (mode === 'fill') notify('已填入酒馆输入框');
+        itemPanel.value = null;
+        if (mode === 'fill') notify(forceFill ? '已填入输入框，补上要交给的人再发送' : '已填入酒馆输入框');
         return true;
+    }
+
+    /** 带骰子命令的选项：骰子系统在就点击时判定，结果以 <meta:检定结果> 随文本发出；判定不了就按原命令文本发（不伪造骰点） */
+    async function submitCheck(set: ChoiceSet, text: string, dice: string): Promise<void> {
+        const fallback = `${text} ${dice}`;
+        const acu = findAcuDice();
+        if (!acu) {
+            notify('骰子系统未就绪，已按原命令发送');
+            submitChoice(set, fallback);
+            return;
+        }
+        choiceDone.value = choiceKey(set); // 先收起，等骰子系统时不重复点
+        const result = await resolveDiceCommand(dice, acu, String(host.ctx().name1 ?? ''));
+        if (!result.ok) {
+            notify(`检定未执行：${result.reason}，已按原命令发送`);
+            submitChoice(set, fallback);
+            return;
+        }
+        submitChoice(set, formatCheckMessage(text, result.line));
+    }
+
+    /** 选中第 i 个按钮（choiceEntries 顺序） */
+    function choose(i: number): boolean {
+        const set = choices.value;
+        const entry = entries.value[i];
+        if (!set || !entry || itemPanel.value) return false;
+        if (entry.kind === 'items') {
+            itemPanel.value = { item: null };
+            choiceFocus.value = -1;
+            return true;
+        }
+        if (entry.kind === 'option' && entry.dice) {
+            void submitCheck(set, entry.text, entry.dice);
+            return true;
+        }
+        return submitChoice(set, entry.text);
+    }
+
+    /** 物品面板：选中一件（进动作）、返回（item = null 回物品列表；在列表里返回就关面板） */
+    function openItem(item: string | null): void {
+        if (!choices.value) return;
+        itemPanel.value = item === null && !itemPanel.value?.item ? null : { item };
+    }
+
+    /** 物品动作：使用 / 交给某人 / 查看。台上没有别人时「交给…」只填入半句话，由用户补名 */
+    function itemAction(action: ItemAction, target = ''): boolean {
+        const set = choices.value;
+        const item = itemPanel.value?.item;
+        if (!set || !item) return false;
+        return submitChoice(set, itemActionText(action, item, target), action === 'give' && !target);
     }
 
     return {
@@ -776,7 +845,8 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         indexFloors, floorSummary, recallLines, floorState, farUnreadFloor, floorStart, indexJump, pagesByFloor,
         quickSave, quickLoad, saveToSlot, renameSlot, removeSlot, loadSlot, thumbUrl,
         rewind, rewinding, floorRewindTarget,
-        latestFloor, generating, choiceSet, choices, choiceFocus, collapseChoices, moveChoiceFocus, choose,
+        latestFloor, generating, tableChoices, choiceSet, choices, entries, giveTo, itemPanel, choiceFocus,
+        collapseChoices, moveChoiceFocus, choose, openItem, itemAction,
     };
 }
 

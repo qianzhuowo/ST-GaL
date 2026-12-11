@@ -1,8 +1,9 @@
-// 选项（P6）的纯逻辑：两种来源、谁说了算、什么时候显示。不碰 DOM、不碰宿主，便于单测。
-// 来源只有两种，各走一条路：
+// 选项（P6 / P13）的纯逻辑：来源、谁说了算、什么时候显示。不碰 DOM、不碰宿主，便于单测。
+// 主选项有三种来源，只取一种（floorChoices）：
 //   (a) 演出标签 [igs-choice:选项一|选项二|…]（parse/directive-tags.ts 解析成 choice 事件）
-//   (b) 正文末尾的明确选项块（extractBodyChoices，规则移植自 qzGaLSystem（原作者授权）：choices/option-sources.js:65-129）
-// 同一楼两者都有时只用 (a)，不混用（旧版 CONTRACT.md:14 选项表与正文选项同理）。
+//   (b) 数据库插件（ACU）的选项表（extractTableChoices，只作可选适配）
+//   (c) 正文末尾的明确选项块（extractBodyChoices，规则移植自 qzGaLSystem（原作者授权）：choices/option-sources.js:65-129）
+// 另外两种附在后面：用户自己填的常用行动、「使用物品」（背包同源）。
 import { cleanChoiceOptions } from '@/parse/directive-tags';
 import type { Step } from '@/stage/script';
 
@@ -85,18 +86,43 @@ export function extractBodyChoices(text: string): string[] {
 
 /** 选项设置（extensionSettings.stgal.choices）；读写只走 ui/choice-panel.ts 的 commitChoices */
 export interface ChoiceSettings {
-    /** 正文末尾选项块兜底（没有 choice 标签时读） */
+    /** 正文末尾选项块兜底（没有 choice 标签、没有选项表时读） */
     bodyFallback: boolean;
     /** 点选项：send = 填入输入框并点发送；fill = 只填入 */
     clickAction: 'send' | 'fill';
     /** 选项字号（px，同旧版 optionFontSize：默认 14，10–30） */
     fontSize: number;
+    /** 位置（旧版 optionBubble.position，默认左上） */
+    position: ChoicePosition;
+    /** 宽度跟随文字（旧版 widthFollowsText，默认关 = 跟随对话框） */
+    widthFollowsText: boolean;
+    /** 「使用物品」按钮（旧版 itemButton，默认开；背包空或模块没开时不出现） */
+    itemButton: boolean;
+    /** 常用行动（旧版 quickActions，默认空，最多 8 条） */
+    quickActions: string[];
 }
+
+export const CHOICE_POSITIONS = Object.freeze(['top-left', 'top-center', 'top-right'] as const);
+export type ChoicePosition = (typeof CHOICE_POSITIONS)[number];
+export const QUICK_ACTION_LIMIT = 8;
 
 export const CHOICE_FONT_SIZES = Object.freeze([10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 26, 28, 30]);
 
 export function defaultChoiceSettings(): ChoiceSettings {
-    return { bodyFallback: true, clickAction: 'send', fontSize: 14 };
+    return { bodyFallback: true, clickAction: 'send', fontSize: 14, position: 'top-left', widthFollowsText: false, itemButton: true, quickActions: [] };
+}
+
+/** 常用行动：每行一条（或数组），折叠空白、去空行去重，最多 8 条（旧版 option-sources.js:16-27） */
+export function normalizeQuickActions(raw: unknown): string[] {
+    const lines = Array.isArray(raw) ? raw.map((x) => String(x ?? '')) : String(raw ?? '').split(/\r?\n/);
+    const out: string[] = [];
+    for (const line of lines) {
+        const text = line.replace(/\s+/g, ' ').trim();
+        if (!text || out.includes(text)) continue;
+        out.push(text);
+        if (out.length >= QUICK_ACTION_LIMIT) break;
+    }
+    return out;
 }
 
 export function normalizeChoiceSettings(raw: unknown): ChoiceSettings {
@@ -106,6 +132,10 @@ export function normalizeChoiceSettings(raw: unknown): ChoiceSettings {
         bodyFallback: src.bodyFallback !== false,
         clickAction: src.clickAction === 'fill' ? 'fill' : 'send',
         fontSize: Number.isFinite(size) && size >= 10 && size <= 30 ? size : 14,
+        position: CHOICE_POSITIONS.includes(src.position as ChoicePosition) ? (src.position as ChoicePosition) : 'top-left',
+        widthFollowsText: src.widthFollowsText === true,
+        itemButton: src.itemButton !== false,
+        quickActions: normalizeQuickActions(src.quickActions),
     };
 }
 
@@ -115,25 +145,153 @@ export function choiceDigit(code: string): number {
     return m ? Number(m[1]) - 1 : -1;
 }
 
-/** 这一组选项从哪来 */
-export type ChoiceSource = 'tag' | 'body';
+/** 主选项从哪来：演出标签 > 数据库插件（ACU）的选项表 > 正文末尾选项块 */
+export type ChoiceSource = 'tag' | 'table' | 'body';
+
+/** 背包里的一件物品（模块 8 的背包，获得来自模块 4） */
+export interface ChoiceItem {
+    name: string;
+    held: number;
+    note: string;
+}
+
+/** 选项表里的一项：dice 是「骰子命令」列（检定建议表才有，空串 = 不检定） */
+export interface TableChoice {
+    text: string;
+    dice: string;
+}
 
 export interface ChoiceSet {
     floor: number;
-    source: ChoiceSource;
+    /** 主选项的来源；只有常用行动 / 物品按钮时为 null */
+    source: ChoiceSource | null;
     options: string[];
+    /** 与 options 一一对应的骰子命令（只有选项表会有非空） */
+    dice: string[];
+    /** 常用行动 */
+    quick: string[];
+    /** 「使用物品」的目录（空 = 没有按钮） */
+    items: readonly ChoiceItem[];
 }
 
-/** 某楼的选项：有 choice 标签就用标签（同楼多个标签取最后一个），否则在兜底开着时读楼原文末尾的选项块 */
-export function floorChoices(steps: readonly Step[], floor: number, rawText: string | undefined, bodyFallback: boolean): ChoiceSet | null {
+export interface ChoiceInput {
+    steps: readonly Step[];
+    floor: number;
+    /** 楼的原文（正文兜底用）；tt 没取到的楼为 undefined */
+    rawText: string | undefined;
+    settings: Pick<ChoiceSettings, 'bodyFallback' | 'quickActions' | 'itemButton'>;
+    /** 选项表（只对最新楼给；没装 ACU / 没有表 = 空） */
+    table: readonly TableChoice[];
+    /** 背包（物品或数值模块没开 = 空） */
+    inventory: readonly ChoiceItem[];
+}
+
+/**
+ * 某楼的选项，所有来源只在这里判断：
+ * - 主选项：有 choice 标签就用标签（同楼多个取最后一个）；否则选项表有内容就用表；都没有且兜底开着时读楼原文末尾的选项块。三者不混用。
+ * - 常用行动、「使用物品」附在主选项后面（旧版 reader-host.js:2417-2447），任一来源有内容就显示。
+ */
+export function floorChoices(input: ChoiceInput): ChoiceSet | null {
+    const { steps, floor, rawText, settings, table, inventory } = input;
     let tag: string[] | null = null;
     for (const step of steps) {
         if (step.floor === floor && step.event.kind === 'choice') tag = step.event.options;
     }
-    if (tag?.length) return { floor, source: 'tag', options: tag };
-    if (!bodyFallback || rawText == null) return null;
-    const options = extractBodyChoices(rawText);
-    return options.length ? { floor, source: 'body', options } : null;
+    let source: ChoiceSource | null = null;
+    let options: string[] = [];
+    let dice: string[] = [];
+    if (tag?.length) {
+        source = 'tag';
+        options = tag;
+    } else if (table.length) {
+        source = 'table';
+        options = table.map((t) => t.text);
+        dice = table.map((t) => t.dice);
+    } else if (settings.bodyFallback && rawText != null) {
+        options = extractBodyChoices(rawText);
+        if (options.length) source = 'body';
+    }
+    if (dice.length !== options.length) dice = options.map(() => '');
+    const quick = [...settings.quickActions];
+    const items = settings.itemButton ? inventory.filter((i) => i.held > 0) : [];
+    if (!options.length && !quick.length && !items.length) return null;
+    return { floor, source, options, dice, quick, items };
+}
+
+/** 按钮一字排开：主选项 → 常用行动 → 使用物品。数字键、↑↓ 按这个顺序数 */
+export type ChoiceEntry =
+    | { kind: 'option'; text: string; dice: string }
+    | { kind: 'quick'; text: string }
+    | { kind: 'items' };
+
+export function choiceEntries(set: ChoiceSet): ChoiceEntry[] {
+    return [
+        ...set.options.map((text, i): ChoiceEntry => ({ kind: 'option', text, dice: set.dice[i] ?? '' })),
+        ...set.quick.map((text): ChoiceEntry => ({ kind: 'quick', text })),
+        ...(set.items.length ? [{ kind: 'items' } as ChoiceEntry] : []),
+    ];
+}
+
+export type ItemAction = 'use' | 'give' | 'inspect';
+
+/** 物品动作写进输入框的文字（旧版 option-sources.js:43-50）；交给但没有对象时是半句话，由用户补名 */
+export function itemActionText(action: ItemAction, item: string, target = ''): string {
+    const name = item.trim();
+    if (!name) return '';
+    if (action === 'give') return `我把【${name}】递给了${target.trim()}`;
+    if (action === 'inspect') return `我仔细查看了【${name}】`;
+    return `我使用了【${name}】`;
+}
+
+/** 能交给谁：台上的人，去掉主角（旧版 option-sources.js:52-63） */
+export function giveTargets(cast: readonly string[], user: string): string[] {
+    const out: string[] = [];
+    for (const raw of cast) {
+        const name = raw.trim();
+        if (!name || name === user || /^(?:\{\{user\}\}|user|玩家)$/i.test(name) || out.includes(name)) continue;
+        out.push(name);
+    }
+    return out;
+}
+
+// ===== 选项表（数据库插件 ACU，可选适配）：规则同旧版 choices/option-table.js、data/shujuku/table-parser.js =====
+
+/** 约定的选项表名，按顺序找第一张（「检定建议表」是选项表的别名） */
+export const OPTION_TABLE_NAMES = Object.freeze(['选项', '选项表', '行动选项', '检定建议表']);
+
+const squash = (v: unknown) => String(v ?? '').replace(/\s+/g, '');
+const isRowIdColumn = (name: unknown) => /^(?:row_?id|id|序号)$/i.test(String(name ?? '').trim());
+
+/** ACU exportTableAsJson() 的结果 → 选项表里的选项；没有表、表空、格式不对都返回空 */
+export function extractTableChoices(raw: unknown): TableChoice[] {
+    if (!raw || typeof raw !== 'object') return [];
+    const sheets = Object.values(raw as Record<string, unknown>)
+        .filter((v): v is { uid: string; name?: string; content?: unknown } => Boolean(v) && typeof (v as { uid?: unknown }).uid === 'string' && (v as { uid: string }).uid.startsWith('sheet_'));
+    let sheet: (typeof sheets)[number] | undefined;
+    for (const wanted of OPTION_TABLE_NAMES) {
+        sheet = sheets.find((s) => String(s.name ?? '').trim() === wanted);
+        if (sheet) break;
+    }
+    const content = Array.isArray(sheet?.content) ? (sheet!.content as unknown[]) : [];
+    const columns = Array.isArray(content[0]) ? (content[0] as unknown[]) : [];
+    if (!columns.length) return [];
+    const displayCol = columns.findIndex((c) => squash(c) === '展示文本');
+    const diceCol = columns.findIndex((c) => squash(c) === '骰子命令');
+    let textCols = displayCol >= 0 ? [displayCol] : columns.map((c, i) => (isRowIdColumn(c) ? -1 : i)).filter((i) => i >= 0);
+    if (!textCols.length) textCols = columns.length > 1 ? [1] : [0];
+    const seen = new Set<string>();
+    const out: TableChoice[] = [];
+    for (const row of content.slice(1)) {
+        if (!Array.isArray(row)) continue;
+        for (const col of textCols) {
+            const text = String(row[col] ?? '').trim();
+            const key = text.toLowerCase();
+            if (!text || seen.has(key)) continue;
+            seen.add(key);
+            out.push({ text, dice: displayCol >= 0 && diceCol >= 0 ? String(row[diceCol] ?? '').trim() : '' });
+        }
+    }
+    return out;
 }
 
 export interface ChoiceGate {

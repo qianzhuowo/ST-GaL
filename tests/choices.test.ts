@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cleanChoiceOptions, parseEvents, parseFloor } from '@/parse/directive-tags';
-import { choicesVisible, extractBodyChoices, floorChoices } from '@/stage/choices';
+import { choiceEntries, choicesVisible, extractBodyChoices, extractTableChoices, floorChoices, giveTargets, itemActionText, normalizeQuickActions } from '@/stage/choices';
+import { formatCheckMessage, resolveDiceCommand } from '@/stage/dice-check';
 import { buildScript, isVisibleStep, lastVisibleIndex } from '@/stage/script';
 
 describe('choice 标签', () => {
@@ -52,19 +53,97 @@ const floor = (n: number, text: string, isUser = false) => parseFloor(n, isUser 
 
 describe('来源优先级', () => {
     const body = '前情。\n请选择：\n1. 正文甲\n2. 正文乙';
-    it('同一楼有标签时以标签为准，不混用；没有标签时读正文（兜底开）', () => {
+    const base = { bodyFallback: true, quickActions: [] as string[], itemButton: true };
+    const of = (steps: ReturnType<typeof buildScript>, f: number, rawText: string | undefined, patch: Partial<Parameters<typeof floorChoices>[0]> = {}) =>
+        floorChoices({ steps, floor: f, rawText, settings: base, table: [], inventory: [], ...patch });
+    it('标签 > 选项表 > 正文兜底，三者不混用', () => {
         const withTag = `${body}\n[igs-choice:标签甲|标签乙]`;
-        const steps = buildScript([floor(0, withTag)]);
-        expect(floorChoices(steps, 0, withTag, true)).toEqual({ floor: 0, source: 'tag', options: ['标签甲', '标签乙'] });
+        const table = [{ text: '表甲', dice: '' }, { text: '表乙', dice: '检定 小雪 侦查' }];
+        expect(of(buildScript([floor(0, withTag)]), 0, withTag, { table })).toMatchObject({ source: 'tag', options: ['标签甲', '标签乙'], dice: ['', ''] });
         const plain = buildScript([floor(0, body)]);
-        expect(floorChoices(plain, 0, body, true)).toEqual({ floor: 0, source: 'body', options: ['正文甲', '正文乙'] });
+        expect(of(plain, 0, body, { table })).toMatchObject({ source: 'table', options: ['表甲', '表乙'], dice: ['', '检定 小雪 侦查'] });
+        expect(of(plain, 0, body)).toMatchObject({ source: 'body', options: ['正文甲', '正文乙'] });
     });
 
     it('兜底关时只认标签；别的楼的标签不算', () => {
         const steps = buildScript([floor(0, '[igs-choice:旧甲|旧乙]'), floor(1, body)]);
-        expect(floorChoices(steps, 1, body, false)).toBeNull();
-        expect(floorChoices(steps, 1, body, true)?.source).toBe('body');
-        expect(floorChoices(steps, 1, '没有选项', true)).toBeNull();
+        expect(of(steps, 1, body, { settings: { ...base, bodyFallback: false } })).toBeNull();
+        expect(of(steps, 1, body)?.source).toBe('body');
+        expect(of(steps, 1, '没有选项')).toBeNull();
+    });
+
+    it('常用行动、使用物品附在后面；只有它们时也显示；按钮顺序 主选项 → 常用 → 物品', () => {
+        const steps = buildScript([floor(0, '她笑了。')]);
+        const inventory = [{ name: '旧钥匙', held: 1, note: '' }, { name: '用完了', held: 0, note: '' }];
+        const set = of(steps, 0, '她笑了。', { settings: { ...base, quickActions: ['观察四周'] }, inventory });
+        expect(set).toMatchObject({ source: null, options: [], quick: ['观察四周'], items: [{ name: '旧钥匙' }] });
+        expect(choiceEntries(set!).map((e) => e.kind)).toEqual(['quick', 'items']);
+        expect(of(steps, 0, '她笑了。', { settings: { ...base, itemButton: false }, inventory })).toBeNull();
+        const both = of(buildScript([floor(0, body)]), 0, body, { settings: { ...base, quickActions: ['离开'] }, inventory });
+        expect(choiceEntries(both!)).toEqual([
+            { kind: 'option', text: '正文甲', dice: '' }, { kind: 'option', text: '正文乙', dice: '' }, { kind: 'quick', text: '离开' }, { kind: 'items' },
+        ]);
+    });
+});
+
+describe('常用行动、物品动作、选项表', () => {
+    it('常用行动：折叠空白、去空行去重，最多 8 条', () => {
+        expect(normalizeQuickActions(' 观察  四周 \n\n观察 四周\n离开')).toEqual(['观察 四周', '离开']);
+        expect(normalizeQuickActions(Array.from({ length: 12 }, (_, i) => `行动${i}`))).toHaveLength(8);
+        expect(normalizeQuickActions(undefined)).toEqual([]);
+    });
+
+    it('物品动作文本；交给的对象是台上的人去掉主角', () => {
+        expect(itemActionText('use', '旧钥匙')).toBe('我使用了【旧钥匙】');
+        expect(itemActionText('give', '旧钥匙', '小雪')).toBe('我把【旧钥匙】递给了小雪');
+        expect(itemActionText('give', '旧钥匙')).toBe('我把【旧钥匙】递给了');
+        expect(itemActionText('inspect', '旧钥匙')).toBe('我仔细查看了【旧钥匙】');
+        expect(giveTargets(['小雪', '我', '{{user}}', '小雪', '阿玲'], '我')).toEqual(['小雪', '阿玲']);
+    });
+
+    it('选项表：按表名顺序找、取展示文本（带骰子命令）或全部非 row_id 列、去重；没有表就是空', () => {
+        const sheet = (uid: string, name: string, content: unknown[][]) => ({ uid, name, content });
+        expect(extractTableChoices({
+            a: sheet('sheet_a', '其他', [['row_id', 'x'], [1, '不要']]),
+            b: sheet('sheet_b', '行动选项', [['row_id', '选项1', '选项2'], [1, '走', '留'], [2, '走', '']]),
+        })).toEqual([{ text: '走', dice: '' }, { text: '留', dice: '' }]);
+        expect(extractTableChoices({
+            c: sheet('sheet_c', '检定建议表', [['row_id', '展示文本', '骰子命令'], [1, '撬锁', '检定 小雪 开锁'], [2, '离开', '']]),
+        })).toEqual([{ text: '撬锁', dice: '检定 小雪 开锁' }, { text: '离开', dice: '' }]);
+        expect(extractTableChoices({ d: sheet('sheet_d', '选项', [['row_id', 'a']]) })).toEqual([]);
+        expect(extractTableChoices(null)).toEqual([]);
+        expect(extractTableChoices({ x: { uid: 'nope', name: '选项', content: [['a'], ['b']] } })).toEqual([]);
+    });
+});
+
+describe('骰子检定（骰点只来自 AcuDice）', () => {
+    const dice = (attrs: Record<string, number>, rolls: number[]) => {
+        const calls: string[] = [];
+        return {
+            calls,
+            getAttributeValue: (name: string, attr: string) => attrs[`${name}.${attr}`] ?? null,
+            checkByCharacter: async (a: { name: string; attribute: string }) => { calls.push(`check ${a.name}.${a.attribute}`); return { roll: rolls.shift() }; },
+            contest: async () => { calls.push('contest'); return { left: { roll: rolls.shift() }, right: { roll: rolls.shift() } }; },
+        };
+    };
+    it('普通检定与对抗走公开 API；结果拼成 <meta:检定结果>', async () => {
+        const d = dice({ '小雪.侦查': 60, '阿玲.力量': 50 }, [25, 10, 80]);
+        const r = await resolveDiceCommand('检定 小雪 侦查 难度=困难', d);
+        expect(r).toEqual({ ok: true, line: '元叙事：小雪发起了【侦查】检定，1d100=25，需≤30，【困难成功】。' });
+        const c = await resolveDiceCommand('对抗 小雪 侦查 vs 阿玲 力量', d);
+        expect(c.ok && c.line).toContain('小雪胜出');
+        expect(d.calls).toEqual(['check 小雪.侦查', 'contest']);
+        expect(formatCheckMessage('撬锁', '元叙事：X。')).toBe('撬锁。 <meta:检定结果>\n元叙事：X。\n</meta:检定结果>');
+    });
+    it('没有骰子系统、要本地掷骰的命令、读不到属性：不执行（不伪造骰点）', async () => {
+        expect(await resolveDiceCommand('检定 小雪 侦查', null)).toEqual({ ok: false, reason: '骰子系统未就绪' });
+        const d = dice({}, [1]);
+        expect((await resolveDiceCommand('检定 小雪 侦查 奖惩=奖励1', d)).ok).toBe(false);
+        expect((await resolveDiceCommand('骰池 3d6', d)).ok).toBe(false);
+        expect((await resolveDiceCommand('检定 小雪 力量 DC=12', d)).ok).toBe(false);
+        expect((await resolveDiceCommand('检定 小雪 侦查', d)).ok).toBe(false); // 没有这个属性
+        expect(d.calls).toEqual([]);
+        expect(await resolveDiceCommand('必成', null)).toEqual({ ok: true, line: '元叙事：无需投骰，【必定成功】。' });
     });
 });
 
@@ -84,6 +163,7 @@ describe('只在最新楼最后一页显示', () => {
 import { beforeEach, vi } from 'vitest';
 import { createReaderStore, hostReadingProgress } from '@/ui/reader-store';
 import { defaultSettings } from '@/host/settings';
+import { statsView } from '@/state/stats-hook';
 import type { Host } from '@/host/context';
 
 function makeHost(chat: Array<Record<string, unknown>>) {
@@ -181,6 +261,33 @@ describe('store：选项显示与点选', () => {
         expect(store.notice.value?.text).toContain('输入框');
         expect(store.choices.value).not.toBeNull();
     });
+
+    it('常用行动与使用物品：数字键按 主选项 → 常用 → 物品 数；物品三个动作写进输入框，台上没别人时「交给…」只填入', async () => {
+        const dom = hostDom();
+        statsView.value = { bars: [], money: 0, currency: '元', points: null, inventory: [{ name: '旧钥匙', held: 1, note: '开阁楼' }] };
+        try {
+            const store = await storeOf([msg(tagged)], { quickActions: ['观察四周'] });
+            expect(store.entries.value.map((e) => e.kind)).toEqual(['option', 'option', 'quick', 'items']);
+            expect(store.choose(2)).toBe(true);
+            expect(dom.send).toHaveBeenLastCalledWith('观察四周');
+            const again = await storeOf([msg(tagged)]);
+            expect(again.giveTo.value).toEqual(['纱织']);
+            again.choose(2); // 使用物品
+            again.openItem('旧钥匙');
+            expect(again.itemAction('give', '纱织')).toBe(true);
+            expect(dom.send).toHaveBeenLastCalledWith('我把【旧钥匙】递给了纱织');
+            expect(again.choices.value).toBeNull();
+            const solo = await storeOf([msg('风很大。')]);
+            solo.choose(0);
+            solo.openItem('旧钥匙');
+            const sent = dom.send.mock.calls.length;
+            solo.itemAction('give');
+            expect(dom.input.value).toBe('我把【旧钥匙】递给了');
+            expect(dom.send).toHaveBeenCalledTimes(sent);
+        } finally {
+            statsView.value = null;
+        }
+    });
 });
 
 // ===== 键盘与播放：数字键分发、自动播放 / 跳过停在选项处 =====
@@ -268,10 +375,11 @@ describe('自动播放 / 跳过在选项处停下', () => {
 
 import { defaultChoiceSettings, normalizeChoiceSettings } from '@/stage/choices';
 describe('选项设置', () => {
-    it('默认：兜底开、点击即发送、字号 14；坏值回默认', () => {
-        expect(defaultChoiceSettings()).toEqual({ bodyFallback: true, clickAction: 'send', fontSize: 14 });
-        expect(normalizeChoiceSettings({ bodyFallback: false, clickAction: 'fill', fontSize: 20 })).toEqual({ bodyFallback: false, clickAction: 'fill', fontSize: 20 });
-        expect(normalizeChoiceSettings({ clickAction: 'x', fontSize: 99 })).toEqual(defaultChoiceSettings());
+    it('默认（同旧版）：兜底开、点击即发送、字号 14、左上、跟随对话框、物品按钮开、常用行动空；坏值回默认', () => {
+        expect(defaultChoiceSettings()).toEqual({ bodyFallback: true, clickAction: 'send', fontSize: 14, position: 'top-left', widthFollowsText: false, itemButton: true, quickActions: [] });
+        expect(normalizeChoiceSettings({ bodyFallback: false, clickAction: 'fill', fontSize: 20, position: 'top-right', widthFollowsText: true, itemButton: false, quickActions: '甲\n乙' }))
+            .toEqual({ bodyFallback: false, clickAction: 'fill', fontSize: 20, position: 'top-right', widthFollowsText: true, itemButton: false, quickActions: ['甲', '乙'] });
+        expect(normalizeChoiceSettings({ clickAction: 'x', fontSize: 99, position: 'bottom' })).toEqual(defaultChoiceSettings());
         expect(defaultSettings().choices).toEqual(defaultChoiceSettings());
     });
 });
