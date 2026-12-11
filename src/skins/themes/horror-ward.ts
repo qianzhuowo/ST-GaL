@@ -216,6 +216,7 @@ export const horrorWard: SkinDef = {
     desc: '冷白无影灯下的病房监护屏，等待符号是一段心电波，恐惧越深越冷越暗。',
     tone: 'dark',
     palette: { bg: '#14181b', fg: '#dfe8ea', bar: '#0f1214', stage: ['#1d2428', '#090c0e'], logBg: '#111518', accent: '#5f8fa3', accentFg: '#f2f7f8', nameBg: '#24323a', nameFg: '#dfe8ea' },
+    logReader: { ring: 'inset 0 0 0 1px #3d454b', radius: 0, plate: '#1c2226', chip: { radius: 0, bg: '#26323a', ink: '#dce8ee' } },
     typography: { ...WARD_TYPOGRAPHY },
     waitMark: waitMark('diamond', '#cfe0e6'),
     dialogCss: [WARD_STAGE_STYLE, WARD_DIALOG_STYLE].join('\n'),

@@ -13,7 +13,7 @@ import {
 } from '@/ui/toolbar/model';
 import { readerVersion, stageVersion, toolbarVersion } from '@/ui/settings/state';
 import { WINDOW_MODES } from '@/ui/window/model';
-import { LOG_PERCENTS, PER_TAP_MAX, PER_TAP_MIN } from '@/reading/log-batch';
+import { LOG_CHOICES, LOG_PERCENTS, PER_TAP_MAX, PER_TAP_MIN } from '@/reading/log-batch';
 import type { LayoutKind } from '@/ui/reader-store';
 
 function esc(text: string): string {
@@ -80,14 +80,47 @@ export function readerControlsHtml(settings: StGalSettings): string {
             <span>纵向底纱浓度</span>
             ${selectHtml('data-stgal-reader', 'density', percents, String(r.density))}
         </div>
+        <div class="stgal-settings-row">
+            <span>纵向头像样式</span>
+            ${selectHtml('data-stgal-reader', 'avatarStyle', labeled('avatarStyle'), r.avatarStyle)}
+        </div>
+        <div class="stgal-settings-row">
+            <span>纵向离边距离</span>
+            ${selectHtml('data-stgal-reader', 'edge', labeled('edge'), r.edge)}
+        </div>
+        <div class="stgal-settings-row">
+            <span>纵向 User 位置</span>
+            ${selectHtml('data-stgal-reader', 'userSide', labeled('userSide'), r.userSide)}
+        </div>
+        <label class="checkbox_label"><input type="checkbox" data-stgal-reader="userAvatar" ${r.userAvatar ? 'checked' : ''}><span>纵向显示 User 头像</span></label>
+        <label class="checkbox_label"><input type="checkbox" data-stgal-reader="chip" ${r.chip ? 'checked' : ''}><span>纵向名字后显示情绪</span></label>
+        <div class="stgal-settings-row">
+            <span>纵向情绪大小</span>
+            ${selectHtml('data-stgal-reader', 'moodSize', labeled('moodSize'), r.moodSize)}
+        </div>
+        <label class="checkbox_label"><input type="checkbox" data-stgal-reader="scrubber" ${r.scrubber ? 'checked' : ''}><span>纵向页码进度条（顶部一条，拖到本楼哪页就跳到哪页）</span></label>
+        <small class="stgal-settings-hint">头像描边与底色、情绪胶囊的样子跟着皮肤。出字方式与速度在「播放」分区的打字机里调。</small>
     `;
 }
+
+const LOG_CHOICE_LABELS: { [K in keyof typeof LOG_CHOICES]: Record<(typeof LOG_CHOICES)[K][number], string> } = {
+    avatarStyle: { card: '圆角方', circle: '圆形', 'break-square': '破框 · 方形底框', 'break-circle': '破框 · 圆形底框', 'break-diamond': '破框 · 菱形底框' },
+    userSide: { same: '与角色同侧', right: '靠右' },
+    moodSize: { l: '大', m: '中', s: '小' },
+    edge: { flush: '贴边', normal: '标准', wide: '宽松' },
+};
+function labeled<K extends keyof typeof LOG_CHOICES>(key: K): ReadonlyArray<readonly [string, string]> {
+    const labels = LOG_CHOICE_LABELS[key] as Record<string, string>;
+    return (LOG_CHOICES[key] as readonly string[]).map((id) => [id, labels[id]!] as const);
+}
+
+const NUMERIC_READER_KEYS: ReadonlySet<string> = new Set(['perTap', 'veil', 'density']);
 
 export function bindReaderControls(root: HTMLElement, host: Host, settings: StGalSettings): void {
     root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-stgal-reader]').forEach((el) => {
         el.addEventListener('change', () => {
             const key = el.dataset.stgalReader as keyof StGalSettings['reader'];
-            const value = el instanceof HTMLInputElement && el.type === 'checkbox' ? el.checked : key === 'window' ? el.value : Number(el.value);
+            const value = el instanceof HTMLInputElement && el.type === 'checkbox' ? el.checked : NUMERIC_READER_KEYS.has(key) ? Number(el.value) : el.value;
             settings.reader = normalizeSettings({ ...settings, reader: { ...settings.reader, [key]: value } }).reader;
             saveSettings(host);
             readerVersion.value++;

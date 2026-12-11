@@ -236,6 +236,7 @@ export const horrorPsych: SkinDef = {
     desc: '粉嫩可爱的波点病历卡，恐惧加深后颜色褪去、爱心倒转，角落冒出一团眼睛。',
     tone: 'light',
     palette: { bg: '#fff4f8', fg: '#6b4a5c', bar: '#fbe3ec', stage: ['#fdeef4', '#f1d3df'], logBg: '#fff8fb', accent: '#e0779d', accentFg: '#ffffff', nameBg: '#e0779d', nameFg: '#ffffff' },
+    logReader: { ring: 'inset 0 0 0 1px #b9a3bd', radius: 0, plate: '#f4e4ec', chip: { radius: 0, bg: '#eadbe6', ink: '#7a5fb0' } },
     typography: { nameAlign: 'left', nameFont: FONT_ZCOOL_KUAILE, textFont: FONT_ROUNDED, thoughtFont: FONT_ROUNDED, narrationFont: FONT_ROUNDED, nameColor: '#ffffff', textColor: '#6b4a5c', thoughtColor: '#8c72c4', narrationColor: '#8f7a86' },
     waitMark: waitMark('ribbon', '#e0779d', 'tap-hop'),
     dialogCss: PSYCH_DIALOG_STYLE,

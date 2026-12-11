@@ -37,6 +37,7 @@ export const blackWhiteManga: SkinDef = {
     desc: '网点纸上的粗墨分镜框，撕边纸条名牌歪着贴，像翻到一格黑白漫画。',
     tone: 'light',
     palette: { bg: '#f3eee4', fg: '#171412', bar: '#ffffff', stage: ['#f7f4ee', '#e3ddd2'], logBg: '#faf8f3', accent: '#171412', accentFg: '#ffffff', nameBg: '#171412', nameFg: '#fbf8f1' },
+    logReader: { ring: 'inset 0 0 0 2px #231f1c', radius: 0, plate: '#eeebe8', chip: { radius: 0, bg: '#231f1c', ink: '#ffffff', clip: 'polygon(7% 0,100% 0,93% 100%,0 100%)', padX: 12 } },
     typography: {
         nameAlign: 'left', nameFont: FONT_SMILEY, textFont: FONT_SOURCE_HAN_SANS, thoughtFont: FONT_SOURCE_HAN_SANS, narrationFont: FONT_SOURCE_HAN_SANS,
         nameColor: '#171412', textColor: '#231f1c', thoughtColor: '#5e5750', narrationColor: '#2f2925',

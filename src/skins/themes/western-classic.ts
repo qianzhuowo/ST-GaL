@@ -27,6 +27,7 @@ export const westernClassic: SkinDef = {
     desc: '墨绿油画框镶金色卷草，羊皮纸名牌，像一页古典小说插画。',
     tone: 'dark',
     palette: { bg: '#2a2d21', fg: '#f2e5c4', bar: '#2e2218', stage: ['#3b3b2a', '#1f2018'], logBg: '#23241b', accent: '#b8903f', accentFg: '#2e2218', nameBg: '#cdb88a', nameFg: '#2e2218' },
+    logReader: { ring: 'inset 0 0 0 1px #b8903f, 0 0 0 3px #121212, 0 0 0 4px #46433a', plate: '#24221e', chip: { radius: 2, ink: '#d9b061' } },
     typography: {
         nameAlign: 'center', nameFont: FONT_CINZEL, textFont: FONT_SERIF, thoughtFont: FONT_SERIF, narrationFont: FONT_SERIF,
         nameColor: '#2e2218', textColor: '#f2e5c4', thoughtColor: '#c9b98f', narrationColor: '#ddd3b8',

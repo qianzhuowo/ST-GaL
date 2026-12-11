@@ -48,6 +48,7 @@ export const retroJapanese: SkinDef = {
     desc: '和纸色信笺两侧开着花簇，木色名牌与朱红笔触三角，大正浪漫的旧书信。',
     tone: 'light',
     palette: { bg: '#f1e6d2', fg: '#2f2119', bar: '#e6d6ba', stage: ['#f1e6d2', '#dcc7a5'], logBg: '#f5ecdc', accent: '#8e2c2c', accentFg: '#f8eedc', nameBg: '#69493e', nameFg: '#f6e6c4' },
+    logReader: { ring: 'inset 0 0 0 1px #8a6a50, 0 0 0 3px #f1e6d2, 0 0 0 4px #c9b595', radius: 3, plate: '#e6d9c0', chip: { radius: 2, bg: '#efe2c8', ink: '#b8432f' } },
     typography: {
         nameAlign: 'center', nameFont: FONT_HUIWEN, textFont: FONT_WENKAI, thoughtFont: FONT_WENKAI, narrationFont: FONT_WENKAI,
         // 文楷笔画细，原 #46322a 压在纸色与花簇上偏淡；加深到 #2f2119 提高对比。

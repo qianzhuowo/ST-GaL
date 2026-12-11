@@ -673,10 +673,17 @@
     width: min(760px, 100%);
     margin-inline: auto;
     box-sizing: border-box;
-    padding: 56px 18px 18px;
+    padding: 56px var(--stgal-log-edge) 18px;
     display: flex;
     flex-direction: column;
 }
+/* 离边（P11，旧版 log-reader-style.js:31、34-35）：贴边 8 / 标准 18 / 宽松 28px；头像边长宽屏 56、窄舞台 44（下面 @container） */
+#stgal-root .stgal-log { --stgal-log-edge: 18px; --stgal-log-avw: 56px; --stgal-log-gap: 14px; --stgal-log-mk: 0.75; }
+#stgal-root .stgal-log[data-stgal-edge="flush"] { --stgal-log-edge: 8px; }
+#stgal-root .stgal-log[data-stgal-edge="wide"] { --stgal-log-edge: 28px; }
+/* 情绪胶囊大小：大 1 / 中 .75 / 小 .5（旧版 --igs-log-mk） */
+#stgal-root .stgal-log[data-stgal-mood-size="l"] { --stgal-log-mk: 1; }
+#stgal-root .stgal-log[data-stgal-mood-size="s"] { --stgal-log-mk: 0.5; }
 
 #stgal-root .stgal-log-scene {
     display: flex;
@@ -694,8 +701,8 @@
 
 #stgal-root .stgal-log-row {
     display: grid;
-    grid-template-columns: 56px 1fr;
-    column-gap: 14px;
+    grid-template-columns: var(--stgal-log-avw) 1fr;
+    column-gap: var(--stgal-log-gap);
     padding: 14px 8px 14px 6px;
     border-left: 2px solid transparent;
     border-radius: 6px;
@@ -711,17 +718,22 @@
 /* 没读过的页：左边一道细线（已读的不加标记，回看保持安静） */
 #stgal-root .stgal-log-row-unread { border-left-color: color-mix(in srgb, var(--stgal-accent) 70%, transparent); }
 
+/* 头像（P11 头像样式，旧版 log-reader-style.js:85-99、175-179）。描边 --stgal-log-ring、圆角 --stgal-log-radius、底色 --stgal-log-plate 由皮肤给（skins/parts/log-reader.ts）；
+   图在 --stgal-log-img：圆角方 / 圆形画在头像上，破框画在 .stgal-log-cut 上（头顶伸出底框） */
 #stgal-root .stgal-log-av {
+    position: relative;
     grid-column: 1;
     grid-row: 1 / span 2;
-    width: 56px;
-    height: 56px;
-    border-radius: 14px;
-    background-color: var(--stgal-placeholder);
+    width: var(--stgal-log-avw);
+    height: var(--stgal-log-avw);
+    border-radius: var(--stgal-log-radius, 14px);
+    background-color: var(--stgal-log-plate, var(--stgal-placeholder));
+    background-image: var(--stgal-log-img, none);
     background-repeat: no-repeat;
     /* 立绘取上半身：宽放大到 260%，对准头部（立绘大多头在顶部中间） */
     background-size: 260% auto;
     background-position: 50% 4%;
+    box-shadow: var(--stgal-log-ring, none);
 }
 #stgal-root .stgal-log-av-letter {
     display: grid;
@@ -731,10 +743,62 @@
     color: #121212;
     background-color: var(--stgal-log-hue);
 }
+#stgal-root .stgal-log-cut { display: none; }
+#stgal-root .stgal-log[data-stgal-avatar="circle"] .stgal-log-av { border-radius: 50%; }
+/* 破框：头像格就是底框（avw 方块，整列几何不变），底框画在 ::before；立绘层 .stgal-log-cut 比底框高出半个边长、左右各宽 1/7，
+   底框中线以上不裁（头发、发饰伸出去），以下按底框外形收回（旧版 LOG_AVATAR_BOX.break：plate 56、room 28、side 8、zoom 1.3） */
+#stgal-root .stgal-log[data-stgal-avatar^="break"] .stgal-log-av:not(.stgal-log-av-letter) { background: none; box-shadow: none; border-radius: 0; }
+#stgal-root .stgal-log[data-stgal-avatar^="break"] .stgal-log-av:not(.stgal-log-av-letter)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--stgal-log-plate, var(--stgal-placeholder));
+    box-shadow: var(--stgal-log-ring, none);
+}
+#stgal-root .stgal-log[data-stgal-avatar^="break"] .stgal-log-cut {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    left: calc(var(--stgal-log-avw) / -7);
+    right: calc(var(--stgal-log-avw) / -7);
+    bottom: 0;
+    height: calc(var(--stgal-log-avw) * 1.5);
+    background-image: var(--stgal-log-img);
+    background-repeat: no-repeat;
+    background-size: calc(var(--stgal-log-avw) * 2.6 * 1.3) auto;
+    background-position: 50% 3%;
+    pointer-events: none;
+    clip-path: polygon(0 0, 100% 0, 100% 66.67%, 88.89% 66.67%, 88.89% 100%, 11.11% 100%, 11.11% 66.67%, 0 66.67%);
+}
+#stgal-root .stgal-log[data-stgal-avatar="break-circle"] .stgal-log-av::before,
+#stgal-root .stgal-log[data-stgal-avatar="break-circle"] .stgal-log-av-letter { border-radius: 50%; }
+#stgal-root .stgal-log[data-stgal-avatar="break-circle"] .stgal-log-cut {
+    clip-path: none;
+    -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% 66.67% no-repeat, radial-gradient(circle calc(var(--stgal-log-avw) / 2) at 50% 66.67%, #000 98%, transparent 100%);
+    mask: linear-gradient(#000 0 0) 0 0 / 100% 66.67% no-repeat, radial-gradient(circle calc(var(--stgal-log-avw) / 2) at 50% 66.67%, #000 98%, transparent 100%);
+}
+/* 菱形底框：转 45° 的正方形（对角线 = 边长），描边跟着转 */
+#stgal-root .stgal-log[data-stgal-avatar="break-diamond"] .stgal-log-av:not(.stgal-log-av-letter)::before {
+    inset: auto;
+    left: calc(var(--stgal-log-avw) * 0.1464);
+    top: calc(var(--stgal-log-avw) * 0.1464);
+    width: calc(var(--stgal-log-avw) * 0.7071);
+    height: calc(var(--stgal-log-avw) * 0.7071);
+    transform: rotate(45deg);
+}
+#stgal-root .stgal-log[data-stgal-avatar="break-diamond"] .stgal-log-av-letter { border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+#stgal-root .stgal-log[data-stgal-avatar="break-diamond"] .stgal-log-cut { clip-path: polygon(0 0, 100% 0, 100% 66.67%, 88.89% 66.67%, 50% 100%, 11.11% 66.67%, 0 66.67%); }
+#stgal-root .stgal-log[data-stgal-avatar="break-square"] .stgal-log-av-letter { border-radius: 0; }
+/* 破框时组头行顶多留半个边长，伸出的头不压到上一行 */
+#stgal-root .stgal-log[data-stgal-avatar^="break"] .stgal-log-row:has(.stgal-log-cut) { padding-top: calc(14px + var(--stgal-log-avw) / 2); }
 #stgal-root .stgal-log-body { grid-column: 2; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 #stgal-root .stgal-log-row-narration .stgal-log-body,
 #stgal-root .stgal-log-row:not(:has(.stgal-log-av)) .stgal-log-body { grid-column: 2; }
 #stgal-root .stgal-log-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 22px;
     font-family: var(--stgal-name-font);
     font-size: 15px;
     font-weight: 700;
@@ -742,6 +806,35 @@
     color: color-mix(in oklab, var(--stgal-log-hue) 78%, var(--stgal-fg));
 }
 #stgal-root .stgal-stage[data-stgal-tone="light"] .stgal-log-name { color: color-mix(in oklab, var(--stgal-log-hue) 55%, var(--stgal-fg)); }
+/* 情绪胶囊（P11，旧版 log-reader-style.js:121 + parts.js chipCss）：名字后的实色小底，圆角 / 底 / 字色 / 切角跟皮肤 */
+#stgal-root .stgal-log-chip {
+    display: inline-flex;
+    align-items: center;
+    height: calc(22px * var(--stgal-log-mk));
+    padding: 0 calc(var(--stgal-log-chip-px, 10px) * var(--stgal-log-mk));
+    border-radius: var(--stgal-log-chip-r, 99px);
+    background: var(--stgal-log-chip-bg, var(--stgal-placeholder));
+    clip-path: var(--stgal-log-chip-clip, none);
+    color: var(--stgal-log-chip-ink, color-mix(in srgb, var(--stgal-fg) 75%, transparent));
+    font-family: inherit;
+    font-size: max(9px, calc(13.5px * var(--stgal-log-mk)));
+    font-weight: 500;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
+/* User 行（P11）：关了 User 头像时正文占满整行；靠右时整行镜像，短句贴右、长句整块靠右（旧版 log-reader-style.js:122-135） */
+#stgal-root .stgal-log-row-noav { grid-template-columns: 1fr; }
+#stgal-root .stgal-log-row.stgal-log-row-noav .stgal-log-body { grid-column: 1; }
+#stgal-root .stgal-log[data-stgal-user-side="right"] .stgal-log-row-user:not(.stgal-log-row-noav) { grid-template-columns: 1fr var(--stgal-log-avw); }
+#stgal-root .stgal-log[data-stgal-user-side="right"] .stgal-log-row-user .stgal-log-av { grid-column: 2; }
+#stgal-root .stgal-log[data-stgal-user-side="right"] .stgal-log-row-user .stgal-log-body {
+    grid-column: 1;
+    grid-row: 1;
+    align-items: flex-end;
+    padding-left: calc(var(--stgal-log-avw) + var(--stgal-log-gap));
+}
+#stgal-root .stgal-log[data-stgal-user-side="right"] .stgal-log-row-user .stgal-log-name { flex-direction: row-reverse; }
+#stgal-root .stgal-log[data-stgal-user-side="right"] .stgal-log-row-user .stgal-log-text { max-width: 100%; }
 #stgal-root .stgal-log-text {
     white-space: pre-wrap;
     font-family: var(--stgal-text-font);
@@ -753,10 +846,48 @@
 #stgal-root .stgal-log-generating { padding: 12px 0 4px 76px; opacity: 0.6; font-size: 0.9em; }
 #stgal-root .igs-option-bubbles[data-stgal-choice-layout="log"] { bottom: 16px; max-height: 60%; }
 
+/* 页码进度条（P11，ui/PageScrubber.vue，旧版 page-scrubber.js:6-18：纵向时在顶部） */
+#stgal-root .stgal-scrubber {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    top: calc(4px + var(--stgal-bar-inset));
+    height: 22px;
+    z-index: 6;
+    cursor: pointer;
+    touch-action: none;
+    color: var(--stgal-fg);
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.55));
+}
+#stgal-root .stgal-scrubber-track,
+#stgal-root .stgal-scrubber-fill { position: absolute; left: 0; top: 10px; height: 2px; border-radius: 2px; background: currentColor; }
+#stgal-root .stgal-scrubber-track { right: 0; opacity: 0.28; }
+#stgal-root .stgal-scrubber-fill { opacity: 0.85; }
+#stgal-root .stgal-scrubber-knob { position: absolute; top: 7px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: currentColor; opacity: 0; transition: opacity 0.2s; }
+#stgal-root .stgal-scrubber:hover .stgal-scrubber-knob,
+#stgal-root .stgal-scrubber.is-dragging .stgal-scrubber-knob { opacity: 1; }
+#stgal-root .stgal-scrubber-tip {
+    position: absolute;
+    top: 20px;
+    transform: translateX(-50%);
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #1c1c1e;
+    color: #f5f5f7;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+#stgal-root .stgal-scrubber.is-dragging .stgal-scrubber-tip { opacity: 1; }
+
 @container stgal-stage (max-width: 640px) {
-    #stgal-root .stgal-log-list { padding: 48px 10px 12px; }
-    #stgal-root .stgal-log-row { grid-template-columns: 44px 1fr; column-gap: 10px; padding: 12px 4px; }
-    #stgal-root .stgal-log-av { width: 44px; height: 44px; border-radius: 11px; }
+    #stgal-root .stgal-log { --stgal-log-avw: 44px; --stgal-log-gap: 10px; }
+    #stgal-root .stgal-log-list { padding-top: 48px; padding-bottom: 12px; }
+    #stgal-root .stgal-log-row { padding: 12px 4px; }
+    #stgal-root .stgal-log-av { border-radius: min(var(--stgal-log-radius, 14px), 11px); }
     #stgal-root .stgal-log-generating { padding-left: 58px; }
 }
 

@@ -231,6 +231,7 @@ export const horrorMonitor: SkinDef = {
     desc: '监控录像的取景框与时间码，扫描线和噪点随恐惧加深，偶尔丢帧错位。',
     tone: 'dark',
     palette: { bg: '#121212', fg: '#e2e0da', bar: '#0c0c0c', stage: ['#1a1a1a', '#060606'], logBg: '#0f0f0f', accent: '#9c1b24', accentFg: '#f2efe8', nameBg: '#2a2a2a', nameFg: '#e2e0da' },
+    logReader: { ring: 'inset 0 0 0 1px #3a3c40', radius: 0, plate: '#1c1c1e', chip: { radius: 0, bg: '#1c1c1e', ink: '#ece8de' } },
     typography: { ...MONITOR_TYPOGRAPHY },
     waitMark: waitMark(MONITOR_CLICK_WAIT_MARK.shape, MONITOR_CLICK_WAIT_MARK.color, 'tap-steps'),
     dialogCss: [MONITOR_LENS_STYLE, MONITOR_DIALOG_STYLE].join('\n'),

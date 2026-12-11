@@ -112,6 +112,7 @@ export const scifiHoloSkin: SkinDef = {
     desc: '深色玻璃上的青蓝全息框，四角定位标与扫描光，准星等待符号。',
     tone: 'dark',
     palette: { bg: '#08121c', fg: '#e2f6ff', bar: '#0a1622', stage: ['#112436', '#03080e'], logBg: '#07101a', accent: '#5fe3ff', accentFg: '#03121a', nameBg: 'rgba(95,227,255,.28)', nameFg: '#aef5ff' },
+    logReader: { ring: 'inset 0 0 0 1px #1f4a66', radius: 2, plate: '#132238', chip: { radius: 0, bg: '#143049', ink: '#8fdcf0', clip: 'polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)' } },
     typography: { nameAlign: 'left', nameFont: FONT_SOURCE_HAN_SANS, textFont: FONT_NEO_XIHEI, thoughtFont: FONT_NEO_XIHEI, narrationFont: FONT_NEO_XIHEI, nameColor: '#aef5ff', textColor: '#e2f6ff', thoughtColor: '#8fdcf0', narrationColor: '#a3b8cc' },
     waitMark: waitMark('reticle', '#5fe3ff', 'tap-soft'),
     dialogCss: SCIFI_DIALOG_STYLE,

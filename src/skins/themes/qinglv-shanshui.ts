@@ -105,6 +105,7 @@ export const qinglvShanshui: SkinDef = {
     desc: '素绢底上一抹石青石绿远山，细线框与朱红小印，清雅的国风卷轴。',
     tone: 'light',
     palette: { bg: '#f2efe4', fg: '#26332f', bar: '#e6e2d3', stage: ['#eeeadc', '#d4d6c4'], logBg: '#f5f2e8', accent: '#2f5d7c', accentFg: '#f5f2e8', nameBg: '#2f5d7c', nameFg: '#f5f2e8' },
+    logReader: { ring: 'inset 0 0 0 1px #5f8f86', radius: 0, plate: '#dfe6dc', chip: { radius: 2, bg: '#d3ddd0', ink: '#3f6b6a' } },
     typography: { nameAlign: 'left', nameFont: FONT_HUIWEN, textFont: FONT_HUIWEN, thoughtFont: FONT_HUIWEN, narrationFont: FONT_HUIWEN, nameColor: '#1f2b28', textColor: '#26332f', thoughtColor: '#2f5d7c', narrationColor: '#56625d' },
     waitMark: waitMark('seal', '#b23a2a', 'tap-soft'),
     dialogCss: QINGLV_DIALOG_STYLE,

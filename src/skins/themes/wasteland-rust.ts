@@ -99,6 +99,7 @@ export const wastelandRustSkin: SkinDef = {
     desc: '暗钢铁板配铆钉与锈斑，黄黑警示条名牌，末日废土的粗粝感。',
     tone: 'dark',
     palette: { bg: '#1d1b17', fg: '#ece3cf', bar: '#171511', stage: ['#2e2a23', '#0e0d0a'], logBg: '#1a1814', accent: '#e3ae2f', accentFg: '#1b1915', nameBg: '#5a4a2c', nameFg: '#e9dcbf' },
+    logReader: { ring: 'inset 0 0 0 1px #6a6a6c, 0 0 0 3px #1c1c1e, 0 0 0 4px #4a4a4c', radius: 2, plate: '#2c2c2e', chip: { radius: 2, bg: '#38383a', ink: '#e3ae2f' } },
     typography: { nameAlign: 'left', nameFont: FONT_SMILEY, textFont: FONT_SOURCE_HAN_SANS, thoughtFont: FONT_SOURCE_HAN_SANS, narrationFont: FONT_SOURCE_HAN_SANS, nameColor: '#e9dcbf', textColor: '#ece3cf', thoughtColor: '#e3ae2f', narrationColor: '#b9ad94' },
     waitMark: waitMark('hazard', '#e3ae2f'),
     dialogCss: WASTELAND_DIALOG_STYLE,

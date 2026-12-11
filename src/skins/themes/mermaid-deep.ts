@@ -120,6 +120,7 @@ export const mermaidDeepSkin: SkinDef = {
     desc: '薄纱沉入深海蓝，一道水波细线托着人鱼尾鳍，气泡与水面波光缓缓明灭。',
     tone: 'dark',
     palette: { bg: '#0b1a33', fg: '#eaf1fb', bar: '#0e2140', stage: ['#16315c', '#050d1c'], logBg: '#0a172c', accent: '#8fb0e0', accentFg: '#06101f', nameBg: 'rgba(140,176,230,.45)', nameFg: '#f4f8ff' },
+    logReader: { ring: 'inset 0 0 0 1px #5b86c0', radius: 12, plate: '#142844', chip: { radius: 99, bg: '#1b3558', ink: '#b6cdf4' } },
     typography: { nameAlign: 'left', nameFont: FONT_CORMORANT, textFont: FONT_HUIWEN, thoughtFont: FONT_HUIWEN, narrationFont: FONT_HUIWEN, nameColor: '#f4f8ff', textColor: '#eaf1fb', thoughtColor: '#b6cdf4', narrationColor: '#c2cde0' },
     waitMark: waitMark('bubbles', '#c8dcf6', 'tap-hop'),
     dialogCss: MERMAID_DIALOG_STYLE,

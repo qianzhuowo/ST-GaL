@@ -97,6 +97,19 @@ describe('纵向阅读翻批', () => {
         expect(rows.map((r) => r.cont)).toEqual([false, true, false]);
         expect(nameHue('纱织')).toBe(nameHue('纱织'));
     });
+
+    it('同一人换了情绪组另起一组（同组不同词、没写情绪都沿用）；用户楼的行以楼层名字为说话人', () => {
+        const s = buildScript([
+            parseFloor(0, '纱织', false, '[igs-char:纱织|开心|甲][igs-char:纱织|高兴|乙][igs-char:纱织||丙][igs-char:纱织|生气|丁][igs-char:纱织|生气|戊]风吹过。'),
+            parseFloor(1, '阿明', true, '走吧'),
+        ]);
+        const group = (m: string) => ({ 开心: '喜悦', 高兴: '喜悦', 生气: '愤怒' } as Record<string, string>)[m] ?? m;
+        const rows = logRows(s, s.length - 1, () => true, group);
+        expect(rows.map((r) => [r.speaker, r.mood, r.cont])).toEqual([
+            ['纱织', '开心', false], ['纱织', '高兴', true], ['纱织', '', true], ['纱织', '生气', false], ['纱织', '生气', true],
+            ['', '', false], ['阿明', '', false],
+        ]);
+    });
 });
 
 describe('窄屏自动纵向', () => {
@@ -125,9 +138,13 @@ describe('窄屏自动纵向', () => {
 });
 
 describe('阅读设置', () => {
-    it('默认同旧版：电脑浮窗、每次 4 页、窄屏自动纵向关、底纱 85% / 100%；底纱只收 50–100 的 5 的倍数', () => {
-        expect(defaultSettings().reader).toEqual({ window: 'pc', perTap: 4, autoLog: false, veil: 85, density: 100 });
+    it('默认同旧版：电脑浮窗、每次 4 页、窄屏自动纵向关、底纱 85% / 100%、User 头像开且同侧、圆角方、情绪胶囊开且中号、进度条关、标准离边；底纱只收 50–100 的 5 的倍数', () => {
+        expect(defaultSettings().reader).toEqual({
+            window: 'pc', perTap: 4, autoLog: false, veil: 85, density: 100,
+            userAvatar: true, userSide: 'same', avatarStyle: 'card', chip: true, moodSize: 'm', scrubber: false, edge: 'normal',
+        });
         expect(normalizeSettings({ reader: { veil: 60, density: '75' } } as never).reader).toMatchObject({ veil: 60, density: 75 });
         expect(normalizeSettings({ reader: { veil: 62, density: 40 } } as never).reader).toMatchObject({ veil: 85, density: 100 });
+        expect(normalizeSettings({ reader: { avatarStyle: 'break-diamond', edge: 'huge', userAvatar: false } } as never).reader).toMatchObject({ avatarStyle: 'break-diamond', edge: 'normal', userAvatar: false });
     });
 });

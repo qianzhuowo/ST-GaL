@@ -226,6 +226,7 @@ export const horrorGore: SkinDef = {
     desc: '近黑底与骨白字，名牌下渗出一道暗红细流，恐惧越深流得越长、画面越冷。',
     tone: 'dark',
     palette: { bg: '#121214', fg: '#e4e1d9', bar: '#0e0e10', stage: ['#1c1c1e', '#08080a'], logBg: '#101012', accent: '#9c1b24', accentFg: '#f2efe8', nameBg: '#6b1720', nameFg: '#e4e1d9' },
+    logReader: { ring: 'inset 0 0 0 1px #6b1720', radius: 0, plate: '#1c1c1e', chip: { radius: 0, bg: '#6b1720', ink: '#e4e1d9' } },
     typography: { ...GORE_REGISTRY_VALUES.typography },
     waitMark: waitMark(GORE_REGISTRY_VALUES.clickWaitMark.shape, GORE_REGISTRY_VALUES.clickWaitMark.color),
     dialogCss: GORE_DIALOG_STYLE,

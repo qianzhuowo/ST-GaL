@@ -3,7 +3,7 @@
 import { ref } from 'vue';
 import type { Host } from '@/host/context';
 import { GEN_PREFIX, packImageIdOf } from '@/assets/card-pack';
-import { mergeGroups, type LabelGroup } from '@/assets/mood-groups';
+import { DEFAULT_MOOD_GROUPS, mergeGroups, resolveGroup, type LabelGroup } from '@/assets/mood-groups';
 import { resolveBackground, resolveCharacterKey, resolveSprite, type MatchGroups } from '@/assets/match';
 import { getImage, getPack, type StoredPack } from '@/assets/store';
 import type { SceneState } from '@/stage/script';
@@ -92,6 +92,11 @@ export function createAssetLibrary() {
         return [...out];
     }
 
+    /** 情绪词 → 情绪组（图包的组并在预设之后，与立绘匹配同一套）；归不进组时用原词 */
+    function moodGroup(mood: string): string {
+        return resolveGroup(mood, mergeGroups(DEFAULT_MOOD_GROUPS, groups().moodGroups)) ?? mood;
+    }
+
     function sprite(character: string, mood: string, outfit = ''): ResolvedImage {
         const g = groups();
         for (const pack of packs.value) {
@@ -146,7 +151,7 @@ export function createAssetLibrary() {
         urls.clear();
     }
 
-    return { packs, version, load, canonicalName, aliasesOf, sprite, background, backgroundRef, imageUrl, worldviews, dispose };
+    return { packs, version, load, canonicalName, aliasesOf, moodGroup, sprite, background, backgroundRef, imageUrl, worldviews, dispose };
 }
 
 export type AssetLibrary = ReturnType<typeof createAssetLibrary>;

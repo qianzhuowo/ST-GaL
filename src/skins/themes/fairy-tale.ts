@@ -131,6 +131,7 @@ export const fairyTale: SkinDef = {
     desc: '奶油纸面镶鼠尾草格子布边，角落野餐篮、雏菊与草莓，像一页童话插画。',
     tone: 'light',
     palette: { bg: '#f6f0e0', fg: '#4a4034', bar: '#ece4cf', stage: ['#f3ecd8', '#dcd3b8'], logBg: '#f8f3e6', accent: '#7a8a52', accentFg: '#fbf6ea', nameBg: '#b65a4d', nameFg: '#fbf6ea' },
+    logReader: { ring: 'inset 0 0 0 1.5px #e9a597, 0 0 0 3px #f6f1e2, 0 0 0 4px #e0d8c0', radius: 14, plate: '#e9e6cf', chip: { radius: 99, bg: '#f2dfd3', ink: '#a8503f' } },
     typography: { nameAlign: 'left', nameFont: FONT_ZCOOL_KUAILE, textFont: FONT_WENKAI, thoughtFont: FONT_WENKAI, narrationFont: FONT_WENKAI, nameColor: '#b65a4d', textColor: '#4a4034', thoughtColor: '#6f8250', narrationColor: '#776c5c' },
     waitMark: waitMark('strawberry', '#dc6a5c', 'tap-hop'),
     dialogCss: FAIRY_DIALOG_STYLE,

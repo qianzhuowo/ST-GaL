@@ -35,6 +35,7 @@ export const adventureJourney: SkinDef = {
     desc: '旧地图色的纸面压着深棕皮革边，铜扣名牌和罗盘指针，像一本冒险手账。',
     tone: 'light',
     palette: { bg: '#e9dfc7', fg: '#45372d', bar: '#ddd1b8', stage: ['#e9dfc7', '#cbbd9f'], logBg: '#f1e9d6', accent: '#4b5b3a', accentFg: '#f3ead2', nameBg: '#433831', nameFg: '#f0dcb8' },
+    logReader: { ring: 'inset 0 0 0 1px #a08a62, 0 0 0 3px #e9dfc7, 0 0 0 4px #c9b890', radius: 5, plate: '#ded2b6', chip: { radius: 4, bg: '#d6c9a8', ink: '#6c4a22' } },
     typography: {
         nameAlign: 'center', nameFont: FONT_CINZEL, textFont: FONT_NEO_ZHISONG, thoughtFont: FONT_NEO_ZHISONG, narrationFont: FONT_NEO_ZHISONG,
         nameColor: '#f0dcb8', textColor: '#45372d', thoughtColor: '#9a6a2c', narrationColor: '#6c5b4d',

@@ -13,7 +13,7 @@ import { defaultSpriteSettings, normalizeSpriteSettings, type SpriteSettings } f
 import { defaultSceneSettings, normalizeSceneSettings, type SceneSettings } from '@/stage/scene-direction';
 import { defaultChoiceSettings, normalizeChoiceSettings, type ChoiceSettings } from '@/stage/choices';
 import { normalizeWindowMode, DEFAULT_WINDOW_MODE, type WindowMode } from '@/ui/window/model';
-import { DENSITY_DEFAULT, PER_TAP_DEFAULT, VEIL_DEFAULT, normalizePercent, normalizePerTap } from '@/reading/log-batch';
+import { DENSITY_DEFAULT, VEIL_DEFAULT, normalizeLogChoice, normalizePercent, normalizePerTap, type LOG_CHOICES } from '@/reading/log-batch';
 
 export const SETTINGS_KEY = 'stgal';
 
@@ -26,6 +26,14 @@ export interface ReaderSettings {
     /** 纵向底纱高度（占画面高 %）与浓度（不透明度 %），取 LOG_PERCENTS */
     veil: number;
     density: number;
+    /** 纵向阅读外观（P11，默认值同旧版 log-reader-settings.js:62-76）：User 行出头像、User 行位置、头像样式、名字后的情绪胶囊与大小、页码进度条、离边 */
+    userAvatar: boolean;
+    userSide: (typeof LOG_CHOICES.userSide)[number];
+    avatarStyle: (typeof LOG_CHOICES.avatarStyle)[number];
+    chip: boolean;
+    moodSize: (typeof LOG_CHOICES.moodSize)[number];
+    scrubber: boolean;
+    edge: (typeof LOG_CHOICES.edge)[number];
 }
 
 export interface StGalSettings {
@@ -106,7 +114,7 @@ export function defaultSettings(): StGalSettings {
         enabled: true,
         entry: { wand: true, qr: true },
         layout: 'adv',
-        reader: { window: DEFAULT_WINDOW_MODE, perTap: PER_TAP_DEFAULT, autoLog: false, veil: VEIL_DEFAULT, density: DENSITY_DEFAULT },
+        reader: normalizeReader({ window: DEFAULT_WINDOW_MODE }),
         modules: {},
         prompt: { enabled: true, depth: 1 },
         theme: defaultTheme(),
@@ -169,6 +177,13 @@ function normalizeReader(raw: unknown): ReaderSettings {
         autoLog: src.autoLog === true,
         veil: normalizePercent(src.veil, VEIL_DEFAULT),
         density: normalizePercent(src.density, DENSITY_DEFAULT),
+        userAvatar: src.userAvatar !== false,
+        userSide: normalizeLogChoice('userSide', src.userSide),
+        avatarStyle: normalizeLogChoice('avatarStyle', src.avatarStyle),
+        chip: src.chip !== false,
+        moodSize: normalizeLogChoice('moodSize', src.moodSize),
+        scrubber: src.scrubber === true,
+        edge: normalizeLogChoice('edge', src.edge),
     };
 }
 

@@ -6,6 +6,7 @@ import { DIALOG_BASE_CSS } from './parts/base';
 import { CHOICE_BASE_CSS } from './parts/choices';
 import { hudCss } from './parts/hud';
 import { itemFrameCss } from './parts/item-frame';
+import { logReaderCss } from './parts/log-reader';
 import { TYPESETTING_CSS, typographyCss } from './parts/typography';
 import { WAIT_MARK_BASE_CSS, waitMarkCss } from './parts/wait-mark';
 import type { SkinDef } from './types';
@@ -82,7 +83,7 @@ export function baseSkinCss(scope: string): string {
     return withScope([DIALOG_BASE_CSS, WAIT_MARK_BASE_CSS, TYPESETTING_CSS, CHOICE_BASE_CSS].join('\n'), scope);
 }
 
-/** 单套皮肤的全部规则（对话框、排版、等待符号、选项、状态栏、物品卡、特例、过场标题卡），作用域替换成 scope，素材占位符换成 URL */
+/** 单套皮肤的全部规则（对话框、排版、等待符号、选项、状态栏、物品卡、特例、过场标题卡、纵向阅读），作用域替换成 scope，素材占位符换成 URL */
 export function skinCss(skin: SkinDef, scope: string): string {
     return resolveSkinAssets(withScope([
         skin.dialogCss,
@@ -93,5 +94,6 @@ export function skinCss(skin: SkinDef, scope: string): string {
         itemFrameCss(skin.id, skin.item),
         skin.extraCss ?? '',
         skin.titleCard?.css ?? '',
+        logReaderCss(skin.id, skin.logReader),
     ].join('\n'), scope));
 }

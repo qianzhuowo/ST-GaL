@@ -64,6 +64,7 @@ export const elegantEuropean: SkinDef = {
     desc: '通栏黑纱上下两道银线，正中卷草饰纹，花体名字，像宫廷剧的字幕。',
     tone: 'dark',
     palette: { bg: '#101018', fg: '#eeeaf3', bar: '#191824', stage: ['#25223a', '#0c0c14'], logBg: '#0e0e16', accent: '#8f7fd0', accentFg: '#ffffff', nameBg: 'rgba(120,100,200,.55)', nameFg: '#ffffff' },
+    logReader: { ring: 'inset 0 0 0 1px #8a7db8', radius: 16, plate: '#2c2a3e', chip: { radius: 99, bg: '#363350', ink: '#c3b4e6' } },
     typography: {
         nameAlign: 'left', nameFont: FONT_GREAT_VIBES, textFont: FONT_SERIF, thoughtFont: FONT_SERIF, narrationFont: FONT_SERIF,
         nameColor: '#ffffff', textColor: '#eeeaf3', thoughtColor: '#c3b4e6', narrationColor: '#d4cfdc',

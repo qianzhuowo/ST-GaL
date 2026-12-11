@@ -221,6 +221,7 @@ export const yumeKawaii: SkinDef = {
     desc: '冰蓝玻璃铺满白色星纹，粗白描边配蝴蝶结与小翅膀，甜而不腻。',
     tone: 'light',
     palette: { bg: '#eef3fa', fg: '#4e6489', bar: '#e1e9f4', stage: ['#e8eef8', '#c9d6ea'], logBg: '#f3f6fb', accent: '#6f88ad', accentFg: '#ffffff', nameBg: '#a9bdd8', nameFg: '#ffffff' },
+    logReader: { ring: 'inset 0 0 0 1.5px #c3d1e4, 0 0 0 2px #ffffff, 0 0 0 3.5px #d4dfec', radius: 14, plate: '#dfe8f4', chip: { radius: 99, bg: '#dfe8f4', ink: '#6f88ad' } },
     typography: { nameAlign: 'center', nameFont: YK_FONT_TITLE, textFont: YK_FONT_BODY, thoughtFont: YK_FONT_BODY, narrationFont: YK_FONT_BODY, nameColor: '#6f88ad', textColor: '#4e6489', thoughtColor: '#6f88ad', narrationColor: '#647a9c' },
     waitMark: waitMark('angel-wing', '#8aa2c6', 'tap-hop'),
     dialogCss: YUME_KAWAII_DIALOG_STYLE,

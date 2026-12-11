@@ -24,6 +24,24 @@ export function normalizePercent(raw: unknown, fallback: number): number {
     return LOG_PERCENTS.includes(n) ? n : fallback;
 }
 
+/** 纵向阅读的外观选项（P11，旧版 log-reader-settings.js:2-20、56-84）：单选项的取值表，第一个是默认值 */
+export const LOG_CHOICES = Object.freeze({
+    /** 头像样式：圆角方 / 圆形 / 破框（头顶伸出底框，底框方 / 圆 / 菱形）；外形是通用几何，描边、圆角、底色由皮肤给（skins/parts/log-reader.ts） */
+    avatarStyle: ['card', 'circle', 'break-square', 'break-circle', 'break-diamond'],
+    /** User 行：与角色同侧 / 靠右（聊天式） */
+    userSide: ['same', 'right'],
+    /** 情绪胶囊大小：大 / 中 / 小（旧版还管情绪符号，新版没有符号） */
+    moodSize: ['m', 'l', 's'],
+    /** 列表离边：标准 / 贴边 / 宽松 */
+    edge: ['normal', 'flush', 'wide'],
+} as const);
+export type LogChoiceKey = keyof typeof LOG_CHOICES;
+
+export function normalizeLogChoice<K extends LogChoiceKey>(key: K, raw: unknown): (typeof LOG_CHOICES)[K][number] {
+    const list = LOG_CHOICES[key] as readonly string[];
+    return (list.includes(raw as string) ? raw : list[0]) as (typeof LOG_CHOICES)[K][number];
+}
+
 /** 窄屏：舞台宽 ≤ 640（旧版 log-reader-model.js:9 LOG_NARROW_WIDTH；这里量的是舞台，同皮肤的 @container 规则） */
 export const LOG_NARROW_WIDTH = 640;
 
@@ -106,23 +124,32 @@ export interface LogRow {
     step: Step;
     /** 行前的换场分隔线文字（「放学后 · 天台」），没有为空 */
     scene: string;
-    /** 同一人接着说（中间没有分隔线、不跨楼）：不再画头像与名字 */
+    /** 这一行的说话人：台词 / 心里话是角色，用户楼是楼层名字（酒馆用户名），旁白为空 */
+    speaker: string;
+    /** 台词 / 心里话的情绪词（组头名字后的情绪胶囊），没有为空 */
+    mood: string;
+    /** 同一人接着说、情绪组没变（中间没有分隔线、不跨楼）：不再画头像与名字 */
     cont: boolean;
 }
 
 function speakerOf(step: Step): string {
     const e = step.event;
-    return e.kind === 'say' || e.kind === 'thought' ? e.character : '';
+    if (e.kind === 'say' || e.kind === 'thought') return e.character;
+    return e.kind === 'narration' && step.isUser ? step.speaker : '';
 }
 
 /**
  * 纵向列表里的行：游标之前（含）的可见页 + 读过的页（跳回去时后面读过的行不消失，没读过的不剧透）。
  * 地点或时间变了时在行前插分隔线（旧版 log-reader-model.js:51-59：换了的时间 + 地点），第一行前不插。
+ * 同一人连着说是一组，只有组头出头像与名字；写了情绪且情绪组和本组不同就另起一组，没写情绪的沿用本组
+ * （旧版 log-reader-model.js:119-139 isContinuation）。groupOf：情绪词 → 情绪组（与立绘匹配同一套），归不进组时用原词。
  */
-export function logRows(steps: readonly Step[], cursor: number, isRead: (step: Step) => boolean): LogRow[] {
+export function logRows(steps: readonly Step[], cursor: number, isRead: (step: Step) => boolean, groupOf: (mood: string) => string = (m) => m): LogRow[] {
     const rows: LogRow[] = [];
     let scene = { location: '', time: '', weather: '' };
     let pending = '';
+    /** 本组的情绪组（组里最近写了的情绪），没写过为空 */
+    let groupMood = '';
     for (const step of steps) {
         const e = step.event;
         if (e.kind === 'scene') {
@@ -136,8 +163,12 @@ export function logRows(steps: readonly Step[], cursor: number, isRead: (step: S
         if (!isVisibleStep(step) || (step.index > cursor && !isRead(step))) continue;
         const prev = rows[rows.length - 1];
         const label = rows.length ? pending : '';
-        const who = speakerOf(step);
-        rows.push({ step, scene: label, cont: Boolean(prev && !label && who && prev.step.floor === step.floor && speakerOf(prev.step) === who) });
+        const speaker = speakerOf(step);
+        const mood = e.kind === 'say' || e.kind === 'thought' ? e.mood : '';
+        const group = mood ? groupOf(mood) || mood : '';
+        const cont = Boolean(prev && !label && speaker && prev.step.floor === step.floor && prev.speaker === speaker && (!group || group === groupMood));
+        if (!cont) groupMood = group;
+        rows.push({ step, scene: label, speaker, mood, cont });
         pending = '';
     }
     return rows;

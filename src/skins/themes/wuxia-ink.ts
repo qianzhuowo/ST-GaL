@@ -191,6 +191,7 @@ export const wuxiaInkSkin: SkinDef = {
     desc: '拓片质感的浓墨横幅，毛笔题名与一枝海棠，月白字迹，江湖气十足。',
     tone: 'dark',
     palette: { bg: '#0f0e0d', fg: '#ece7dd', bar: '#0b0a09', stage: ['#1f1d1a', '#060505'], logBg: '#0d0c0b', accent: '#a8382a', accentFg: '#f3eee4', nameBg: '#a8382a', nameFg: '#f3eee4' },
+    logReader: { ring: 'inset 0 0 0 1px #6a6862', radius: 2, plate: '#242423', chip: { radius: 99, bg: '#2c2c2b', ink: '#ece7dd' } },
     typography: { nameAlign: 'left', nameFont: FONT_MASHANZHENG, textFont: FONT_NEO_ZHISONG, thoughtFont: FONT_NEO_ZHISONG, narrationFont: FONT_NEO_ZHISONG, nameColor: '#f3eee4', textColor: '#ece7dd', thoughtColor: '#a39e95', narrationColor: '#c7c1b6' },
     waitMark: waitMark('brush-tick', '#a8382a', 'tap-breath'),
     dialogCss: WUXIA_DIALOG_STYLE,

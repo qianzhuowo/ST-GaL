@@ -85,6 +85,8 @@ export interface SkinDef {
     extraCss?: string;
     /** 过场标题卡的专属样式（P10）；不写就只用 palette 取色的通用卡 */
     titleCard?: SkinTitleCard;
+    /** 纵向阅读的头像与情绪胶囊（P11）：外形几何在 styles/main.css，这里只给描边、圆角与颜色（parts/log-reader.ts 写成变量） */
+    logReader: SkinLogReader;
     /** 恐怖皮肤：默认恐惧档位 */
     dread?: DreadLevel;
 }
@@ -97,6 +99,30 @@ export interface SkinTitleCard {
     css?: string;
     /** 最短停留时长（ms）：入场动画比快档长的皮肤用（水墨武侠展卷 3600） */
     minMs?: number;
+}
+
+/**
+ * 纵向阅读跟皮肤（移植自 qzGaLSystem log-reader-parts.js SPECS 的 ring / r / chip 与 log-reader-theme.js 的 plate）。
+ * 头像样式（圆角方 / 圆 / 破框）是设置，不归皮肤；皮肤只决定描边、圆角方的圆角和底色。
+ */
+export interface SkinLogReader {
+    /** 头像描边（box-shadow 值）；破框时描在底框上 */
+    ring: string;
+    /** 圆角方头像的圆角（px），不写为 14 */
+    radius?: number;
+    /** 头像底、破框底框、胶囊默认底 */
+    plate: string;
+    chip: {
+        radius: number;
+        /** 不写用 plate */
+        bg?: string;
+        /** 不写用次要字色 */
+        ink?: string;
+        /** 切角（clip-path） */
+        clip?: string;
+        /** 左右内边距（px，中号前的基准），不写为 10 */
+        padX?: number;
+    };
 }
 
 /** 皮肤给演出壳（工具栏、NVL、日志、空舞台）的配色 */

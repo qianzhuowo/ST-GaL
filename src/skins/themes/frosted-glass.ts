@@ -25,6 +25,7 @@ export const frostedGlass: SkinDef = {
     desc: '半透明深灰磨砂卡片，圆角胶囊名牌，干净中性、不抢画面。',
     tone: 'dark',
     palette: { bg: '#15171a', fg: '#ecebe6', bar: '#1d2024', stage: ['#2b3036', '#101215'], logBg: '#121417', accent: '#ece6da', accentFg: '#15171a', nameBg: 'rgba(255,255,255,.16)', nameFg: '#ffffff' },
+    logReader: { ring: 'inset 0 0 0 1px #4a4a50, inset 0 1px 0 #5c5c63', plate: '#2c2c2f', chip: { radius: 6 } },
     typography: {
         nameAlign: 'left', nameFont: FONT_SANS, textFont: FONT_SANS, thoughtFont: FONT_SANS, narrationFont: FONT_SANS,
         nameColor: '#ffffff', textColor: '#f4f4f6', thoughtColor: '#b8bcc6', narrationColor: '#e6e6ea',

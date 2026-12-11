@@ -186,6 +186,7 @@ export const xianxiaInkSkin: SkinDef = {
     desc: '焦墨框体上方压着层层云头，名字下一道剑气，朱红剑形等待符号。',
     tone: 'dark',
     palette: { bg: '#16191a', fg: '#eae2d1', bar: '#111414', stage: ['#262b2b', '#0a0c0c'], logBg: '#131616', accent: '#9fc0c8', accentFg: '#111414', nameBg: 'rgba(95,127,134,.55)', nameFg: '#f7f1e4' },
+    logReader: { ring: 'inset 0 0 0 1px #5a5a56', radius: 0, plate: '#242423', chip: { radius: 2, bg: '#2a2a29', ink: '#9fc0c8' } },
     typography: { nameAlign: 'left', nameFont: FONT_HUIWEN, textFont: FONT_HUIWEN, thoughtFont: FONT_HUIWEN, narrationFont: FONT_HUIWEN, nameColor: '#f7f1e4', textColor: '#eae2d1', thoughtColor: '#9fc0c8', narrationColor: '#c4bcae' },
     waitMark: waitMark('sword', '#b23a2a'),
     dialogCss: XIANXIA_DIALOG_STYLE,

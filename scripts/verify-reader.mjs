@@ -13,8 +13,10 @@
 // 翻下一页用空格，不用 →（最后一页按 → 会让酒馆开始生成）。
 // 截图到 scripts/.out/reader/：log-wide.png、log-390.png、window-pc.png、window-mobile.png、log-light.png。
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { deflateSync } from 'node:zlib';
 import { openSession, createChecker, isTT, openSettings, closeSettings, isolateHostHiding } from './lib/session.mjs';
 import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
+import { zipStore } from './lib/zip-store.mjs';
 
 const OUT = new URL('./.out/reader/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -27,14 +29,54 @@ page.on('pageerror', (e) => errors.push(String(e)));
 const sleep = (ms) => page.waitForTimeout(ms);
 
 const TAG = 'reader';
-const say = (who, text) => `[igs-char:${who}|平和|${text}]`;
-// 楼 1：教室 6 句（4 + 2 两批）→ 换天台 2 句；楼 2（用户）；楼 3：带选项
+const say = (who, text, mood = '平和') => `[igs-char:${who}|${mood}|${text}]`;
+// 楼 1：教室 6 句（4 + 2 两批）→ 换天台 2 句；楼 2（用户）；楼 3：小雪两句（平和 → 生气：换了情绪组另起一组），带选项
 const FLOORS = [
     { mes: ['[igs-scene:教室|放学后|晴]', say('小雪', '甲一'), say('小雪', '甲二'), say('阿玲', '甲三'), '甲四：风吹进来。', say('小美', '甲五'), say('小雪', '甲六'),
         '[igs-scene:天台|黄昏|晴]', say('阿玲', '乙一'), say('小美', '乙二')].join('\n') },
     { mes: '我们走吧', user: true },
-    { mes: [say('小雪', '丙一'), say('阿玲', '丙二'), '[igs-choice:去小卖部|回教室]'].join('\n') },
+    { mes: [say('小雪', '丙一'), say('小雪', '丙二', '生气'), '[igs-choice:去小卖部|回教室]'].join('\n') },
 ];
+/** P11 七项的默认值（同旧版 log-reader-settings.js） */
+const P11_DEFAULTS = { userAvatar: true, userSide: 'same', avatarStyle: 'card', chip: true, moodSize: 'm', scrubber: false, edge: 'normal' };
+
+// 测试图包：小雪一张立绘（透明底上一个头 + 身子），用来看圆角方 / 圆形 / 破框头像的差别；收尾删掉
+function crc32(bytes) {
+    let c = ~0;
+    for (const b of bytes) { c ^= b; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); }
+    return ~c >>> 0;
+}
+function pngChunk(type, data) {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body));
+    return Buffer.concat([len, body, crc]);
+}
+function figurePng(w = 240, h = 600) {
+    const raw = Buffer.alloc((w * 4 + 1) * h);
+    for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+            const o = y * (w * 4 + 1) + 1 + x * 4;
+            const head = (x - 120) ** 2 + (y - 70) ** 2 <= 30 ** 2;
+            const hair = head && y < 62;
+            const body = y >= 104 && Math.abs(x - 120) <= 30 + (y - 104) * 0.5;
+            if (!head && !body) continue;
+            const [r, g, b] = hair ? [70, 50, 60] : head ? [250, 214, 190] : [230, 120, 140];
+            raw[o] = r; raw[o + 1] = g; raw[o + 2] = b; raw[o + 3] = 255;
+        }
+    }
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
+    return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), pngChunk('IHDR', ihdr), pngChunk('IDAT', deflateSync(raw)), pngChunk('IEND', Buffer.alloc(0))]);
+}
+function buildPack(cardName) {
+    const manifest = {
+        format: 'igs-character-card', version: 1, characterName: cardName,
+        library: { characters: { 小雪: { 平和: 'igs-gen:snow' } }, scenes: {} },
+        images: { snow: { id: 'snow', files: { dataUrl: { name: 'images/0-snow-dataUrl.png', mime: 'image/png' } } } },
+    };
+    return Buffer.from(zipStore([{ name: 'pack.json', bytes: Buffer.from(JSON.stringify(manifest)) }, { name: 'images/0-snow-dataUrl.png', bytes: figurePng() }]));
+}
 
 let cdp = null;
 const cdpOf = async () => (cdp ??= await page.context().newCDPSession(page));
@@ -177,6 +219,125 @@ async function fullscreenChecks(label, before) {
 
 let original = null;
 let restoreHiding = null;
+let packImported = false;
+
+/** P11 的一组检查：翻到最新（楼 2 用户、楼 3 小雪丙一 / 丙二），逐项改设置、量、截图（scripts/.out/reader/p11-<项>-<w>.png），改回默认 */
+async function p11Checks(w) {
+    await page.evaluate(() => document.querySelector('#stgal-root .stgal-overlay')?.focus({ preventScroll: true }));
+    await page.keyboard.press('End');
+    await sleep(300);
+    const probe = () => page.evaluate(() => {
+        const all = [...document.querySelectorAll('#stgal-root .stgal-log-row')];
+        const byText = (t) => all.filter((e) => (e.querySelector('.stgal-log-text')?.textContent ?? '').startsWith(t)).at(-1);
+        const user = byText('我们走吧');
+        const one = byText('丙一');
+        const two = byText('丙二');
+        const rect = (el) => (el ? el.getBoundingClientRect() : null);
+        const av = one?.querySelector('.stgal-log-av');
+        const avCs = av ? getComputedStyle(av) : null;
+        const chip = one?.querySelector('.stgal-log-chip');
+        const list = document.querySelector('#stgal-root .stgal-log-list');
+        return {
+            userName: user?.querySelector('.stgal-log-name b')?.textContent ?? '',
+            userAv: Boolean(user?.querySelector('.stgal-log-av')),
+            userAvRight: user?.querySelector('.stgal-log-av') ? rect(user.querySelector('.stgal-log-av')).left > rect(user.querySelector('.stgal-log-body')).left : false,
+            chips: [one?.querySelector('.stgal-log-chip')?.textContent ?? '', two?.querySelector('.stgal-log-chip')?.textContent ?? ''],
+            twoCont: two?.classList.contains('stgal-log-row-cont') ?? null,
+            img: avCs ? avCs.getPropertyValue('--stgal-log-img').trim() !== '' : false,
+            radius: avCs?.borderRadius ?? '',
+            ring: avCs?.boxShadow ?? '',
+            avH: rect(av)?.height ?? 0,
+            cutH: rect(one?.querySelector('.stgal-log-cut'))?.height ?? 0,
+            cutShown: one?.querySelector('.stgal-log-cut') ? getComputedStyle(one.querySelector('.stgal-log-cut')).display !== 'none' : false,
+            plateTf: av ? getComputedStyle(av, '::before').transform : '',
+            chipH: Math.round(rect(chip)?.height ?? 0),
+            chipClip: chip ? getComputedStyle(chip).clipPath : '',
+            pad: list ? parseFloat(getComputedStyle(list).paddingLeft) : -1,
+            scrubber: Boolean(document.querySelector('#stgal-root .stgal-scrubber')),
+            current: document.querySelector('#stgal-root .stgal-log-row-current .stgal-log-text')?.textContent ?? '',
+        };
+    });
+    const set = (key, value) => pick('look', `data-stgal-reader="${key}"`, value);
+    const setBox = async (key, on) => {
+        await openSettings(page, 'look');
+        await page.evaluate(({ key, on }) => {
+            const box = document.querySelector(`#stgal-settings [data-stgal-reader="${key}"]`);
+            if (!box || box.checked === on) return;
+            box.checked = on;
+            box.dispatchEvent(new Event('change', { bubbles: true }));
+        }, { key, on });
+        await closeSettings(page);
+        await sleep(150);
+    };
+    let p = await probe();
+    check(`P11 ${w}：默认——User 行有名字和头像、名字后有情绪胶囊、小雪平和 → 生气换了情绪组另起一组、圆角方头像带皮肤描边`,
+        Boolean(p.userName) && p.userAv && p.chips[0] === '平和' && p.chips[1] === '生气' && p.twoCont === false && p.radius !== '50%' && p.ring !== 'none' && (!packImported || p.img),
+        JSON.stringify(p));
+    await shot(`p11-default-${w}.png`);
+    await set('avatarStyle', 'circle');
+    p = await probe();
+    check(`P11 ${w}：头像样式「圆形」`, p.radius === '50%', p.radius);
+    await shot(`p11-avatar-circle-${w}.png`);
+    for (const plate of ['square', 'circle', 'diamond']) {
+        await set('avatarStyle', `break-${plate}`);
+        p = await probe();
+        const ok = packImported ? p.cutShown && p.cutH > p.avH * 1.3 && (plate !== 'diamond' || p.plateTf !== 'none') : true;
+        check(`P11 ${w}：头像样式「破框 · ${plate}」：立绘层高出底框${plate === 'diamond' ? '、底框转 45°' : ''}`, ok, JSON.stringify({ cutH: p.cutH, avH: p.avH, tf: p.plateTf }));
+        await shot(`p11-avatar-break-${plate}-${w}.png`);
+    }
+    await set('avatarStyle', 'card');
+    await set('userSide', 'right');
+    p = await probe();
+    check(`P11 ${w}：User 位置「靠右」：User 头像在正文右边`, p.userAvRight, JSON.stringify(p));
+    await shot(`p11-user-right-${w}.png`);
+    await set('userSide', 'same');
+    await setBox('userAvatar', false);
+    p = await probe();
+    check(`P11 ${w}：关「显示 User 头像」：User 行只留名字`, !p.userAv && Boolean(p.userName), JSON.stringify(p));
+    await shot(`p11-user-noavatar-${w}.png`);
+    await setBox('userAvatar', true);
+    const chipM = p.chipH;
+    await set('moodSize', 'l');
+    p = await probe();
+    check(`P11 ${w}：情绪大小「大」：胶囊 22px（中号 ${chipM}）`, p.chipH === 22 && chipM < 22, `${p.chipH} / ${chipM}`);
+    await shot(`p11-mood-large-${w}.png`);
+    await set('moodSize', 'm');
+    await setBox('chip', false);
+    p = await probe();
+    check(`P11 ${w}：关「名字后显示情绪」：没有胶囊`, p.chips.every((c) => c === ''), JSON.stringify(p.chips));
+    await shot(`p11-chip-off-${w}.png`);
+    await setBox('chip', true);
+    const padN = p.pad;
+    await set('edge', 'flush');
+    const flush = (await probe()).pad;
+    await shot(`p11-edge-flush-${w}.png`);
+    await set('edge', 'wide');
+    const wide = (await probe()).pad;
+    await shot(`p11-edge-wide-${w}.png`);
+    check(`P11 ${w}：离边距离贴边 8 / 标准 18 / 宽松 28`, flush === 8 && padN === 18 && wide === 28, JSON.stringify({ flush, padN, wide }));
+    await set('edge', 'normal');
+    await setBox('scrubber', true);
+    p = await probe();
+    check(`P11 ${w}：页码进度条显示（本楼 2 页）`, p.scrubber, JSON.stringify(p));
+    await shot(`p11-scrubber-${w}.png`);
+    // 点进度条最左 = 本楼第 1 页（丙一），点在条上不推进
+    const sb = await page.locator('#stgal-root .stgal-scrubber').boundingBox();
+    if (sb) {
+        await page.mouse.click(sb.x + 2, sb.y + sb.height / 2);
+        await sleep(250);
+    }
+    p = await probe();
+    check(`P11 ${w}：点进度条最左跳到本楼第 1 页（丙一）`, p.current.startsWith('丙一'), p.current);
+    await setBox('scrubber', false);
+    // 皮肤给的头像描边与胶囊：黑白漫画是 2px 黑描边、直角、斜切胶囊
+    await pick('look', 'data-stgal-theme="skin"', 'black-white-manga');
+    await page.waitForFunction(() => document.querySelector('#stgal-root .stgal-stage')?.getAttribute('data-igs-dialog-skin') === 'black-white-manga', null, { timeout: 5000 }).catch(() => {});
+    await sleep(200);
+    p = await probe();
+    check(`P11 ${w}：头像描边与胶囊跟皮肤（黑白漫画：直角、斜切胶囊）`, p.radius === '0px' && /polygon/.test(p.chipClip) && /2px/.test(p.ring), JSON.stringify({ r: p.radius, clip: p.chipClip, ring: p.ring }));
+    await shot(`p11-skin-manga-${w}.png`);
+    await pick('look', 'data-stgal-theme="skin"', original.skin);
+}
 try {
     await page.evaluate(async () => {
         const ctx = globalThis.SillyTavern.getContext();
@@ -199,6 +360,7 @@ try {
             winMobile: localStorage.getItem('stgal.window:mobile'),
             collapsed: localStorage.getItem('stgal.toolbar.collapsed'),
             enabled: s.enabled !== false,
+            card: ctx.characters?.[Number(ctx.characterId)]?.name ?? ctx.name2 ?? '',
         };
     });
     check('已打开一个聊天', Boolean(original.chatId), original.chatId);
@@ -211,7 +373,7 @@ try {
     check(reused ? '复用聊天里已有的测试楼' : '注入测试楼并保存（下次复用）', true);
 
     // 清进度（全部未读）、打字机瞬间、全屏遮罩、每次 4 页、窄屏自动纵向关、底纱默认、本机浮窗位置清掉、工具栏展开（全屏按钮在可收起区）
-    await page.evaluate(({ chatId }) => {
+    await page.evaluate(({ chatId, p11 }) => {
         const ctx = globalThis.SillyTavern.getContext();
         delete ctx.chatMetadata.stgal_reading;
         localStorage.removeItem(`stgal.reading:${chatId}`);
@@ -219,8 +381,18 @@ try {
         localStorage.removeItem('stgal.window:mobile');
         localStorage.setItem('stgal.toolbar.collapsed', '0');
         localStorage.setItem('stgal.playback', JSON.stringify({ typeSpeed: 'instant', autoSpeed: 'medium', skipMode: 'read' }));
-        ctx.extensionSettings.stgal.reader = { window: 'overlay', perTap: 4, autoLog: false, veil: 85, density: 100 };
-    }, { chatId: original.chatId });
+        ctx.extensionSettings.stgal.reader = { window: 'overlay', perTap: 4, autoLog: false, veil: 85, density: 100, ...p11 };
+    }, { chatId: original.chatId, p11: P11_DEFAULTS });
+
+    // P11：测试图包（小雪的立绘）。这张卡已经有图包时不导入（不覆盖用户的图包），只测首字头像
+    await openSettings(page, 'assets');
+    const hadPack = await page.evaluate((n) => Boolean(document.querySelector(`#stgal-settings [data-stgal-delete="${n}"]`)), original.card);
+    if (!hadPack && original.card) {
+        await page.setInputFiles('#stgal-settings [data-stgal="file"]', { name: 'reader-pack.zip', mimeType: 'application/zip', buffer: buildPack(original.card) });
+        packImported = await page.waitForFunction((n) => Boolean(document.querySelector(`#stgal-settings [data-stgal-delete="${n}"]`)), original.card, { timeout: 8000 }).then(() => true).catch(() => false);
+        check('测试图包导入（小雪的立绘）', packImported);
+    }
+    await closeSettings(page);
 
     await openReader();
     await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-resume="latest"]')?.click());
@@ -304,6 +476,9 @@ try {
     await shot('log-light.png');
     await pick('look', 'data-stgal-theme="skin"', original.skin);
 
+    // ===== P11 纵向外观（宽屏） =====
+    await p11Checks('wide');
+
     // ===== 390px（CDP 设备尺寸覆盖，tt 也可用） =====
     const c = await cdpOf();
     const narrowOk = await c.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false }).then(() => true).catch(() => false);
@@ -314,6 +489,7 @@ try {
         const b = await stageBox();
         check('390px：纵向阅读铺满、头像缩到 44', b.width === 390 && Math.round(av) === 44, `${b.width} / av ${av}`);
         await shot('log-390.png');
+        await p11Checks('390');
         // 窄屏自动纵向：选 ADV、打开开关 → 390 舞台上实际是纵向，布局按钮禁用，设置里仍是 ADV；变宽回到 ADV
         await layout('adv');
         await toggleAutoLog(true);
@@ -382,6 +558,15 @@ try {
     try {
         await cdp?.send('Emulation.clearDeviceMetricsOverride').catch(() => {});
         await closeReader().catch(() => {});
+        if (packImported) {
+            await openSettings(page, 'assets');
+            page.once('dialog', (d) => d.accept());
+            await page.evaluate((n) => document.querySelector(`#stgal-settings [data-stgal-delete="${n}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), original.card);
+            const gone = await page.waitForFunction((n) => !document.querySelector(`#stgal-settings [data-stgal-delete="${n}"]`), original.card, { timeout: 5000 }).then(() => true).catch(() => false);
+            check('收尾：删掉测试图包', gone);
+            await closeSettings(page);
+            await closeReader().catch(() => {});
+        }
         if (original) {
             await page.evaluate(async (o) => {
                 const ctx = globalThis.SillyTavern.getContext();

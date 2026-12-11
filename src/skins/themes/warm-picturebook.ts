@@ -44,6 +44,7 @@ export const warmPicturebook: SkinDef = {
     desc: '米白纸面粗墨描边，斜纹胶囊名牌配薄荷小方块，像翻开一本童书。',
     tone: 'light',
     palette: { bg: '#f1ede9', fg: '#4f4a45', bar: '#e5dfd8', stage: ['#efe9e2', '#dcd3c8'], logBg: '#f4f0eb', accent: '#4f4a45', accentFg: '#f4efe9', nameBg: '#4f4a45', nameFg: '#f4efe9' },
+    logReader: { ring: 'inset 0 0 0 1.5px #4f4a45', radius: 12, plate: '#f2e4ca', chip: { radius: 8, bg: '#f4dfb8', ink: '#4f4a45' } },
     typography: {
         nameAlign: 'center', nameFont: FONT_YOZAI, textFont: FONT_WENKAI, thoughtFont: FONT_WENKAI, narrationFont: FONT_WENKAI,
         nameColor: '#f4efe9', textColor: '#4f4a45', thoughtColor: '#4f9a92', narrationColor: '#706861',

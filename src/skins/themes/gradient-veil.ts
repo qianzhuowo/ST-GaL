@@ -40,6 +40,7 @@ export const gradientVeil: SkinDef = {
     desc: '没有边框，舞台底部一层由下往上渐隐的黑幕托住文字，最不挡画面。',
     tone: 'dark',
     palette: { bg: '#111114', fg: '#f4f4f6', bar: '#18181c', stage: ['#2a2a34', '#0c0c10'], logBg: '#0f0f12', accent: '#ffeeb8', accentFg: '#1a1408', nameBg: 'rgba(255,238,184,.22)', nameFg: '#ffeeb8' },
+    logReader: { ring: 'inset 0 0 0 1px #4a4752', plate: '#26242b', chip: { radius: 99 } },
     typography: {
         nameAlign: 'left', nameFont: FONT_SANS, textFont: FONT_SANS, thoughtFont: FONT_SANS, narrationFont: FONT_SANS,
         nameColor: '#ffeeb8', textColor: '#f4f4f6', thoughtColor: '#c8c8dc', narrationColor: '#f4f4f6',

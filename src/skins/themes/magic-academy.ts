@@ -72,6 +72,7 @@ export const magicAcademy: SkinDef = {
     desc: '暮色薄纱上一道银线，正中月牙星徽，淡星座与四芒星缓缓闪烁。',
     tone: 'dark',
     palette: { bg: '#121230', fg: '#ecebf7', bar: '#1b1a40', stage: ['#2a2860', '#0c0b22'], logBg: '#0f0f28', accent: '#8d95e0', accentFg: '#0c0b22', nameBg: 'rgba(120,128,210,.5)', nameFg: '#f3f1ff' },
+    logReader: { ring: 'inset 0 0 0 1px var(--igs-ma-metal,#cfd5f2)', radius: 6, plate: '#20212c', chip: { radius: 99, ink: 'var(--igs-ma-metal,#cfd5f2)' } },
     typography: {
         nameAlign: 'left', nameFont: FONT_CORMORANT, textFont: FONT_HUIWEN, thoughtFont: FONT_HUIWEN, narrationFont: FONT_HUIWEN,
         nameColor: '#f1effb', textColor: '#ecebf7', thoughtColor: '#b8c3ff', narrationColor: '#c9c7dd',

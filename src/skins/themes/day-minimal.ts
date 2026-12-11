@@ -45,6 +45,7 @@ export const dayMinimal: SkinDef = {
     desc: '白纱通栏配深色渐隐名条，三色小叉点缀，清爽的日常感。',
     tone: 'light',
     palette: { bg: '#f4f2ec', fg: '#3a3935', bar: '#e7e4da', stage: ['#efece4', '#d9d5c8'], logBg: '#f7f5ee', accent: '#3a3935', accentFg: '#f7f5ee', nameBg: '#3a3935', nameFg: '#f7f5ee' },
+    logReader: { ring: 'inset 0 0 0 1px #cfd5df', radius: 12, plate: '#e8ebf0', chip: { radius: 99, bg: '#e3e8ef', ink: '#5a6a80' } },
     typography: {
         nameAlign: 'left', nameFont: FONT_CORMORANT, textFont: FONT_NEO_XIHEI, thoughtFont: FONT_NEO_XIHEI, narrationFont: FONT_NEO_XIHEI,
         nameColor: '#f7f5ee', textColor: '#3a3935', thoughtColor: '#b0503f', narrationColor: '#5f5d55',

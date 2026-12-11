@@ -36,6 +36,7 @@ export const cutePink: SkinDef = {
     desc: '奶白软框描深色线，粉色胶囊名牌带小爱心，甜度拉满的少女风。',
     tone: 'light',
     palette: { bg: '#fff0f5', fg: '#5d3a4a', bar: '#ffe1ec', stage: ['#fff0f5', '#f9d3e1'], logBg: '#fff6f9', accent: '#e5779a', accentFg: '#ffffff', nameBg: '#dc86a0', nameFg: '#ffffff' },
+    logReader: { ring: 'inset 0 0 0 1.5px #f4a3c0, 0 0 0 2px #fff0f5, 0 0 0 3.5px #f7c2d5', radius: 14, plate: '#ffd9e6', chip: { radius: 99, bg: '#ffd9e6', ink: '#c65f86' } },
     typography: {
         nameAlign: 'center', nameFont: FONT_ZCOOL_KUAILE, textFont: FONT_YOZAI, thoughtFont: FONT_YOZAI, narrationFont: FONT_YOZAI,
         nameColor: '#ffffff', textColor: '#5d3a4a', thoughtColor: '#c65f86', narrationColor: '#7d6070',

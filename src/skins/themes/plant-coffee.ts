@@ -35,6 +35,7 @@ export const plantCoffee: SkinDef = {
     desc: '奶咖色纸面缀着绿植与咖啡杯，深棕名牌配嫩芽绿，午后小店的松弛感。',
     tone: 'light',
     palette: { bg: '#f3ecdf', fg: '#5b4643', bar: '#ece2d6', stage: ['#f3ecdf', '#e2d6c4'], logBg: '#f6f1eb', accent: '#7f8a55', accentFg: '#f6ecd9', nameBg: '#5c4a4a', nameFg: '#f6ecd9' },
+    logReader: { ring: 'inset 0 0 0 1px #9aa87a', radius: 16, plate: '#e8dfcf', chip: { radius: 99, bg: '#e1e4cf', ink: '#6a7543' } },
     typography: {
         nameAlign: 'center', nameFont: FONT_QUICKSAND, textFont: FONT_WENKAI_LITE, thoughtFont: FONT_WENKAI_LITE, narrationFont: FONT_WENKAI_LITE,
         nameColor: '#f6ecd9', textColor: '#5b4643', thoughtColor: '#7f8a55', narrationColor: '#7a6660',
