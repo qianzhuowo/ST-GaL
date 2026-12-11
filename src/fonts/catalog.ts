@@ -2,7 +2,7 @@
 // 文件在扩展根目录 assets/fonts/<dir>/（scripts/build-fonts.mjs 生成）：font.css 里是该族全部 @font-face（相对地址指向同目录的 woff2）。
 // 只为当前皮肤（或用户指定）用到的字体族挂 <link>；浏览器再按 unicode-range 只下载页面上真正出现的字所在分片。
 // GB2312 以外的字（生僻字、部分繁体）不在分片里，浏览器回退到字体栈的下一个字体 / 系统字体。
-import { FONT_CHILL_ROUND, FONT_ROUNDED, FONT_SERIF, FONT_SMILEY, FONT_WENKAI } from '@/skins/parts/typography';
+import { FONT_CHILL_ROUND, FONT_MASHANZHENG, FONT_ROUNDED, FONT_SERIF, FONT_SMILEY, FONT_WENKAI } from '@/skins/parts/typography';
 
 export interface BundledFont {
     /** 设置里存的值，也是 assets/fonts/ 下的目录名 */
@@ -21,6 +21,7 @@ export const BUNDLED_FONTS: readonly BundledFont[] = Object.freeze([
     { key: 'source-han-serif-cn', family: 'Source Han Serif CN', label: '思源宋体', stack: FONT_SERIF },
     { key: 'chill-round-f', family: 'ChillRoundF', label: '寒蝉全圆体', stack: FONT_CHILL_ROUND },
     { key: 'smiley-sans', family: 'Smiley Sans', label: '得意黑', stack: FONT_SMILEY },
+    { key: 'ma-shan-zheng', family: 'IGS-MaShanZheng', label: '马善政（毛笔）', stack: FONT_MASHANZHENG },
 ]);
 
 export const FONT_ASSET_DIR = 'assets/fonts/';

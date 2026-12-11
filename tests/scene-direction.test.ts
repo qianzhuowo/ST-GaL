@@ -4,7 +4,7 @@ import { defaultSettings, normalizeSettings } from '@/host/settings';
 import type { Host } from '@/host/context';
 import {
     applyScenePreset, BG_TRANSITION_MS, BLACK_TRANSITION_MS, BLIND_COUNT, changeBackground, defaultSceneSettings, EMPTY_BG, finishGhost,
-    isAncientWorldview, normalizeSceneSettings, pickTransition, stagePresetOf, TITLE_CARD_MS, titleCardMs, titleCardOf, transitionTracks,
+    normalizeSceneSettings, pickTransition, stagePresetOf, TITLE_CARD_MS, titleCardMs, titleCardOf, transitionTracks,
     TRANSITION_EFFECTS, type SceneSettings,
 } from '@/stage/scene-direction';
 import { applySpritePreset, defaultSpriteSettings } from '@/stage/sprite-direction';
@@ -136,12 +136,8 @@ describe('标题卡触发条件、时长、古代背景', () => {
         expect(titleCardOf(scene('教室', '黄昏'), scene('天台', '夜晚'), noTime)).toEqual({ main: '天台', sub: '夜晚' });
     });
 
-    it('古代背景：只换时间时副题不加「——」（竖排）；判断看图包世界观是不是 ancient', () => {
+    it('古代背景：只换时间时副题不加「——」（竖排）', () => {
         expect(titleCardOf(scene('天台', '黄昏'), scene('天台', '子时'), { ...both, ancient: true })).toEqual({ main: '', sub: '子时' });
-        expect(isAncientWorldview(['ancient'])).toBe(true);
-        expect(isAncientWorldview(['', 'modern', ' ancient '])).toBe(true);
-        expect(isAncientWorldview(['modern', 'fantasy'])).toBe(false);
-        expect(isAncientWorldview([])).toBe(false);
     });
 
     it('时长按过场速度：快 / 中 / 慢 = 1800 / 2700 / 4200ms（旧版）；皮肤下限只往上抬（水墨武侠 3600）', () => {

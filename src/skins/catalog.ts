@@ -9,6 +9,8 @@ import { itemFrameCss } from './parts/item-frame';
 import { logReaderCss } from './parts/log-reader';
 import { TYPESETTING_CSS, typographyCss } from './parts/typography';
 import { WAIT_MARK_BASE_CSS, waitMarkCss } from './parts/wait-mark';
+import { worldviewSkinCss } from './worldviews';
+import type { WorldviewId } from '@/stage/worldview';
 import type { SkinDef } from './types';
 import { gradientVeil } from './themes/gradient-veil';
 import { frostedGlass } from './themes/frosted-glass';
@@ -81,6 +83,11 @@ export function getSkin(id: unknown): SkinDef {
 /** 所有皮肤共用的骨架（DOM 基础、等待符号关键帧、排版、选项基础） */
 export function baseSkinCss(scope: string): string {
     return withScope([DIALOG_BASE_CSS, WAIT_MARK_BASE_CSS, TYPESETTING_CSS, CHOICE_BASE_CSS].join('\n'), scope);
+}
+
+/** 世界观换皮（P12，skins/worldviews.ts）：只生成给定世界观的一份，作用域替换成 scope */
+export function worldviewCss(id: WorldviewId, scope: string): string {
+    return withScope(worldviewSkinCss(id, SKINS.filter((s) => s.ownsItemCard).map((s) => s.id)), scope);
 }
 
 /** 单套皮肤的全部规则（对话框、排版、等待符号、选项、状态栏、物品卡、特例、过场标题卡、纵向阅读），作用域替换成 scope，素材占位符换成 URL */

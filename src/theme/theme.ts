@@ -1,11 +1,13 @@
 // 外观：皮肤（src/skins）+ 字体（跟随皮肤 / 指定随包字体）+ 文字大小 / 立绘高度 / 渐变黑幕参数 + 自定义 CSS。
 // 三个受管 <style>，按顺序注入：
 //   #stgal-theme     #stgal-root 上的配色变量（来自皮肤 palette）+ 用户指定字体的覆盖规则
+//   #stgal-worldview 当前世界观的换皮（P12，applyWorldviewSkin），在皮肤之前
 //   #stgal-skin      皮肤骨架 + 当前皮肤规则（作用域 = 演出舞台 SKIN_SCOPE）
 //   #stgal-user-css  用户自定义 CSS（textContent 写入，不经 HTML 解析；始终在皮肤之后）
 // 字体文件不在这里：applyTheme 只挑出用到的随包字体族，交给 src/fonts/loader 按需挂 <link>。
 import { ref } from 'vue';
-import { DEFAULT_SKIN_ID, baseSkinCss, getSkin, isSkinId, skinCss } from '@/skins/catalog';
+import { DEFAULT_SKIN_ID, baseSkinCss, getSkin, isSkinId, skinCss, worldviewCss } from '@/skins/catalog';
+import type { WorldviewId } from '@/stage/worldview';
 import { bundledFontsIn, getBundledFont } from '@/fonts/catalog';
 import { ensureFonts } from '@/fonts/loader';
 
@@ -190,4 +192,15 @@ export function applyTheme(theme: ThemeSettings): void {
     // 字体：皮肤与用户指定用到的随包字体族补挂样式表（已挂的跳过；不等加载，回退字体先显示）
     ensureFonts(bundledFontsIn(`${themeEl.textContent}\n${skinEl.textContent}`));
     activeSkinId.value = skin.id;
+}
+
+/**
+ * 世界观换皮（P12）：受管的 #stgal-worldview 只放当前世界观的规则，排在 #stgal-skin 之前（同级时皮肤写了的以皮肤为准）。
+ * 演出壳在世界观变化时调用；用到的随包字体同样按需挂。
+ */
+export function applyWorldviewSkin(id: WorldviewId): void {
+    const el = upsertStyle('stgal-worldview', worldviewCss(id, SKIN_SCOPE));
+    const skinEl = document.getElementById('stgal-skin');
+    if (skinEl && el.compareDocumentPosition(skinEl) & Node.DOCUMENT_POSITION_PRECEDING) document.head.insertBefore(el, skinEl);
+    ensureFonts(bundledFontsIn(el.textContent ?? ''));
 }

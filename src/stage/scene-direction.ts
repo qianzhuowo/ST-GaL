@@ -246,8 +246,3 @@ export function titleCardOf(before: SceneState, after: SceneState, trigger: Titl
     if (trigger.onTime && time && time !== before.time.trim()) return { main: '', sub: trigger.ancient ? time : `—— ${time}` };
     return null;
 }
-
-/** 古代背景：照旧版按世界观（reader-host.js:7221 `_ancientEra = worldview === 'ancient'`）；新版的世界观来源是图包清单的 worldview */
-export function isAncientWorldview(worldviews: readonly string[]): boolean {
-    return worldviews.some((w) => w.trim() === 'ancient');
-}

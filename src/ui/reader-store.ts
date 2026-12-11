@@ -9,7 +9,8 @@ import { buildScript, EMPTY_SCENE, lastVisibleIndex, nextVisibleIndex, prevVisib
 import { resolveGrade, type GradePlan } from '@/stage/scene-grade';
 import { castCapacity as capacityOf, deriveStageCast, type CastCapacity } from '@/stage/slots';
 import type { StageEvent } from '@/stage/events';
-import { activeCardNames, createAssetLibrary } from '@/assets/library';
+import { activeCardNames, cardWorldviews, createAssetLibrary } from '@/assets/library';
+import { resolveWorldview } from '@/stage/worldview';
 import { cgContextAt } from '@/cg/context';
 import { cgEntryOf, cgImageUrl, cgJobs, generateCg, jobKey, type CgJobState, type CgTarget } from '@/cg/service';
 import { stateOutfit } from '@/state/character-hook';
@@ -136,7 +137,21 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     const perTap = () => (void readerVersion.value, settings.reader.perTap);
     /** 跟随模式：游标在末尾时，新内容到来自动跟进 */
     const follow = ref(true);
-    const assets = createAssetLibrary();
+    const assets = createAssetLibrary({
+        // 默认背景包（P12）：开关在素材设置，改了 stageVersion 自增；古代世界观只用古风组
+        // 直接读 stageVersion：只点开关时 worldview 值不变，不会触发重算
+        defaults: () => {
+            void stageVersion.value;
+            const id = worldview.value;
+            return settings.defaultBackgrounds ? id : null;
+        },
+    });
+    /** 世界观（P12）：角色卡 > 图包清单 > 手动设置 > 现代。演出里只有这一处算；舞台节点据此挂 data-stgal-worldview，标题卡据此出宣纸竖幅 */
+    const worldview = computed(() => {
+        void stageVersion.value;
+        void assets.packs.value;
+        return resolveWorldview({ card: cardWorldviews(host), packs: assets.worldviews(), manual: settings.worldview }).id;
+    });
     /** 楼层 → 当前 swipe（CG 按 楼层:swipe 锚定） */
     const swipes = shallowRef(new Map<number, number>());
     /** 聊天状态变化时自增（chat_metadata 非响应式） */
@@ -754,7 +769,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         steps, cursor, layout, chosenLayout, autoLog, stageSize, follow, arrival,
         current, scene, cast, castCapacity, visibleHistory, atEnd, atStart,
         position, atFloorStart, atFloorEnd, hasPrevTurn, hasNextTurn,
-        assets, looks, spriteUrl, backgroundUrl, grade, cgView, generateCgAt,
+        assets, worldview, looks, spriteUrl, backgroundUrl, grade, cgView, generateCgAt,
         go, next, nextTarget, prev, prevTurn, nextTurn, firstPage, lastPage, jumpToEnd, setLayout, refresh,
         progress, readVersion, resumeOffer, acceptResume, dismissResume, flushProgress, isStepRead,
         notice, notify, indexTab, openIndex, closeIndex, jumpTo, quickSlot, saveSlots, saveInput,

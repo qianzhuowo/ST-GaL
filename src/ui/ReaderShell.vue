@@ -14,7 +14,7 @@ import AdvLayout from '@/ui/layouts/AdvLayout.vue';
 import NvlLayout from '@/ui/layouts/NvlLayout.vue';
 import LogLayout from '@/ui/layouts/LogLayout.vue';
 import { getSkin } from '@/skins/catalog';
-import { activeSkinId } from '@/theme/theme';
+import { activeSkinId, applyWorldviewSkin } from '@/theme/theme';
 import { watchSkinAssets } from '@/skins/assets';
 import { isButtonAvailable, TOOLBAR_BUTTONS, TOOLBAR_KEY, type ToolbarContext } from '@/ui/toolbar/buttons';
 import { barButtonColors, barColors, loadToolbarCollapsed, placeButtons, saveToolbarCollapsed } from '@/ui/toolbar/model';
@@ -50,7 +50,7 @@ const cast = computed(() => store.cast.value);
 // 可选模块 3：场景 BGM。游标或脚本变化时通知播放器（模块未开启时 controller 为 null）
 watch([store.steps, store.cursor, bgmController], () => bgmController.value?.update(store.steps.value, store.cursor.value), { immediate: true });
 
-// 皮肤：舞台节点挂 data-igs-dialog-skin（皮肤 CSS 的作用域）；恐怖皮肤再挂恐惧档位。
+// 皮肤：舞台节点挂 data-igs-dialog-skin（皮肤 CSS 的作用域）；恐怖皮肤再挂恐惧档位；世界观（P12）挂 data-stgal-worldview，换皮规则在 skins/worldviews.ts。
 // 新项目暂无恐惧值来源，用皮肤默认档；以后有来源时只需换掉 dread 这一处。
 const skin = computed(() => getSkin(activeSkinId.value));
 // 切图皮肤：预取素材，失败或超时就在舞台上挂回退属性（对话框改用纯色底），避免空白框
@@ -60,6 +60,7 @@ watch([stageEl, () => skin.value.id], ([el], _old, onCleanup) => {
     onCleanup(watchSkinAssets(el, document.getElementById('stgal-skin')?.textContent ?? ''));
 }, { flush: 'post' });
 const dread = computed(() => (skin.value.dread === undefined ? undefined : String(skin.value.dread)));
+watch(() => store.worldview.value, (id) => applyWorldviewSkin(id), { immediate: true });
 
 // 演出窗口（P8）：电脑浮窗（默认）/ 窄屏浮窗 / 全屏遮罩。浮窗时没有遮罩（酒馆页面照常可点），拖顶栏移动、拖四角改大小（ui/window/）。
 // 原生全屏是另一件事（window/fullscreen.ts）：三种窗口都能进，全屏时舞台铺满屏幕，浮窗的位置大小不动
@@ -270,6 +271,7 @@ onBeforeUnmount(() => {
             :class="{ 'igs-toolbar-expanded': !collapsed, 'igs-dialog-hidden': dialogHidden }"
             :data-igs-dialog-skin="skin.id"
             :data-igs-dread="dread"
+            :data-stgal-worldview="store.worldview.value"
             :data-igs-bar-plate="barPlate"
             :style="[barStyle, veilStyle, fullscreen.active.value ? undefined : win.style.value]"
             :data-stgal-auto="playback.auto.value ? '1' : undefined"

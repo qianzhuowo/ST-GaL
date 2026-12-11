@@ -1,4 +1,4 @@
-// 设置浮层「演出」分区：档位（立绘 + 转场 + 调色一起）、立绘活动、情绪动作（开关 + 9 张词表）、贴脚、背景转场与过场速度、
+// 设置浮层「演出」分区：世界观（P12）、档位（立绘 + 转场 + 调色一起）、立绘活动、情绪动作（开关 + 9 张词表）、贴脚、背景转场与过场速度、
 // 过场标题卡（总开关 + 换地点 / 时间变化两个触发）、按时段调色。
 // 唯一写入口 commitStage：改 settings.sprite / settings.scene → saveSettings → stageVersion 自增（布局据此重算）。
 // 档位只是一次性把各项开关设成那一档；之后单独改某项，档位显示为「自定义」。档位不单独存，由两组开关反推（stagePresetOf）。
@@ -14,6 +14,8 @@ import {
 } from '@/stage/scene-direction';
 import { GRADE_STRENGTH_LABELS, GRADE_STRENGTHS, type GradeStrength } from '@/stage/scene-grade';
 import { stageVersion } from '@/ui/settings/state';
+import { normalizeWorldview, WORLDVIEW_IDS, WORLDVIEW_LABELS } from '@/stage/worldview';
+import { syncPrompt } from '@/prompt/sync';
 
 const MOTION_LABELS: ReadonlyArray<readonly [keyof SpriteMotionSettings, string]> = [
     ['breathing', '说话人呼吸'],
@@ -84,6 +86,11 @@ export function stageControlsHtml(settings: StGalSettings): string {
     return `
         <b>演出</b>
         <div class="stgal-settings-row">
+            <span>世界观</span>
+            <select class="text_pole" data-stgal-stage="worldview">${WORLDVIEW_IDS.map((id) => `<option value="${id}" ${settings.worldview === id ? 'selected' : ''}>${WORLDVIEW_LABELS[id]}</option>`).join('')}</select>
+        </div>
+        <small class="stgal-settings-hint">故事发生的时代 / 题材：换过场标题卡与物品卡的样子（古代出宣纸竖幅），并告诉模型用这个时代的说法。角色卡或图包清单写了世界观时以它们为准，这里是都没写时用的。</small>
+        <div class="stgal-settings-row">
             <span>档位</span>
             <select class="text_pole" data-stgal-stage="preset">${presetOptions(settings)}</select>
         </div>
@@ -106,17 +113,21 @@ export function stageControlsHtml(settings: StGalSettings): string {
     `;
 }
 
-/** 演出设置的唯一写入口 */
-export function commitStage(host: Host, settings: StGalSettings, next: { sprite?: SpriteSettings; scene?: SceneSettings }): void {
+/** 演出设置的唯一写入口（世界观也在这里：它同时影响提示词，改了重算注入） */
+export function commitStage(host: Host, settings: StGalSettings, next: { sprite?: SpriteSettings; scene?: SceneSettings; worldview?: string }): void {
     if (next.sprite) settings.sprite = normalizeSpriteSettings(next.sprite);
     if (next.scene) settings.scene = normalizeSceneSettings(next.scene);
+    if (next.worldview !== undefined) {
+        settings.worldview = normalizeWorldview(next.worldview);
+        void syncPrompt(host, settings);
+    }
     saveSettings(host);
     stageVersion.value++;
 }
 
 export function bindStageControls(root: HTMLElement, host: Host, settings: StGalSettings): void {
     const rerender = () => { root.innerHTML = stageControlsHtml(settings); };
-    const commit = (next: { sprite?: SpriteSettings; scene?: SceneSettings }, redraw = false) => {
+    const commit = (next: { sprite?: SpriteSettings; scene?: SceneSettings; worldview?: string }, redraw = false) => {
         commitStage(host, settings, next);
         if (redraw) rerender();
         else syncPreset();
@@ -132,6 +143,10 @@ export function bindStageControls(root: HTMLElement, host: Host, settings: StGal
         const el = event.target as HTMLInputElement | HTMLSelectElement;
         const s = settings.sprite;
         const sc = settings.scene;
+        if (el.dataset.stgalStage === 'worldview') {
+            commit({ worldview: el.value });
+            return;
+        }
         if (el.dataset.stgalStage === 'preset') {
             if (el.value !== 'custom') {
                 const preset = el.value as SpritePreset;

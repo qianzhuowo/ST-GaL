@@ -28,7 +28,12 @@ const FONTS = [
     { dir: 'source-han-serif-cn', family: 'Source Han Serif CN', source: 'SourceHanSerifCN-Regular.otf', license: 'SourceHanSerifCN-LICENSE.txt' },
     { dir: 'chill-round-f', family: 'ChillRoundF', source: 'ChillRoundFRegular.otf', license: 'ChillRoundF-OFL.txt' },
     { dir: 'smiley-sans', family: 'Smiley Sans', source: 'SmileySans-Oblique.ttf', license: 'SmileySans-OFL.txt', split: true },
+    // 马善政：旧版只有整包 woff2（旧版族名 IGS-MaShanZheng，皮肤字体栈沿用），同得意黑切一次；woff2 的 name 表在压缩流里，版本号手写
+    { dir: 'ma-shan-zheng', family: 'IGS-MaShanZheng', source: 'MaShanZheng-Regular.woff2', license: 'MaShanZheng-OFL.txt', split: true, meta: { family: 'Ma Shan Zheng', version: 'Version 2.003', copyright: 'Copyright 2018 The MaShanZheng Project Authors' } },
 ];
+// --only <目录>：只重建这一套（其余已在仓库里的不动）
+const argOnly = process.argv.indexOf('--only');
+const ONLY = argOnly > 0 ? process.argv[argOnly + 1] : '';
 
 // ---- GB2312 字符集 ----
 function gb2312CodePoints() {
@@ -179,8 +184,9 @@ const GB = gb2312CodePoints();
 console.log(`GB2312 码位 ${GB.size} 个（含 ASCII）`);
 const summary = [];
 for (const font of FONTS) {
+    if (ONLY && font.dir !== ONLY) continue;
     const sourceBuf = fs.readFileSync(path.join(OLD_SOURCES, font.source));
-    const meta = readNames(sourceBuf);
+    const meta = font.meta ?? readNames(sourceBuf);
     let all;
     if (font.split) {
         all = (await splitFont(sourceBuf)).map((s) => ({ ...s, file: `${sha(s.bytes)}.woff2` }));
@@ -212,9 +218,9 @@ for (const font of FONTS) {
     }, null, 1)}\n`);
     summary.push({ dir: font.dir, family: font.family, version: meta.version, slices: kept.length, of: all.length, bytes });
 }
-const total = summary.reduce((n, s) => n + s.bytes, 0);
+const total = fs.readdirSync(OUT).reduce((n, dir) => n + fs.readdirSync(path.join(OUT, dir)).filter((f) => f.endsWith('.woff2')).reduce((m, f) => m + fs.statSync(path.join(OUT, dir, f)).size, 0), 0);
 for (const s of summary) console.log(`${s.family}\t${s.version}\t${s.slices}/${s.of} 片\t${(s.bytes / 1048576).toFixed(2)} MB`);
-console.log(`合计 ${(total / 1048576).toFixed(2)} MB`);
+console.log(`全部随包字体合计 ${(total / 1048576).toFixed(2)} MB`);
 if (total > MAX_TOTAL) {
     console.error(`超过 ${MAX_TOTAL / 1048576} MB 上限`);
     process.exit(1);

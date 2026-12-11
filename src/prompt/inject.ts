@@ -4,6 +4,9 @@
 import type { Host } from '@/host/context';
 import type { StGalSettings } from '@/host/settings';
 import type { StoredPack } from '@/assets/store';
+import { cardWorldviews } from '@/assets/library';
+import { defaultBackgroundLibrary, sceneNamesOf } from '@/assets/default-backgrounds';
+import { DEFAULT_WORLDVIEW, resolveWorldview, worldviewPromptRule, type WorldviewId } from '@/stage/worldview';
 
 export const PROMPT_KEY = 'ST-GaL';
 
@@ -25,8 +28,8 @@ function clip(list: string[]): string {
     return list.length > LIST_LIMIT ? `${list.slice(0, LIST_LIMIT).join('、')}等` : list.join('、');
 }
 
-/** 纯函数：由图包生成可用素材清单 */
-export function buildAssetHint(packs: readonly StoredPack[]): string {
+/** 纯函数：由图包生成可用素材清单；extraScenes = 默认背景包等不在图包里的场景名 */
+export function buildAssetHint(packs: readonly StoredPack[], extraScenes: readonly string[] = []): string {
     const lines: string[] = [];
     for (const pack of packs) {
         const lib = pack.library;
@@ -45,16 +48,16 @@ export function buildAssetHint(packs: readonly StoredPack[]): string {
             lines.push(`- ${name}：服装 ${clip(Object.keys(outfits))}`);
         }
     }
-    const scenes = [...new Set(packs.flatMap((p) => Object.keys(p.library.scenes)).filter((s) => s !== '默认'))];
+    const scenes = [...new Set([...packs.flatMap((p) => Object.keys(p.library.scenes)), ...extraScenes].filter((s) => s !== '默认'))];
     const out: string[] = [];
     if (lines.length) out.push('可用角色立绘（优先使用列出的名字与表情）：', ...lines);
     if (scenes.length) out.push(`可用场景：${clip(scenes)}`);
     return out.join('\n');
 }
 
-export function buildPrompt(packs: readonly StoredPack[]): string {
-    const hint = buildAssetHint(packs);
-    return hint ? `${FORMAT_RULES}\n${hint}` : FORMAT_RULES;
+export function buildPrompt(packs: readonly StoredPack[], worldview: WorldviewId = DEFAULT_WORLDVIEW, extraScenes: readonly string[] = []): string {
+    const hint = buildAssetHint(packs, extraScenes);
+    return [FORMAT_RULES, worldviewPromptRule(worldview), hint].filter(Boolean).join('\n');
 }
 
 export function applyPrompt(host: Host, settings: StGalSettings, packs: readonly StoredPack[]): void {
@@ -63,6 +66,11 @@ export function applyPrompt(host: Host, settings: StGalSettings, packs: readonly
         console.warn('[ST-GaL] 宿主不支持 setExtensionPrompt，跳过提示词注入。');
         return;
     }
-    const text = settings.enabled && settings.prompt.enabled ? buildPrompt(packs) : '';
+    // 世界观与演出里同一条来源规则（stage/worldview.ts）：角色卡 > 图包清单 > 手动设置 > 现代
+    const worldview = resolveWorldview({ card: cardWorldviews(host), packs: packs.map((p) => p.worldview), manual: settings.worldview }).id;
+    const defaults = settings.defaultBackgrounds
+        ? Object.keys(defaultBackgroundLibrary(sceneNamesOf(packs.map((p) => p.library)), worldview, '').scenes)
+        : [];
+    const text = settings.enabled && settings.prompt.enabled ? buildPrompt(packs, worldview, defaults) : '';
     ctx.setExtensionPrompt(PROMPT_KEY, text, IN_CHAT, settings.prompt.depth, false, ROLE_SYSTEM);
 }

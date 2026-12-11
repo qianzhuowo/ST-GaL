@@ -87,6 +87,8 @@ export interface SkinDef {
     titleCard?: SkinTitleCard;
     /** 纵向阅读的头像与情绪胶囊（P11）：外形几何在 styles/main.css，这里只给描边、圆角与颜色（parts/log-reader.ts 写成变量） */
     logReader: SkinLogReader;
+    /** 物品卡始终用皮肤自己的框，不跟世界观换皮（P12，skins/worldviews.ts） */
+    ownsItemCard?: boolean;
     /** 恐怖皮肤：默认恐惧档位 */
     dread?: DreadLevel;
 }

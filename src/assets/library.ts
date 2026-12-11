@@ -6,22 +6,39 @@ import { GEN_PREFIX, packImageIdOf } from '@/assets/card-pack';
 import { DEFAULT_MOOD_GROUPS, mergeGroups, resolveGroup, type LabelGroup } from '@/assets/mood-groups';
 import { resolveBackground, resolveCharacterKey, resolveSprite, type MatchGroups } from '@/assets/match';
 import { getImage, getPack, type StoredPack } from '@/assets/store';
+import { defaultBackgroundLibrary, sceneNamesOf } from '@/assets/default-backgrounds';
+import type { PackLibrary } from '@/assets/card-pack';
+import { extensionRootUrl } from '@/skins/assets';
+import type { WorldviewId } from '@/stage/worldview';
 import type { SceneState } from '@/stage/script';
 
-/** 当前聊天关联的角色卡名：单聊取当前角色，群聊取全部成员 */
-export function activeCardNames(host: Host): string[] {
+interface HostCard { name?: string; avatar?: string; data?: { extensions?: Record<string, any> } }
+
+/** 当前聊天关联的角色卡：单聊取当前角色，群聊取全部成员（按成员顺序）；没有角色卡对象时只有名字（name2） */
+function activeCards(host: Host): HostCard[] {
     const ctx = host.ctx() as Record<string, any>;
-    const characters: Array<{ name?: string; avatar?: string }> = Array.isArray(ctx.characters) ? ctx.characters : [];
+    const characters: HostCard[] = Array.isArray(ctx.characters) ? ctx.characters : [];
     if (ctx.groupId != null && Array.isArray(ctx.groups)) {
         const group = ctx.groups.find((g: { id?: unknown }) => g?.id === ctx.groupId);
         const members: string[] = Array.isArray(group?.members) ? group.members : [];
-        return members
-            .map((avatar) => characters.find((c) => c.avatar === avatar)?.name ?? '')
-            .filter(Boolean);
+        return members.map((avatar) => characters.find((c) => c.avatar === avatar)).filter((c): c is HostCard => Boolean(c?.name));
     }
     const current = ctx.characterId != null ? characters[Number(ctx.characterId)] : undefined;
-    const name = current?.name ?? (typeof ctx.name2 === 'string' ? ctx.name2 : '');
-    return name ? [name] : [];
+    if (current?.name) return [current];
+    return typeof ctx.name2 === 'string' && ctx.name2 ? [{ name: ctx.name2 }] : [];
+}
+
+/** 当前聊天关联的角色卡名 */
+export function activeCardNames(host: Host): string[] {
+    return activeCards(host).map((c) => c.name!);
+}
+
+/** 各角色卡自己写的世界观：卡数据 data.extensions.stgal.worldview（作者写在卡里，随卡分发；没写为空串） */
+export function cardWorldviews(host: Host): string[] {
+    return activeCards(host).map((c) => {
+        const value = c.data?.extensions?.stgal?.worldview;
+        return typeof value === 'string' ? value : '';
+    });
 }
 
 export interface ResolvedImage {
@@ -30,7 +47,12 @@ export interface ResolvedImage {
     pending: boolean;
 }
 
-export function createAssetLibrary() {
+export interface AssetLibraryOptions {
+    /** 默认背景包（P12）：开着时返回当前世界观，关着返回 null。它排在用户图包之后，只用于背景 */
+    defaults?: () => WorldviewId | null;
+}
+
+export function createAssetLibrary(options: AssetLibraryOptions = {}) {
     const packs = ref<StoredPack[]>([]);
     /** 图片读取完成后自增，供 computed 依赖 */
     const version = ref(0);
@@ -106,26 +128,34 @@ export function createAssetLibrary() {
         return { url: null, pending: false };
     }
 
+    /** 背景的候选素材：用户图包依次在前，默认背景包（开着时）在最后，名称 / 别名与用户素材撞了就让路 */
+    function sceneSources(): Array<{ pack: StoredPack | null; library: PackLibrary }> {
+        const out: Array<{ pack: StoredPack | null; library: PackLibrary }> = packs.value.map((pack) => ({ pack, library: pack.library }));
+        const worldview = options.defaults?.() ?? null;
+        if (worldview) out.push({ pack: null, library: defaultBackgroundLibrary(sceneNamesOf(packs.value.map((p) => p.library)), worldview, extensionRootUrl()) });
+        return out;
+    }
+
     /** 背景图；timed = 命中了时段底图（调色据此不再叠时段） */
     function background(scene: SceneState): ResolvedImage & { timed: boolean } {
         if (!scene.location && !scene.time) return { url: null, pending: false, timed: false };
         const g = groups();
-        for (const pack of packs.value) {
-            const hit = resolveBackground(pack.library, g, scene);
-            if (hit.ref) return { ...urlOf(pack, hit.ref), timed: hit.timed };
+        for (const { pack, library } of sceneSources()) {
+            const hit = resolveBackground(library, g, scene);
+            if (hit.ref) return { ...(pack ? urlOf(pack, hit.ref) : { url: hit.ref, pending: false }), timed: hit.timed };
         }
         return { url: null, pending: false, timed: false };
     }
 
-    /** 背景图的稳定引用（存档缩略图用，不是 blob URL）：图包图为 `pack:<角色名>:<图片 id>`，外链 / 站内路径原样；没有背景为空串 */
+    /** 背景图的稳定引用（存档缩略图用，不是 blob URL）：图包图为 `pack:<角色名>:<图片 id>`，外链 / 站内路径（含默认背景）原样；没有背景为空串 */
     function backgroundRef(scene: SceneState): string {
         if (!scene.location && !scene.time) return '';
         const g = groups();
-        for (const pack of packs.value) {
-            const hit = resolveBackground(pack.library, g, scene);
+        for (const { pack, library } of sceneSources()) {
+            const hit = resolveBackground(library, g, scene);
             if (!hit.ref) continue;
             const id = packImageIdOf(hit.ref);
-            if (id) return `pack:${pack.characterName}:${id}`;
+            if (id && pack) return `pack:${pack.characterName}:${id}`;
             return /^(https?:|\/|user\/)/.test(hit.ref) ? hit.ref : '';
         }
         return '';
@@ -141,7 +171,7 @@ export function createAssetLibrary() {
         return urlOf(pack, GEN_PREFIX + rest.slice(cut + 1));
     }
 
-    /** 当前聊天各卡图包清单里的世界观（空串不列）：标题卡据此判断古代背景 */
+    /** 当前聊天各卡图包清单里的世界观（空串不列）：世界观来源之一（stage/worldview.ts） */
     function worldviews(): string[] {
         return packs.value.map((p) => p.worldview ?? '').filter(Boolean);
     }

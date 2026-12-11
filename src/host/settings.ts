@@ -12,6 +12,7 @@ import { defaultToolbarSettings, normalizeToolbarSettings, type ToolbarSettings 
 import { defaultSpriteSettings, normalizeSpriteSettings, type SpriteSettings } from '@/stage/sprite-direction';
 import { defaultSceneSettings, normalizeSceneSettings, type SceneSettings } from '@/stage/scene-direction';
 import { defaultChoiceSettings, normalizeChoiceSettings, type ChoiceSettings } from '@/stage/choices';
+import { DEFAULT_WORLDVIEW, normalizeWorldview, type WorldviewId } from '@/stage/worldview';
 import { normalizeWindowMode, DEFAULT_WINDOW_MODE, type WindowMode } from '@/ui/window/model';
 import { DENSITY_DEFAULT, VEIL_DEFAULT, normalizeLogChoice, normalizePercent, normalizePerTap, type LOG_CHOICES } from '@/reading/log-batch';
 
@@ -47,6 +48,10 @@ export interface StGalSettings {
         /** 在快速回复（QR）栏显示 ST-Gal 按钮 */
         qr: boolean;
     };
+    /** 手动选的世界观（P12）：角色卡与图包清单都没写时生效（stage/worldview.ts 的 resolveWorldview） */
+    worldview: WorldviewId;
+    /** 默认背景包（P12，assets/default-backgrounds.ts）：素材设置里「加入默认背景」后为 true，排在用户图包之后参与背景匹配 */
+    defaultBackgrounds: boolean;
     /** 演出布局：adv | nvl | log（log = 纵向阅读，P8 起取代原日志） */
     layout: 'adv' | 'nvl' | 'log';
     /** 阅读与窗口（P8）：演出窗口（电脑浮窗 / 窄屏浮窗 / 全屏遮罩）与纵向阅读。浮窗位置与大小存本机，不在这里 */
@@ -113,6 +118,8 @@ export function defaultSettings(): StGalSettings {
         version: 1,
         enabled: true,
         entry: { wand: true, qr: true },
+        worldview: DEFAULT_WORLDVIEW,
+        defaultBackgrounds: false,
         layout: 'adv',
         reader: normalizeReader({ window: DEFAULT_WINDOW_MODE }),
         modules: {},
@@ -150,6 +157,8 @@ export function normalizeSettings(raw: Partial<StGalSettings> | null | undefined
         version: 1,
         enabled: raw.enabled !== false,
         entry: { wand: (entry as { wand?: unknown }).wand !== false, qr: (entry as { qr?: unknown }).qr !== false },
+        worldview: normalizeWorldview(raw.worldview),
+        defaultBackgrounds: raw.defaultBackgrounds === true,
         layout: raw.layout === 'nvl' || raw.layout === 'log' ? raw.layout : 'adv',
         reader: normalizeReader(raw.reader),
         modules: raw.modules && typeof raw.modules === 'object' ? { ...raw.modules } : {},

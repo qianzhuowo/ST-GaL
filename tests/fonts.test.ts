@@ -12,9 +12,9 @@ afterEach(() => {
 });
 
 describe('随包字体目录', () => {
-    it('5 套：key 唯一，族名与皮肤字体栈写法一致', () => {
-        expect(BUNDLED_FONTS.map((f) => f.family)).toEqual(['IGS Rounded', 'LXGW WenKai', 'Source Han Serif CN', 'ChillRoundF', 'Smiley Sans']);
-        expect(new Set(BUNDLED_FONTS.map((f) => f.key)).size).toBe(5);
+    it('6 套：key 唯一，族名与皮肤字体栈写法一致', () => {
+        expect(BUNDLED_FONTS.map((f) => f.family)).toEqual(['IGS Rounded', 'LXGW WenKai', 'Source Han Serif CN', 'ChillRoundF', 'Smiley Sans', 'IGS-MaShanZheng']);
+        expect(new Set(BUNDLED_FONTS.map((f) => f.key)).size).toBe(6);
         for (const f of BUNDLED_FONTS) expect(f.stack.startsWith(`"${f.family}"`)).toBe(true);
     });
 

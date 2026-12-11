@@ -1,9 +1,10 @@
 // 素材匹配（纯函数）。规则移植自 qzGaLSystem scene/asset-match.js 与 scene-directives.js：
 // 立绘：服装内（精确→情绪组→同向回退→平和→任一）→ 原装（精确→情绪组→同向回退→默认→平和→任一）。
 // 只在同一角色内找图，绝不跨角色借图。
-// 背景：场景名精确 → 别名(words) → 「默认」；再按 时段 → 天气 分层。
+// 背景：场景名精确 → 别名(words) → 「默认」；再按 时段（名 / 时段组 / 同档）→ 天气 分层。
 import type { ImageRef, PackLibrary, SceneEntry, SceneTimeEntry } from '@/assets/card-pack';
 import { moodFallbackChain, resolveGroup, type LabelGroup } from '@/assets/mood-groups';
+import { classifyTime } from '@/stage/scene-grade';
 
 export type MatchQuality = 'exact' | 'group' | 'tier-fallback' | 'default' | 'calm' | 'any' | 'none';
 
@@ -86,6 +87,23 @@ function resolveLayerKey(
     return label && record[label] != null ? label : null;
 }
 
+/** 时段归档：深夜并入夜晚（旧版 time-bucket.js:1 的四档），归类词表与 P9 调色同一份（scene-grade.ts classifyTime） */
+const bucketOf = (text: string) => {
+    const t = classifyTime(text);
+    return t === 'midnight' ? 'night' : t;
+};
+
+/** 时段名和时段组都对不上时按档兜底（旧版 scene-directives.js:534-542 sameBucketTimeKey）：「晚上」「半夜」用「夜晚」那张 */
+function sameBucketTimeKey(times: SceneEntry['times'], time: string): string | null {
+    const bucket = bucketOf(time);
+    if (!bucket || !times) return null;
+    return Object.keys(times).find((key) => {
+        const slot = times[key];
+        const url = typeof slot === 'string' ? slot : slot?.url;
+        return Boolean(url) && bucketOf(key) === bucket;
+    }) ?? null;
+}
+
 function resolveSceneKey(library: PackLibrary, name: string): string | null {
     const target = String(name ?? '').trim();
     if (!target) return null;
@@ -116,7 +134,7 @@ export function resolveBackground(
     const entry: SceneEntry = typeof raw === 'string' ? { url: raw } : raw;
     const quality = matched ? 'exact' : 'default';
 
-    const timeKey = resolveLayerKey(entry.times, state.time, groups.timeGroups);
+    const timeKey = resolveLayerKey(entry.times, state.time, groups.timeGroups) ?? sameBucketTimeKey(entry.times, state.time);
     if (timeKey && entry.times) {
         const timeRaw = entry.times[timeKey]!;
         const timeEntry: SceneTimeEntry = typeof timeRaw === 'string' ? { url: timeRaw } : timeRaw;

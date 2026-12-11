@@ -4,6 +4,7 @@ import type { Host } from '@/host/context';
 import { normalizeSettings, saveSettings, type StGalSettings } from '@/host/settings';
 import { parseCharacterCardPack } from '@/assets/card-pack';
 import { deletePack, listPacks, savePack } from '@/assets/store';
+import { DEFAULT_BACKGROUNDS } from '@/assets/default-backgrounds';
 import { syncPrompt } from '@/prompt/sync';
 import { applyTheme } from '@/theme/theme';
 import { applyWandVisibility } from '@/ui/wand-entry';
@@ -242,7 +243,20 @@ export function packControlsHtml(): string {
         </div>
         <input type="file" accept=".zip,application/zip" data-stgal="file" hidden>
         <small>图包按角色卡名匹配：打开同名角色卡的聊天即可使用。立绘工坊画好的立绘也写进图包。</small>
+        <hr>
+        <b>默认背景</b>
+        <div class="stgal-settings-actions">
+            <button type="button" class="menu_button" data-stgal="default-bg"></button>
+        </div>
+        <small data-stgal="default-bg-hint"></small>
     `;
+}
+
+function defaultBgView(root: HTMLElement, on: boolean): void {
+    root.querySelector<HTMLButtonElement>('[data-stgal="default-bg"]')!.textContent = on ? '移除默认背景' : '加入默认背景';
+    root.querySelector<HTMLElement>('[data-stgal="default-bg-hint"]')!.textContent = on
+        ? `已加入内置的 ${DEFAULT_BACKGROUNDS.length} 个场景（现代 ${DEFAULT_BACKGROUNDS.filter((b) => !b.ancient).length}、古风 ${DEFAULT_BACKGROUNDS.filter((b) => b.ancient).length}），排在你的图包之后：同名的场景以图包为准。古代世界观只用古风组。用到哪张才加载哪张。`
+        : '内置一套背景（现代室内外与古风庭院，按地点词与时段匹配）。没有图包或图包里没有对应场景时用它们；不加入就不占任何东西。';
 }
 
 /** 导入一个图包文件，返回角色卡名 */
@@ -275,6 +289,15 @@ export function bindPackControls(root: HTMLElement, host: Host, settings: StGalS
     }
 
     $<HTMLButtonElement>('studio').addEventListener('click', () => openStudio(host, settings));
+    defaultBgView(root, settings.defaultBackgrounds);
+    $<HTMLButtonElement>('default-bg').addEventListener('click', () => {
+        settings.defaultBackgrounds = !settings.defaultBackgrounds;
+        saveSettings(host);
+        stageVersion.value++;
+        defaultBgView(root, settings.defaultBackgrounds);
+        void syncPrompt(host, settings);
+        toast('success', settings.defaultBackgrounds ? '已加入默认背景。' : '已移除默认背景。');
+    });
     const fileInput = $<HTMLInputElement>('file');
     $<HTMLButtonElement>('import').addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', async () => {

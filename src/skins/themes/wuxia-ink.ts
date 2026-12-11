@@ -187,6 +187,8 @@ const WX_TITLE_CSS = [
 export const wuxiaInkSkin: SkinDef = {
     id: DIALOG_SKIN_WUXIA_INK,
     titleCard: { css: WX_TITLE_CSS, minMs: 3600 },
+    // 旧版 fx-item-render.js:61-62：任何世界观都用自己的拓片物品卡
+    ownsItemCard: true,
     name: '水墨武侠',
     desc: '拓片质感的浓墨横幅，毛笔题名与一枝海棠，月白字迹，江湖气十足。',
     tone: 'dark',
