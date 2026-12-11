@@ -89,7 +89,7 @@ export function useFloatingWindow(mode: Ref<WindowMode>) {
         track(event, (start, dx, dy, view) => resizeRect(start, corner, dx, dy, view), 'resize');
     }
 
-    /** 舞台的内联几何（全屏遮罩时为空，用样式表里的尺寸） */
+    /** 舞台的内联几何（不是浮窗时为空，用样式表里的尺寸） */
     const style = computed(() => {
         const r = rect.value;
         return r ? { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` } : undefined;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseFloor } from '@/parse/directive-tags';
 import { buildScript } from '@/stage/script';
 import {
-    EDGE, MIN_HEIGHT, MIN_WIDTH, clampRect, defaultRect, initialRect, loadWindowRect, moveRect, normalizeWindowMode, resizeRect, saveWindowRect,
+    EDGE, MIN_HEIGHT, MIN_WIDTH, clampRect, defaultRect, embedFloorIndex, initialRect, loadWindowRect, moveRect, normalizeWindowMode, resizeRect, saveWindowRect,
 } from '@/ui/window/model';
 import { autoLogActive, batchEnd, batchStartOf, logRows, nameHue, nextBatchTarget, prevBatchTarget } from '@/reading/log-batch';
 import { createReaderStore } from '@/ui/reader-store';
@@ -57,6 +57,13 @@ describe('演出窗口', () => {
         expect(loadWindowRect('pc', storage)).toBeNull();
         expect(normalizeWindowMode('web')).toBe('pc');
         expect(normalizeWindowMode('mobile')).toBe('mobile');
+    });
+
+    it('楼层内嵌挂最新一座 AI 楼：跳过末尾的用户楼与隐藏楼，没有就是 -1', () => {
+        const f = (isUser: boolean, isSystem = false) => ({ isUser, isSystem });
+        expect(embedFloorIndex([f(false), f(true), f(false), f(true), f(false, true)])).toBe(2);
+        expect(embedFloorIndex([f(true), f(false, true)])).toBe(-1);
+        expect(embedFloorIndex([])).toBe(-1);
     });
 });
 

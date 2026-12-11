@@ -54,7 +54,7 @@ export interface StGalSettings {
     defaultBackgrounds: boolean;
     /** 演出布局：adv | nvl | log（log = 纵向阅读，P8 起取代原日志） */
     layout: 'adv' | 'nvl' | 'log';
-    /** 阅读与窗口（P8）：演出窗口（电脑浮窗 / 窄屏浮窗 / 全屏遮罩）与纵向阅读。浮窗位置与大小存本机，不在这里 */
+    /** 阅读与窗口（P8）：演出窗口（ui/window/model.ts 的 WINDOW_MODES）与纵向阅读。浮窗位置与大小存本机，不在这里 */
     reader: ReaderSettings;
     /** 可选模块开关（M5+ 实装，开启才动态加载对应 chunk） */
     modules: Record<string, boolean>;

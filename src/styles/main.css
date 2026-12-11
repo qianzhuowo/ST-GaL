@@ -82,24 +82,30 @@
     font-synthesis: weight style;
 }
 
-/* 窄屏/竖屏：全屏铺满（只管全屏遮罩；浮窗的尺寸由 ui/window/ 写在舞台上） */
-@media (max-width: 640px), (orientation: portrait) and (pointer: coarse) {
-    #stgal-root .stgal-overlay[data-stgal-window="overlay"] .stgal-stage {
-        width: 100%;
-        height: 100dvh;
-        border-radius: 0;
-    }
+/* 网页全屏（overlay，P14 并入旧版 web）：舞台铺满视口、不留边（旧版 original-reader-source.js:132 #igs-overlay 100vw × 100dvh）；
+   停靠（dock）同样全宽，高度到酒馆输入区上沿（--stgal-dock-h 由 ui/window/placement.ts 量），下面露出输入框。
+   遮罩 z-index 4000 在酒馆 #options / #extensionsMenu（29999）之下，输入框的弹出菜单照常盖在演出上 */
+#stgal-root .stgal-overlay[data-stgal-window="overlay"] .stgal-stage,
+#stgal-root .stgal-overlay[data-stgal-window="dock"] .stgal-stage {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+}
+#stgal-root .stgal-overlay[data-stgal-window="dock"] {
+    height: var(--stgal-dock-h, 100dvh);
+    padding-bottom: 0;
 }
 
 /* 舞台是尺寸容器（P8）：演出里的窄屏 / 竖屏规则（含皮肤里的 @container stgal-stage）按舞台尺寸判断，
-   浮窗里用浮窗自己的大小；全屏遮罩在手机上舞台 = 视口，表现和以前一样 */
+   浮窗里用浮窗自己的大小；网页全屏在手机上舞台 = 视口，表现和以前一样 */
 #stgal-root .stgal-stage {
     container: stgal-stage / size;
 }
 
 /* ===== 浮窗（P8：电脑 900×540 / 窄屏 480×680，旧版 reader-runtime.js:125-136）=====
    没有遮罩、不挡酒馆页面；舞台的 left / top / width / height 由 ui/window/floating.ts 写内联样式 */
-#stgal-root .stgal-overlay:not([data-stgal-window="overlay"]) {
+#stgal-root .stgal-overlay:is([data-stgal-window="pc"], [data-stgal-window="mobile"]) {
     width: 0;
     height: 0;
     padding: 0;
@@ -107,7 +113,7 @@
     overflow: visible;
 }
 
-#stgal-root .stgal-overlay:not([data-stgal-window="overlay"]) .stgal-stage {
+#stgal-root .stgal-overlay:is([data-stgal-window="pc"], [data-stgal-window="mobile"]) .stgal-stage {
     position: fixed;
     box-sizing: border-box;
     max-width: none;
@@ -116,9 +122,44 @@
 }
 
 #stgal-root .stgal-overlay[data-stgal-window="mobile"] .stgal-stage { border-radius: 22px; }
-#stgal-root .stgal-overlay:not([data-stgal-window="overlay"]) .stgal-stage-bar { cursor: grab; touch-action: none; }
+#stgal-root .stgal-overlay:is([data-stgal-window="pc"], [data-stgal-window="mobile"]) .stgal-stage-bar { cursor: grab; touch-action: none; }
 #stgal-root .stgal-overlay[data-stgal-dragging] .stgal-stage-bar { cursor: grabbing; }
 #stgal-root .stgal-overlay[data-stgal-dragging] .stgal-stage { user-select: none; }
+
+/* ===== 楼层内嵌（P14，旧版 original-reader-source.js:363-367、436）=====
+   #stgal-root 挂在最新 AI 楼的 .mes_block 里、.mes_text 之前（ui/window/placement.ts），跟着聊天滚动；不 fixed、不可拖、没有遮罩。
+   宽度占满消息栏，宽屏 16:10、窄屏 3:4，最高 80% 视口。酒馆 #chat 会往下继承字影等，这里清掉 */
+.mes_block > #stgal-root {
+    display: block;
+    margin: 8px 0;
+    text-shadow: none;
+    white-space: normal;
+    text-align: left;
+    font-weight: 400;
+}
+#stgal-root .stgal-overlay[data-stgal-window="embedded"] {
+    position: relative;
+    width: 100%;
+    height: auto;
+    padding: 0;
+    z-index: auto;
+    display: block;
+    background: none;
+}
+#stgal-root .stgal-overlay[data-stgal-window="embedded"] .stgal-stage {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    max-height: 80dvh;
+    border-radius: 8px;
+    box-shadow: none;
+}
+@media (max-width: 640px) {
+    #stgal-root .stgal-overlay[data-stgal-window="embedded"] .stgal-stage { aspect-ratio: 3 / 4; }
+}
+/* 内嵌楼：正文整段藏起（演出就是这楼的正文）；点小铅笔编辑时反过来，正文（编辑框）显示、演出藏起，编辑完自动回来 */
+.mes[data-stgal-embed] .mes_block > .mes_text:not(:has(#curEditTextarea)) { display: none; }
+.mes[data-stgal-embed]:has(#curEditTextarea) .mes_block > #stgal-root { display: none; }
 
 /* 四角改大小（旧版 original-reader-source.js:254-265） */
 #stgal-root .stgal-resize-handle {
@@ -153,6 +194,8 @@
     inset: 0;
     width: 100vw;
     height: 100vh;
+    max-height: none;
+    aspect-ratio: auto;
     border-radius: 0;
     box-shadow: none;
 }

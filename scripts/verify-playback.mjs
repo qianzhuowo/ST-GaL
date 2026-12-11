@@ -18,6 +18,16 @@ const session = await openSession();
 const { page } = session;
 // 断言按全屏遮罩写（舞台铺满视口、点画面）：开头设成全屏遮罩，收尾恢复（默认是电脑浮窗）
 const restoreWindow = await useWindowMode(page, 'overlay');
+// 选项的其他来源（P13）会在最新楼末页出「使用物品」（有物品模块、背包非空的环境）或常用行动，自动播放 / 跳过会停在选项处：
+// 本脚本测的是「到最新」，只在内存里关掉这两个来源，收尾恢复
+const savedChoices = await page.evaluate(() => {
+    const c = globalThis.SillyTavern.getContext().extensionSettings.stgal?.choices;
+    if (!c) return null;
+    const was = JSON.stringify(c);
+    c.itemButton = false;
+    c.quickActions = [];
+    return was;
+});
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 const sleep = (ms) => page.waitForTimeout(ms);
@@ -362,7 +372,10 @@ try {
     const relevant = errors.filter((e) => /stgal|ST-GaL|playback/i.test(e));
     check('无 ST-GaL 页面错误', relevant.length === 0, relevant.join(' | '));
     await sleep(1200);
-    await restoreWindow();
+    await page.evaluate((w) => { if (w) globalThis.SillyTavern.getContext().extensionSettings.stgal.choices = JSON.parse(w); }, savedChoices).catch(() => {});
+await restoreWindow();
+// 等防抖保存发出去再关：ST 的 close 只等下一次 /api/settings/save，可能是更早那次；tt 的 close 不代为落盘
+await sleep(2500);
     await session.close();
 }
 

@@ -1,5 +1,5 @@
 // 浏览器原生全屏（P8 追加）：演出根节点 #stgal-root 进入 / 退出全屏，状态跟着 fullscreenchange 走。
-// 全屏是独立状态，和窗口种类（电脑浮窗 / 窄屏浮窗 / 全屏遮罩，见 model.ts）无关：三种窗口都能进；全屏时舞台铺满屏幕
+// 全屏是独立状态，和窗口种类（见 model.ts）无关：哪种窗口都能进；全屏时舞台铺满屏幕
 // （main.css「原生全屏」段），浮窗的位置大小不动，退出后回到原处。
 // 接口取法同旧版 qzGaLSystem visual/igs-ui/reader-fullscreen.js:6、11、100-101、133-145（带 webkit 前缀，退出时吞掉拒绝）。
 import { onBeforeUnmount, ref, type Ref } from 'vue';

@@ -31,6 +31,7 @@ import ChoiceBubbles from '@/ui/ChoiceBubbles.vue';
 import { createTitleCard, type TitleCard } from '@/ui/title-card';
 import { prefersReducedMotion } from '@/ui/sprite-stage';
 import { useFloatingWindow } from '@/ui/window/floating';
+import { useWindowPlacement } from '@/ui/window/placement';
 import { useFullscreen } from '@/ui/window/fullscreen';
 import { CORNERS, isFloating } from '@/ui/window/model';
 
@@ -63,12 +64,17 @@ watch([stageEl, () => skin.value.id], ([el], _old, onCleanup) => {
 const dread = computed(() => (skin.value.dread === undefined ? undefined : String(skin.value.dread)));
 watch(() => store.worldview.value, (id) => applyWorldviewSkin(id), { immediate: true });
 
-// 演出窗口（P8）：电脑浮窗（默认）/ 窄屏浮窗 / 全屏遮罩。浮窗时没有遮罩（酒馆页面照常可点），拖顶栏移动、拖四角改大小（ui/window/）。
-// 原生全屏是另一件事（window/fullscreen.ts）：三种窗口都能进，全屏时舞台铺满屏幕，浮窗的位置大小不动
+// 演出窗口（P8 / P14，五种见 ui/window/model.ts 的 WINDOW_MODES）：浮窗拖顶栏移动、拖四角改大小（floating.ts）；
+// 停靠量酒馆输入区、楼层内嵌把根节点挂进楼里（placement.ts）。内嵌挂不上（没有 AI 楼）时按网页全屏显示。
+// 原生全屏是另一件事（window/fullscreen.ts）：哪种窗口都能进，全屏时舞台铺满屏幕，浮窗的位置大小不动
 const windowMode = computed(() => (void readerVersion.value, props.settings.reader.window));
 const floating = computed(() => isFloating(windowMode.value));
 const win = useFloatingWindow(windowMode);
-const fullscreen = useFullscreen(() => document.getElementById('stgal-root'));
+const rootEl = () => document.getElementById('stgal-root');
+const winPlace = useWindowPlacement(windowMode, rootEl);
+/** 实际的窗口（写在 data-stgal-window）：内嵌挂不上时是网页全屏 */
+const shownWindow = computed(() => (windowMode.value === 'embedded' && !winPlace.embedded.value ? 'overlay' : windowMode.value));
+const fullscreen = useFullscreen(rootEl);
 /** 纵向底纱：高度与浓度（%），颜色跟皮肤 */
 const veilStyle = computed(() => {
     void readerVersion.value;
@@ -269,7 +275,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div ref="overlayEl" class="stgal-overlay" :data-stgal-window="windowMode" :data-stgal-fullscreen="fullscreen.active.value || undefined" :data-stgal-dragging="win.dragging.value || undefined" role="dialog" aria-label="ST-GaL" tabindex="-1">
+    <div ref="overlayEl" class="stgal-overlay" :data-stgal-window="shownWindow" :data-stgal-fullscreen="fullscreen.active.value || undefined" :data-stgal-dragging="win.dragging.value || undefined" role="dialog" aria-label="ST-GaL" tabindex="-1">
         <div
             ref="stageEl"
             class="stgal-stage igs-toolbar-top"

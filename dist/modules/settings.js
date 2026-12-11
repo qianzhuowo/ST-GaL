@@ -7030,15 +7030,21 @@ function gg(e) {
 var _g = Object.freeze([
 	["pc", "电脑浮窗"],
 	["mobile", "窄屏浮窗"],
-	["overlay", "全屏遮罩"]
+	["overlay", "网页全屏"],
+	["dock", "停靠（留出输入框）"],
+	["embedded", "楼层内嵌"]
 ]);
 function vg(e) {
 	return _g.some(([t]) => t === e) ? e : "pc";
 }
 function yg(e) {
-	return e !== "overlay";
+	return e === "pc" || e === "mobile";
 }
-var bg = Object.freeze({
+function bg(e) {
+	for (let t = e.length - 1; t >= 0; t--) if (!e[t].isUser && !e[t].isSystem) return t;
+	return -1;
+}
+var xg = Object.freeze({
 	pc: {
 		width: 900,
 		height: 540
@@ -7047,54 +7053,54 @@ var bg = Object.freeze({
 		width: 480,
 		height: 680
 	}
-}), xg = 1.5, Sg = (e, t, n) => Math.min(Math.max(e, t), Math.max(t, n));
-function Cg(e, t, n) {
+}), Sg = 1.5, Cg = (e, t, n) => Math.min(Math.max(e, t), Math.max(t, n));
+function wg(e, t, n) {
 	if (!t || Math.min(e.width, e.height) < 600) return 1;
-	let r = bg[n], i = Math.min((e.width - 32) / r.width, (e.height - 16 - 24) / r.height);
-	return Math.min(xg, Math.max(1, i));
+	let r = xg[n], i = Math.min((e.width - 32) / r.width, (e.height - 16 - 24) / r.height);
+	return Math.min(Sg, Math.max(1, i));
 }
-function wg(e, t) {
-	let n = Math.max(240, t.width - 32), r = Math.max(180, t.height - 32), i = Math.round(Sg(e.width, Math.min(240, n), n)), a = Math.round(Sg(e.height, Math.min(180, r), r));
+function Tg(e, t) {
+	let n = Math.max(240, t.width - 32), r = Math.max(180, t.height - 32), i = Math.round(Cg(e.width, Math.min(240, n), n)), a = Math.round(Cg(e.height, Math.min(180, r), r));
 	return {
 		width: i,
 		height: a,
-		left: Math.round(Sg(e.left, t.left + 8, t.left + t.width - i - 8)),
-		top: Math.round(Sg(e.top, t.top + 8, t.top + t.height - a - 8))
+		left: Math.round(Cg(e.left, t.left + 8, t.left + t.width - i - 8)),
+		top: Math.round(Cg(e.top, t.top + 8, t.top + t.height - a - 8))
 	};
 }
-function Tg(e, t, n = !1) {
-	let r = bg[e], i = Cg(t, n, e), a = Math.min(Math.round(r.width * i), t.width - 32), o = Math.min(Math.round(r.height * i), t.height - 16 - 24);
-	return wg({
+function Eg(e, t, n = !1) {
+	let r = xg[e], i = wg(t, n, e), a = Math.min(Math.round(r.width * i), t.width - 32), o = Math.min(Math.round(r.height * i), t.height - 16 - 24);
+	return Tg({
 		width: a,
 		height: o,
 		left: t.left + (t.width - a) / 2,
 		top: t.top + t.height - 24 - o
 	}, t);
 }
-function Eg(e, t, n, r) {
-	return wg({
+function Dg(e, t, n, r) {
+	return Tg({
 		...e,
 		left: e.left + t,
 		top: e.top + n
 	}, r);
 }
-var Dg = Object.freeze([
+var Og = Object.freeze([
 	"nw",
 	"ne",
 	"sw",
 	"se"
 ]);
-function Og(e, t, n, r, i) {
+function kg(e, t, n, r, i) {
 	let a = e.left + e.width, o = e.top + e.height, { left: s, top: c, width: l, height: u } = e;
-	return t.includes("w") ? (s = Sg(e.left + n, i.left + 8, a - 240), l = a - s) : l = Sg(e.width + n, 240, i.left + i.width - 8 - e.left), t.includes("n") ? (c = Sg(e.top + r, i.top + 8, o - 180), u = o - c) : u = Sg(e.height + r, 180, i.top + i.height - 8 - e.top), {
+	return t.includes("w") ? (s = Cg(e.left + n, i.left + 8, a - 240), l = a - s) : l = Cg(e.width + n, 240, i.left + i.width - 8 - e.left), t.includes("n") ? (c = Cg(e.top + r, i.top + 8, o - 180), u = o - c) : u = Cg(e.height + r, 180, i.top + i.height - 8 - e.top), {
 		left: Math.round(s),
 		top: Math.round(c),
 		width: Math.round(l),
 		height: Math.round(u)
 	};
 }
-var kg = "stgal.window:";
-function Ag(e) {
+var Ag = "stgal.window:";
+function jg(e) {
 	let t = e && typeof e == "object" ? e : null;
 	if (!t) return null;
 	let n = [
@@ -7112,29 +7118,29 @@ function Ag(e) {
 		height: o
 	};
 }
-function jg(e, t = globalThis.localStorage) {
+function Mg(e, t = globalThis.localStorage) {
 	try {
-		let n = t?.getItem(kg + e);
-		return n ? Ag(JSON.parse(n)) : null;
+		let n = t?.getItem(Ag + e);
+		return n ? jg(JSON.parse(n)) : null;
 	} catch {
 		return null;
 	}
 }
-function Mg(e, t, n = globalThis.localStorage) {
+function Ng(e, t, n = globalThis.localStorage) {
 	try {
-		n?.setItem(kg + e, JSON.stringify(t));
+		n?.setItem(Ag + e, JSON.stringify(t));
 	} catch {}
 }
-function Ng(e, t, n, r = !1) {
-	return n ? wg(n, t) : Tg(e, t, r);
+function Pg(e, t, n, r = !1) {
+	return n ? Tg(n, t) : Eg(e, t, r);
 }
 // src/stage/script.ts
-var Pg = Object.freeze({
+var Fg = Object.freeze({
 	location: "",
 	time: "",
 	weather: ""
 });
-function Fg(e) {
+function Ig(e) {
 	let t = [];
 	for (let n of e) for (let e of n.events) t.push({
 		index: t.length,
@@ -7145,46 +7151,46 @@ function Fg(e) {
 	});
 	return t;
 }
-function Ig(e) {
+function Lg(e) {
 	return e.event.kind !== "scene" && e.event.kind !== "bgm" && e.event.kind !== "choice";
 }
-function Lg(e, t) {
-	let n = { ...Pg }, r = Math.min(t, e.length - 1);
+function Rg(e, t) {
+	let n = { ...Fg }, r = Math.min(t, e.length - 1);
 	for (let t = 0; t <= r; t++) {
 		let r = e[t]?.event;
-		r?.kind === "scene" && (n = Rg(n, r));
+		r?.kind === "scene" && (n = zg(n, r));
 	}
 	return n;
 }
-function Rg(e, t) {
+function zg(e, t) {
 	return {
 		location: t.location || e.location,
 		time: t.time || e.time,
 		weather: t.weather || e.weather
 	};
 }
-function zg(e, t) {
+function Bg(e, t) {
 	for (let n = t + 1; n < e.length; n++) {
 		let t = e[n];
-		if (t && Ig(t)) return n;
+		if (t && Lg(t)) return n;
 	}
 	return -1;
 }
-function Bg(e, t) {
+function Vg(e, t) {
 	for (let n = t - 1; n >= 0; n--) {
 		let t = e[n];
-		if (t && Ig(t)) return n;
+		if (t && Lg(t)) return n;
 	}
 	return -1;
 }
-function Vg(e) {
-	return Bg(e, e.length);
-}
 function Hg(e) {
+	return Vg(e, e.length);
+}
+function Ug(e) {
 	let t = Math.round(Number(e));
 	return Number.isFinite(t) && t >= 1 && t <= 5 ? t : 4;
 }
-var Ug = Object.freeze([
+var Wg = Object.freeze([
 	50,
 	55,
 	60,
@@ -7197,11 +7203,11 @@ var Ug = Object.freeze([
 	95,
 	100
 ]);
-function Wg(e, t) {
+function Gg(e, t) {
 	let n = Number(e);
-	return Ug.includes(n) ? n : t;
+	return Wg.includes(n) ? n : t;
 }
-var Gg = Object.freeze({
+var Kg = Object.freeze({
 	avatarStyle: [
 		"card",
 		"circle",
@@ -7221,75 +7227,75 @@ var Gg = Object.freeze({
 		"wide"
 	]
 });
-function Kg(e, t) {
-	let n = Gg[e];
+function qg(e, t) {
+	let n = Kg[e];
 	return n.includes(t) ? t : n[0];
 }
-function qg(e, t) {
+function Jg(e, t) {
 	return e && t > 0 && t <= 640;
 }
-var Jg = /* @__PURE__ */ new Set([
+var Yg = /* @__PURE__ */ new Set([
 	"image",
 	"item",
 	"challenge",
 	"mahjong"
 ]);
-function Yg(e) {
-	return Jg.has(e.event.kind);
+function Xg(e) {
+	return Yg.has(e.event.kind);
 }
-function Xg(e, t) {
+function Zg(e, t) {
 	return t.kind === "scene" && !!(t.location && t.location !== e.location || t.time && t.time !== e.time);
 }
-function Zg(e, t, n) {
+function Qg(e, t, n) {
 	let r = e[t];
 	if (!r) return -1;
-	if (Yg(r)) return t;
-	let i = Lg(e, t), a = t, o = 1;
+	if (Xg(r)) return t;
+	let i = Rg(e, t), a = t, o = 1;
 	for (let s = t + 1; s < e.length && o < n; s++) {
 		let t = e[s];
 		if (t.floor !== r.floor) break;
 		let n = t.event;
 		if (n.kind === "scene") {
-			if (Xg(i, n)) break;
-			i = Lg(e, s);
-		} else if (Ig(t)) {
-			if (Yg(t)) break;
+			if (Zg(i, n)) break;
+			i = Rg(e, s);
+		} else if (Lg(t)) {
+			if (Xg(t)) break;
 			a = s, o++;
 		}
 	}
 	return a;
 }
-function Qg(e, t, n) {
+function $g(e, t, n) {
 	let r = e[t];
 	if (!r) return -1;
 	let i = t;
-	for (let n = Bg(e, t); n >= 0 && e[n].floor === r.floor; n = Bg(e, n)) i = n;
+	for (let n = Vg(e, t); n >= 0 && e[n].floor === r.floor; n = Vg(e, n)) i = n;
 	for (;;) {
-		let r = Zg(e, i, n);
+		let r = Qg(e, i, n);
 		if (r >= t) return i;
-		let a = zg(e, r);
+		let a = Bg(e, r);
 		if (a < 0) return i;
 		i = a;
 	}
 }
-function $g(e, t, n) {
+function e_(e, t, n) {
 	let r = e[t];
-	if (r && Ig(r)) {
-		let r = Zg(e, Qg(e, t, n), n);
+	if (r && Lg(r)) {
+		let r = Qg(e, $g(e, t, n), n);
 		if (r > t) return r;
 	}
-	let i = zg(e, t);
-	return i < 0 ? -1 : Zg(e, i, n);
+	let i = Bg(e, t);
+	return i < 0 ? -1 : Qg(e, i, n);
 }
-function e_(e, t, n) {
-	let r = Qg(e, t, n);
-	return r < 0 ? -1 : Bg(e, r);
+function t_(e, t, n) {
+	let r = $g(e, t, n);
+	return r < 0 ? -1 : Vg(e, r);
 }
-function t_(e) {
+function n_(e) {
 	let t = e.event;
 	return t.kind === "say" || t.kind === "thought" ? t.character : t.kind === "narration" && e.isUser ? e.speaker : "";
 }
-function n_(e, t, n, r = (e) => e) {
+function r_(e, t, n, r = (e) => e) {
 	let i = [], a = {
 		location: "",
 		time: "",
@@ -7298,15 +7304,15 @@ function n_(e, t, n, r = (e) => e) {
 	for (let c of e) {
 		let e = c.event;
 		if (e.kind === "scene") {
-			Xg(a, e) && (o = [e.time && e.time !== a.time ? e.time : "", e.location || a.location].filter(Boolean).join(" · ")), a = {
+			Zg(a, e) && (o = [e.time && e.time !== a.time ? e.time : "", e.location || a.location].filter(Boolean).join(" · ")), a = {
 				location: e.location || a.location,
 				time: e.time || a.time,
 				weather: e.weather || a.weather
 			};
 			continue;
 		}
-		if (!Ig(c) || c.index > t && !n(c)) continue;
-		let l = i[i.length - 1], u = i.length ? o : "", d = t_(c), f = e.kind === "say" || e.kind === "thought" ? e.mood : "", p = f ? r(f) || f : "", m = !(!l || u || !d || l.step.floor !== c.floor || l.speaker !== d || p && p !== s);
+		if (!Lg(c) || c.index > t && !n(c)) continue;
+		let l = i[i.length - 1], u = i.length ? o : "", d = n_(c), f = e.kind === "say" || e.kind === "thought" ? e.mood : "", p = f ? r(f) || f : "", m = !(!l || u || !d || l.step.floor !== c.floor || l.speaker !== d || p && p !== s);
 		m || (s = p), i.push({
 			step: c,
 			scene: u,
@@ -7317,7 +7323,7 @@ function n_(e, t, n, r = (e) => e) {
 	}
 	return i;
 }
-var r_ = Object.freeze([
+var i_ = Object.freeze([
 	"#ff8a7a",
 	"#8fb4ff",
 	"#f2b85b",
@@ -7325,14 +7331,14 @@ var r_ = Object.freeze([
 	"#d59cff",
 	"#ff9ec7"
 ]);
-function i_(e) {
+function a_(e) {
 	let t = 0;
 	for (let n of e) t = t * 31 + n.codePointAt(0) >>> 0;
-	return r_[t % r_.length];
+	return i_[t % i_.length];
 }
 // src/host/settings.ts
-var a_ = "stgal";
-function o_() {
+var o_ = "stgal";
+function s_() {
 	return {
 		version: 1,
 		enabled: !0,
@@ -7343,7 +7349,7 @@ function o_() {
 		worldview: lg,
 		defaultBackgrounds: !1,
 		layout: "adv",
-		reader: l_({ window: "pc" }),
+		reader: u_({ window: "pc" }),
 		modules: {},
 		prompt: {
 			enabled: !0,
@@ -7364,7 +7370,7 @@ function o_() {
 			auto: !1,
 			width: 1216,
 			height: 832,
-			negativePrompt: f_
+			negativePrompt: p_
 		},
 		studio: {
 			dna: [],
@@ -7383,12 +7389,12 @@ function o_() {
 		live2d: Dp(null)
 	};
 }
-function s_(e) {
-	let t = e.ctx().extensionSettings, n = c_(t.stgal ?? {});
-	return t[a_] = n, n;
-}
 function c_(e) {
-	let t = o_();
+	let t = e.ctx().extensionSettings, n = l_(t.stgal ?? {});
+	return t[o_] = n, n;
+}
+function l_(e) {
+	let t = s_();
 	if (!e || typeof e != "object") return t;
 	let n = e.entry && typeof e.entry == "object" ? e.entry : {};
 	return {
@@ -7401,41 +7407,41 @@ function c_(e) {
 		worldview: fg(e.worldview),
 		defaultBackgrounds: e.defaultBackgrounds === !0,
 		layout: e.layout === "nvl" || e.layout === "log" ? e.layout : "adv",
-		reader: l_(e.reader),
+		reader: u_(e.reader),
 		modules: e.modules && typeof e.modules == "object" ? { ...e.modules } : {},
-		prompt: __(e.prompt),
+		prompt: v_(e.prompt),
 		theme: of(e.theme),
 		toolbar: Yp(e.toolbar),
 		sprite: gm(e.sprite),
 		scene: Eh(e.scene),
 		choices: Zh(e.choices),
-		draw: g_(e.draw),
-		cg: p_(e.cg),
-		studio: d_(e.studio),
-		bgm: u_(e.bgm),
+		draw: __(e.draw),
+		cg: m_(e.cg),
+		studio: f_(e.studio),
+		bgm: d_(e.bgm),
 		stats: ip(e.stats),
 		shop: Lf(e.shop),
 		live2d: Dp(e.live2d)
 	};
 }
-function l_(e) {
+function u_(e) {
 	let t = e && typeof e == "object" ? e : {};
 	return {
 		window: vg(t.window),
-		perTap: Hg(t.perTap),
+		perTap: Ug(t.perTap),
 		autoLog: t.autoLog === !0,
-		veil: Wg(t.veil, 85),
-		density: Wg(t.density, 100),
+		veil: Gg(t.veil, 85),
+		density: Gg(t.density, 100),
 		userAvatar: t.userAvatar !== !1,
-		userSide: Kg("userSide", t.userSide),
-		avatarStyle: Kg("avatarStyle", t.avatarStyle),
+		userSide: qg("userSide", t.userSide),
+		avatarStyle: qg("avatarStyle", t.avatarStyle),
 		chip: t.chip !== !1,
-		moodSize: Kg("moodSize", t.moodSize),
+		moodSize: qg("moodSize", t.moodSize),
 		scrubber: t.scrubber === !0,
-		edge: Kg("edge", t.edge)
+		edge: qg("edge", t.edge)
 	};
 }
-function u_(e) {
+function d_(e) {
 	let t = e && typeof e == "object" ? e : {}, n = Math.round(Number(t.volume) * 100) / 100;
 	return {
 		volume: Number.isFinite(n) && n >= 0 && n <= 1 ? n : .6,
@@ -7443,7 +7449,7 @@ function u_(e) {
 		foregroundOnly: t.foregroundOnly !== !1
 	};
 }
-function d_(e) {
+function f_(e) {
 	let t = e && typeof e == "object" ? e : {}, n = [];
 	for (let e of Array.isArray(t.dna) ? t.dna : []) {
 		let t = Nf(e);
@@ -7458,34 +7464,34 @@ function d_(e) {
 		strength: Number.isFinite(a) && a >= .1 && a <= .9 ? a : .5
 	};
 }
-var f_ = "lowres, bad anatomy, bad hands, text, watermark, signature";
-function p_(e) {
+var p_ = "lowres, bad anatomy, bad hands, text, watermark, signature";
+function m_(e) {
 	let t = e && typeof e == "object" ? e : {};
 	return {
 		auto: t.auto === !0,
-		width: h_(t.width, 1216),
-		height: h_(t.height, 832),
-		negativePrompt: typeof t.negativePrompt == "string" ? t.negativePrompt.slice(0, 2e3) : f_
+		width: g_(t.width, 1216),
+		height: g_(t.height, 832),
+		negativePrompt: typeof t.negativePrompt == "string" ? t.negativePrompt.slice(0, 2e3) : p_
 	};
 }
-var m_ = [
+var h_ = [
 	"auto",
 	"xiaobaix",
 	"nai"
 ];
-function h_(e, t) {
+function g_(e, t) {
 	let n = Math.round(Number(e) / 64) * 64;
 	return Number.isFinite(n) && n >= 256 && n <= 2048 ? n : t;
 }
-function g_(e) {
+function __(e) {
 	let n = e && typeof e == "object" ? e : {}, r = n.nai && typeof n.nai == "object" ? n.nai : {}, i = t(), a = (e, t) => typeof e == "string" && e.trim() ? e.trim() : t, o = (e, t, n, r) => {
 		let i = Number(e);
 		return Number.isFinite(i) && i >= n && i <= r ? i : t;
 	};
 	return {
-		channel: m_.includes(n.channel) ? n.channel : "auto",
-		width: h_(n.width, 832),
-		height: h_(n.height, 1216),
+		channel: h_.includes(n.channel) ? n.channel : "auto",
+		width: g_(n.width, 832),
+		height: g_(n.height, 1216),
 		nai: {
 			endpoint: a(r.endpoint, i.endpoint).replace(/\/+$/, ""),
 			key: typeof r.key == "string" ? r.key.trim() : "",
@@ -7497,14 +7503,14 @@ function g_(e) {
 		}
 	};
 }
-function __(e) {
+function v_(e) {
 	let t = e && typeof e == "object" ? e : {}, n = Number(t.depth);
 	return {
 		enabled: t.enabled !== !1,
 		depth: Number.isInteger(n) && n >= 0 && n <= 100 ? n : 1
 	};
 }
-function v_(e) {
+function y_(e) {
 	e.ctx().saveSettingsDebounced();
 }
-export { wh as $, yp as $t, ug as A, ue as An, Wp as At, ng as B, Pp as Bt, yg as C, ff as Cn, km as Ct, Mg as D, Wd as Dn, ym as Dt, Og as E, of as En, hm as Et, Qh as F, Qp as Ft, mh as G, Jf as Gt, Zh as H, Dp as Ht, eg as I, Yp as It, Ch as J, vp as Jt, hh as K, Yf as Kt, sg as L, tm as Lt, mg as M, ge as Mn, Xp as Mt, gg as N, im as Nt, lg as O, Id as On, Bp as Ot, Jh as P, Gp as Pt, Dh as Q, bp as Qt, og as R, $p as Rt, Ng as S, Qd as Sn, jm as St, Eg as T, gf as Tn, Cm as Tt, Xh as U, Op as Ut, tg as V, kp as Vt, ph as W, Ap as Wt, Mh as X, op as Xt, jh as Y, hp as Yt, Eh as Z, fp as Zt, Bg as _, yf as _n, Tm as _t, Ug as a, Wf as an, Nm as at, _g as b, bf as bn, Em as bt, n_ as c, Rf as cn, ch as ct, e_ as d, Vf as dn, bm as dt, _p as en, kh as et, Pg as f, Ef as fn, am as ft, zg as g, jf as gn, pm as gt, Vg as h, Nf as hn, lm as ht, Gg as i, mp as in, Mm as it, fg as j, le as jn, zp as jt, cg as k, Bd as kn, Ip as kt, i_ as l, Hf as ln, fh as lt, Ig as m, Mf as mn, cm as mt, c_ as n, pp as nn, Fh as nt, qg as o, Lf as on, dh as ot, Fg as p, Af as pn, om as pt, gh as q, qf as qt, v_ as r, ap as rn, Ah as rt, Qg as s, zf as sn, Vm as st, s_ as t, gp as tn, Ph as tt, $g as u, Kf as un, xm as ut, Lg as v, xf as vn, dm as vt, jg as w, hf as wn, gm as wt, wg as x, Sf as xn, Am as xt, Dg as y, wf as yn, Dm as yt, $h as z, xp as zt };
+export { Dh as $, bp as $t, cg as A, Bd as An, Ip as At, $h as B, xp as Bt, Pg as C, Qd as Cn, jm as Ct, kg as D, of as Dn, hm as Dt, Dg as E, gf as En, Cm as Et, Jh as F, Gp as Ft, ph as G, Ap as Gt, tg as H, kp as Ht, Qh as I, Qp as It, gh as J, qf as Jt, mh as K, Jf as Kt, eg as L, Yp as Lt, fg as M, le as Mn, zp as Mt, mg as N, ge as Nn, Xp as Nt, Ng as O, Wd as On, ym as Ot, gg as P, im as Pt, Eh as Q, fp as Qt, sg as R, tm as Rt, bg as S, Sf as Sn, Am as St, Mg as T, hf as Tn, gm as Tt, Zh as U, Dp as Ut, ng as V, Pp as Vt, Xh as W, Op as Wt, jh as X, hp as Xt, Ch as Y, vp as Yt, Mh as Z, op as Zt, Vg as _, jf as _n, pm as _t, Wg as a, mp as an, Mm as at, _g as b, wf as bn, Dm as bt, r_ as c, zf as cn, Vm as ct, t_ as d, Kf as dn, xm as dt, yp as en, wh as et, Fg as f, Vf as fn, bm as ft, Bg as g, Nf as gn, lm as gt, Hg as h, Mf as hn, cm as ht, Kg as i, ap as in, Ah as it, ug as j, ue as jn, Wp as jt, lg as k, Id as kn, Bp as kt, a_ as l, Rf as ln, ch as lt, Lg as m, Af as mn, om as mt, l_ as n, gp as nn, Ph as nt, Jg as o, Wf as on, Nm as ot, Ig as p, Ef as pn, am as pt, hh as q, Yf as qt, y_ as r, pp as rn, Fh as rt, $g as s, Lf as sn, dh as st, c_ as t, _p as tn, kh as tt, e_ as u, Hf as un, fh as ut, Rg as v, yf as vn, Tm as vt, yg as w, ff as wn, km as wt, Tg as x, bf as xn, Em as xt, Og as y, xf as yn, dm as yt, og as z, $p as zt };

@@ -66,7 +66,7 @@ export function readerControlsHtml(settings: StGalSettings): string {
             <span>演出窗口</span>
             ${selectHtml('data-stgal-reader', 'window', WINDOW_MODES, r.window)}
         </div>
-        <small class="stgal-settings-hint">浮窗：拖顶栏移动、拖四角改大小，位置大小记在本机。工具栏的「全屏」按钮（Shift+回车）在哪种窗口里都能用。</small>
+        <small class="stgal-settings-hint">浮窗：拖顶栏移动、拖四角改大小，位置大小记在本机。网页全屏：盖住整个酒馆页面。停靠：铺到酒馆输入框上方，可以边看边打字。楼层内嵌：替换最新一楼的正文、跟着聊天滚动，编辑这楼时暂时退回正文。工具栏的「全屏」按钮（Shift+回车）在哪种窗口里都能用。</small>
         <label class="checkbox_label"><input type="checkbox" data-stgal-reader="autoLog" ${r.autoLog ? 'checked' : ''}><span>窄屏自动纵向（画面宽 ≤ 640 时用纵向阅读，变宽后回到上面选的布局）</span></label>
         <div class="stgal-settings-row">
             <span>纵向每次出</span>

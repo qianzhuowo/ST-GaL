@@ -1,16 +1,22 @@
-// 演出窗口（P8）的纯逻辑：三种窗口、浮窗的默认位置、钳制、拖动与改大小、本机记忆。不碰 DOM，便于单测。
+// 演出窗口（P8 / P14）的纯逻辑：五种窗口、内嵌挂哪一楼、浮窗的默认位置、钳制、拖动与改大小、本机记忆。不碰 DOM，便于单测。
 // 数值取自旧版 qzGaLSystem（原作者授权）：visual/igs-ui/reader-runtime.js:99-188（设计尺寸、留边、平板放大）、:369-472（四角改大小）。
 // 对照与取舍见 docs/演出-阅读与窗口.md。
 
-// overlay 是铺满视口的遮罩（不叫 fullscreen：那是浏览器原生全屏，另一件事，见 fullscreen.ts）。
-// 默认 pc 浮窗，空值、未知值回落 pc（同旧版 schemas/reader-mode.js:26-29；旧版不按设备自动选 mobile）。
+// 窗口只有这一张表（设置下拉、规范化、ReaderShell 都从这里取）：
+// - pc / mobile 浮窗：位置大小由 floating.ts 写在舞台上；
+// - overlay 网页全屏：盖住整个酒馆页面（P14 并入旧版 web；id 仍是 overlay，存过的设置不迁移；不叫 fullscreen：那是浏览器原生全屏，见 fullscreen.ts）；
+// - dock 停靠：从页顶铺到酒馆输入区上沿，露出输入框（旧版 dock）；
+// - embedded 楼层内嵌：挂进最新一座 AI 楼的消息里，跟着聊天滚动。dock / embedded 的宿主接入在 placement.ts。
+// 默认 pc 浮窗，空值、未知值回落 pc（同旧版 schemas/reader-mode.js:26-29；旧版不按设备自动选 mobile，也不按设备禁用哪种）。
 export const WINDOW_MODES = Object.freeze([
     ['pc', '电脑浮窗'],
     ['mobile', '窄屏浮窗'],
-    ['overlay', '全屏遮罩'],
+    ['overlay', '网页全屏'],
+    ['dock', '停靠（留出输入框）'],
+    ['embedded', '楼层内嵌'],
 ] as const);
 export type WindowMode = (typeof WINDOW_MODES)[number][0];
-export type FloatingMode = Exclude<WindowMode, 'overlay'>;
+export type FloatingMode = Extract<WindowMode, 'pc' | 'mobile'>;
 export const DEFAULT_WINDOW_MODE: WindowMode = 'pc';
 
 export function normalizeWindowMode(raw: unknown): WindowMode {
@@ -18,7 +24,13 @@ export function normalizeWindowMode(raw: unknown): WindowMode {
 }
 
 export function isFloating(mode: WindowMode): mode is FloatingMode {
-    return mode !== 'overlay';
+    return mode === 'pc' || mode === 'mobile';
+}
+
+/** 楼层内嵌挂哪一楼：从末尾往前第一座不是用户楼、不是系统（隐藏）楼的（同旧版 reader-host.js:1531-1557）。没有为 -1 */
+export function embedFloorIndex(floors: ReadonlyArray<{ isUser: boolean; isSystem: boolean }>): number {
+    for (let i = floors.length - 1; i >= 0; i--) if (!floors[i]!.isUser && !floors[i]!.isSystem) return i;
+    return -1;
 }
 
 export interface Rect {
