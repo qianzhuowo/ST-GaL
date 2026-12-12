@@ -9,6 +9,7 @@ import type { ReaderStore } from '@/ui/reader-store';
 import type { ChoiceSettings } from '@/stage/choices';
 import { choiceVersion } from '@/ui/settings/state';
 import { itemDrawer, itemImages } from '@/state/item-hook';
+import { playUi } from '@/sound/sfx';
 
 const props = defineProps<{ store: ReaderStore; settings: { choices: ChoiceSettings } }>();
 
@@ -33,6 +34,10 @@ watch(() => props.store.choiceFocus.value, async (i) => {
     button?.scrollIntoView({ block: 'nearest' });
 });
 const hint = (i: number) => (i < 9 ? { 'aria-keyshortcuts': String(i + 1), title: `按 ${i + 1} 选择` } : {});
+/** 悬停音（P16）：指针移进任一按钮时响（出口里 80ms 限频）；确认音在 store 的 choose / openItem / itemAction */
+function onEnter(event: PointerEvent): void {
+    if ((event.target as HTMLElement | null)?.matches?.('button')) playUi('hover');
+}
 </script>
 
 <template>
@@ -48,6 +53,7 @@ const hint = (i: number) => (i < 9 ? { 'aria-keyshortcuts': String(i + 1), title
         :data-igs-panel="panel ? 'item' : undefined"
         :style="style"
         @click.stop
+        @pointerenter.capture="onEnter"
     >
         <template v-if="!panel">
             <button

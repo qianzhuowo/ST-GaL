@@ -30,6 +30,7 @@ import TitleCardView from '@/ui/TitleCard.vue';
 import ChoiceBubbles from '@/ui/ChoiceBubbles.vue';
 import { createTitleCard, type TitleCard } from '@/ui/title-card';
 import { prefersReducedMotion } from '@/ui/sprite-stage';
+import { playFx } from '@/sound/sfx';
 import { useFloatingWindow } from '@/ui/window/floating';
 import { useWindowPlacement } from '@/ui/window/placement';
 import { useFullscreen } from '@/ui/window/fullscreen';
@@ -119,6 +120,14 @@ const titleCard: TitleCard = createTitleCard({
     still: () => Boolean(playback.skip.value) || prefersReducedMotion(),
     skipping: () => Boolean(playback.skip.value),
     layout: store.layout,
+});
+// 获得物品音（P16）：第一次读到的这一页（纵向是这一批）里有物品卡就响一声，同标题卡只认 arrival.fresh；跳过中不响
+watch(() => store.arrival.value, (a) => {
+    if (!a?.fresh || playback.skip.value) return;
+    const steps = store.steps.value;
+    for (let i = Math.max(0, a.from + 1); i <= a.index; i++) {
+        if (steps[i]?.event.kind === 'item') { playFx('item-gain'); return; }
+    }
 });
 const ctx: ToolbarContext = { host: props.host, settings: props.settings, store, dialogHidden, hasDialog, playback, fullscreen };
 // 自动播放 / 跳过的状态挂在舞台上（data-stgal-auto / data-stgal-skip / data-stgal-pause），皮肤与验证脚本可用

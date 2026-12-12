@@ -18,6 +18,7 @@ import {
 } from '@/ui/settings/sections';
 import { SETTINGS_TABS, settingsOverlay, toolbarVersion, type SettingsTab } from '@/ui/settings/state';
 import { renderModulePanels } from '@/modules/registry';
+import { playUi } from '@/sound/sfx';
 
 const props = defineProps<{ host: Host; settings: StGalSettings; store: ReaderStore }>();
 const emit = defineEmits<{ close: [] }>();
@@ -103,6 +104,7 @@ function pick(tab: SettingsTab): void {
 watch(() => settingsOverlay.value.tab, (tab) => void nextTick(() => render(tab)));
 
 onMounted(() => {
+    playUi('open');
     render(settingsOverlay.value.tab);
     void nextTick(() => panelEl.value?.focus({ preventScroll: true }));
     if (panelEl.value && typeof ResizeObserver !== 'undefined') {
@@ -114,6 +116,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+    playUi('close');
     cleanup?.();
     resize?.disconnect();
 });

@@ -11,6 +11,7 @@ import { titleCardMs, titleCardOf, type TitleCardContent } from '@/stage/scene-d
 import { getSkin } from '@/skins/catalog';
 import { activeSkinId } from '@/theme/theme';
 import { stageVersion } from '@/ui/settings/state';
+import { playFx } from '@/sound/sfx';
 
 export interface TitleCardView extends TitleCardContent {
     /** 自增：同样的文字连续出现也重建节点、重新计时 */
@@ -52,6 +53,7 @@ export function createTitleCard(options: TitleCardOptions) {
         dismiss();
         const ms = titleCardMs(settings.scene.transition.speed, getSkin(activeSkinId.value).titleCard?.minMs);
         card.value = { ...content, id: ++seq, ms, ancient, seal: Array.from(content.main)[0] ?? '' };
+        playFx('title');
         timer = timers.set(() => { timer = null; card.value = null; }, ms);
     }
 

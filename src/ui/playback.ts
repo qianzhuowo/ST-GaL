@@ -12,6 +12,7 @@ import type { Step } from '@/stage/script';
 import {
     autoWaitMs, charCount, eventText, playbackSettings, revealedChars, splitAt, SKIP_INTERVAL, TYPE_SPEED_MS, type SkipMode,
 } from '@/reading/playback';
+import { startTypingSound, type SfxHandle } from '@/sound/sfx';
 
 /** 自动播放 / 跳过暂停的原因（空串 = 不暂停） */
 export type PauseReason = '' | 'overlay' | 'title' | 'hidden' | 'dialog' | 'choice' | 'generating' | 'end';
@@ -63,10 +64,14 @@ export function createPlayback(options: PlaybackOptions) {
     let typeTimer: unknown = null;
     let typeStart = 0;
     let typeMs = 0;
+    /** 这一页的打字音（P16，开始打字时按字排好；打完、换页、显示整页、关演出时停） */
+    let typeSound: SfxHandle | null = null;
 
     function stopTypeTimer(): void {
         if (typeTimer != null) timers.clear(typeTimer);
         typeTimer = null;
+        typeSound?.stop();
+        typeSound = null;
     }
 
     function currentText(): string {
@@ -80,7 +85,7 @@ export function createPlayback(options: PlaybackOptions) {
         // 流式中这一页还在变长：每次按当前全文算
         const total = charCount(currentText());
         const shown = revealedChars(timers.now() - typeStart, typeMs, total);
-        if (shown >= total) { typing.value = null; return; }
+        if (shown >= total) { typing.value = null; typeSound = null; return; }
         if (shown !== t.shown) typing.value = { index: t.index, shown };
         typeTimer = timers.set(typeTick, Math.max(16, typeMs));
     }
@@ -96,6 +101,7 @@ export function createPlayback(options: PlaybackOptions) {
         if (total <= 1) return;
         typeStart = timers.now();
         typing.value = { index: step.index, shown: 1 };
+        typeSound = startTypingSound(eventText(step.event), typeMs, step.event.kind === 'narration' ? 'narration' : 'dialogue');
         typeTimer = timers.set(typeTick, Math.max(16, typeMs));
     }
 
@@ -188,7 +194,7 @@ export function createPlayback(options: PlaybackOptions) {
         const step = steps[target]!;
         const unread = !step.isUser && !store.isStepRead(step);
         skipCursor = target;
-        store.next();
+        store.next(true);
         if (unread && skip.value === 'read') {
             stopSkip();
             const pos = store.position.value;

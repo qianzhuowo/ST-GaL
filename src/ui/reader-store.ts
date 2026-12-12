@@ -25,6 +25,7 @@ import { statsView } from '@/state/stats-hook';
 import { hostGenerating, submitToHostInput } from '@/host/input';
 import { choiceVersion, readerVersion, stageVersion } from '@/ui/settings/state';
 import { autoLogActive, nextBatchTarget, prevBatchTarget } from '@/reading/log-batch';
+import { playUi } from '@/sound/sfx';
 
 export interface CgView {
     target: CgTarget;
@@ -328,11 +329,13 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
             : nextVisibleIndex(steps.value, cursor.value);
     }
 
-    /** 下一页：楼内下一页，末页自动进下一楼 */
-    function next(): void {
+    /** 下一页：楼内下一页，末页自动进下一楼。真的翻了页就响翻页音（P16）；quiet = 跳过在快进，不响 */
+    function next(quiet = false): void {
         const target = nextTarget();
-        if (target >= 0) go(target, true);
-        else { arm(); follow.value = true; }
+        if (target >= 0) {
+            go(target, true);
+            if (!quiet) playUi('page');
+        } else { arm(); follow.value = true; }
     }
 
     /** 上一页：楼内上一页，首页退到上一楼末页。纵向布局退到上一批的批末 */
@@ -340,7 +343,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         const target = layout.value === 'log'
             ? prevBatchTarget(steps.value, cursor.value, perTap())
             : prevVisibleIndex(steps.value, cursor.value);
-        if (target >= 0) go(target);
+        if (target >= 0) { go(target); playUi('page'); }
         follow.value = false;
     }
 
@@ -818,10 +821,12 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         const entry = entries.value[i];
         if (!set || !entry || itemPanel.value) return false;
         if (entry.kind === 'items') {
+            playUi('confirm');
             itemPanel.value = { item: null };
             choiceFocus.value = -1;
             return true;
         }
+        playUi('confirm');
         if (entry.kind === 'option' && entry.dice) {
             void submitCheck(set, entry.text, entry.dice);
             return true;
@@ -832,6 +837,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     /** 物品面板：选中一件（进动作）、返回（item = null 回物品列表；在列表里返回就关面板） */
     function openItem(item: string | null): void {
         if (!choices.value) return;
+        playUi('confirm');
         itemPanel.value = item === null && !itemPanel.value?.item ? null : { item };
     }
 
@@ -840,6 +846,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         const set = choices.value;
         const item = itemPanel.value?.item;
         if (!set || !item) return false;
+        playUi('confirm');
         return submitChoice(set, itemActionText(action, item, target), action === 'give' && !target);
     }
 

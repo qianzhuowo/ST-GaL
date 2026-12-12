@@ -5,6 +5,7 @@ import ReaderShell from '@/ui/ReaderShell.vue';
 import type { Host } from '@/host/context';
 import type { StGalSettings } from '@/host/settings';
 import { installFormControls } from '@/ui/controls/form-controls';
+import { attachSfx, detachSfx } from '@/sound/sfx';
 
 const ROOT_ID = 'stgal-root';
 
@@ -21,6 +22,8 @@ export function openReader(host: Host, settings: StGalSettings): void {
     const root = document.createElement('div');
     root.id = ROOT_ID;
     document.body.appendChild(root);
+    // 音效（P16）只在演出开着时出声；打开演出这一下顺便解锁音频
+    attachSfx(settings);
 
     app = createApp(ReaderShell, {
         host,
@@ -40,4 +43,5 @@ export function closeReader(): void {
         app = null;
     }
     document.getElementById(ROOT_ID)?.remove();
+    detachSfx();
 }

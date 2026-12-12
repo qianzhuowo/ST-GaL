@@ -16,6 +16,7 @@ import { DEFAULT_WORLDVIEW, normalizeWorldview, type WorldviewId } from '@/stage
 import { normalizeWindowMode, DEFAULT_WINDOW_MODE, type WindowMode } from '@/ui/window/model';
 import { DENSITY_DEFAULT, VEIL_DEFAULT, normalizeLogChoice, normalizePercent, normalizePerTap, type LOG_CHOICES } from '@/reading/log-batch';
 import { normalizeAdjustMap, type AvatarAdjustMap } from '@/stage/avatar-frame';
+import { defaultSoundSettings, normalizeSoundSettings, type SoundSettings } from '@/sound/settings';
 
 export const SETTINGS_KEY = 'stgal';
 
@@ -77,6 +78,8 @@ export interface StGalSettings {
     sprite: SpriteSettings;
     /** 背景转场与过场标题卡（P5）：和 sprite 共用「演出」分区的档位，档位同样不单独存 */
     scene: SceneSettings;
+    /** 音效（P16）：总开关、总音量、演出 / 界面 / 打字三类；出口在 sound/sfx.ts，演出档位同时切演出与界面音效 */
+    sound: SoundSettings;
     /** 选项按钮（P6）：正文兜底、点击后发送或只填入、字号 */
     choices: ChoiceSettings;
     draw: {
@@ -133,6 +136,7 @@ export function defaultSettings(): StGalSettings {
         toolbar: defaultToolbarSettings(),
         sprite: defaultSpriteSettings(),
         scene: defaultSceneSettings(),
+        sound: defaultSoundSettings(),
         choices: defaultChoiceSettings(),
         draw: { channel: 'auto', width: 832, height: 1216, nai: defaultNaiSettings() },
         cg: { auto: false, width: 1216, height: 832, negativePrompt: DEFAULT_CG_NEGATIVE },
@@ -172,6 +176,7 @@ export function normalizeSettings(raw: Partial<StGalSettings> | null | undefined
         toolbar: normalizeToolbarSettings(raw.toolbar),
         sprite: normalizeSpriteSettings(raw.sprite),
         scene: normalizeSceneSettings(raw.scene),
+        sound: normalizeSoundSettings(raw.sound),
         choices: normalizeChoiceSettings(raw.choices),
         draw: normalizeDraw(raw.draw),
         cg: normalizeCg(raw.cg),

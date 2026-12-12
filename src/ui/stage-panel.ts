@@ -17,6 +17,8 @@ import { stageVersion } from '@/ui/settings/state';
 import { normalizeWorldview, WORLDVIEW_IDS, WORLDVIEW_LABELS } from '@/stage/worldview';
 import { syncPrompt } from '@/prompt/sync';
 import { defaultSymbolWords, MANGA_SYMBOL_KINDS, MANGA_SYMBOL_LABELS, type MangaSymbolKind } from '@/stage/manga-symbols';
+import { applySoundPreset, normalizeSoundSettings, type SoundSettings } from '@/sound/settings';
+import { TYPING_VOICE_LABELS, TYPING_VOICES, type TypingVoice } from '@/sound/cues';
 
 const MOTION_LABELS: ReadonlyArray<readonly [keyof SpriteMotionSettings, string]> = [
     ['breathing', '说话人呼吸'],
@@ -77,6 +79,32 @@ function sceneHtml(scene: SceneSettings): string {
         </div>`;
 }
 
+function range(attr: string, value: number): string {
+    return `<input type="range" min="0" max="1" step="0.05" value="${value}" ${attr}>`;
+}
+
+function voiceOptions(selected: TypingVoice): string {
+    return TYPING_VOICES.map((v) => `<option value="${v}" ${v === selected ? 'selected' : ''}>${TYPING_VOICE_LABELS[v]}</option>`).join('');
+}
+
+/** 音效组（P16）：总开关 + 总音量，演出 / 界面 / 打字三类各自开关与音量，打字音台词与旁白各选一种音色 */
+function soundHtml(sound: SoundSettings): string {
+    return `
+        <div class="stgal-sprite-group" data-stgal-sprite-group="sound">
+            ${check('data-stgal-sound="enabled"', '<b>音效</b>（总开关）', sound.enabled)}
+            <div class="stgal-settings-row"><span>总音量</span>${range('data-stgal-sound="volume"', sound.volume)}</div>
+            ${check('data-stgal-sound="fx"', '演出音效（获得物品、过场标题卡）', sound.fx.enabled)}
+            <div class="stgal-settings-row stgal-settings-sub"><span>音量</span>${range('data-stgal-sound="fxVolume"', sound.fx.volume)}</div>
+            ${check('data-stgal-sound="ui"', '界面音效（翻页、选项、设置开合，音色跟皮肤）', sound.ui.enabled)}
+            <div class="stgal-settings-row stgal-settings-sub"><span>音量</span>${range('data-stgal-sound="uiVolume"', sound.ui.volume)}</div>
+            ${check('data-stgal-sound="typing"', '打字音（打字机不是「瞬间」时逐字响）', sound.typing.enabled)}
+            <div class="stgal-settings-row stgal-settings-sub"><span>音量</span>${range('data-stgal-sound="typingVolume"', sound.typing.volume)}</div>
+            <div class="stgal-settings-row stgal-settings-sub"><span>台词音色</span><select class="text_pole" data-stgal-sound="dialogue">${voiceOptions(sound.typing.dialogue)}</select></div>
+            <div class="stgal-settings-row stgal-settings-sub"><span>旁白音色</span><select class="text_pole" data-stgal-sound="narration">${voiceOptions(sound.typing.narration)}</select></div>
+            <small class="stgal-settings-hint">只在演出打开、页面在前台时出声；系统开了「减少动态效果」时不出声。档位「推荐」「全开」打开演出与界面音效，「轻量」「全部关闭」关掉；打字音不跟档位。场景 BGM 的音量在模块里单独设。</small>
+        </div>`;
+}
+
 export function stageControlsHtml(settings: StGalSettings): string {
     const s = settings.sprite;
     const words = SPRITE_ACTION_KINDS.map((kind) => `
@@ -125,13 +153,15 @@ export function stageControlsHtml(settings: StGalSettings): string {
         </div>
         ${check('data-stgal-sprite="plantFeet"', '贴脚（立绘底部有透明边时，让脚落到画面底边）', s.plantFeet)}
         ${sceneHtml(settings.scene)}
+        ${soundHtml(settings.sound)}
     `;
 }
 
 /** 演出设置的唯一写入口（世界观也在这里：它同时影响提示词，改了重算注入） */
-export function commitStage(host: Host, settings: StGalSettings, next: { sprite?: SpriteSettings; scene?: SceneSettings; worldview?: string }): void {
+export function commitStage(host: Host, settings: StGalSettings, next: { sprite?: SpriteSettings; scene?: SceneSettings; sound?: SoundSettings; worldview?: string }): void {
     if (next.sprite) settings.sprite = normalizeSpriteSettings(next.sprite);
     if (next.scene) settings.scene = normalizeSceneSettings(next.scene);
+    if (next.sound) settings.sound = normalizeSoundSettings(next.sound);
     if (next.worldview !== undefined) {
         settings.worldview = normalizeWorldview(next.worldview);
         void syncPrompt(host, settings);
@@ -142,7 +172,7 @@ export function commitStage(host: Host, settings: StGalSettings, next: { sprite?
 
 export function bindStageControls(root: HTMLElement, host: Host, settings: StGalSettings): void {
     const rerender = () => { root.innerHTML = stageControlsHtml(settings); };
-    const commit = (next: { sprite?: SpriteSettings; scene?: SceneSettings; worldview?: string }, redraw = false) => {
+    const commit = (next: { sprite?: SpriteSettings; scene?: SceneSettings; sound?: SoundSettings; worldview?: string }, redraw = false) => {
         commitStage(host, settings, next);
         if (redraw) rerender();
         else syncPreset();
@@ -165,7 +195,7 @@ export function bindStageControls(root: HTMLElement, host: Host, settings: StGal
         if (el.dataset.stgalStage === 'preset') {
             if (el.value !== 'custom') {
                 const preset = el.value as SpritePreset;
-                commit({ sprite: applySpritePreset(s, preset), scene: applyScenePreset(sc, preset) }, true);
+                commit({ sprite: applySpritePreset(s, preset), scene: applyScenePreset(sc, preset), sound: applySoundPreset(settings.sound, preset) }, true);
             }
             return;
         }
@@ -182,6 +212,22 @@ export function bindStageControls(root: HTMLElement, host: Host, settings: StGal
         const grade = el.dataset.stgalGrade;
         if (grade === 'enabled' || grade === 'night') return commit({ scene: { ...sc, grade: { ...sc.grade, [grade]: (el as HTMLInputElement).checked } } });
         if (grade === 'strength') return commit({ scene: { ...sc, grade: { ...sc.grade, strength: el.value as GradeStrength } } });
+        const sound = el.dataset.stgalSound;
+        if (sound) {
+            const so = settings.sound;
+            const on = (el as HTMLInputElement).checked;
+            const v = Number(el.value);
+            switch (sound) {
+                case 'enabled': return commit({ sound: { ...so, enabled: on } });
+                case 'volume': return commit({ sound: { ...so, volume: v } });
+                case 'fx': case 'ui': case 'typing': return commit({ sound: { ...so, [sound]: { ...so[sound], enabled: on } } });
+                case 'fxVolume': return commit({ sound: { ...so, fx: { ...so.fx, volume: v } } });
+                case 'uiVolume': return commit({ sound: { ...so, ui: { ...so.ui, volume: v } } });
+                case 'typingVolume': return commit({ sound: { ...so, typing: { ...so.typing, volume: v } } });
+                case 'dialogue': case 'narration': return commit({ sound: { ...so, typing: { ...so.typing, [sound]: el.value as TypingVoice } } });
+            }
+            return;
+        }
         const motion = el.dataset.stgalSpriteMotion as keyof SpriteMotionSettings | undefined;
         if (motion) return commit({ sprite: { ...s, motion: { ...s.motion, [motion]: (el as HTMLInputElement).checked } } });
         if (el.dataset.stgalSprite === 'actions') return commit({ sprite: { ...s, actions: { ...s.actions, enabled: (el as HTMLInputElement).checked } } });
