@@ -15,6 +15,7 @@ import { defaultChoiceSettings, normalizeChoiceSettings, type ChoiceSettings } f
 import { DEFAULT_WORLDVIEW, normalizeWorldview, type WorldviewId } from '@/stage/worldview';
 import { normalizeWindowMode, DEFAULT_WINDOW_MODE, type WindowMode } from '@/ui/window/model';
 import { DENSITY_DEFAULT, VEIL_DEFAULT, normalizeLogChoice, normalizePercent, normalizePerTap, type LOG_CHOICES } from '@/reading/log-batch';
+import { normalizeAdjustMap, type AvatarAdjustMap } from '@/stage/avatar-frame';
 
 export const SETTINGS_KEY = 'stgal';
 
@@ -35,6 +36,10 @@ export interface ReaderSettings {
     moodSize: (typeof LOG_CHOICES.moodSize)[number];
     scrubber: boolean;
     edge: (typeof LOG_CHOICES.edge)[number];
+    /** 头像旁的漫画情绪符号（P15，默认播一遍；还要「演出」分区的情绪符号开着） */
+    emotion: (typeof LOG_CHOICES.emotion)[number];
+    /** 工具栏「调整立绘」手调的头像取景（P15）：键与取景规则见 stage/avatar-frame.ts */
+    adjust: AvatarAdjustMap;
 }
 
 export interface StGalSettings {
@@ -193,6 +198,8 @@ function normalizeReader(raw: unknown): ReaderSettings {
         moodSize: normalizeLogChoice('moodSize', src.moodSize),
         scrubber: src.scrubber === true,
         edge: normalizeLogChoice('edge', src.edge),
+        emotion: normalizeLogChoice('emotion', src.emotion),
+        adjust: normalizeAdjustMap(src.adjust),
     };
 }
 

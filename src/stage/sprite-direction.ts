@@ -2,6 +2,7 @@
 // 数值移植自旧版 qzGaLSystem（igs-ui/stage-cast-motion.js、sprite-actions.js、stage-direction-settings.js、fx-anchor.js），
 // 出处与差异见 docs/演出-立绘.md。界面接入在 src/ui/sprite-stage.ts，ADV / NVL 两个布局共用。
 import { DEFAULT_MOOD_GROUPS, resolveGroup, type LabelGroup } from '@/assets/mood-groups';
+import { defaultSymbolWords, MANGA_SYMBOL_KINDS, type MangaSymbolKind } from '@/stage/manga-symbols';
 
 // ===== 设置与档位 =====
 
@@ -44,6 +45,8 @@ export interface SpriteMotionSettings {
 export interface SpriteSettings {
     motion: SpriteMotionSettings;
     actions: { enabled: boolean; words: Record<SpriteActionKind, string[]> };
+    /** 漫画情绪符号（P15，旧版 mangaFx）：说话人的情绪词命中词表就出一枚符号（现在只在纵向头像旁）；符号表与默认词表在 stage/manga-symbols.ts */
+    symbols: { enabled: boolean; words: Record<MangaSymbolKind, string[]> };
     /** 贴脚：扫立绘底部透明边，让脚落到舞台底边（不属于档位，默认开） */
     plantFeet: boolean;
 }
@@ -51,15 +54,17 @@ export interface SpriteSettings {
 export const SPRITE_PRESETS = ['off', 'light', 'recommended', 'full'] as const;
 export type SpritePreset = (typeof SPRITE_PRESETS)[number];
 export const SPRITE_PRESET_LABELS: Readonly<Record<SpritePreset | 'custom', string>> = Object.freeze({
-    off: '全部关闭', light: '轻量（呼吸、入退场、转场、标题卡）', recommended: '推荐（加情绪动作、按时段调色）', full: '全开（加换表情淡化）', custom: '自定义',
+    off: '全部关闭', light: '轻量（呼吸、入退场、转场、标题卡）', recommended: '推荐（加情绪动作、情绪符号、按时段调色）', full: '全开（加换表情淡化）', custom: '自定义',
 });
 
-/** 档位只决定各项开关，不动词表与贴脚 */
-function presetFlags(preset: SpritePreset): { motion: SpriteMotionSettings; actions: boolean } {
+/** 档位只决定各项开关，不动词表与贴脚。情绪动作、情绪符号同旧版 performance-presets.js 的 tier 2：推荐、全开才开 */
+function presetFlags(preset: SpritePreset): { motion: SpriteMotionSettings; actions: boolean; symbols: boolean } {
     const on = preset !== 'off';
+    const tier2 = preset === 'recommended' || preset === 'full';
     return {
         motion: { breathing: on, castBreathing: on, castLean: on, speakBounce: on, enterExit: on, emotionFade: preset === 'full' },
-        actions: preset === 'recommended' || preset === 'full',
+        actions: tier2,
+        symbols: tier2,
     };
 }
 
@@ -69,12 +74,22 @@ export function defaultActionWords(): Record<SpriteActionKind, string[]> {
 
 /** 默认轻量档 */
 export function defaultSpriteSettings(): SpriteSettings {
-    return applySpritePreset({ motion: presetFlags('off').motion, actions: { enabled: false, words: defaultActionWords() }, plantFeet: true }, 'light');
+    return applySpritePreset({
+        motion: presetFlags('off').motion,
+        actions: { enabled: false, words: defaultActionWords() },
+        symbols: { enabled: false, words: defaultSymbolWords() },
+        plantFeet: true,
+    }, 'light');
 }
 
 export function applySpritePreset(settings: SpriteSettings, preset: SpritePreset): SpriteSettings {
     const flags = presetFlags(preset);
-    return { ...settings, motion: { ...flags.motion }, actions: { ...settings.actions, enabled: flags.actions } };
+    return {
+        ...settings,
+        motion: { ...flags.motion },
+        actions: { ...settings.actions, enabled: flags.actions },
+        symbols: { ...settings.symbols, enabled: flags.symbols },
+    };
 }
 
 /** 当前开关正好等于某一档就是那一档，否则「自定义」 */
@@ -82,7 +97,7 @@ export function spritePresetOf(settings: SpriteSettings): SpritePreset | 'custom
     for (const preset of SPRITE_PRESETS) {
         const flags = presetFlags(preset);
         const same = (Object.keys(flags.motion) as (keyof SpriteMotionSettings)[]).every((k) => flags.motion[k] === settings.motion[k]);
-        if (same && flags.actions === settings.actions.enabled) return preset;
+        if (same && flags.actions === settings.actions.enabled && flags.symbols === settings.symbols.enabled) return preset;
     }
     return 'custom';
 }
@@ -107,9 +122,17 @@ export function normalizeSpriteSettings(raw: unknown): SpriteSettings {
     for (const kind of SPRITE_ACTION_KINDS) {
         if (Array.isArray(w[kind])) words[kind] = parseWordList(w[kind].map((x: unknown) => String(x ?? '')).join(','));
     }
+    const y = src.symbols && typeof src.symbols === 'object' ? src.symbols : {};
+    const yw = y.words && typeof y.words === 'object' ? y.words : {};
+    const symbolWords = defaultSymbolWords();
+    // 用户清空的词表保持为空（旧版「显式空词表保持为空」）
+    for (const kind of MANGA_SYMBOL_KINDS) {
+        if (Array.isArray(yw[kind])) symbolWords[kind] = parseWordList(yw[kind].map((x: unknown) => String(x ?? '')).join(','));
+    }
     return {
         motion,
         actions: { enabled: typeof a.enabled === 'boolean' ? a.enabled : base.actions.enabled, words },
+        symbols: { enabled: typeof y.enabled === 'boolean' ? y.enabled : base.symbols.enabled, words: symbolWords },
         plantFeet: src.plantFeet !== false,
     };
 }
@@ -263,10 +286,45 @@ export function leanDeg(selfX: number, speakerX: number | null): number {
     return speakerX > selfX ? LEAN_DEG : -LEAN_DEG;
 }
 
-// ===== 贴脚 =====
+// ===== 贴脚与头位（同一次读像素，ui/sprite-probe.ts） =====
 
 export const FEET_PROBE_W = 48;
 export const FEET_ALPHA_MIN = 40;
+
+/** 头位：相对原图宽高的头部中心 x、头顶 top（相对图高）、头宽 w（相对图宽） */
+export interface SpriteHead { x: number; top: number; w: number }
+/** 探测不到时的头位（旧版 fx-anchor.js:12 FALLBACK_HEAD） */
+export const FALLBACK_HEAD: SpriteHead = Object.freeze({ x: 0.5, top: 0.04, w: 0.3 });
+
+function solidRow(data: ArrayLike<number>, w: number, y: number): boolean {
+    let n = 0;
+    for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3]! > FEET_ALPHA_MIN && ++n >= 2) return true;
+    return false;
+}
+
+/**
+ * 头位探测（旧版 fx-anchor.js:206-234 scanHeadFromAlpha）：从上往下第一行「alpha > 40 的像素至少 2 个」是头顶，
+ * 往下 22% 图宽的一段里不透明列的范围是头宽与头部中心。整幅不透明（没抠图）或全透明时返回 null。
+ */
+export function headFromAlpha(data: ArrayLike<number>, w: number, h: number): SpriteHead | null {
+    if (!(w > 0) || !(h > 0) || data.length < w * h * 4) return null;
+    let top = -1;
+    for (let y = 0; y < h && top < 0; y++) if (solidRow(data, w, y)) top = y;
+    if (top < 0) return null;
+    const band = Math.max(2, Math.round(w * 0.22));
+    let minX = w;
+    let maxX = -1;
+    for (let y = top; y < Math.min(h, top + band); y++) {
+        for (let x = 0; x < w; x++) {
+            if (data[(y * w + x) * 4 + 3]! <= FEET_ALPHA_MIN) continue;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+        }
+    }
+    const width = (maxX - minX + 1) / w;
+    if (top === 0 && width > 0.95) return null;
+    return { x: (minX + maxX + 1) / 2 / w, top: top / h, w: Math.min(0.6, Math.max(0.08, width)) };
+}
 /** 底部透明边超过这个比例就当作扫错了，不挪（防止整张半透明的图被拉下去） */
 export const FEET_MAX_GAP = 0.35;
 
@@ -276,12 +334,7 @@ export const FEET_MAX_GAP = 0.35;
  */
 export function feetFromAlpha(data: ArrayLike<number>, w: number, h: number): number | null {
     if (!(w > 0) || !(h > 0) || data.length < w * h * 4) return null;
-    for (let y = h - 1; y >= 0; y--) {
-        let solid = 0;
-        for (let x = 0; x < w; x++) {
-            if (data[(y * w + x) * 4 + 3]! > FEET_ALPHA_MIN && ++solid >= 2) return (y + 1) / h;
-        }
-    }
+    for (let y = h - 1; y >= 0; y--) if (solidRow(data, w, y)) return (y + 1) / h;
     return null;
 }
 

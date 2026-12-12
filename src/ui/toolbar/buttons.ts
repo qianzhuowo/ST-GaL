@@ -11,6 +11,7 @@ import { EXTRA_ICONS, READER_ICONS } from '@/ui/toolbar/icons';
 import { TOOLBAR_IDS, type DialogBarAlign, type Placement } from '@/ui/toolbar/model';
 import { closeSettingsOverlay, openSettingsOverlay, settingsOverlay } from '@/ui/settings/state';
 import type { Fullscreen } from '@/ui/window/fullscreen';
+import { avatarEdit, toggleAvatarEdit } from '@/ui/avatar-edit';
 
 export interface ToolbarContext {
     host: Host;
@@ -169,6 +170,15 @@ const DEFS: ToolbarButtonDef[] = [
         icon: icon(EXTRA_ICONS.profile),
         available: ({ settings }) => settings.modules.profile === true,
         run: ({ host }) => void import('@/modules/profile').then((m) => m.openProfile(host)),
+    },
+    {
+        // 调整立绘（P15）：只在纵向阅读时有，调头像取景（旧版 reader-host.js:2824-2828）；编辑中再点 = 保存。ADV 立绘位置编辑没做
+        id: 'sprite-edit',
+        title: () => (avatarEdit.value ? '保存头像取景' : '调整立绘（拖动、缩放纵向头像的取景）'),
+        icon: icon(READER_ICONS.spriteEdit),
+        available: ({ store }) => store.layout.value === 'log',
+        pressed: () => avatarEdit.value !== null,
+        run: ({ host, settings }) => toggleAvatarEdit(host, settings),
     },
     {
         // 游戏内设置浮层（L6）：总在固定区

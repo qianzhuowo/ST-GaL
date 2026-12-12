@@ -13,10 +13,9 @@
 // 翻下一页用空格，不用 →（最后一页按 → 会让酒馆开始生成）。
 // 截图到 scripts/.out/reader/：log-wide.png、log-390.png、window-pc.png、window-mobile.png、log-light.png。
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { deflateSync } from 'node:zlib';
 import { openSession, createChecker, isTT, openSettings, closeSettings, isolateHostHiding } from './lib/session.mjs';
 import { useTestFloors, settleTestFloors } from './lib/test-floors.mjs';
-import { zipStore } from './lib/zip-store.mjs';
+import { buildPack, figurePng } from './lib/test-pack.mjs';
 
 const OUT = new URL('./.out/reader/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -38,46 +37,9 @@ const FLOORS = [
     { mes: [say('小雪', '丙一'), say('小雪', '丙二', '生气'), '[igs-choice:去小卖部|回教室]'].join('\n') },
 ];
 /** P11 七项的默认值（同旧版 log-reader-settings.js） */
-const P11_DEFAULTS = { userAvatar: true, userSide: 'same', avatarStyle: 'card', chip: true, moodSize: 'm', scrubber: false, edge: 'normal' };
+const P11_DEFAULTS = { userAvatar: true, userSide: 'same', avatarStyle: 'card', chip: true, moodSize: 'm', scrubber: false, edge: 'normal', emotion: 'once', adjust: {} };
 
 // 测试图包：小雪一张立绘（透明底上一个头 + 身子），用来看圆角方 / 圆形 / 破框头像的差别；收尾删掉
-function crc32(bytes) {
-    let c = ~0;
-    for (const b of bytes) { c ^= b; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); }
-    return ~c >>> 0;
-}
-function pngChunk(type, data) {
-    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
-    const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body));
-    return Buffer.concat([len, body, crc]);
-}
-function figurePng(w = 240, h = 600) {
-    const raw = Buffer.alloc((w * 4 + 1) * h);
-    for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-            const o = y * (w * 4 + 1) + 1 + x * 4;
-            const head = (x - 120) ** 2 + (y - 70) ** 2 <= 30 ** 2;
-            const hair = head && y < 62;
-            const body = y >= 104 && Math.abs(x - 120) <= 30 + (y - 104) * 0.5;
-            if (!head && !body) continue;
-            const [r, g, b] = hair ? [70, 50, 60] : head ? [250, 214, 190] : [230, 120, 140];
-            raw[o] = r; raw[o + 1] = g; raw[o + 2] = b; raw[o + 3] = 255;
-        }
-    }
-    const ihdr = Buffer.alloc(13);
-    ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
-    return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), pngChunk('IHDR', ihdr), pngChunk('IDAT', deflateSync(raw)), pngChunk('IEND', Buffer.alloc(0))]);
-}
-function buildPack(cardName) {
-    const manifest = {
-        format: 'igs-character-card', version: 1, characterName: cardName,
-        library: { characters: { 小雪: { 平和: 'igs-gen:snow' } }, scenes: {} },
-        images: { snow: { id: 'snow', files: { dataUrl: { name: 'images/0-snow-dataUrl.png', mime: 'image/png' } } } },
-    };
-    return Buffer.from(zipStore([{ name: 'pack.json', bytes: Buffer.from(JSON.stringify(manifest)) }, { name: 'images/0-snow-dataUrl.png', bytes: figurePng() }]));
-}
-
 let cdp = null;
 const cdpOf = async () => (cdp ??= await page.context().newCDPSession(page));
 const shot = async (name) => {
@@ -388,7 +350,7 @@ try {
     await openSettings(page, 'assets');
     const hadPack = await page.evaluate((n) => Boolean(document.querySelector(`#stgal-settings [data-stgal-delete="${n}"]`)), original.card);
     if (!hadPack && original.card) {
-        await page.setInputFiles('#stgal-settings [data-stgal="file"]', { name: 'reader-pack.zip', mimeType: 'application/zip', buffer: buildPack(original.card) });
+        await page.setInputFiles('#stgal-settings [data-stgal="file"]', { name: 'reader-pack.zip', mimeType: 'application/zip', buffer: buildPack(original.card, { 小雪: { 平和: figurePng() } }) });
         packImported = await page.waitForFunction((n) => Boolean(document.querySelector(`#stgal-settings [data-stgal-delete="${n}"]`)), original.card, { timeout: 8000 }).then(() => true).catch(() => false);
         check('测试图包导入（小雪的立绘）', packImported);
     }
@@ -400,7 +362,7 @@ try {
     check('布局按钮叫「纵向」', await page.evaluate(() => document.querySelector('#stgal-root [data-stgal-layout="log"]')?.textContent?.trim() === '纵向'));
     let r = await rows();
     check('打开在最新：最后一行是丙二', r.at(-1)?.text === '丙二' && r.at(-1)?.current, texts(r));
-    const choices = await page.evaluate(() => document.querySelectorAll('#stgal-root .igs-option-bubbles[data-stgal-choice-layout="log"] .igs-option-bubble').length);
+    const choices = await page.evaluate(() => document.querySelectorAll('#stgal-root .igs-option-bubbles[data-stgal-choice-layout="log"] .igs-option-bubble[data-stgal-choice]:not(.igs-option-mini):not([data-stgal-choice-items])').length);
     check('最新一楼的选项在纵向阅读里显示', choices === 2, String(choices));
     check('背景层照常画', await page.evaluate(() => Boolean(document.querySelector('#stgal-root .stgal-log .stgal-bg-layer'))));
 

@@ -1,4 +1,4 @@
-// 设置浮层「演出」分区：世界观（P12）、档位（立绘 + 转场 + 调色一起）、立绘活动、情绪动作（开关 + 9 张词表）、贴脚、背景转场与过场速度、
+// 设置浮层「演出」分区：世界观（P12）、档位（立绘 + 转场 + 调色一起）、立绘活动、情绪动作（开关 + 9 张词表）、情绪符号（P15，开关 + 34 张词表）、贴脚、背景转场与过场速度、
 // 过场标题卡（总开关 + 换地点 / 时间变化两个触发）、按时段调色。
 // 唯一写入口 commitStage：改 settings.sprite / settings.scene → saveSettings → stageVersion 自增（布局据此重算）。
 // 档位只是一次性把各项开关设成那一档；之后单独改某项，档位显示为「自定义」。档位不单独存，由两组开关反推（stagePresetOf）。
@@ -16,6 +16,7 @@ import { GRADE_STRENGTH_LABELS, GRADE_STRENGTHS, type GradeStrength } from '@/st
 import { stageVersion } from '@/ui/settings/state';
 import { normalizeWorldview, WORLDVIEW_IDS, WORLDVIEW_LABELS } from '@/stage/worldview';
 import { syncPrompt } from '@/prompt/sync';
+import { defaultSymbolWords, MANGA_SYMBOL_KINDS, MANGA_SYMBOL_LABELS, type MangaSymbolKind } from '@/stage/manga-symbols';
 
 const MOTION_LABELS: ReadonlyArray<readonly [keyof SpriteMotionSettings, string]> = [
     ['breathing', '说话人呼吸'],
@@ -83,6 +84,11 @@ export function stageControlsHtml(settings: StGalSettings): string {
             <span>${SPRITE_ACTION_LABELS[kind]}</span>
             <input type="text" class="text_pole" data-stgal-sprite-words="${kind}" value="${esc(s.actions.words[kind].join('，'))}">
         </div>`).join('');
+    const symbolWords = MANGA_SYMBOL_KINDS.map((kind) => `
+        <div class="stgal-settings-row stgal-sprite-words">
+            <span>${MANGA_SYMBOL_LABELS[kind]}</span>
+            <input type="text" class="text_pole" data-stgal-symbol-words="${kind}" value="${esc(s.symbols.words[kind].join('，'))}">
+        </div>`).join('');
     return `
         <b>演出</b>
         <div class="stgal-settings-row">
@@ -106,6 +112,15 @@ export function stageControlsHtml(settings: StGalSettings): string {
                 ${words}
                 <small class="stgal-settings-hint">先按表情词本身找；找不到再按情绪组（同立绘表情匹配）的组名找，例如「欣喜」归到「喜悦」，命中轻跳。用逗号或空格分隔。</small>
                 <button type="button" class="menu_button" data-stgal-sprite-words-reset>恢复默认词表</button>
+            </details>
+        </div>
+        <div class="stgal-sprite-group" data-stgal-sprite-group="symbols">
+            ${check('data-stgal-sprite="symbols"', '<b>情绪符号</b>（说话人的表情词命中词表就出一枚漫画符号，目前在纵向头像旁）', s.symbols.enabled)}
+            <details>
+                <summary>词表</summary>
+                ${symbolWords}
+                <small class="stgal-settings-hint">只认表情词本身（精确匹配）；同一个词写在几张表里时排在前面的符号优先。清空一张表就不再出那种符号。</small>
+                <button type="button" class="menu_button" data-stgal-symbol-words-reset>恢复默认词表</button>
             </details>
         </div>
         ${check('data-stgal-sprite="plantFeet"', '贴脚（立绘底部有透明边时，让脚落到画面底边）', s.plantFeet)}
@@ -170,6 +185,13 @@ export function bindStageControls(root: HTMLElement, host: Host, settings: StGal
         const motion = el.dataset.stgalSpriteMotion as keyof SpriteMotionSettings | undefined;
         if (motion) return commit({ sprite: { ...s, motion: { ...s.motion, [motion]: (el as HTMLInputElement).checked } } });
         if (el.dataset.stgalSprite === 'actions') return commit({ sprite: { ...s, actions: { ...s.actions, enabled: (el as HTMLInputElement).checked } } });
+        if (el.dataset.stgalSprite === 'symbols') return commit({ sprite: { ...s, symbols: { ...s.symbols, enabled: (el as HTMLInputElement).checked } } });
+        const symbol = el.dataset.stgalSymbolWords as MangaSymbolKind | undefined;
+        if (symbol) {
+            commit({ sprite: { ...s, symbols: { ...s.symbols, words: { ...s.symbols.words, [symbol]: parseWordList(el.value) } } } });
+            el.value = settings.sprite.symbols.words[symbol].join('，');
+            return;
+        }
         if (el.dataset.stgalSprite === 'plantFeet') return commit({ sprite: { ...s, plantFeet: (el as HTMLInputElement).checked } });
         const kind = el.dataset.stgalSpriteWords as (typeof SPRITE_ACTION_KINDS)[number] | undefined;
         if (kind) {
@@ -179,9 +201,15 @@ export function bindStageControls(root: HTMLElement, host: Host, settings: StGal
         }
     });
     root.addEventListener('click', (event) => {
-        if (!(event.target as HTMLElement).closest('[data-stgal-sprite-words-reset]')) return;
+        const target = event.target as HTMLElement;
         const s = settings.sprite;
+        if (target.closest('[data-stgal-symbol-words-reset]')) {
+            commit({ sprite: { ...s, symbols: { ...s.symbols, words: defaultSymbolWords() } } }, true);
+            root.querySelector('[data-stgal-sprite-group="symbols"] details')?.setAttribute('open', '');
+            return;
+        }
+        if (!target.closest('[data-stgal-sprite-words-reset]')) return;
         commit({ sprite: { ...s, actions: { ...s.actions, words: defaultActionWords() } } }, true);
-        root.querySelector('details')?.setAttribute('open', '');
+        root.querySelector('[data-stgal-sprite-group="actions"] details')?.setAttribute('open', '');
     });
 }

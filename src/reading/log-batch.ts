@@ -30,8 +30,10 @@ export const LOG_CHOICES = Object.freeze({
     avatarStyle: ['card', 'circle', 'break-square', 'break-circle', 'break-diamond'],
     /** User 行：与角色同侧 / 靠右（聊天式） */
     userSide: ['same', 'right'],
-    /** 情绪胶囊大小：大 / 中 / 小（旧版还管情绪符号，新版没有符号） */
+    /** 情绪胶囊与头像旁情绪符号的大小：大 / 中 / 小 */
     moodSize: ['m', 'l', 's'],
+    /** 头像旁的漫画情绪符号（P15，旧版 logReader.emotion）：播一遍 / 循环最新两枚 / 关 */
+    emotion: ['once', 'loop', 'off'],
     /** 列表离边：标准 / 贴边 / 宽松 */
     edge: ['normal', 'flush', 'wide'],
 } as const);

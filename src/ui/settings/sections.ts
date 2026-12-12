@@ -99,6 +99,11 @@ export function readerControlsHtml(settings: StGalSettings): string {
             <span>纵向情绪大小</span>
             ${selectHtml('data-stgal-reader', 'moodSize', labeled('moodSize'), r.moodSize)}
         </div>
+        <div class="stgal-settings-row">
+            <span>纵向情绪符号</span>
+            ${selectHtml('data-stgal-reader', 'emotion', labeled('emotion'), r.emotion)}
+        </div>
+        <small class="stgal-settings-hint">头像右上角的漫画符号（青筋、汗滴、爱心……），点符号或情绪胶囊重播。要「演出」分区的「情绪符号」开着，词表也在那里。头像取景用工具栏「调整立绘」手调。</small>
         <label class="checkbox_label"><input type="checkbox" data-stgal-reader="scrubber" ${r.scrubber ? 'checked' : ''}><span>纵向页码进度条（顶部一条，拖到本楼哪页就跳到哪页）</span></label>
         <small class="stgal-settings-hint">头像描边与底色、情绪胶囊的样子跟着皮肤。出字方式与速度在「播放」分区的打字机里调。</small>
     `;
@@ -108,6 +113,7 @@ const LOG_CHOICE_LABELS: { [K in keyof typeof LOG_CHOICES]: Record<(typeof LOG_C
     avatarStyle: { card: '圆角方', circle: '圆形', 'break-square': '破框 · 方形底框', 'break-circle': '破框 · 圆形底框', 'break-diamond': '破框 · 菱形底框' },
     userSide: { same: '与角色同侧', right: '靠右' },
     moodSize: { l: '大', m: '中', s: '小' },
+    emotion: { once: '播一遍', loop: '循环（最新两枚）', off: '关闭' },
     edge: { flush: '贴边', normal: '标准', wide: '宽松' },
 };
 function labeled<K extends keyof typeof LOG_CHOICES>(key: K): ReadonlyArray<readonly [string, string]> {

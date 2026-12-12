@@ -8,7 +8,7 @@
 // - 换表情交叉淡化：同一席位同一个人换图时，把旧图盖在上面淡出；
 // - 贴脚：扫图片底部透明边，写 --igs-sprite-feet（img 自身高度的比例）。
 // 跳过中、系统「减少动态效果」时一律不播动画（呼吸、前倾由 CSS 媒体查询关掉）。
-import { computed, nextTick, onBeforeUnmount, reactive, watch, type Ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, watch, type Ref } from 'vue';
 import type { StGalSettings } from '@/host/settings';
 import type { ReaderStore } from '@/ui/reader-store';
 import type { Playback } from '@/ui/playback';
@@ -16,14 +16,14 @@ import { seatCenters, seatSide, type StageLayoutKind } from '@/stage/slots';
 import { eventText } from '@/reading/playback';
 import { stageVersion } from '@/ui/settings/state';
 import {
-    castBreathePhase, entranceFrames, entranceSide, ENTER_MS, EXIT_MS, MOVE_MS, feetFromAlpha, feetGap, FEET_PROBE_W, leanDeg, pageCue,
+    castBreathePhase, entranceFrames, entranceSide, ENTER_MS, EXIT_MS, MOVE_MS, leanDeg, pageCue,
     SPEAK_BOUNCE, SPRITE_ACTION_FRAMES, spriteTier, type SpriteMotionSpec, type SpriteTier,
 } from '@/stage/sprite-direction';
 import { spriteFilter } from '@/stage/scene-grade';
+import { spriteProbe } from '@/ui/sprite-probe';
 
 const EASE = 'cubic-bezier(.2,.7,.3,1)';
 const FADE_MS = 180;
-const DECODE_WAIT_MS = 1500;
 
 export function prefersReducedMotion(): boolean {
     return Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -37,34 +37,6 @@ export interface SpriteStageOptions {
     root: Ref<HTMLElement | null>;
     /** 哪个布局：决定席位中心（stage/slots.ts seatCenters），进而决定入场方向、前倾方向与走位距离 */
     layout: StageLayoutKind;
-}
-
-/** 贴脚扫描结果按图片地址缓存（同一张图只扫一次，换布局也不重扫） */
-const feetCache = reactive(new Map<string, number>());
-const feetPending = new Set<string>();
-
-async function scanFeet(url: string): Promise<number | null> {
-    const img = new Image();
-    img.decoding = 'async';
-    img.src = url;
-    await Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, DECODE_WAIT_MS))]);
-    if (!img.naturalWidth || !img.naturalHeight) return null;
-    const w = FEET_PROBE_W;
-    const h = Math.max(1, Math.round((img.naturalHeight * w) / img.naturalWidth));
-    const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
-    const g = canvas.getContext('2d', { willReadFrequently: true });
-    if (!g) return null;
-    g.drawImage(img, 0, 0, w, h);
-    // 跨域图会污染画布，getImageData 抛错：当作没有透明边
-    try { return feetFromAlpha(g.getImageData(0, 0, w, h).data, w, h); } catch { return null; }
-}
-
-function requestFeet(url: string | null): void {
-    if (!url || feetCache.has(url) || feetPending.has(url)) return;
-    feetPending.add(url);
-    void scanFeet(url).then((feet) => { feetCache.set(url, feetGap(feet)); }).finally(() => feetPending.delete(url));
 }
 
 function play(el: Element, spec: SpriteMotionSpec): Animation | null {
@@ -134,7 +106,7 @@ export function useSpriteStage(options: SpriteStageOptions) {
         const tier = tierOf(actor);
         const phase = castBreathePhase(actor);
         const url = sprite.value.plantFeet ? store.spriteUrl(actor) : null;
-        const feet = url ? feetCache.get(url) ?? 0 : 0;
+        const feet = url ? spriteProbe(url)?.feet ?? 0 : 0;
         return {
             '--stgal-seat-x': String(x ?? 50),
             // 重叠时说话人在最上层，被点名的其次（都在 cast 层内部，不越过对话框、选项、标题卡）
@@ -153,12 +125,7 @@ export function useSpriteStage(options: SpriteStageOptions) {
         return { 'data-stgal-seat': seat?.side, 'data-stgal-seat-x': seat ? String(seat.x) : undefined };
     }
 
-    // 贴脚：台上的图出现就扫
-    watch(
-        () => (sprite.value.plantFeet ? store.cast.value.map((a) => store.spriteUrl(a)) : []),
-        (urls) => urls.forEach(requestFeet),
-        { immediate: true },
-    );
+    // 贴脚：台上的图在 spriteStyle 里读 spriteProbe，第一次读时发起探测（ui/sprite-probe.ts）
 
     function elOf(actor: string): HTMLElement | null {
         const name = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(actor) : actor.replace(/"/g, '\\"');

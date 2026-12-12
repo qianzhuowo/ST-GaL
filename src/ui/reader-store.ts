@@ -239,6 +239,15 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         return assets.sprite(character, look?.mood ?? '', look?.outfit ?? '').url;
     }
 
+    /** 纵向头像的图（P15，旧版 reader-host.js:3333-3361）：按这一行的情绪取差分、服装取当前的；
+     *  own = 这一情绪查到的图和默认立绘不是同一张（取景按情绪组单独存，stage/avatar-frame.ts avatarKeys） */
+    function avatarImage(character: string, mood: string): { url: string | null; outfit: string; own: boolean } {
+        const outfit = looks.value.get(character)?.outfit ?? '';
+        const url = assets.sprite(character, mood, outfit).url;
+        const own = Boolean(url && mood && url !== assets.sprite(character, '', outfit).url);
+        return { url, outfit, own };
+    }
+
     /** 背景图：图包图第一次从 IndexedDB 读时先是 pending，这期间留着上一张（不闪成空舞台，转场也能从上一张转过来）。
      *  与「这张图是哪个场景的、是不是时段底图」一起缓存：调色（P9）跟着画出来的那张图走，不提前变 */
     let lastBackground: { url: string | null; timed: boolean; scene: SceneState } = { url: null, timed: false, scene: EMPTY_SCENE };
@@ -838,7 +847,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         steps, cursor, layout, chosenLayout, autoLog, stageSize, follow, arrival,
         current, scene, cast, castCapacity, visibleHistory, atEnd, atStart,
         position, atFloorStart, atFloorEnd, hasPrevTurn, hasNextTurn,
-        assets, worldview, looks, spriteUrl, backgroundUrl, grade, cgView, generateCgAt,
+        assets, worldview, looks, spriteUrl, avatarImage, backgroundUrl, grade, cgView, generateCgAt,
         go, next, nextTarget, prev, prevTurn, nextTurn, firstPage, lastPage, jumpToEnd, setLayout, refresh,
         progress, readVersion, resumeOffer, acceptResume, dismissResume, flushProgress, isStepRead,
         notice, notify, indexTab, openIndex, closeIndex, jumpTo, quickSlot, saveSlots, saveInput,

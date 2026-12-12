@@ -88,7 +88,7 @@ describe('工具栏收起状态（存浏览器本地）', () => {
 describe('按钮注册表', () => {
     it('注册的按钮都在全集里，只放已有功能', () => {
         for (const id of TOOLBAR_BUTTONS.keys()) expect(TOOLBAR_IDS).toContain(id);
-        expect([...TOOLBAR_BUTTONS.keys()].sort()).toEqual(['auto-play', 'cg-gallery', 'first-page', 'first-turn', 'fullscreen', 'hide', 'last-page', 'layout', 'next', 'next-turn', 'prev', 'prev-turn', 'profile', 'quick-load', 'quick-save', 'settings', 'skin', 'skip-read']);
+        expect([...TOOLBAR_BUTTONS.keys()].sort()).toEqual(['auto-play', 'cg-gallery', 'first-page', 'first-turn', 'fullscreen', 'hide', 'last-page', 'layout', 'next', 'next-turn', 'prev', 'prev-turn', 'profile', 'quick-load', 'quick-save', 'settings', 'skin', 'skip-read', 'sprite-edit']);
     });
 
     it('旧版未实现的功能留了位置但不渲染', () => {
@@ -119,7 +119,7 @@ describe('按钮分配', () => {
     it('split：快捷栏放目录、上一轮、上一页、下一页、下一轮、自动播放、快速存档、快速读档（按规范顺序），其余在顶栏', () => {
         const p = placeButtons({ settings: settings(), available: avail, dialogShown: true });
         expect(ids(p.dialog)).toEqual(['first-turn', 'prev-turn', 'prev', 'next', 'next-turn', 'auto-play', 'quick-save', 'quick-load']);
-        expect(ids(p.top)).toEqual(['first-page', 'last-page', 'skip-read', 'cg-gallery', 'hide', 'fullscreen', 'layout', 'skin', 'profile']);
+        expect(ids(p.top)).toEqual(['first-page', 'last-page', 'skip-read', 'cg-gallery', 'hide', 'fullscreen', 'layout', 'skin', 'profile', 'sprite-edit']);
         // 设置键（L6）总在固定区
         expect(ids(p.pinned)).toEqual(['settings']);
     });
@@ -127,10 +127,10 @@ describe('按钮分配', () => {
     it('top：全在顶栏；dialog：全在快捷栏', () => {
         const top = placeButtons({ settings: settings({ split: 'top' }), available: avail, dialogShown: true });
         expect(top.dialog).toEqual([]);
-        expect(ids(top.top)).toEqual(['first-turn', 'prev-turn', 'first-page', 'prev', 'next', 'last-page', 'next-turn', 'auto-play', 'skip-read', 'cg-gallery', 'hide', 'fullscreen', 'layout', 'skin', 'profile']);
+        expect(ids(top.top)).toEqual(['first-turn', 'prev-turn', 'first-page', 'prev', 'next', 'last-page', 'next-turn', 'auto-play', 'skip-read', 'cg-gallery', 'hide', 'fullscreen', 'layout', 'skin', 'profile', 'sprite-edit']);
         const dialog = placeButtons({ settings: settings({ split: 'dialog' }), available: avail, dialogShown: true });
         expect(dialog.top).toEqual([]);
-        expect(ids(dialog.dialog)).toHaveLength(17);
+        expect(ids(dialog.dialog)).toHaveLength(18);
     });
 
     it('对话框不在画面上（舞台/日志布局、CG、已隐藏）时快捷栏的按钮回到顶栏', () => {
@@ -161,7 +161,7 @@ describe('按钮分配', () => {
         const p = placeButtons({ settings: settings(), available: avail, dialogShown: true });
         const marks = Object.fromEntries(p.top.map((b) => [b.id, b.groupStart]));
         // first-page、last-page、skip-read(nav) → cg-gallery(create) → hide(view)…
-        expect(marks).toEqual({ 'first-page': false, 'last-page': false, 'skip-read': false, 'cg-gallery': true, hide: true, fullscreen: false, layout: false, skin: false, profile: false });
+        expect(marks).toEqual({ 'first-page': false, 'last-page': false, 'skip-read': false, 'cg-gallery': true, hide: true, fullscreen: false, layout: false, skin: false, profile: false, 'sprite-edit': false });
         expect(p.dialog.every((b) => !b.groupStart)).toBe(true);
     });
 });

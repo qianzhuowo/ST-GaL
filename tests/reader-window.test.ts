@@ -148,7 +148,7 @@ describe('阅读设置', () => {
     it('默认同旧版：电脑浮窗、每次 4 页、窄屏自动纵向关、底纱 85% / 100%、User 头像开且同侧、圆角方、情绪胶囊开且中号、进度条关、标准离边；底纱只收 50–100 的 5 的倍数', () => {
         expect(defaultSettings().reader).toEqual({
             window: 'pc', perTap: 4, autoLog: false, veil: 85, density: 100,
-            userAvatar: true, userSide: 'same', avatarStyle: 'card', chip: true, moodSize: 'm', scrubber: false, edge: 'normal',
+            userAvatar: true, userSide: 'same', avatarStyle: 'card', chip: true, moodSize: 'm', scrubber: false, edge: 'normal', emotion: 'once', adjust: {},
         });
         expect(normalizeSettings({ reader: { veil: 60, density: '75' } } as never).reader).toMatchObject({ veil: 60, density: 75 });
         expect(normalizeSettings({ reader: { veil: 62, density: 40 } } as never).reader).toMatchObject({ veil: 85, density: 100 });
