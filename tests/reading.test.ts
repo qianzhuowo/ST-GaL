@@ -199,6 +199,33 @@ const chatFixture = () => [msg(['一楼1', '一楼2', '一楼3']), msg(['我说�
 describe('阅读器 store 与进度', () => {
     afterEach(() => localStorage.clear());
 
+    it('新楼从首句开始，同楼继续流入与切布局不抢进度，旧句方向不跟着换席', async () => {
+        const chat = [msg(['甲'])];
+        const { host } = makeHost(chat);
+        const store = createReaderStore(host, defaultSettings());
+        store.stageSize.value = { width: 1200, height: 720 };
+        await store.refresh();
+        chat.push({ ...msg([]), mes: '[igs-char:乙|开心|开头]' });
+        await store.refresh();
+        expect(store.nvlSide(store.current.value!)).toBe('right');
+        chat[1]!.mes += '[igs-char:丙|开心|中段][igs-char:乙|开心|末尾]';
+        await store.refresh();
+        store.setLayout('nvl');
+        expect(store.position.value).toMatchObject({ floor: 1, page: 0 });
+        store.lastPage();
+        expect(store.nvlSide(store.current.value!)).toBe('center');
+        store.stageSize.value = { width: 390, height: 800 };
+        expect(store.nvlSide(store.current.value!)).toBe('center');
+        expect(store.nvlSide(store.steps.value[1]!)).toBe('right');
+        for (const layout of ['adv', 'log', 'nvl'] as const) {
+            store.setLayout(layout);
+            chat.push(msg(['一', '二', '三']));
+            await store.refresh();
+            expect(store.position.value).toMatchObject({ floor: chat.length - 1, page: 0 });
+            store.lastPage();
+        }
+    });
+
     it('没有进度：留在最新；上一轮 / 下一轮跳过用户楼到 AI 楼第一页；第一页 / 最后一页在本楼内', async () => {
         const { host } = makeHost(chatFixture());
         const store = createReaderStore(host, defaultSettings());

@@ -19,46 +19,30 @@ export function castCapacity(width: number, height: number): CastCapacity {
     return 3;
 }
 
-interface Member {
-    /** 本场景首次开口的先后 */
-    order: number;
-    /** 最近一次开口的先后 */
-    last: number;
-}
-
-/**
- * 站位：events 是游标及之前的全部事件（含当前页），返回台上的人，从左到右。
- * 最后一个事件若是台词 / 独白，它的角色就是本页说话人，必定上台；否则（旁白、插图等）按最近开口取满容量。
- */
-export function deriveStageCast(events: readonly StageEvent[], capacity: number = 3): string[] {
-    const seats = Math.max(1, Math.min(3, Math.floor(Number(capacity)) || 1));
-    const members = new Map<string, Member>();
+/** 一次扫描生成各步的席位。仅保留最近发言的至多三人，按本场首次发言排序。 */
+export function castTimeline(events: readonly StageEvent[], capacity: number): string[][] {
+    const limit = Math.max(1, Math.min(3, Math.floor(Number(capacity)) || 1));
+    const order = new Map<string, number>();
     let location = '';
-    let nextOrder = 0;
-    let tick = 0;
-    for (const event of events) {
+    let recent: string[] = [];
+    let seats: string[] = [];
+    return events.map((event) => {
         if (event.kind === 'scene') {
-            // 只有地点变了才算换场景（同一地点只改时间 / 天气不清台；没写地点的场景标签也不清）
             const place = event.location.trim();
             if (place && place !== location) {
-                members.clear();
-                nextOrder = 0;
+                order.clear();
+                recent = [];
+                seats = [];
                 location = place;
             }
-            continue;
+        } else if ((event.kind === 'say' || event.kind === 'thought') && event.character) {
+            const actor = event.character;
+            if (!order.has(actor)) order.set(actor, order.size);
+            recent = [actor, ...recent.filter((name) => name !== actor)].slice(0, limit);
+            seats = [...recent].sort((a, b) => order.get(a)! - order.get(b)!);
         }
-        if (event.kind !== 'say' && event.kind !== 'thought') continue;
-        const actor = event.character;
-        if (!actor) continue;
-        const prev = members.get(actor);
-        members.set(actor, { order: prev ? prev.order : nextOrder++, last: tick++ });
-    }
-    const tail = events[events.length - 1];
-    const speaker = tail && (tail.kind === 'say' || tail.kind === 'thought') && members.has(tail.character) ? tail.character : null;
-    const ranked = [...members.entries()].filter(([name]) => name !== speaker).sort((a, b) => b[1].last - a[1].last);
-    const kept = ranked.slice(0, speaker ? seats - 1 : seats).map(([name]) => name);
-    if (speaker) kept.push(speaker);
-    return kept.sort((a, b) => members.get(a)!.order - members.get(b)!.order);
+        return seats;
+    });
 }
 
 export type StageLayoutKind = 'adv' | 'nvl';
@@ -66,7 +50,7 @@ export type StageLayoutKind = 'adv' | 'nvl';
 /**
  * 席位中心（占舞台宽的百分比），从左到右。
  * ADV：1 人居中；2 人 22 / 78（P3 的两席）；3 人 18 / 50 / 82（旧版 SLOT_CENTER_X[3]）。
- * NVL：中间是正文流，两侧立绘栏中心 11 / 89；1 人仍站左栏，3 人时中间那位站在正文流后面（正文流加底纱）。
+ * NVL：中间是正文流，两侧立绘栏中心 11 / 89；1 人仍站左栏，3 人时中席位于正文上方。
  */
 const CENTERS: Readonly<Record<StageLayoutKind, Readonly<Record<number, readonly number[]>>>> = Object.freeze({
     adv: Object.freeze({ 1: [50], 2: [22, 78], 3: [18, 50, 82] }),

@@ -69,6 +69,14 @@ describe('立绘匹配', () => {
         expect([hit.ref, hit.quality]).toEqual(['u:joy', 'group']);
     });
 
+    it('同义词双向选图：精确名优先，组内选择不依赖文件顺序', () => {
+        const pack = normalizeLibrary({ characters: { 雪: { 默认: 'base', 微笑: 'smile', 愉悦: 'joy', 生气: 'angry' } } });
+        expect(resolveSprite(pack, groups, '雪', '愤怒').slot).toBe('生气');
+        expect(resolveSprite(pack, groups, '雪', '开心').slot).toBe('愉悦');
+        expect(resolveSprite(pack, groups, '雪', '微笑').slot).toBe('微笑');
+        expect(resolveSprite(pack, groups, '雪', '不满').quality).toBe('tier-fallback');
+    });
+
     it('同方向回退：害羞缺图 → 爱恋', () => {
         const hit = resolveSprite(library, groups, '小雪', '害羞');
         expect([hit.ref, hit.quality]).toEqual(['u:love', 'tier-fallback']);

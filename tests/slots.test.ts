@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { castCapacity, deriveStageCast, NARROW_STAGE_WIDTH, seatCenters, seatSide } from '@/stage/slots';
+import { castCapacity, castTimeline, NARROW_STAGE_WIDTH, seatCenters, seatSide } from '@/stage/slots';
 import { leanDeg } from '@/stage/sprite-direction';
 import type { StageEvent } from '@/stage/events';
+
+function lastCast(events: readonly StageEvent[], capacity = 3): string[] {
+    return castTimeline(events, capacity).at(-1) ?? [];
+}
 
 function say(character: string): StageEvent {
     return { kind: 'say', character, mood: '平和', outfit: '', text: '…' };
@@ -11,49 +15,49 @@ function scene(location: string, time = ''): StageEvent {
 }
 const narration: StageEvent = { kind: 'narration', text: '风吹过。' };
 
-describe('deriveStageCast：排位', () => {
+describe('castTimeline：排位', () => {
     it('一人在场时只有他一个', () => {
-        expect(deriveStageCast([say('A')])).toEqual(['A']);
+        expect(lastCast([say('A')])).toEqual(['A']);
     });
 
     it('按本场景首次开口顺序从左到右排，说话人切换时其他人不跳位', () => {
-        expect(deriveStageCast([say('A'), say('B'), say('C')])).toEqual(['A', 'B', 'C']);
-        expect(deriveStageCast([say('A'), say('B'), say('C'), say('A')])).toEqual(['A', 'B', 'C']);
-        expect(deriveStageCast([say('A'), say('B'), say('C'), say('B')])).toEqual(['A', 'B', 'C']);
+        expect(lastCast([say('A'), say('B'), say('C')])).toEqual(['A', 'B', 'C']);
+        expect(lastCast([say('A'), say('B'), say('C'), say('A')])).toEqual(['A', 'B', 'C']);
+        expect(lastCast([say('A'), say('B'), say('C'), say('B')])).toEqual(['A', 'B', 'C']);
     });
 
     it('第四人开口时挤掉最久没说话的人，剩下的仍按首次开口排', () => {
         // A 最久没说话（B、C 之后又说过）
-        expect(deriveStageCast([say('A'), say('B'), say('C'), say('B'), say('D')])).toEqual(['B', 'C', 'D']);
+        expect(lastCast([say('A'), say('B'), say('C'), say('B'), say('D')])).toEqual(['B', 'C', 'D']);
         // C 最久没说话
-        expect(deriveStageCast([say('A'), say('B'), say('C'), say('A'), say('B'), say('D')])).toEqual(['A', 'B', 'D']);
+        expect(lastCast([say('A'), say('B'), say('C'), say('A'), say('B'), say('D')])).toEqual(['A', 'B', 'D']);
     });
 
     it('说话人必定上台：即使按最近开口他排不进前三也不会被截掉', () => {
         // 当前说话人 A 是最早开口的，且之后三人都说过话
-        expect(deriveStageCast([say('A'), say('B'), say('C'), say('D'), say('A')])).toEqual(['A', 'C', 'D']);
+        expect(lastCast([say('A'), say('B'), say('C'), say('D'), say('A')])).toEqual(['A', 'C', 'D']);
     });
 
     it('旁白页没有说话人：按最近开口取满容量', () => {
-        expect(deriveStageCast([say('A'), say('B'), say('C'), say('D'), narration])).toEqual(['B', 'C', 'D']);
+        expect(lastCast([say('A'), say('B'), say('C'), say('D'), narration])).toEqual(['B', 'C', 'D']);
     });
 
     it('换地点时重置排位与首次开口顺序；同一地点只改时间不重置', () => {
         const events = [scene('教室'), say('A'), say('B'), scene('天台'), say('C'), say('A')];
-        expect(deriveStageCast(events)).toEqual(['C', 'A']);
-        expect(deriveStageCast([scene('教室'), say('A'), say('B'), scene('教室', '黄昏'), say('C')])).toEqual(['A', 'B', 'C']);
+        expect(lastCast(events)).toEqual(['C', 'A']);
+        expect(lastCast([scene('教室'), say('A'), say('B'), scene('教室', '黄昏'), say('C')])).toEqual(['A', 'B', 'C']);
         // 先前没写地点、第一次写出地点也算换场景；只改时间、不写地点的场景标签不清台
-        expect(deriveStageCast([say('A'), scene('教室'), say('B')])).toEqual(['B']);
-        expect(deriveStageCast([scene('教室'), say('A'), scene(''), say('B')])).toEqual(['A', 'B']);
+        expect(lastCast([say('A'), scene('教室'), say('B')])).toEqual(['B']);
+        expect(lastCast([scene('教室'), say('A'), scene(''), say('B')])).toEqual(['A', 'B']);
     });
 
     it('窄屏容量 2：说话人 + 最近开口的一人', () => {
-        expect(deriveStageCast([say('A'), say('B'), say('C')], 2)).toEqual(['B', 'C']);
-        expect(deriveStageCast([say('A'), say('B'), say('C'), say('A')], 2)).toEqual(['A', 'C']);
+        expect(lastCast([say('A'), say('B'), say('C')], 2)).toEqual(['B', 'C']);
+        expect(lastCast([say('A'), say('B'), say('C'), say('A')], 2)).toEqual(['A', 'C']);
     });
 
     it('旁白、插图不影响站位', () => {
-        expect(deriveStageCast([narration, say('A'), { kind: 'image', ref: '1' }])).toEqual(['A']);
+        expect(lastCast([narration, say('A'), { kind: 'image', ref: '1' }])).toEqual(['A']);
     });
 });
 

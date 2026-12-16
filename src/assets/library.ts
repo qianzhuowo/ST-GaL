@@ -60,7 +60,7 @@ export function createAssetLibrary(options: AssetLibraryOptions = {}) {
     const loading = new Set<string>();
 
     function groups(): MatchGroups {
-        let moodGroups: LabelGroup[] = [];
+        let moodGroups: LabelGroup[] = DEFAULT_MOOD_GROUPS;
         let timeGroups: LabelGroup[] = [];
         let weatherGroups: LabelGroup[] = [];
         for (const pack of packs.value) {
@@ -116,7 +116,7 @@ export function createAssetLibrary(options: AssetLibraryOptions = {}) {
 
     /** 情绪词 → 情绪组（图包的组并在预设之后，与立绘匹配同一套）；归不进组时用原词 */
     function moodGroup(mood: string): string {
-        return resolveGroup(mood, mergeGroups(DEFAULT_MOOD_GROUPS, groups().moodGroups)) ?? mood;
+        return resolveGroup(mood, groups().moodGroups) ?? mood;
     }
 
     function sprite(character: string, mood: string, outfit = ''): ResolvedImage {

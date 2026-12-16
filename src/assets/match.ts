@@ -3,7 +3,7 @@
 // 只在同一角色内找图，绝不跨角色借图。
 // 背景：场景名精确 → 别名(words) → 「默认」；再按 时段（名 / 时段组 / 同档）→ 天气 分层。
 import type { ImageRef, PackLibrary, SceneEntry, SceneTimeEntry } from '@/assets/card-pack';
-import { moodFallbackChain, resolveGroup, type LabelGroup } from '@/assets/mood-groups';
+import { matchMoodSlot, resolveGroup, type LabelGroup } from '@/assets/mood-groups';
 import { classifyTime } from '@/stage/scene-grade';
 
 export type MatchQuality = 'exact' | 'group' | 'tier-fallback' | 'default' | 'calm' | 'any' | 'none';
@@ -40,13 +40,8 @@ function lookupSlot(
     allowDefault: boolean,
 ): { ref: ImageRef; slot: string; quality: MatchQuality } | null {
     if (!record) return null;
-    const target = String(mood ?? '').trim();
-    if (target && record[target]) return { ref: record[target]!, slot: target, quality: 'exact' };
-    const group = resolveGroup(target, groups);
-    if (group && record[group]) return { ref: record[group]!, slot: group, quality: 'group' };
-    for (const parent of moodFallbackChain(group)) {
-        if (record[parent]) return { ref: record[parent]!, slot: parent, quality: 'tier-fallback' };
-    }
+    const hit = matchMoodSlot(record, mood, groups);
+    if (hit) return { ...hit, ref: record[hit.slot]! };
     if (allowDefault && record['默认']) return { ref: record['默认'], slot: '默认', quality: 'default' };
     if (record['平和']) return { ref: record['平和'], slot: '平和', quality: 'calm' };
     const any = Object.keys(record).find((k) => record[k]);

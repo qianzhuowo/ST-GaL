@@ -1,6 +1,6 @@
 // 可选模块 7「Live2D 立绘」的纯函数：设置规范化、表情 → 表情/动作查找、本地模型 zip 校验。
 // 只支持 Cubism 3/4/5（model3.json + moc3 + 贴图），只认用户导入的本地 zip，不认远程地址。
-import { moodFallbackChain, resolveGroup, type LabelGroup } from '@/assets/mood-groups';
+import { matchMoodSlot, type LabelGroup } from '@/assets/mood-groups';
 
 export interface Live2dAction {
     expression?: string;
@@ -114,10 +114,8 @@ export function moodsText(moods: Record<string, Live2dAction>): string {
 /** 查找顺序：精确表情 → 情绪组 → 组的上级 → * → 默认；都没有时返回空动作（模型保持默认姿态） */
 export function resolveAction(binding: Live2dBinding, mood: string, groups: readonly LabelGroup[]): Live2dAction {
     const m = binding.moods;
-    if (mood && m[mood]) return m[mood]!;
-    const group = mood ? resolveGroup(mood, groups) : null;
-    if (group && m[group]) return m[group]!;
-    for (const parent of moodFallbackChain(group)) if (m[parent]) return m[parent]!;
+    const hit = matchMoodSlot(m, mood, groups);
+    if (hit) return m[hit.slot]!;
     return m['*'] ?? m['默认'] ?? {};
 }
 

@@ -5,9 +5,9 @@ import type { Host } from '@/host/context';
 import { saveSettings, type StGalSettings } from '@/host/settings';
 import { currentChatId, readFloors, streamingFloor } from '@/host/chat';
 import { parseFloor } from '@/parse/directive-tags';
-import { buildScript, EMPTY_SCENE, lastVisibleIndex, nextVisibleIndex, prevVisibleIndex, sceneAt, type SceneState, type Step } from '@/stage/script';
+import { buildScript, EMPTY_SCENE, isVisibleStep, lastVisibleIndex, nextVisibleIndex, prevVisibleIndex, sceneAt, type SceneState, type Step } from '@/stage/script';
 import { resolveGrade, type GradePlan } from '@/stage/scene-grade';
-import { castCapacity as capacityOf, deriveStageCast, type CastCapacity } from '@/stage/slots';
+import { castCapacity as capacityOf, castTimeline, seatCenters, seatSide, type SeatSide, type CastCapacity } from '@/stage/slots';
 import type { StageEvent } from '@/stage/events';
 import { activeCardNames, cardWorldviews, createAssetLibrary } from '@/assets/library';
 import { resolveWorldview } from '@/stage/worldview';
@@ -203,21 +203,22 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     const atEnd = computed(() => nextVisibleIndex(steps.value, cursor.value) < 0);
     const atStart = computed(() => prevVisibleIndex(steps.value, cursor.value) < 0);
 
-    /** 游标之前（含当前）的可见步，供 NVL 消息流与日志回看 */
-    const visibleHistory = computed(() =>
-        steps.value.slice(0, cursor.value + 1).filter((s) => s.event.kind !== 'scene'));
-
-    /** 同屏容量（P7）：舞台尺寸决定（stage/slots.ts castCapacity） */
     const castCapacity = computed<CastCapacity>(() => capacityOf(stageSize.value.width, stageSize.value.height));
-    /** 站位：台上的人，从左到右（stage/slots.ts deriveStageCast）。由游标及之前的事件推导，ADV / NVL 共用 */
-    const cast = computed(() => {
-        const events: StageEvent[] = [];
-        for (let i = 0; i <= cursor.value && i < steps.value.length; i++) {
-            const event = steps.value[i]?.event;
-            if (event) events.push(event);
-        }
-        return deriveStageCast(events, castCapacity.value);
-    });
+    const timeline = computed(() => castTimeline(steps.value.map((s) => s.event), castCapacity.value));
+    const cast = computed(() => timeline.value[cursor.value] ?? []);
+    // 只记已经展示过的方向；重建脚本时保留未变前缀，换聊天或换分支时失效。
+    const spokenSides: SeatSide[] = [];
+    const chatEpoch = ref(0);
+    function nvlSide(step: Step): SeatSide {
+        const event = step.event;
+        if (event.kind !== 'say' && event.kind !== 'thought') return 'center';
+        const actors = timeline.value[step.index]!;
+        const x = seatCenters('nvl', actors.length)[actors.indexOf(event.character)];
+        const side = x === undefined ? 'center' : seatSide(x);
+        if (!stageSize.value.width) return side;
+        return spokenSides[step.index] ??= side;
+    }
+    const visibleSteps = computed(() => steps.value.filter(isVisibleStep));
 
     /** 每个角色截至游标的最新表情/服装（服装沿用到下次改变） */
     const looks = computed(() => {
@@ -395,14 +396,15 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         saveSettings(host);
     }
 
-    /** 重新读取楼层并重建脚本；跟随模式下游标自动到末尾 */
+    /** 跟随新楼的首个可见步；同楼追加、重排、编辑按原位置找回 */
     async function refresh(): Promise<void> {
         await assets.load(activeCardNames(host));
         const floors = await readFloors(host);
-        // 不跟随时记住游标所在的页（用重建前的楼文本算哈希），重建后按 head / hash 找回：编辑、重新生成后分页变了也不乱跳
-        const before = follow.value ? null : positionAt(steps.value, cursor.value, floorTextOf, streamingFloor(host), pagesByFloor.value);
+        // 记住游标所在的页（用重建前的楼文本算哈希），重建后按 head / hash 找回：编辑、重新生成后分页变了也不乱跳
+        const before = positionAt(steps.value, cursor.value, floorTextOf, streamingFloor(host), pagesByFloor.value);
         const chatId = currentChatId(host);
         const chatChanged = chatId !== openedChat;
+        const previousSwipes = swipes.value;
         swipes.value = new Map(floors.map((f) => [f.index, f.swipeId]));
         const latest = [...floors].reverse().find((f) => !f.isSystem);
         latestFloor.value = latest ? { index: latest.index, isUser: latest.isUser } : null;
@@ -420,7 +422,23 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
                 return script;
             });
         const built = buildScript(scripts);
+        let prefix = 0;
+        if (!chatChanged) {
+            while (prefix < spokenSides.length && prefix < built.length) {
+                const old = steps.value[prefix]!;
+                const next = built[prefix]!;
+                if (old.floor !== next.floor || previousSwipes.get(old.floor) !== swipes.value.get(next.floor)
+                    || old.event.kind !== next.event.kind) break;
+                const e = next.event;
+                if (e.kind === 'scene' && old.event.kind === 'scene' && old.event.location !== e.location) break;
+                if ((e.kind === 'say' || e.kind === 'thought') && (old.event.kind === 'say' || old.event.kind === 'thought')
+                    && (old.event.character !== e.character || !e.text.startsWith(old.event.text))) break;
+                prefix++;
+            }
+        }
+        spokenSides.length = prefix;
         if (chatChanged) {
+            chatEpoch.value++;
             // 打开演出或演出中切了聊天：换到这个聊天的进度，自动定位到最新，再决定要不要提示续读
             openedChat = chatId;
             choiceDone.value = '';
@@ -447,16 +465,19 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
             return;
         }
         steps.value = built;
-        if (follow.value || cursor.value >= built.length) {
-            // 跟随新内容（含流式中的楼：只记位置、不算已读）
-            const from = cursor.value;
-            const last = lastVisibleIndex(built);
-            if (last !== from && last >= 0) arrive(last, from, true);
-            cursor.value = last;
+        const last = lastVisibleIndex(built);
+        const latestVisible = built[last];
+        if (follow.value && latestVisible && (!before || latestVisible.floor > before.floor)) {
+            go(floorEdge(pagesByFloor.value, latestVisible.floor, 'first'), true);
+            return;
+        }
+        const found = resolvePosition(built, before, floorTextOf, pagesByFloor.value);
+        const target = found.index >= 0 ? found.index : last;
+        if (target !== cursor.value) arrival.value = null;
+        cursor.value = target;
+        if (follow.value) {
+            follow.value = target === last;
             noteCursor();
-        } else if (before) {
-            const found = resolvePosition(built, before, floorTextOf, pagesByFloor.value);
-            if (found.index >= 0 && found.index !== cursor.value) { arrival.value = null; cursor.value = found.index; }
         }
     }
 
@@ -852,7 +873,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
 
     return {
         steps, cursor, layout, chosenLayout, autoLog, stageSize, follow, arrival,
-        current, scene, cast, castCapacity, visibleHistory, atEnd, atStart,
+        current, scene, cast, castCapacity, visibleSteps, nvlSide, chatEpoch, atEnd, atStart,
         position, atFloorStart, atFloorEnd, hasPrevTurn, hasNextTurn,
         assets, worldview, looks, spriteUrl, avatarImage, backgroundUrl, grade, cgView, generateCgAt,
         go, next, nextTarget, prev, prevTurn, nextTurn, firstPage, lastPage, jumpToEnd, setLayout, refresh,

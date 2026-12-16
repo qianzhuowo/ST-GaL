@@ -15,7 +15,7 @@ const PRESET: PresetEntry[] = [
     { label: '平和', parents: [], words: ['平静', '淡然', '冷静', '沉稳', '从容', '坦然', '淡定', '放松', '安心', '惬意', '温和', '温馨', '温暖', '欣慰', '释然'] },
     { label: '喜悦', parents: ['平和'], words: ['开心', '高兴', '愉快', '欢喜', '欣喜', '愉悦', '微笑', '轻松', '甜蜜', '期待', '满足', '幸福', '享受', '感动', '陶醉', '沉醉'] },
     { label: '愤怒', parents: ['不满'], words: ['愤怒', '暴怒', '气愤', '愤慨', '暴躁', '怒吼', '震怒', '火大', '发火', '生气', '怒喝', '怒斥', '呵斥', '喝斥', '厉声', '咆哮', '吼叫'] },
-    { label: '悲伤', parents: ['哭泣'], words: ['难过', '伤心', '失落', '低落', '沮丧', '惆怅', '忧伤', '心酸', '孤独', '寂寞', '失望'] },
+    { label: '悲伤', parents: ['哭泣'], words: ['难过', '伤心', '伤心流泪', '失落', '低落', '沮丧', '惆怅', '忧伤', '心酸', '孤独', '寂寞', '失望'] },
     { label: '惊讶', parents: ['紧张'], words: ['惊讶', '吃惊', '震惊', '错愕', '愣住', '意外', '诧异', '惊愕', '目瞪口呆'] },
     { label: '害羞', parents: ['爱恋'], words: ['害羞', '羞涩', '脸红', '羞耻', '扭捏', '不好意思'] },
     { label: '紧张', parents: ['怀疑'], words: ['紧张', '焦虑', '不安', '忐忑', '慌张'] },
@@ -76,6 +76,23 @@ export function resolveGroup(word: string, groups: readonly LabelGroup[]): strin
     const list = groups.length ? groups : DEFAULT_MOOD_GROUPS;
     for (const group of list) {
         if (group.label === target || group.words.includes(target)) return group.label;
+    }
+    return null;
+}
+
+/** 只查调用者给出的角色/造型槽；组内顺序由词表而非文件导入顺序决定。 */
+export function matchMoodSlot(slots: Readonly<Record<string, unknown>>, mood: string, groups: readonly LabelGroup[]) {
+    const target = String(mood ?? '').trim();
+    const has = (key: string) => Object.hasOwn(slots, key) && Boolean(slots[key]);
+    if (target && has(target)) return { slot: target, quality: 'exact' } as const;
+    const list = groups.length ? groups : DEFAULT_MOOD_GROUPS;
+    const group = resolveGroup(target, list);
+    if (!group) return null;
+    for (const label of [group, ...moodFallbackChain(group)]) {
+        const words = list.find((entry) => entry.label === label)?.words;
+        // 同一词登记到多组时，与请求侧一样遵守首组优先。
+        const slot = has(label) ? label : words?.find((w) => has(w) && resolveGroup(w, list) === label);
+        if (slot) return { slot, quality: label === group ? 'group' : 'tier-fallback' } as const;
     }
     return null;
 }

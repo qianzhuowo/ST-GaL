@@ -1,7 +1,15 @@
 # 依赖
 node_modules/
 
-# 注意：dist/ 是发布产物，必须提交（tt 通过 git 浅克隆安装扩展，只取仓库内文件）
+# ST/TT 直接克隆安装；只放行 manifest 入口与 Vite 运行模块
+/dist/*
+!/dist/st-gal.js
+!/dist/st-gal.css
+!/dist/modules/
+/dist/modules/*
+!/dist/modules/*.js
+/dist/modules/*.test.js
+/dist/modules/*.spec.js
 
 # 本机配置（账号、路径、端口；模板见 scripts/local.config.example.json）
 scripts/local.config.json
@@ -27,3 +35,38 @@ scripts/.verify-*
 scripts/.out/
 
 scripts/.probe-*
+
+# 本地实验、测试报告与非安装产物；保留 tests/、文档插图与发布模块
+.local/
+.cache/
+.pnpm-store/
+.playwright/
+blob-report/
+.nyc_output/
+/build/
+/out/
+.vite-temp/
+.vitest/
+.npm/
+.pnp.*
+.yarn/cache/
+/playwright/.cache/
+/playwright/.auth/
+/tests/.out/
+/tests/.tmp/
+/tests/artifacts/
+/test-output/
+/reports/
+*.junit.xml
+*.local.test-results.*
+
+# 公开样稿仅保留文档引用的插图，排除各布局跑图
+/docs/nvl-study/*.png
+!/docs/nvl-study/compare.png
+!/docs/nvl-study/a-dusk.png
+!/docs/nvl-study/a-dawn-1280.png
+!/docs/nvl-study/a-dawn-390.png
+*.local.test.*
+*.local.spec.*
+*.local.config.json
+!.env.example

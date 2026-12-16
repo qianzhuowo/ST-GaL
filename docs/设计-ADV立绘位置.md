@@ -21,7 +21,7 @@
 ## 1. 新版现状
 
 ### 1.1 席位与同屏（P7）
-- 站位是纯函数：`src/stage/slots.ts`。`deriveStageCast`（:33-62）算出台上的人，从左到右排；`castCapacity`（:15-20）规定舞台宽 < 768 或竖向时坐 2 人，否则 3 人；`seatCenters`（:71-79）给出席位中心占舞台宽的百分比：ADV 1 人 50，2 人 22 / 78，3 人 18 / 50 / 82。
+- 站位是纯函数：`src/stage/slots.ts`。`castTimeline` 算出每一步台上的人，从左到右排；`castCapacity`（:15-20）规定舞台宽 < 768 或竖向时坐 2 人，否则 3 人；`seatCenters`（:71-79）给出席位中心占舞台宽的百分比：ADV 1 人 50，2 人 22 / 78，3 人 18 / 50 / 82。
 - 界面接入只有一处：`src/ui/sprite-stage.ts` 的 `useSpriteStage`，ADV 与 NVL 共用。
   - `seats`（:76-80）= 演员 + 中心 + 左中右。
   - `spriteStyle`（:101-120）在**席位元素**上写这些变量：`--stgal-seat-x`、z-index（说话人 3 / 被点名 2 / 陪衬 1）、`--igs-sprite-dim`（亮度档 + P9 调色，一整条 filter 链）、`--igs-sprite-lean`、呼吸错相、`--igs-sprite-feet`。
