@@ -79,10 +79,9 @@ describe('seatCenters：席位中心', () => {
         expect(seatCenters('adv', 3)).toEqual([18, 50, 82]);
         expect(seatCenters('adv', 0)).toEqual([]);
     });
-    it('NVL：两侧 11/89，第三人在正中；1 人站左栏', () => {
-        expect(seatCenters('nvl', 1)).toEqual([11]);
-        expect(seatCenters('nvl', 2)).toEqual([11, 89]);
-        expect(seatCenters('nvl', 3)).toEqual([11, 50, 89]);
+    it('NVL 换人只替换较久未说话的槽，旁白不清台，地点变化重新单人入场', () => {
+        expect(castTimeline([say('A'), say('B'), say('C'), narration, say('B'), say('A'), scene('天台'), say('C')], 'nvl'))
+            .toEqual([['A'], ['A', 'B'], ['C', 'B'], ['C', 'B'], ['C', 'B'], ['A', 'B'], [], ['C']]);
     });
     it('左中右', () => {
         expect(seeSides(seatCenters('adv', 3))).toEqual(['left', 'center', 'right']);

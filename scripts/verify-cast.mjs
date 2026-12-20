@@ -7,9 +7,9 @@
 // 3. 第四人开口挤掉最久没说话的人，留下的两人平移（走位中有动画，截一帧），新人从右侧入场；
 // 4. 减少动态效果、跳过时直接到位（没有走位动画）；
 // 5. 换地点清台（只剩一人，居中），标题卡出现且不被立绘挡住；对话框、选项不被三席立绘挡住；
-// 6. NVL 三人：两侧 11 / 89、中间 50；390px 只站 2 人（ADV、NVL）；
+// 6. NVL 固定双槽：第三人换入左槽，右槽保持；390px 只站 2 人（ADV、NVL）；
 // 翻下一页用空格，不用 →：ST 自己在 document 上监听 →（给最后一楼 swipe 右滑），在最后一页按 → 会让酒馆开始生成、选项随之收起。
-// 截图到 scripts/.out/cast/：adv-three.png、adv-move.png、nvl-three.png、adv-390.png、nvl-390.png、adv-light.png。
+// 截图到 scripts/.out/cast/：adv-three.png、adv-move.png、nvl-pair.png、adv-390.png、nvl-390.png、adv-light.png。
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { openSession, createChecker, isTT, openSettings, closeSettings, isolateHostHiding, useWindowMode } from './lib/session.mjs';
@@ -381,14 +381,14 @@ try {
     await layout('nvl');
     await settle();
     c = await cast('nvl');
-    check('NVL：三人，两侧 11 / 89、中间 50', names(c) === '小雪,阿玲,小美' && centersAre(c, [11, 50, 89]), JSON.stringify(c.map((s) => [s.actor, s.cx])));
-    check('NVL：说话人亮、陪衬暗、说话人在最上层', c[2]?.tier === 'speaker' && c[0]?.tier === 'cast' && c[1]?.tier === 'cast' && c[2].z > c[1].z,
+    check('NVL：小美替换左席，阿玲仍在右席', names(c) === '小美,阿玲' && centersAre(c, [13.5, 86.5]), JSON.stringify(c.map((s) => [s.actor, s.cx])));
+    check('NVL：说话人亮、陪衬暗、说话人在最上层', c[0]?.tier === 'speaker' && c[1]?.tier === 'cast' && c[0].z > c[1].z,
         JSON.stringify(c.map((s) => [s.actor, s.tier, s.z])));
     const nvlText = await onTop('#stgal-root .stgal-nvl-entry-current .stgal-nvl-text');
-    check('NVL：正文不被中间的立绘挡住', nvlText.ok, JSON.stringify(nvlText));
+    check('NVL：正文不被两侧立绘挡住', nvlText.ok, JSON.stringify(nvlText));
     const nvlChoice = await onTop('#stgal-root .igs-option-bubble');
     check('NVL：选项不被立绘挡住', nvlChoice.ok && nvlChoice.n === 2, JSON.stringify(nvlChoice));
-    await shot('nvl-three.png');
+    await shot('nvl-pair.png');
 
     // ===== 390px：只站 2 人 =====
     if (!isTT) {
@@ -396,7 +396,7 @@ try {
         await page.waitForFunction(() => document.querySelectorAll('#stgal-root .stgal-nvl-sprite[data-stgal-actor]').length === 2, null, { timeout: 4000 }).catch(() => {});
         await settle();
         c = await cast('nvl');
-        check('390px NVL：只站 2 人（说话人 + 最近开口的阿玲）', names(c) === '阿玲,小美', JSON.stringify(c.map((s) => [s.actor, s.cx])));
+        check('390px NVL：只站 2 人（说话人 + 最近开口的阿玲）', names(c) === '小美,阿玲', JSON.stringify(c.map((s) => [s.actor, s.cx])));
         await shot('nvl-390.png');
         await layout('adv');
         await settle();

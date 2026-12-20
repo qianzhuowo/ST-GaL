@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// NVL 舞台布局：立绘层（P7：最多 3 人，两侧 11 / 89，中席在正文上方）+ 中间追加式消息流（qzgal RpScene 思路）。
-// 与 ADV 共用同一游标与站位（store.cast）；发言者高亮。
+// 共用演出游标，NVL 镜头保留最近两位发言人，不改变在场名单。
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { TOOLBAR_KEY } from '@/ui/toolbar/buttons';
 import { useSpriteStage } from '@/ui/sprite-stage';
@@ -15,7 +14,6 @@ const props = defineProps<{ store: ReaderStore }>();
 // 打字机只作用于当前这条；点画面推进同 ADV（打字中先显示整条、跳过中先停跳过）
 const toolbarCtx = inject(TOOLBAR_KEY)!.ctx;
 const playback = toolbarCtx.playback;
-// 立绘层铺满舞台，两侧各留 22% 给立绘（中心 11% / 89%）；三人时中席与正文分区
 const rootEl = ref<HTMLElement | null>(null);
 const stage = useSpriteStage({ store: props.store, settings: toolbarCtx.settings, playback, root: rootEl, layout: 'nvl' });
 const seats = stage.seats;
@@ -82,7 +80,7 @@ const parts = playback.typedParts;
 </script>
 
 <template>
-    <div ref="rootEl" class="stgal-nvl" v-bind="stage.rootAttrs.value" :data-has-art="hasArt ? '' : undefined" @click="following && playback.advance()">
+    <div ref="rootEl" class="stgal-nvl" v-bind="stage.rootAttrs.value" :data-stacked="store.nvlStacked.value ? '' : undefined" :data-has-art="hasArt ? '' : undefined" @click="following && playback.advance()">
         <StageBackground :store="store" variant="nvl" />
         <TransitionGroup tag="div" class="stgal-nvl-cast" :data-stgal-cast-count="seats.length" :css="false" move-class="stgal-cast-move" @enter="stage.onEnter" @leave="stage.onLeave">
             <div

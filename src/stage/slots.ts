@@ -1,9 +1,4 @@
-// 站位算法（纯函数，P7 三人同屏）：规则照旧版 qzGaLSystem（scene/stage-cast.js resolveStageCast / pickCastMembers，
-// visual/igs-ui/stage-cast-render.js resolveCastCapacity / layoutCastSlots），出处与差异见 docs/演出-同屏.md。
-// - 在场名单：本场景（地点没变）里开过口的人；换地点时清空、首次开口顺序归零；
-// - 本页说话人必定上台，其余按最近开口截断到容量；
-// - 上台的人按本场景首次开口顺序从左到右排（说话人切换时其他人不跳位）。
-// ADV 与 NVL 共用同一结果，布局切换时站位保持一致；席位中心由布局决定（seatCenters）。
+// 同一场景与发言顺序，两个构图规则：ADV 按首次开口排序；NVL 只替换最久未发言的槽。
 import type { StageEvent } from '@/stage/events';
 
 export type CastCapacity = 2 | 3;
@@ -19,9 +14,9 @@ export function castCapacity(width: number, height: number): CastCapacity {
     return 3;
 }
 
-/** 一次扫描生成各步的席位。仅保留最近发言的至多三人，按本场首次发言排序。 */
-export function castTimeline(events: readonly StageEvent[], capacity: number): string[][] {
-    const limit = Math.max(1, Math.min(3, Math.floor(Number(capacity)) || 1));
+/** 一次扫描生成各步的席位。返回的历史席位不再被后续发言修改。 */
+export function castTimeline(events: readonly StageEvent[], capacity: number | 'nvl'): string[][] {
+    const limit = capacity === 'nvl' ? 2 : Math.max(1, Math.min(3, Math.floor(Number(capacity)) || 1));
     const order = new Map<string, number>();
     let location = '';
     let recent: string[] = [];
@@ -37,9 +32,17 @@ export function castTimeline(events: readonly StageEvent[], capacity: number): s
             }
         } else if ((event.kind === 'say' || event.kind === 'thought') && event.character) {
             const actor = event.character;
-            if (!order.has(actor)) order.set(actor, order.size);
+
             recent = [actor, ...recent.filter((name) => name !== actor)].slice(0, limit);
-            seats = [...recent].sort((a, b) => order.get(a)! - order.get(b)!);
+            if (capacity === 'nvl') {
+                if (!seats.includes(actor)) {
+                    seats = seats.length < limit ? [...seats, actor]
+                        : seats.map((name) => name === recent[1] ? name : actor);
+                }
+            } else {
+                if (!order.has(actor)) order.set(actor, order.size);
+                seats = [...recent].sort((a, b) => order.get(a)! - order.get(b)!);
+            }
         }
         return seats;
     });
@@ -50,16 +53,14 @@ export type StageLayoutKind = 'adv' | 'nvl';
 /**
  * 席位中心（占舞台宽的百分比），从左到右。
  * ADV：1 人居中；2 人 22 / 78（P3 的两席）；3 人 18 / 50 / 82（旧版 SLOT_CENTER_X[3]）。
- * NVL：中间是正文流，两侧立绘栏中心 11 / 89；1 人仍站左栏，3 人时中席位于正文上方。
+ * NVL：单人宽屏左侧放大，竖屏居中；双人左右固定。
  */
-const CENTERS: Readonly<Record<StageLayoutKind, Readonly<Record<number, readonly number[]>>>> = Object.freeze({
-    adv: Object.freeze({ 1: [50], 2: [22, 78], 3: [18, 50, 82] }),
-    nvl: Object.freeze({ 1: [11], 2: [11, 89], 3: [11, 50, 89] }),
-});
-
-export function seatCenters(layout: StageLayoutKind, count: number): readonly number[] {
-    const n = Math.max(0, Math.min(3, Math.floor(count)));
-    return n ? CENTERS[layout][n]! : [];
+const ADV_CENTERS = [[], [50], [22, 78], [18, 50, 82]] as const;
+export function seatCenters(layout: StageLayoutKind, count: number, stacked = false): readonly number[] {
+    if (!count) return [];
+    if (layout === 'adv') return ADV_CENTERS[count]!;
+    if (count === 1) return stacked ? [50] : [20];
+    return stacked ? [26, 74] : [13.5, 86.5];
 }
 
 export type SeatSide = 'left' | 'center' | 'right';

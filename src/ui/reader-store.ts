@@ -1,5 +1,5 @@
 // 阅读器状态（Vue 响应式）：一份脚本 + 一个游标驱动三种布局。
-// 布局切换不改游标与站位，保证"随时切换、站位一致"。
+// 布局切换不改游标与在场状态，NVL 镜头独立选取两席。
 import { computed, ref, shallowRef } from 'vue';
 import type { Host } from '@/host/context';
 import { saveSettings, type StGalSettings } from '@/host/settings';
@@ -204,16 +204,23 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     const atStart = computed(() => prevVisibleIndex(steps.value, cursor.value) < 0);
 
     const castCapacity = computed<CastCapacity>(() => capacityOf(stageSize.value.width, stageSize.value.height));
-    const timeline = computed(() => castTimeline(steps.value.map((s) => s.event), castCapacity.value));
+    const events = computed(() => steps.value.map((s) => s.event));
+    const timeline = computed(() => castTimeline(events.value, castCapacity.value));
     const cast = computed(() => timeline.value[cursor.value] ?? []);
+    const nvlTimeline = computed(() => castTimeline(events.value, 'nvl'));
+    const nvlCast = computed(() => nvlTimeline.value[cursor.value] ?? []);
+    const nvlStacked = computed(() => {
+        const { width, height } = stageSize.value;
+        return width > 0 && (width < 560 || height >= width);
+    });
     // 只记已经展示过的方向；重建脚本时保留未变前缀，换聊天或换分支时失效。
     const spokenSides: SeatSide[] = [];
     const chatEpoch = ref(0);
     function nvlSide(step: Step): SeatSide {
         const event = step.event;
         if (event.kind !== 'say' && event.kind !== 'thought') return 'center';
-        const actors = timeline.value[step.index]!;
-        const x = seatCenters('nvl', actors.length)[actors.indexOf(event.character)];
+        const actors = nvlTimeline.value[step.index]!;
+        const x = seatCenters('nvl', actors.length, nvlStacked.value)[actors.indexOf(event.character)];
         const side = x === undefined ? 'center' : seatSide(x);
         if (!stageSize.value.width) return side;
         return spokenSides[step.index] ??= side;
@@ -873,7 +880,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
 
     return {
         steps, cursor, layout, chosenLayout, autoLog, stageSize, follow, arrival,
-        current, scene, cast, castCapacity, visibleSteps, nvlSide, chatEpoch, atEnd, atStart,
+        current, scene, cast, castCapacity, nvlCast, nvlStacked, visibleSteps, nvlSide, chatEpoch, atEnd, atStart,
         position, atFloorStart, atFloorEnd, hasPrevTurn, hasNextTurn,
         assets, worldview, looks, spriteUrl, avatarImage, backgroundUrl, grade, cgView, generateCgAt,
         go, next, nextTarget, prev, prevTurn, nextTurn, firstPage, lastPage, jumpToEnd, setLayout, refresh,

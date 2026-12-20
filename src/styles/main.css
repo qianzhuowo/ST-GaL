@@ -561,8 +561,12 @@
     user-select: none;
 }
 
-/* 仅有立绘时为 11 / 89 两席留边。第三席独占正文上方，左右席仍保持全高。 */
-#stgal-root .stgal-nvl[data-has-art] { --stgal-nvl-column: min(56%, 48em); }
+/* 双槽各占 27%；单槽扩大到左侧 40%，正文使用余下空间。 */
+#stgal-root .stgal-nvl[data-has-art]:not([data-stacked]) { --stgal-nvl-column: min(46%, 48em); }
+#stgal-root .stgal-nvl[data-has-art]:not([data-stacked]):has(> [data-stgal-cast-count="1"]) {
+    --stgal-nvl-column: min(60%, 48em);
+    --stgal-nvl-offset: 40%;
+}
 #stgal-root .stgal-nvl:not([data-has-art]) .stgal-nvl-cast { display: none; }
 #stgal-root .stgal-nvl-cast {
     position: absolute;
@@ -574,12 +578,12 @@
     position: absolute;
     box-sizing: border-box;
     bottom: 10px;
-    left: calc(var(--stgal-seat-x, 11) * 1% - 9.5%);
+    left: calc(var(--stgal-seat-x) * 1% - var(--slot-width, 27%) / 2);
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    width: 19%;
-    height: 86%;
+    width: var(--slot-width, 27%);
+    height: 93%;
     border-radius: 8px 8px 0 0;
     background: var(--stgal-placeholder);
     padding-bottom: 14px;
@@ -594,24 +598,13 @@
     background: var(--stgal-hover);
 }
 
-@container stgal-stage (width >= 768px) and (orientation: landscape) {
-    #stgal-root .stgal-nvl[data-has-art]:has(> .stgal-nvl-cast[data-stgal-cast-count="3"])::before {
-        content: '';
-        flex: none;
-        height: var(--stgal-nvl-head);
-    }
-    #stgal-root .stgal-nvl-sprite[data-stgal-seat="center"] {
-        top: 8px;
-        bottom: auto;
-        height: calc(var(--stgal-nvl-head) - 8px);
-    }
-}
-
+#stgal-root .stgal-nvl-cast[data-stgal-cast-count="1"] { --slot-width: 40%; }
 #stgal-root .stgal-nvl-stream {
     flex: 1;
     align-self: center;
     box-sizing: border-box;
     width: var(--stgal-nvl-column);
+    margin-left: var(--stgal-nvl-offset, 0);
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -715,23 +708,20 @@
 }
 #stgal-root .stgal-nvl-return:focus-visible { outline: 2px solid var(--stgal-fg); outline-offset: 3px; }
 
-/* 与席位容量的断点一致。压缩左右席到 26.6 / 73.4，单人沿用左席。 */
-@container stgal-stage (width < 768px) or (orientation: portrait) {
-    #stgal-root .stgal-nvl[data-has-art] { --stgal-nvl-column: min(100%, 48em); }
-    #stgal-root .stgal-nvl-cast {
-        position: relative;
-        inset: auto;
-        flex: none;
-        height: var(--stgal-nvl-head);
-    }
-    #stgal-root .stgal-nvl-sprite {
-        bottom: 4px;
-        left: calc(var(--stgal-seat-x, 50) * .6% + 20% - 21%);
-        width: 42%;
-        height: calc(100% - 12px);
-        padding-bottom: 0;
-        align-items: center;
-    }
+#stgal-root .stgal-nvl[data-stacked] .stgal-nvl-cast {
+    position: relative;
+    inset: auto;
+    flex: none;
+    height: var(--stgal-nvl-head);
+    --slot-width: 46%;
+}
+#stgal-root .stgal-nvl[data-stacked] .stgal-nvl-cast[data-stgal-cast-count="1"] { --slot-width: 72%; }
+#stgal-root .stgal-nvl[data-stacked] .stgal-nvl-sprite {
+    bottom: 4px;
+    height: calc(100% - 12px);
+    padding-bottom: 0;
+}
+@container stgal-stage (width < 900px) {
     #stgal-root .stgal-nvl-stream { padding: 14px 12px 20px; gap: 13px; }
     #stgal-root .stgal-nvl-entry:has(> .stgal-nvl-text) { max-width: 95%; padding-inline: .7em; }
 }

@@ -212,11 +212,20 @@ describe('阅读器 store 与进度', () => {
         await store.refresh();
         store.setLayout('nvl');
         expect(store.position.value).toMatchObject({ floor: 1, page: 0 });
+        store.next();
+        expect(store.nvlCast.value).toEqual(['丙', '乙']);
+        expect(store.cast.value).toEqual(['纱织', '乙', '丙']);
+        expect(store.nvlSide(store.current.value!)).toBe('left');
         store.lastPage();
-        expect(store.nvlSide(store.current.value!)).toBe('center');
+        expect(store.nvlSide(store.current.value!)).toBe('right');
         store.stageSize.value = { width: 390, height: 800 };
-        expect(store.nvlSide(store.current.value!)).toBe('center');
+        expect(store.nvlSide(store.current.value!)).toBe('right');
         expect(store.nvlSide(store.steps.value[1]!)).toBe('right');
+        store.go(0);
+        expect(store.nvlSide(store.current.value!)).toBe('center');
+        store.stageSize.value = { width: 1200, height: 720 };
+        expect(store.nvlSide(store.current.value!)).toBe('center');
+        store.jumpToEnd();
         for (const layout of ['adv', 'log', 'nvl'] as const) {
             store.setLayout(layout);
             chat.push(msg(['一', '二', '三']));

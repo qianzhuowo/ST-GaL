@@ -1,5 +1,5 @@
 // 立绘呈现的界面接入（P3 + P7 多人同屏）：ADV / NVL 两个布局共用这一份，规则都在 stage/sprite-direction.ts 与 stage/slots.ts。
-// - 站位：store.cast 是台上的人（从左到右），席位中心由 seatCenters(布局, 人数) 给出，写成 --stgal-seat-x；重叠时说话人在最上层；
+// - 站位：布局选择镜头内的人（从左到右），席位中心由 seatCenters(布局, 人数) 给出，写成 --stgal-seat-x；重叠时说话人在最上层；
 // - 走位：留在台上的人换了席位中心时，从旧中心平移到新中心（MOVE_MS，WAAPI 只动 transform）；
 // - 亮度与调色：每个立绘写 --igs-sprite-dim，是一整条 filter 链（亮度档 + P9 环境调色，stage/scene-grade.ts spriteFilter），CSS 的 filter 与恐怖皮肤的 filter 链都读这个变量；
 // - 呼吸、陪衬前倾：根节点挂 data-igs-sprite-breathe / data-igs-cast-breathe / data-igs-cast-lean，立绘上写错相与角度变量；
@@ -73,9 +73,10 @@ export function useSpriteStage(options: SpriteStageOptions) {
     });
 
     /** 台上的人与各自的席位中心（从左到右）；布局 v-for 它 */
+    const stageCast = layout === 'nvl' ? store.nvlCast : store.cast;
     const seats = computed(() => {
-        const cast = store.cast.value;
-        const centers = seatCenters(layout, cast.length);
+        const cast = stageCast.value;
+        const centers = seatCenters(layout, cast.length, layout === 'nvl' && store.nvlStacked.value);
         return cast.map((actor, index) => ({ actor, index, x: centers[index]!, side: seatSide(centers[index]!) }));
     });
 
@@ -172,7 +173,7 @@ export function useSpriteStage(options: SpriteStageOptions) {
     }
 
     watch(
-        () => ({ cursor: store.cursor.value, cast: store.cast.value }),
+        () => ({ cursor: store.cursor.value, cast: stageCast.value }),
         async (now, before) => {
             if (now.cursor === before.cursor) return;
             cancelCues();
@@ -210,7 +211,7 @@ export function useSpriteStage(options: SpriteStageOptions) {
 
     // ===== 换表情交叉淡化 =====
     watch(
-        () => store.cast.value.map((actor) => ({ actor, url: store.spriteUrl(actor) })),
+        () => stageCast.value.map((actor) => ({ actor, url: store.spriteUrl(actor) })),
         async (now, before) => {
             if (!sprite.value.motion.emotionFade || still()) return;
             const changed: { actor: string; oldUrl: string }[] = [];
