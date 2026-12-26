@@ -4,6 +4,8 @@
 // 接口取法同旧版 qzGaLSystem visual/igs-ui/reader-fullscreen.js:6、11、100-101、133-145（带 webkit 前缀，退出时吞掉拒绝）。
 import { onBeforeUnmount, ref, type Ref } from 'vue';
 
+import { useOrientation } from './orientation';
+
 type FsElement = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
 type FsDocument = Document & {
     webkitFullscreenElement?: Element | null;
@@ -25,17 +27,19 @@ export function fullscreenSupported(doc: Document = document): boolean {
     return Boolean(enabled && root && (typeof root.requestFullscreen === 'function' || typeof root.webkitRequestFullscreen === 'function'));
 }
 
-export function requestFullscreen(el: HTMLElement): Promise<void> {
+export async function requestFullscreen(el: HTMLElement): Promise<void> {
     const e = el as FsElement;
     const request = e.requestFullscreen ?? e.webkitRequestFullscreen;
-    return Promise.resolve(request?.call(e)).then(() => undefined);
+    if (!request) throw new Error('不支持原生全屏');
+    await request.call(e);
 }
 
-export function exitFullscreen(doc: Document = document): Promise<void> {
+export async function exitFullscreen(doc: Document = document): Promise<void> {
     const d = doc as FsDocument;
     if (!fullscreenElement(doc)) return Promise.resolve();
     const exit = d.exitFullscreen ?? d.webkitExitFullscreen;
-    return Promise.resolve(exit?.call(d)).then(() => undefined);
+    if (!exit) throw new Error('不支持退出全屏');
+    await exit.call(d);
 }
 
 export interface Fullscreen {
@@ -43,6 +47,8 @@ export interface Fullscreen {
     supported: boolean;
     /** 演出根节点正在全屏 */
     active: Ref<boolean>;
+    notice: Ref<string>;
+    orientation: ReturnType<typeof useOrientation>;
     toggle(): void;
     exit(): void;
 }
@@ -51,25 +57,55 @@ export interface Fullscreen {
 export function useFullscreen(target: () => HTMLElement | null): Fullscreen {
     const supported = fullscreenSupported();
     const active = ref(false);
-    const sync = () => { active.value = Boolean(fullscreenElement() && fullscreenElement() === target()); };
+    const notice = ref('');
+    let timer: number | undefined;
+    let disposed = false;
+    let revision = 0;
+    function notify(message: string): void {
+        if (disposed) return;
+        window.clearTimeout(timer);
+        notice.value = message;
+        if (message) timer = window.setTimeout(() => { notice.value = ''; }, 4000);
+    }
+    const ownsFullscreen = () => !!fullscreenElement() && fullscreenElement() === target();
+    const orientation = useOrientation(ownsFullscreen, fullscreenElement, notify);
+    const sync = () => {
+        const next = ownsFullscreen();
+        if (active.value === next) return;
+        revision++;
+        active.value = next;
+        notify('');
+        if (next) void orientation.apply();
+        else orientation.release();
+    };
     document.addEventListener('fullscreenchange', sync);
     document.addEventListener('webkitfullscreenchange', sync);
+    sync();
     onBeforeUnmount(() => {
+        disposed = true;
+        window.clearTimeout(timer);
         document.removeEventListener('fullscreenchange', sync);
         document.removeEventListener('webkitfullscreenchange', sync);
+        orientation.release();
+        exit();
     });
-    // 申请被拒（没有用户手势、宿主不允许）时什么也不变；状态只认 fullscreenchange
-    const fail = (error: unknown) => console.warn('[ST-GaL] 全屏切换失败', error);
     function exit(): void {
-        if (active.value) exitFullscreen().catch(fail);
+        if (!ownsFullscreen()) return;
+        const id = ++revision;
+        exitFullscreen().catch(() => {
+            if (id === revision && ownsFullscreen()) notify('退出全屏失败，请使用系统返回或 Esc');
+        });
     }
     function toggle(): void {
         const el = target();
         if (!el || !supported) return;
-        if (active.value) exit();
-        else requestFullscreen(el).catch(fail);
+        if (ownsFullscreen()) return exit();
+        const id = ++revision;
+        requestFullscreen(el).catch(() => {
+            if (id === revision && !ownsFullscreen()) notify('无法进入全屏，请检查浏览器或宿主权限');
+        });
     }
-    return { supported, active, toggle, exit };
+    return { supported, active, notice, orientation, toggle, exit };
 }
 
 /** 演出的弹层（图库、资料页、挑战、麻将、立绘工坊）挂在哪里：全屏时只有全屏元素里的内容可见，所以挂进全屏元素，否则挂 body */

@@ -1,4 +1,4 @@
-import { a as e, d as t, t as n } from "./fullscreen.js";
+import { f as e, o as t, t as n } from "./fullscreen.js";
 import { E as r, _ as i, a, c as o, d as s, j as c, l, m as u, o as d, r as f, w as p } from "./runtime-core.esm-bundler.js";
 import { T as m, et as h, m as g, rt as _, v } from "./reactivity.esm-bundler.js";
 import { n as y } from "./chat.js";
@@ -4380,8 +4380,8 @@ var wt = { class: "stgal-challenge-panel stgal-mj" }, Tt = { class: "stgal-chall
 		"send",
 		"retry"
 	],
-	setup(e, { emit: n }) {
-		let i = e, u = n, v = g(!1);
+	setup(t, { emit: n }) {
+		let i = t, u = n, v = g(!1);
 		c(() => i.choices, () => {
 			v.value = !1;
 		});
@@ -4432,12 +4432,12 @@ var wt = { class: "stgal-challenge-panel stgal-mj" }, Tt = { class: "stgal-chall
 		return (n, i) => (p(), l("div", {
 			class: "stgal-challenge-mask",
 			"data-stgal": "mahjong-panel",
-			onClick: i[6] ||= t((e) => u("close"), ["self"])
+			onClick: i[6] ||= e((e) => u("close"), ["self"])
 		}, [d("div", wt, [
 			d("header", Tt, [
-				d("b", Et, [s(_(e.view.round.label), 1), e.view.round.changbang ? (p(), l(f, { key: 0 }, [s(_(e.view.round.changbang) + "本场", 1)], 64)) : o("", !0)]),
-				d("span", null, "余 " + _(e.view.round.remaining) + " · 供托 " + _(e.view.round.lizhibang), 1),
-				d("span", Dt, [i[7] ||= s("宝牌指示 ", -1), (p(!0), l(f, null, r(e.view.doraIndicators, (e, t) => (p(), l("i", {
+				d("b", Et, [s(_(t.view.round.label), 1), t.view.round.changbang ? (p(), l(f, { key: 0 }, [s(_(t.view.round.changbang) + "本场", 1)], 64)) : o("", !0)]),
+				d("span", null, "余 " + _(t.view.round.remaining) + " · 供托 " + _(t.view.round.lizhibang), 1),
+				d("span", Dt, [i[7] ||= s("宝牌指示 ", -1), (p(!0), l(f, null, r(t.view.doraIndicators, (e, t) => (p(), l("i", {
 					key: t,
 					class: "stgal-mj-tile stgal-mj-small",
 					innerHTML: b(e)
@@ -4450,26 +4450,26 @@ var wt = { class: "stgal-challenge-panel stgal-mj" }, Tt = { class: "stgal-chall
 					onClick: i[0] ||= (e) => u("close")
 				}, "×")
 			]),
-			(p(!0), l(f, null, r(E.value, (t) => (p(), l("section", {
-				key: t.id,
+			(p(!0), l(f, null, r(E.value, (e) => (p(), l("section", {
+				key: e.id,
 				class: "stgal-mj-seat",
-				"data-stgal-mj-seat": t.id
+				"data-stgal-mj-seat": e.id
 			}, [
-				d("div", { class: h(["stgal-mj-who", { "is-turn": e.view.turn === t.id }]) }, [
-					d("b", null, _(e.names[t.id]), 1),
+				d("div", { class: h(["stgal-mj-who", { "is-turn": t.view.turn === e.id }]) }, [
+					d("b", null, _(t.names[e.id]), 1),
 					i[8] ||= s(),
-					d("span", null, _(m(be)[t.seatWind]) + " · " + _(t.score), 1),
-					t.riichi ? (p(), l("span", At, "立直")) : o("", !0)
+					d("span", null, _(m(be)[e.seatWind]) + " · " + _(e.score), 1),
+					e.riichi ? (p(), l("span", At, "立直")) : o("", !0)
 				], 2),
-				d("div", jt, [(p(!0), l(f, null, r(t.melds, (e, t) => (p(), l("i", {
+				d("div", jt, [(p(!0), l(f, null, r(e.melds, (e, t) => (p(), l("i", {
 					key: "m" + t,
 					class: "stgal-mj-meld"
 				}, [(p(!0), l(f, null, r(e.tiles, (e, t) => (p(), l("i", {
 					key: t,
 					class: h(["stgal-mj-tile stgal-mj-small", { "is-side": e.sideways }]),
 					innerHTML: b(e.tile)
-				}, null, 10, Mt))), 128))]))), 128)), d("small", null, "手牌 " + _(t.handCount), 1)]),
-				d("div", Nt, [(p(!0), l(f, null, r(t.river, (e, t) => (p(), l("i", {
+				}, null, 10, Mt))), 128))]))), 128)), d("small", null, "手牌 " + _(e.handCount), 1)]),
+				d("div", Nt, [(p(!0), l(f, null, r(e.river, (e, t) => (p(), l("i", {
 					key: t,
 					class: h(["stgal-mj-tile stgal-mj-small", {
 						"is-side": e.riichi,
@@ -4479,8 +4479,8 @@ var wt = { class: "stgal-challenge-panel stgal-mj" }, Tt = { class: "stgal-chall
 				}, null, 10, Pt))), 128))])
 			], 8, kt))), 128)),
 			d("section", Ft, [
-				d("div", { class: h(["stgal-mj-who", { "is-turn": e.view.turn === 0 }]) }, [
-					d("b", null, _(e.names[0]), 1),
+				d("div", { class: h(["stgal-mj-who", { "is-turn": t.view.turn === 0 }]) }, [
+					d("b", null, _(t.names[0]), 1),
 					i[9] ||= s(),
 					d("span", It, _(m(be)[T.value.seatWind]) + " · " + _(T.value.score), 1),
 					T.value.riichi ? (p(), l("span", Lt, "立直")) : o("", !0)
@@ -4522,25 +4522,25 @@ var wt = { class: "stgal-challenge-panel stgal-mj" }, Tt = { class: "stgal-chall
 					}, null, 10, Ut))), 128))]))), 128))
 				])
 			]),
-			e.final ? (p(), l("div", Wt, [
-				d("div", Gt, "终局：第 " + _(e.final.ranks[0]) + " 位", 1),
-				(p(!0), l(f, null, r(te.value, (t) => (p(), l("div", { key: t }, _(e.final.ranks[t]) + ". " + _(e.names[t]) + " " + _(e.final.scores[t]), 1))), 128)),
-				e.sent ? (p(), l("small", Kt, "结果已填进输入框，发送下一条消息后生效。")) : o("", !0),
+			t.final ? (p(), l("div", Wt, [
+				d("div", Gt, "终局：第 " + _(t.final.ranks[0]) + " 位", 1),
+				(p(!0), l(f, null, r(te.value, (e) => (p(), l("div", { key: e }, _(t.final.ranks[e]) + ". " + _(t.names[e]) + " " + _(t.final.scores[e]), 1))), 128)),
+				t.sent ? (p(), l("small", Kt, "结果已填进输入框，发送下一条消息后生效。")) : o("", !0),
 				d("div", qt, [d("button", {
 					type: "button",
 					class: "menu_button",
 					"data-stgal-mj-send": "",
 					onClick: i[2] ||= (e) => u("send")
-				}, _(e.sent ? "再填一次" : "填进输入框"), 1), d("button", {
+				}, _(t.sent ? "再填一次" : "填进输入框"), 1), d("button", {
 					type: "button",
 					class: "menu_button",
 					"data-stgal-mj-retry": "",
 					onClick: i[3] ||= (e) => u("retry")
 				}, "重新开局")])
-			])) : e.view.pending === "handEnd" && e.lastHand ? (p(), l("div", Jt, [
-				d("div", Yt, _(m(Ke)(e.lastHand)) + " · " + _(m(qe)(e.lastHand)), 1),
-				d("div", null, [s(_(m(Je)(e.lastHand)), 1), e.lastHand.kind === "draw" ? o("", !0) : (p(), l(f, { key: 0 }, [s(" · " + _(e.lastHand.yakuman ? `役满×${e.lastHand.yakuman}` : `${e.lastHand.fan} 番 ${e.lastHand.fu} 符`), 1)], 64))]),
-				d("div", null, "自家 " + _(m(Ge)(e.lastHand.delta[0] ?? 0)), 1),
+			])) : t.view.pending === "handEnd" && t.lastHand ? (p(), l("div", Jt, [
+				d("div", Yt, _(m(Ke)(t.lastHand)) + " · " + _(m(qe)(t.lastHand)), 1),
+				d("div", null, [s(_(m(Je)(t.lastHand)), 1), t.lastHand.kind === "draw" ? o("", !0) : (p(), l(f, { key: 0 }, [s(" · " + _(t.lastHand.yakuman ? `役满×${t.lastHand.yakuman}` : `${t.lastHand.fan} 番 ${t.lastHand.fu} 符`), 1)], 64))]),
+				d("div", null, "自家 " + _(m(Ge)(t.lastHand.delta[0] ?? 0)), 1),
 				d("div", Xt, [d("button", {
 					type: "button",
 					class: "menu_button",
@@ -4566,7 +4566,7 @@ var wt = { class: "stgal-challenge-panel stgal-mj" }, Tt = { class: "stgal-chall
 					class: "stgal-mj-tile stgal-mj-small",
 					innerHTML: b(e.tile)
 				}, null, 8, en))), 128))])) : o("", !0)], 8, Qt))), 128)),
-				v.value ? (p(), l("small", tn, "选一张打出宣言立直")) : e.view.pending === "turn" || e.view.pending === "afterCall" ? (p(), l("small", nn, "点手牌打出")) : o("", !0)
+				v.value ? (p(), l("small", tn, "选一张打出宣言立直")) : t.view.pending === "turn" || t.view.pending === "afterCall" ? (p(), l("small", nn, "点手牌打出")) : o("", !0)
 			]))
 		])]));
 	}
@@ -4626,7 +4626,7 @@ function gn() {
 	Q?.unmount(), $?.remove(), Q = null, $ = null, Z.value = null;
 }
 function _n() {
-	Q || ($ = document.createElement("div"), $.className = "stgal-challenge-root", n().appendChild($), Q = e({ render: () => {
+	Q || ($ = document.createElement("div"), $.className = "stgal-challenge-root", n().appendChild($), Q = t({ render: () => {
 		let e = Z.value;
 		return e ? (e.tick, i(rn, {
 			view: e.engine.view(),

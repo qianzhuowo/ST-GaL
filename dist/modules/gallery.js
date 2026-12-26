@@ -1,4 +1,4 @@
-import { a as e, t, u as n } from "./fullscreen.js";
+import { d as e, o as t, t as n } from "./fullscreen.js";
 import { n as r } from "./registry.js";
 import { E as i, S as a, a as o, c as s, d as c, l, m as u, o as d, r as f, w as p } from "./runtime-core.esm-bundler.js";
 import { T as m, et as ee, m as h, rt as g, v as te } from "./reactivity.esm-bundler.js";
@@ -147,8 +147,8 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, F = {
 	__name: "GalleryOverlay",
 	props: { host: {} },
 	emits: ["close"],
-	setup(e, { emit: t }) {
-		let r = e, u = t, _ = te(b(r.host)), v = o(() => k(_.value)), y = o(() => v.value.reduce((e, t) => e + t.items.length, 0)), x = h(/* @__PURE__ */ new Set()), C = h(null), w = h(!1), T = h(""), E = (e) => `${e.key}#${e.slot}`, D = o(() => v.value.flatMap((e) => e.items)), O = o(() => D.value.find((e) => E(e) === C.value) ?? null), A = o(() => D.value.filter((e) => x.value.has(E(e))));
+	setup(t, { emit: n }) {
+		let r = t, u = n, _ = te(b(r.host)), v = o(() => k(_.value)), y = o(() => v.value.reduce((e, t) => e + t.items.length, 0)), x = h(/* @__PURE__ */ new Set()), C = h(null), w = h(!1), T = h(""), E = (e) => `${e.key}#${e.slot}`, D = o(() => v.value.flatMap((e) => e.items)), O = o(() => D.value.find((e) => E(e) === C.value) ?? null), A = o(() => D.value.filter((e) => x.value.has(E(e))));
 		function j() {
 			_.value = b(r.host);
 			let e = new Set(D.value.map(E));
@@ -185,17 +185,17 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, F = {
 			P(r.host).then((e) => {
 				e && (T.value = `已自动清理 ${e} 张过期图片`), j();
 			}).catch(() => {});
-		}), (e, t) => (p(), l("div", {
+		}), (t, n) => (p(), l("div", {
 			class: "stgal-gallery-overlay",
 			role: "dialog",
 			"aria-label": "CG 图库",
 			"data-stgal-gallery": "",
-			onKeydown: t[4] ||= n((e) => u("close"), ["esc"])
+			onKeydown: n[4] ||= e((e) => u("close"), ["esc"])
 		}, [d("div", se, [
 			d("header", ce, [
-				t[5] ||= d("b", null, "CG 图库", -1),
+				n[5] ||= d("b", null, "CG 图库", -1),
 				d("span", F, g(y.value) + " 个插图位", 1),
-				t[6] ||= d("span", { class: "stgal-gallery-spacer" }, null, -1),
+				n[6] ||= d("span", { class: "stgal-gallery-spacer" }, null, -1),
 				d("button", {
 					type: "button",
 					class: "menu_button",
@@ -215,7 +215,7 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, F = {
 					class: "menu_button",
 					disabled: w.value || !x.value.size,
 					"data-stgal-gallery-act": "remove",
-					onClick: t[0] ||= (e) => Y(A.value)
+					onClick: n[0] ||= (e) => Y(A.value)
 				}, "删除所选", 8, R),
 				d("button", {
 					type: "button",
@@ -236,7 +236,7 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, F = {
 					type: "button",
 					class: "stgal-gallery-close",
 					"aria-label": "关闭",
-					onClick: t[1] ||= (e) => u("close")
+					onClick: n[1] ||= (e) => u("close")
 				}, "×")
 			]),
 			T.value ? (p(), l("div", V, g(T.value), 1)) : s("", !0),
@@ -245,14 +245,14 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, F = {
 					d("button", {
 						type: "button",
 						class: "menu_button",
-						onClick: t[2] ||= (e) => C.value = null
+						onClick: n[2] ||= (e) => C.value = null
 					}, "← 返回"),
 					d("span", null, "第 " + g(O.value.floor + 1) + " 楼 · 回复 " + g(O.value.swipeId + 1) + " · 插图 " + g(O.value.slot), 1),
 					d("button", {
 						type: "button",
 						class: "menu_button",
 						disabled: w.value,
-						onClick: t[3] ||= (e) => Y([O.value])
+						onClick: n[3] ||= (e) => Y([O.value])
 					}, "删除此插图位", 8, he)
 				]),
 				m(S)(O.value.entry.imageId) ? (p(), l("img", {
@@ -262,12 +262,12 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, F = {
 					alt: ""
 				}, null, 8, ge)) : s("", !0),
 				d("p", _e, [
-					t[7] ||= d("b", null, "提示词", -1),
+					n[7] ||= d("b", null, "提示词", -1),
 					c(" " + g(O.value.entry.prompt), 1),
-					t[8] ||= d("br", null, null, -1),
+					n[8] ||= d("br", null, null, -1),
 					d("small", null, "种子 " + g(O.value.entry.seed) + " · " + g(O.value.entry.width) + "×" + g(O.value.entry.height) + " · " + g($(O.value.entry.createdAt)), 1)
 				]),
-				O.value.entry.history.length ? (p(), l(f, { key: 1 }, [t[9] ||= d("h4", null, "历史版本", -1), d("div", ve, [(p(!0), l(f, null, i(O.value.entry.history, (e) => (p(), l("figure", {
+				O.value.entry.history.length ? (p(), l(f, { key: 1 }, [n[9] ||= d("h4", null, "历史版本", -1), d("div", ve, [(p(!0), l(f, null, i(O.value.entry.history, (e) => (p(), l("figure", {
 					key: e.imageId,
 					class: "stgal-gallery-card",
 					"data-stgal-gallery-version": e.imageId
@@ -311,11 +311,11 @@ var se = { class: "stgal-gallery" }, ce = { class: "stgal-gallery-bar" }, F = {
 function Z() {
 	return r("gallery");
 }
-function Q(n) {
+function Q(e) {
 	if (document.getElementById(J)) return;
 	let r = document.createElement("div");
-	r.id = J, t().appendChild(r), Y = e(q, {
-		host: n,
+	r.id = J, n().appendChild(r), Y = t(q, {
+		host: e,
 		onClose: $
 	}), Y.mount(r);
 }

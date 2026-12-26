@@ -1,0 +1,29 @@
+#stgal-root .igs-toolbar .stgal-direction {
+    position: relative;
+    white-space: nowrap;
+    font-size: 12px;
+    min-width: 32px;
+}
+#stgal-root .stgal-direction > select:not([aria-hidden]) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+}
+#stgal-root .stgal-fullscreen-notice {
+    position: absolute;
+    z-index: 1000;
+    inset: max(56px, 12%) auto auto 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 90%;
+    box-sizing: border-box;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: rgb(20 22 30 / 92%);
+    color: white;
+    font-size: 14px;
+    line-height: 1.5;
+    pointer-events: none;
+}

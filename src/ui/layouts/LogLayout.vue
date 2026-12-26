@@ -20,6 +20,7 @@ import { batchStartOf, logRows, nameHue, type LogRow } from '@/reading/log-batch
 import { readerVersion, stageVersion } from '@/ui/settings/state';
 import { avatarFrame, avatarKeys, boxKindOf, findAdjust, type AvatarKeys } from '@/stage/avatar-frame';
 import { MANGA_SYMBOL_SVG, pickMangaSymbol, type MangaSymbolKind } from '@/stage/manga-symbols';
+import { frameHead } from '@/stage/framing';
 import { spriteProbe } from '@/ui/sprite-probe';
 import { adjustMapOf, avatarEdit, changeAdjust, finishAvatarEdit, resetPicked } from '@/ui/avatar-edit';
 
@@ -44,15 +45,16 @@ function avatarOf(row: LogRow): RowAvatar {
     const img = props.store.avatarImage(row.speaker, row.mood);
     if (!img.url) return { url: null, keys: null, style: hue };
     const keys = avatarKeys(row.speaker, img.outfit, row.mood ? props.store.assets.moodGroup(row.mood) : '', img.own);
-    const probe = spriteProbe(img.url);
-    const f = avatarFrame(probe?.head ?? null, probe?.aspect ?? 0, boxKindOf(reader.value.avatarStyle), findAdjust(adjustMapOf(reader.value), keys)?.adjust ?? null);
+    const probe = spriteProbe(img.baseUrl);
+    const head = frameHead(img.author, probe);
+    const f = avatarFrame(head, probe?.aspect ?? 0, boxKindOf(reader.value.avatarStyle), findAdjust(adjustMapOf(reader.value), keys)?.adjust ?? null);
     const style: Record<string, string> = {
         ...hue,
         '--stgal-log-img': `url("${img.url.replace(/"/g, '%22')}")`,
         '--stgal-log-fs': String(f.size), '--stgal-log-fx': String(f.x), '--stgal-log-fy': String(f.y),
     };
     // 符号落点只在探到头位时给（否则落在头像右上角，同旧版）
-    if (probe?.head && probe.aspect > 0) Object.assign(style, { '--stgal-log-sym-x': String(f.symX), '--stgal-log-sym-xl': String(f.symXl), '--stgal-log-sym-y': String(f.symY) });
+    if (head && probe && probe.aspect > 0) Object.assign(style, { '--stgal-log-sym-x': String(f.symX), '--stgal-log-sym-xl': String(f.symXl), '--stgal-log-sym-y': String(f.symY) });
     return { url: img.url, keys, style };
 }
 const avatars = computed(() => new Map(rows.value.filter(hasAvatar).map((row) => [row.step.index, avatarOf(row)])));

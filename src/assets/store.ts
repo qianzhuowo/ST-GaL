@@ -8,6 +8,8 @@ import type { LabelGroup } from '@/assets/mood-groups';
 const DB_NAME = 'stgal-assets';
 const DB_VERSION = 4;
 
+import type { AuthorFrame } from '@/stage/framing';
+
 export interface StoredPack {
     characterName: string;
     library: PackLibrary;
@@ -92,6 +94,23 @@ export async function savePack(pack: CharacterCardPack): Promise<StoredPack> {
     tx.objectStore('packs').put(stored);
     await done(tx);
     return stored;
+}
+
+/** 只更新一组作者选区；图包刷新或并发修改时不将旧草稿写回新素材。 */
+export async function saveAuthorFrame(pack: StoredPack, key: string, previous: AuthorFrame | undefined, next: AuthorFrame | undefined): Promise<void> {
+    const db = await openDb();
+    const tx = db.transaction('packs', 'readwrite');
+    const table = tx.objectStore('packs');
+    const current: StoredPack | undefined = await request(table.get(pack.characterName));
+    if (!current || current.importedAt !== pack.importedAt || JSON.stringify(current.library.frames?.[key]) !== JSON.stringify(previous)) {
+        throw new Error('图包或取景已更新，请重载后再编辑');
+    }
+    if (next) (current.library.frames ??= {})[key] = next;
+    else delete current.library.frames?.[key];
+    table.put(current);
+    await done(tx);
+    if (next) (pack.library.frames ??= {})[key] = next;
+    else delete pack.library.frames?.[key];
 }
 
 export async function getPack(characterName: string): Promise<StoredPack | null> {

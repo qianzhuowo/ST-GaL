@@ -225,7 +225,17 @@
     transition: background-color 0.2s, color 0.2s;
 }
 
+#stgal-root .stgal-stage-title::before {
+    content: '';
+    display: inline-block;
+    width: .48em;
+    height: .48em;
+    margin: 0 .7em .1em .25em;
+    background: var(--stgal-accent);
+    transform: rotate(45deg);
+}
 #stgal-root .stgal-stage-title {
+    letter-spacing: .065em;
     flex: none;
     font-weight: 600;
     line-height: 28px;
@@ -557,7 +567,8 @@
     flex-direction: column;
     min-width: 0;
     min-height: 0;
-    background: var(--stgal-stage-bg);
+    /* 只在背景层下铺光，作者背景仍由 StageBackground 接管。 */
+    background: radial-gradient(ellipse at 50% 20%, color-mix(in srgb, var(--stgal-accent) 9%, transparent), transparent 64%), var(--stgal-stage-bg);
     user-select: none;
 }
 
@@ -611,13 +622,14 @@
     padding: 18px 16px 24px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    justify-content: safe center;
+    gap: clamp(14px, 2.4cqh, 26px);
     cursor: pointer;
 }
 
 /* 默认居中的是事件与旁白；台词只认本行记录的方向，正文不随右席右对齐。 */
 #stgal-root .stgal-nvl-entry {
-    --stgal-nvl-edge: color-mix(in srgb, var(--stgal-fg) 28%, transparent);
+    --stgal-nvl-edge: color-mix(in srgb, var(--stgal-fg) 17%, transparent);
     position: relative;
     flex: none;
     align-self: center;
@@ -637,14 +649,16 @@
     max-width: 91%;
     padding: .55em .95em .65em;
     border: 1px solid var(--stgal-nvl-edge);
-    border-radius: 5px;
+    border-radius: 14px;
+    box-shadow: 0 5px 18px color-mix(in srgb, var(--stgal-shadow) 24%, transparent);
     background: color-mix(in srgb, var(--stgal-bg) 84%, transparent);
 }
 #stgal-root .stgal-nvl-entry-current {
     --stgal-nvl-edge: var(--stgal-accent);
-    box-shadow: 0 0 0 2px var(--stgal-current), 0 4px 12px var(--stgal-shadow);
+
 }
 #stgal-root .stgal-nvl-entry-current:has(> .stgal-nvl-text) {
+    box-shadow: 0 0 0 3px var(--stgal-current), 0 6px 16px color-mix(in srgb, var(--stgal-shadow) 40%, transparent);
     background: linear-gradient(var(--stgal-current), var(--stgal-current)), var(--stgal-bg);
 }
 #stgal-root .stgal-nvl-entry:not(:has(> .stgal-nvl-name)) > .stgal-nvl-text {
@@ -652,15 +666,15 @@
 }
 #stgal-root .stgal-nvl-entry-narration { font-size: .92em; }
 #stgal-root .stgal-nvl-entry-thought .stgal-nvl-text { font-style: italic; }
-#stgal-root .stgal-nvl-entry[data-side="left"]:has(> .stgal-nvl-name) { align-self: flex-start; }
-#stgal-root .stgal-nvl-entry[data-side="right"]:has(> .stgal-nvl-name) { align-self: flex-end; }
+#stgal-root .stgal-nvl-entry[data-side="left"]:has(> .stgal-nvl-name) { align-self: flex-start; border-top-left-radius: 4px; }
+#stgal-root .stgal-nvl-entry[data-side="right"]:has(> .stgal-nvl-name) { align-self: flex-end; border-top-right-radius: 4px; }
 #stgal-root .stgal-nvl-entry[data-side]:where(:has(> .stgal-nvl-name))::before {
     content: '';
     position: absolute;
     top: 1.25em;
     left: 0;
-    width: 10px;
-    height: 10px;
+    width: 7px;
+    height: 7px;
     transform: translate(-50%, -50%) rotate(45deg);
     background: var(--stgal-nvl-edge);
     box-shadow: 0 0 0 2px var(--stgal-bg);
@@ -673,12 +687,11 @@
     width: fit-content;
     max-width: 100%;
     margin-bottom: .35em;
-    padding: 1px 8px;
-    border-radius: 3px;
-    background: var(--stgal-name-bg);
-    color: var(--stgal-name-fg);
+    font-weight: 650;
+    letter-spacing: .06em;
+    color: color-mix(in srgb, var(--stgal-accent) 72%, var(--stgal-fg));
     font-family: var(--stgal-name-font);
-    font-size: .82em;
+    font-size: .86em;
 }
 #stgal-root [data-side="right"] > .stgal-nvl-name { margin-left: auto; }
 #stgal-root [data-side="center"] > .stgal-nvl-name { margin-inline: auto; }
@@ -1396,10 +1409,38 @@
 #stgal-root .stgal-adv-sprite[data-igs-tier="called"]:not(.stgal-adv-sprite-has-img),
 #stgal-root .stgal-nvl-sprite[data-igs-tier="called"]:not(.stgal-nvl-sprite-has-img) { opacity: 0.8; }
 
-/* 贴脚：图片底部有透明边时整张往下挪（--igs-sprite-feet 是透明边占图自身高度的比例）。用独立的 translate 属性，不占 transform（呼吸、动作要用） */
-#stgal-root .stgal-sprite-img {
-    translate: 0 calc(var(--igs-sprite-feet, 0) * 100%);
+/* 同一取景窗承载图像与淡出残影。动作独立使用 transform，局部模糊只采样边缘。 */
+#stgal-root .stgal-frame-viewport { position: relative; width: 100%; height: 100%; }
+#stgal-root :is(.stgal-frame-viewport, .stgal-nvl-sprite-has-img, .stgal-adv-sprite-has-img:not([data-stgal-live2d])) {
+    container-type: size;
+    overflow: hidden;
+    --frame-horizontal: linear-gradient(to right, transparent, black var(--frame-side), black calc(100% - var(--frame-side)), transparent);
+    --frame-vertical: linear-gradient(black calc(100% - var(--frame-bottom)), transparent);
+    mask-image: var(--frame-horizontal), var(--frame-vertical);
+    mask-composite: intersect;
+}
+#stgal-root :is(.stgal-frame-viewport, .stgal-nvl-sprite-has-img, .stgal-adv-sprite-has-img:not([data-stgal-live2d]))::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    backdrop-filter: var(--frame-blur);
+    mask-image: linear-gradient(black, black), var(--frame-horizontal), var(--frame-vertical);
+    mask-composite: subtract, intersect;
+}
+#stgal-root :is(.stgal-frame-viewport, .stgal-nvl-sprite-has-img, .stgal-adv-sprite-has-img) :is(.stgal-framed-image, .stgal-sprite-img, .stgal-sprite-ghost) {
+    position: absolute;
+    inset: var(--frame-top, auto) auto 0 var(--frame-left);
+    margin: 0;
+    width: auto;
+    height: var(--frame-height);
+    max-height: var(--frame-limit, none);
+    max-width: var(--frame-max-width);
+    object-fit: contain;
+    object-position: bottom center;
+    translate: var(--frame-anchor, -50%) var(--frame-y);
     transform-origin: 50% calc(100% - var(--igs-sprite-feet, 0) * 100%);
+    bottom: calc(-1 * var(--frame-shift));
 }
 
 /* 呼吸：说话人 4.6s；陲衬按名字错开周期与延迟。原点在脚底，只作用在图上（席位本身的入退场位移不受影响） */
@@ -1421,19 +1462,7 @@
 }
 
 /* 换表情交叉淡化：旧图盖在新图上淡出 */
-#stgal-root .stgal-sprite-ghost {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    margin: 0 auto;
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    object-position: bottom center;
-    pointer-events: none;
-    translate: 0 calc(var(--igs-sprite-feet, 0) * 100%);
-}
+#stgal-root .stgal-sprite-ghost { pointer-events: none; }
 /* 走位由 sprite-stage.ts 用 WAAPI 做（FLIP，MOVE_MS）；关掉 TransitionGroup 自带的 move 过渡，免得两套叠在一起 */
 #stgal-root .stgal-cast-move { transition: none !important; }
 
@@ -2792,15 +2821,29 @@
 /* ===== 游戏内设置浮层（L6）：盖在舞台上，与目录浮层同一套 --ix-* 变量（跟随皮肤）=====
    宽屏左侧竖排分区；窄屏（面板 ≤ 640px，.is-narrow）分区变成顶部横向页签，可左右滑。 */
 #stgal-root .stgal-set-overlay { z-index: 45; }
-#stgal-root .stgal-set-panel { width: min(860px, 100%); }
+/* 工具栏底板可能半透明；设置需要独立的实底，避免正文透入表单与取景画布。 */
+#stgal-root .stgal-set-panel {
+    width: min(1040px, 100%);
+    height: min(820px, 100%);
+    background: linear-gradient(var(--ix-plate), var(--ix-plate)), var(--stgal-bg);
+    text-shadow: none;
+}
+#stgal-root .stgal-set-location { margin-left: 10px; font-weight: 400; opacity: .68; }
 #stgal-root .stgal-set-main { display: flex; flex: 1; min-height: 0; }
+#stgal-root .stgal-set-category { padding: 9px 12px 2px; font-size: 12px; opacity: .64; letter-spacing: .06em; }
+#stgal-root .stgal-set-panel.is-narrow .stgal-set-category { display: none; }
+#stgal-root .stgal-set-panel.is-narrow .stgal-set-category:not(:first-child) + button { margin-left: 10px; }
+#stgal-settings .stgal-set-policy { margin-left: auto; white-space: nowrap; }
+#stgal-settings .stgal-set-body summary { cursor: pointer; padding: 9px 0; font-weight: 550; }
+#stgal-settings .stgal-set-body details { border-top: 1px solid var(--ix-line); }
 #stgal-root .stgal-set-tabs {
     display: flex;
     flex: none;
     flex-direction: column;
-    gap: 2px;
-    width: 132px;
-    padding: 10px 8px;
+    gap: 5px;
+    width: 148px;
+    background: color-mix(in srgb, var(--ix-ink) 3%, transparent);
+    padding: 14px 10px;
     border-right: 1px solid var(--ix-line);
     overflow-y: auto;
 }
@@ -2819,11 +2862,14 @@
 }
 #stgal-root .stgal-set-tab:hover,
 #stgal-root .stgal-set-tab:focus-visible { background: var(--ix-soft); opacity: 1; outline: none; }
-#stgal-root .stgal-set-tab[aria-selected="true"] { background: var(--ix-ink); color: var(--ix-plate); opacity: 1; font-weight: 600; }
+#stgal-root .stgal-set-tab[aria-selected="true"] { background: color-mix(in srgb, var(--ix-accent) 15%, transparent); color: var(--ix-ink); box-shadow: inset 3px 0 var(--ix-accent); opacity: 1; font-weight: 650; }
+#stgal-root .stgal-set-panel.is-narrow .stgal-set-tab[aria-selected="true"] { box-shadow: inset 0 -2px var(--ix-accent); }
+#stgal-root .stgal-set-tab:focus-visible { outline: 2px solid var(--ix-accent); outline-offset: -2px; }
 #stgal-root .stgal-set-body {
+    container-type: inline-size;
     flex: 1;
     min-width: 0;
-    padding: 14px 20px 24px;
+    padding: 18px 22px 24px;
     overflow-y: auto;
     overscroll-behavior: contain;
     font-size: 13.5px;
@@ -2847,12 +2893,22 @@
     #stgal-root .stgal-set-tab { min-height: 40px; }
 }
 
+#stgal-root #stgal-settings .frame-panel { padding-bottom: 0; scroll-padding-bottom: 70px; }
+#stgal-settings .stgal-set-body > [data-stgal] {
+    border: 1px solid var(--ix-line);
+    background: color-mix(in srgb, var(--ix-ink) 3%, transparent);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    overflow-wrap: anywhere;
+}
+#stgal-settings .stgal-set-body > [data-stgal] + hr { display: none; }
 /* 浮层里的宿主控件（menu_button / text_pole / checkbox_label）改为跟随皮肤，不用酒馆主题色 */
 #stgal-settings b { display: block; margin: 10px 0 6px; font-size: 14px; }
 #stgal-settings > * b:first-child { margin-top: 0; }
 #stgal-settings hr { margin: 14px 0; border: 0; border-top: 1px solid var(--ix-line); }
 #stgal-settings small { display: block; opacity: 0.7; font-size: 12px; line-height: 1.55; }
-#stgal-settings .stgal-settings-row { flex-wrap: wrap; margin: 6px 0; }
+#stgal-settings .stgal-settings-row { flex-wrap: wrap; margin: 10px 0; }
 #stgal-settings .stgal-settings-row.stgal-settings-col { flex-direction: column; align-items: stretch; }
 #stgal-settings .stgal-settings-col textarea { width: 100%; box-sizing: border-box; resize: vertical; }
 #stgal-settings .stgal-settings-row > span:first-child { min-width: 7.5em; opacity: 0.85; }

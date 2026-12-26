@@ -2,6 +2,7 @@
 // 工具栏里的一格：普通图标按钮 / 布局分段按钮 / 皮肤下拉。DOM 与类名沿用旧版（.igs-icon-btn、data-act、#igs-btn-<id>），
 // 皮肤 CSS 里针对工具栏的规则（如可盐可甜的 #igs-dialog-bar .igs-icon-btn）直接生效。
 import { computed } from 'vue';
+import { directions } from '@/ui/window/orientation';
 import type { LayoutKind } from '@/ui/reader-store';
 import { SKINS } from '@/skins/catalog';
 import { activeSkinId } from '@/theme/theme';
@@ -76,4 +77,20 @@ function onSkinChange(event: Event): void {
         @click="def.run?.(ctx)"
         v-html="def.icon(ctx)"
     ></button>
+    <!-- 与全屏按钮一起移动、收起；使用和皮肤快切相同的下拉控件。 -->
+    <label
+        v-if="id === 'fullscreen' && ctx.fullscreen.active.value"
+        class="igs-icon-btn igs-bar-skin stgal-direction"
+        :title="`全屏方向：${directions[ctx.fullscreen.orientation.direction.value]}`"
+    >
+        <span aria-hidden="true">{{ ctx.fullscreen.orientation.direction.value === 'auto' ? '方向' : directions[ctx.fullscreen.orientation.direction.value] }}</span>
+        <select
+            aria-label="全屏方向"
+            :value="ctx.fullscreen.orientation.direction.value"
+            @change="ctx.fullscreen.orientation.choose(($event.target as HTMLSelectElement).value)"
+            @keydown.stop
+        >
+            <option v-for="(label, value) in directions" :key="value" :value="value">{{ label }}</option>
+        </select>
+    </label>
 </template>

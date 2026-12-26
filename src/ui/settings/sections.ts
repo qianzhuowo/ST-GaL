@@ -66,8 +66,8 @@ export function readerControlsHtml(settings: StGalSettings): string {
             <span>演出窗口</span>
             ${selectHtml('data-stgal-reader', 'window', WINDOW_MODES, r.window)}
         </div>
-        <small class="stgal-settings-hint">浮窗：拖顶栏移动、拖四角改大小，位置大小记在本机。网页全屏：盖住整个酒馆页面。停靠：铺到酒馆输入框上方，可以边看边打字。楼层内嵌：替换最新一楼的正文、跟着聊天滚动，编辑这楼时暂时退回正文。工具栏的「全屏」按钮（Shift+回车）在哪种窗口里都能用。</small>
         <label class="checkbox_label"><input type="checkbox" data-stgal-reader="autoLog" ${r.autoLog ? 'checked' : ''}><span>窄屏自动纵向（画面宽 ≤ 640 时用纵向阅读，变宽后回到上面选的布局）</span></label>
+        <details><summary>纵向阅读 · 翻页、头像与底纱</summary>
         <div class="stgal-settings-row">
             <span>纵向每次出</span>
             ${selectHtml('data-stgal-reader', 'perTap', per, String(r.perTap))}
@@ -106,6 +106,10 @@ export function readerControlsHtml(settings: StGalSettings): string {
         <small class="stgal-settings-hint">头像右上角的漫画符号（青筋、汗滴、爱心……），点符号或情绪胶囊重播。要「演出」分区的「情绪符号」开着，词表也在那里。头像取景用工具栏「调整立绘」手调。</small>
         <label class="checkbox_label"><input type="checkbox" data-stgal-reader="scrubber" ${r.scrubber ? 'checked' : ''}><span>纵向页码进度条（顶部一条，拖到本楼哪页就跳到哪页）</span></label>
         <small class="stgal-settings-hint">头像描边与底色、情绪胶囊的样子跟着皮肤。出字方式与速度在「播放」分区的打字机里调。</small>
+        </details>
+        <details><summary>各种窗口有什么区别？</summary>
+        <small class="stgal-settings-hint">浮窗：拖顶栏移动、拖四角改大小，位置大小记在本机。网页全屏：盖住整个酒馆页面。停靠：铺到酒馆输入框上方，可以边看边打字。楼层内嵌：替换最新一楼的正文、跟着聊天滚动，编辑这楼时暂时退回正文。工具栏的「全屏」按钮（Shift+回车）在哪种窗口里都能用。</small>
+        </details>
     `;
 }
 

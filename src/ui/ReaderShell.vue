@@ -34,6 +34,7 @@ import { playFx } from '@/sound/sfx';
 import { useFloatingWindow } from '@/ui/window/floating';
 import { useWindowPlacement } from '@/ui/window/placement';
 import { useFullscreen } from '@/ui/window/fullscreen';
+import '@/ui/window/fullscreen.css';
 import { CORNERS, isFloating } from '@/ui/window/model';
 
 const props = defineProps<{
@@ -267,8 +268,6 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-    // 关演出时一并退出全屏（旧版 reader-host.js:1412）
-    fullscreen.exit();
     // 演出关了，浮层也不再开着（下次打开演出不自动弹设置）
     if (settingsOverlay.value.open) closeSettingsOverlay();
     playback.dispose();
@@ -298,6 +297,7 @@ onBeforeUnmount(() => {
             :data-stgal-skip="playback.skip.value || undefined"
             :data-stgal-pause="playback.pause.value || undefined"
         >
+            <div v-if="fullscreen.notice.value" class="stgal-fullscreen-notice" role="status">{{ fullscreen.notice.value }}</div>
             <header class="stgal-stage-bar" @pointerdown="fullscreen.active.value || win.onBarPointerDown($event)">
                 <span class="stgal-stage-title">ST-GaL</span>
                 <!-- 自动播放 / 跳过状态：放在自己的顶栏里（标题与工具栏之间），不浮在画面上——

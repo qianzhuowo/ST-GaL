@@ -1,5 +1,6 @@
 // 运行期素材库：按当前角色卡加载图包，提供立绘/背景解析与图片 URL。
 // 图片按需从 IndexedDB 读出并转 object URL（缓存），读完 bump 版本号驱动 Vue 重渲染。
+import { outfitKey, playerKey } from '@/stage/framing';
 import { ref } from 'vue';
 import type { Host } from '@/host/context';
 import { GEN_PREFIX, packImageIdOf } from '@/assets/card-pack';
@@ -58,6 +59,7 @@ export function createAssetLibrary(options: AssetLibraryOptions = {}) {
     const version = ref(0);
     const urls = new Map<string, string>();
     const loading = new Set<string>();
+    const unavailable = new Set<string>();
 
     function groups(): MatchGroups {
         let moodGroups: LabelGroup[] = DEFAULT_MOOD_GROUPS;
@@ -77,6 +79,7 @@ export function createAssetLibrary(options: AssetLibraryOptions = {}) {
             const pack = await getPack(name);
             if (pack) loaded.push(pack);
         }
+        unavailable.clear();
         packs.value = loaded;
     }
 
@@ -87,10 +90,16 @@ export function createAssetLibrary(options: AssetLibraryOptions = {}) {
         const key = `${pack.characterName}\u0000${id}`;
         const cached = urls.get(key);
         if (cached) return { url: cached, pending: false };
+        if (unavailable.has(key)) return { url: null, pending: false };
         if (!loading.has(key)) {
             loading.add(key);
             void getImage(pack.characterName, id).then((blob) => {
                 if (blob) urls.set(key, URL.createObjectURL(blob));
+                else unavailable.add(key);
+            }).catch(error => {
+                unavailable.add(key);
+                console.warn('[ST-GaL] 图包图片读取失败', error);
+            }).finally(() => {
                 loading.delete(key);
                 version.value++;
             });
@@ -119,13 +128,43 @@ export function createAssetLibrary(options: AssetLibraryOptions = {}) {
         return resolveGroup(mood, groups().moodGroups) ?? mood;
     }
 
-    function sprite(character: string, mood: string, outfit = ''): ResolvedImage {
+    function spriteGroup(pack: StoredPack, character: string, outfit: string) {
+        const slots = outfit ? pack.library.characterOutfits[character]?.[outfit]?.moods : pack.library.characters[character];
+        if (!slots) return null;
+        const base = slots['默认'] || Object.values(slots).find(Boolean);
+        if (!base) return null;
+        const key = outfitKey(character, outfit);
+        return { pack, key, character, outfit, slots, base, id: playerKey(pack.characterName, key) };
+    }
+
+    function spriteGroups() {
+        const result = [];
+        for (const pack of packs.value) {
+            const { characters, characterOutfits } = pack.library;
+            for (const name of new Set([...Object.keys(characters), ...Object.keys(characterOutfits)])) {
+                for (const outfit of ['', ...Object.keys(characterOutfits[name] ?? {}).filter(Boolean)]) {
+                    const group = spriteGroup(pack, name, outfit);
+                    if (group) result.push(group);
+                }
+            }
+        }
+        return result;
+    }
+
+    function sprite(character: string, mood: string, outfit = '') {
         const g = groups();
         for (const pack of packs.value) {
             const hit = resolveSprite(pack.library, g, character, mood, outfit);
-            if (hit.ref) return urlOf(pack, hit.ref);
+            if (hit.ref) {
+                const group = spriteGroup(pack, hit.character, hit.outfit);
+                const image = urlOf(pack, hit.ref);
+                const override = pack.library.frames?.[outfitKey(hit.character, hit.outfit, hit.slot)];
+                const baseUrl = !override && group && group.base !== hit.ref ? urlOf(pack, group.base).url : image.url;
+                const author = override ?? (group && pack.library.frames?.[group.key]) ?? undefined;
+                return { ...image, group, baseUrl, author };
+            }
         }
-        return { url: null, pending: false };
+        return { url: null, pending: false, group: null, baseUrl: null, author: undefined };
     }
 
     /** 背景的候选素材：用户图包依次在前，默认背景包（开着时）在最后，名称 / 别名与用户素材撞了就让路 */
@@ -181,7 +220,7 @@ export function createAssetLibrary(options: AssetLibraryOptions = {}) {
         urls.clear();
     }
 
-    return { packs, version, load, canonicalName, aliasesOf, moodGroup, sprite, background, backgroundRef, imageUrl, worldviews, dispose };
+    return { packs, version, load, canonicalName, aliasesOf, moodGroup, sprite, spriteGroups, urlOf, background, backgroundRef, imageUrl, worldviews, dispose };
 }
 
 export type AssetLibrary = ReturnType<typeof createAssetLibrary>;

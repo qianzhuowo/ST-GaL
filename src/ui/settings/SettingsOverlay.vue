@@ -3,6 +3,7 @@
 // 宽屏左侧竖排分区、右侧内容；窄屏（面板 ≤ 640px）分区收成顶部横向页签，可左右滑。
 // 各分区的控件仍是 HTML 片段 + bind（theme-panel / playback-panel / stage-panel / draw-panel / settings/sections），切分区时重画；
 // 「模块」页放各模块的子面板容器，由模块自己的 renderPanel 画（modules/registry.ts renderModulePanels）。
+import FramingPanel from './FramingPanel.vue';
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { Host } from '@/host/context';
 import type { StGalSettings } from '@/host/settings';
@@ -16,7 +17,7 @@ import {
     bindDataControls, bindLayoutControls, bindPackControls, bindPromptControls, bindReaderControls, bindToolbarControls,
     dataControlsHtml, layoutControlsHtml, packControlsHtml, promptControlsHtml, readerControlsHtml, toolbarControlsHtml,
 } from '@/ui/settings/sections';
-import { SETTINGS_TABS, settingsOverlay, toolbarVersion, type SettingsTab } from '@/ui/settings/state';
+import { SETTINGS_GROUPS, SETTINGS_TABS, settingsOverlay, toolbarVersion, type SettingsTab } from '@/ui/settings/state';
 import { renderModulePanels } from '@/modules/registry';
 import { playUi } from '@/sound/sfx';
 
@@ -46,14 +47,16 @@ function wrap(root: HTMLElement, key: string): HTMLElement {
 }
 
 function render(tab: SettingsTab): void {
-    const el = bodyEl.value;
-    if (!el) return;
+    panelEl.value?.querySelector('[role="tab"][aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     cleanup?.();
     cleanup = null;
+    const el = bodyEl.value;
+    if (!el) return;
     const { host, settings, store } = props;
     switch (tab) {
         case 'look':
-            el.innerHTML = `<div data-stgal="theme">${themeControlsHtml(settings)}</div>${layoutControlsHtml(store.chosenLayout.value)}<div data-stgal="reader">${readerControlsHtml(settings)}</div>`;
+            el.innerHTML = `<div data-stgal="reader"><b>阅读方式</b>${layoutControlsHtml(store.chosenLayout.value)}${readerControlsHtml(settings)}</div>
+                <div data-stgal="theme">${themeControlsHtml(settings)}</div>`;
             bindThemeControls(wrap(el, 'theme'), host, settings);
             bindLayoutControls(el, (kind) => store.setLayout(kind));
             bindReaderControls(wrap(el, 'reader'), host, settings);
@@ -97,11 +100,28 @@ function render(tab: SettingsTab): void {
     el.scrollTop = 0;
 }
 
+function moveTab(event: KeyboardEvent) {
+    const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+    if (!keys.includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const i = SETTINGS_TABS.findIndex(([id]) => id === settingsOverlay.value.tab);
+    const n = SETTINGS_TABS.length;
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? n - 1 : (i + (['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : -1) + n) % n;
+    pick(SETTINGS_TABS[next]![0]);
+    panelEl.value?.querySelectorAll<HTMLButtonElement>('.stgal-set-tab')[next]?.focus();
+}
+
 function pick(tab: SettingsTab): void {
     settingsOverlay.value = { ...settingsOverlay.value, tab };
 }
 
-watch(() => settingsOverlay.value.tab, (tab) => void nextTick(() => render(tab)));
+// 保留本次设置会话的取景草稿；离开设置才销毁，不在其他页初始化图片。
+const visitedFrames = ref(settingsOverlay.value.tab === 'framing');
+watch(() => settingsOverlay.value.tab, tab => {
+    if (tab === 'framing') visitedFrames.value = true;
+    void nextTick(() => render(tab));
+});
 
 onMounted(() => {
     playUi('open');
@@ -136,23 +156,29 @@ onBeforeUnmount(() => {
             :data-tab="settingsOverlay.tab"
         >
             <header class="stgal-ix-bar">
-                <b class="stgal-ix-title">设置</b>
+                <b class="stgal-ix-title">设置 <span class="stgal-set-location">/　{{ SETTINGS_TABS.find(([id]) => id === settingsOverlay.tab)?.[1] }}</span></b>
+                <small class="stgal-set-policy">{{ settingsOverlay.tab === 'framing' ? '手动保存' : ['look','play','stage','toolbar'].includes(settingsOverlay.tab) ? '调整即生效' : '' }}</small>
                 <button type="button" class="stgal-ix-close" aria-label="关闭设置" data-stgal-settings-close @click="emit('close')">×</button>
             </header>
             <div class="stgal-set-main">
-                <nav class="stgal-set-tabs" role="tablist" aria-label="设置分区">
+                <nav class="stgal-set-tabs" role="tablist" aria-label="设置分区" :aria-orientation="narrow ? 'horizontal' : 'vertical'" @keydown="moveTab">
+                    <template v-for="group in SETTINGS_GROUPS" :key="group.label">
+                    <span class="stgal-set-category" aria-hidden="true">{{ group.label }}</span>
                     <button
-                        v-for="[id, label] in SETTINGS_TABS"
+                        v-for="[id, label] in group.tabs"
                         :key="id"
                         type="button"
                         role="tab"
                         class="stgal-set-tab"
                         :data-stgal-set-tab="id"
+                        :tabindex="settingsOverlay.tab === id ? 0 : -1"
                         :aria-selected="settingsOverlay.tab === id"
                         @click="pick(id)"
                     >{{ label }}</button>
+                    </template>
                 </nav>
-                <div ref="bodyEl" class="stgal-set-body" role="tabpanel" :data-stgal-set-body="settingsOverlay.tab"></div>
+                <FramingPanel v-if="visitedFrames" v-show="settingsOverlay.tab === 'framing'" class="stgal-set-body" role="tabpanel" data-stgal-set-body="framing" v-bind="props" />
+                <div v-if="settingsOverlay.tab !== 'framing'" ref="bodyEl" class="stgal-set-body" role="tabpanel" :data-stgal-set-body="settingsOverlay.tab"></div>
             </div>
         </section>
     </div>

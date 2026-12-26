@@ -20,6 +20,7 @@ import {
     SPEAK_BOUNCE, SPRITE_ACTION_FRAMES, spriteTier, type SpriteMotionSpec, type SpriteTier,
 } from '@/stage/sprite-direction';
 import { spriteFilter } from '@/stage/scene-grade';
+import { frameStyle } from '@/stage/framing';
 import { spriteProbe } from '@/ui/sprite-probe';
 
 const EASE = 'cubic-bezier(.2,.7,.3,1)';
@@ -106,9 +107,16 @@ export function useSpriteStage(options: SpriteStageOptions) {
         const leanX = lean ? seatXOf(lean) : null;
         const tier = tierOf(actor);
         const phase = castBreathePhase(actor);
-        const url = sprite.value.plantFeet ? store.spriteUrl(actor) : null;
-        const feet = url ? spriteProbe(url)?.feet ?? 0 : 0;
+        const nvl = layout === 'nvl';
+        void stageVersion.value;
+        const image = store.spriteImage(actor);
+        const group = image?.group;
+        const probe = spriteProbe(image?.baseUrl ?? null);
+        const mode = !nvl ? 'adv' : store.nvlStacked.value || store.stageSize.value.height < 520 ? 'compact' : 'nvl';
+        const feet = sprite.value.plantFeet ? probe?.feet ?? 0 : 0;
         return {
+            ...frameStyle(probe, image?.author, group ? settings.reader.frames[group.id] : undefined,
+                settings.reader.edges, mode, sprite.value.plantFeet),
             '--stgal-seat-x': String(x ?? 50),
             // 重叠时说话人在最上层，被点名的其次（都在 cast 层内部，不越过对话框、选项、标题卡）
             'z-index': tier === 'speaker' ? '3' : tier === 'called' ? '2' : '1',

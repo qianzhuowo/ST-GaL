@@ -29,7 +29,10 @@ export interface OutfitEntry {
     moods?: Record<string, ImageRef>;
 }
 
+import { frameMap, normalizeAuthor, type AuthorFrame } from '@/stage/framing';
+
 export interface PackLibrary {
+    frames?: Record<string, AuthorFrame>;
     characters: Record<string, Record<string, ImageRef>>;
     characterAliases: Record<string, string[]>;
     characterOutfits: Record<string, Record<string, OutfitEntry>>;
@@ -86,7 +89,8 @@ export function normalizeLibrary(raw: unknown): PackLibrary {
         if (typeof entry === 'string') scenes[name.trim()] = entry.trim();
         else if (entry && typeof entry === 'object') scenes[name.trim()] = entry as SceneEntry;
     }
-    return { characters, characterAliases, characterOutfits, scenes };
+    const frames = frameMap(src.frames, normalizeAuthor);
+    return { characters, characterAliases, characterOutfits, scenes, ...(Object.keys(frames).length ? { frames } : {}) };
 }
 
 function decodeDataUrl(value: string): { mime: string; bytes: Uint8Array } | null {

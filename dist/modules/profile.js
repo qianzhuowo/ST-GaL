@@ -1,4 +1,4 @@
-import { a as e, t, u as n } from "./fullscreen.js";
+import { d as e, o as t, t as n } from "./fullscreen.js";
 import { n as r } from "./registry.js";
 import { E as i, S as a, a as o, c as s, d as c, l, m as u, o as d, r as f, w as p } from "./runtime-core.esm-bundler.js";
 import { T as m, et as h, m as g, rt as _, tt as v, v as y } from "./reactivity.esm-bundler.js";
@@ -88,8 +88,8 @@ var O = { class: "stgal-gallery" }, k = { class: "stgal-gallery-bar" }, A = ["da
 	__name: "ProfileOverlay",
 	props: { host: {} },
 	emits: ["close"],
-	setup(e, { emit: t }) {
-		let r = e, u = t, w = [
+	setup(t, { emit: n }) {
+		let r = t, u = n, w = [
 			{
 				id: "diary",
 				label: "日记"
@@ -109,14 +109,14 @@ var O = { class: "stgal-gallery" }, k = { class: "stgal-gallery-bar" }, A = ["da
 				floor: e.index,
 				events: x(e.text)
 			})), Y.value = !1;
-		}), (e, t) => (p(), l("div", {
+		}), (t, n) => (p(), l("div", {
 			class: "stgal-gallery-overlay",
 			role: "dialog",
 			"aria-label": "资料页",
 			"data-stgal-profile": "",
-			onKeydown: t[1] ||= n((e) => u("close"), ["esc"])
+			onKeydown: n[1] ||= e((e) => u("close"), ["esc"])
 		}, [d("div", O, [d("header", k, [
-			t[2] ||= d("b", null, "资料页", -1),
+			n[2] ||= d("b", null, "资料页", -1),
 			(p(), l(f, null, i(w, (e) => d("button", {
 				key: e.id,
 				type: "button",
@@ -124,22 +124,22 @@ var O = { class: "stgal-gallery" }, k = { class: "stgal-gallery-bar" }, A = ["da
 				"data-stgal-profile-tab": e.id,
 				onClick: (t) => q.value = e.id
 			}, _(e.label), 11, A)), 64)),
-			t[3] ||= d("span", { class: "stgal-gallery-spacer" }, null, -1),
+			n[3] ||= d("span", { class: "stgal-gallery-spacer" }, null, -1),
 			d("button", {
 				type: "button",
 				class: "stgal-gallery-close",
 				"aria-label": "关闭",
-				onClick: t[0] ||= (e) => u("close")
+				onClick: n[0] ||= (e) => u("close")
 			}, "×")
-		]), d("main", j, [Y.value ? (p(), l("div", M, "读取中…")) : q.value === "diary" ? (p(), l(f, { key: 1 }, [X.value.length ? s("", !0) : (p(), l("div", N, "还没有可记录的内容。AI 用 [igs-scene:地点|时间|天气] 标出场景后，这里按时间汇总。")), (p(!0), l(f, null, i(X.value, (e, n) => (p(), l("section", {
-			key: n,
+		]), d("main", j, [Y.value ? (p(), l("div", M, "读取中…")) : q.value === "diary" ? (p(), l(f, { key: 1 }, [X.value.length ? s("", !0) : (p(), l("div", N, "还没有可记录的内容。AI 用 [igs-scene:地点|时间|天气] 标出场景后，这里按时间汇总。")), (p(!0), l(f, null, i(X.value, (e, t) => (p(), l("section", {
+			key: t,
 			class: "stgal-profile-entry",
 			"data-stgal-profile-diary": ""
 		}, [
 			d("h4", null, [c(_(e.time || "开头") + " ", 1), d("small", null, _($(e.firstFloor, e.lastFloor)), 1)]),
-			e.locations.length ? (p(), l("p", P, [t[4] ||= d("b", null, "地点", -1), c(" " + _(e.locations.join("、")), 1)])) : s("", !0),
-			e.people.length ? (p(), l("p", F, [t[5] ||= d("b", null, "人物", -1), c(" " + _(e.people.join("、")), 1)])) : s("", !0),
-			e.items.length ? (p(), l("p", I, [t[6] ||= d("b", null, "获得", -1), c(" " + _(e.items.join("、")), 1)])) : s("", !0)
+			e.locations.length ? (p(), l("p", P, [n[4] ||= d("b", null, "地点", -1), c(" " + _(e.locations.join("、")), 1)])) : s("", !0),
+			e.people.length ? (p(), l("p", F, [n[5] ||= d("b", null, "人物", -1), c(" " + _(e.people.join("、")), 1)])) : s("", !0),
+			e.items.length ? (p(), l("p", I, [n[6] ||= d("b", null, "获得", -1), c(" " + _(e.items.join("、")), 1)])) : s("", !0)
 		]))), 128))], 64)) : q.value === "relations" ? (p(), l(f, { key: 2 }, [Q.value.length ? m(S) ? s("", !0) : (p(), l("p", R, "开启「角色状态」模块后，这里会显示好感、服装和心情。")) : (p(), l("div", L, "还没有出场角色。")), d("div", z, [(p(!0), l(f, null, i(Q.value, (e) => (p(), l("article", {
 			key: e.name,
 			class: "stgal-profile-card",
@@ -168,11 +168,11 @@ var O = { class: "stgal-gallery" }, k = { class: "stgal-gallery-bar" }, A = ["da
 function Z() {
 	return r("profile");
 }
-function Q(n) {
+function Q(e) {
 	if (document.getElementById(J)) return;
 	let r = document.createElement("div");
-	r.id = J, t().appendChild(r), Y = e(q, {
-		host: n,
+	r.id = J, n().appendChild(r), Y = t(q, {
+		host: e,
 		onClose: $
 	}), Y.mount(r);
 }

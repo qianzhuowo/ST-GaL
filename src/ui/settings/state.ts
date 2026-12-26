@@ -3,16 +3,13 @@
 // - 扩展面板的「打开设置」：演出没开就先打开演出，关设置时一并关演出（closeReader）。
 import { ref } from 'vue';
 
-export const SETTINGS_TABS = [
-    ['look', '外观'],
-    ['play', '播放'],
-    ['stage', '演出'],
-    ['toolbar', '工具栏'],
-    ['draw', '出图'],
-    ['assets', '素材'],
-    ['modules', '模块'],
-    ['data', '其他'],
+export const SETTINGS_GROUPS = [
+    { label: '阅读与外观', tabs: [['look', '阅读与主题'], ['play', '播放与选项']] },
+    { label: '演出与控制', tabs: [['stage', '舞台与音效'], ['toolbar', '工具栏']] },
+    { label: '素材与创作', tabs: [['assets', '图包与背景'], ['framing', '立绘取景'], ['draw', '绘图与 CG']] },
+    { label: '扩展与数据', tabs: [['modules', '可选模块'], ['data', '提示词与备份']] },
 ] as const;
+export const SETTINGS_TABS = SETTINGS_GROUPS.flatMap(group => [...group.tabs]);
 export type SettingsTab = (typeof SETTINGS_TABS)[number][0];
 
 export interface SettingsOverlayState {

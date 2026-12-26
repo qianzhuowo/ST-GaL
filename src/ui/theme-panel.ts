@@ -20,12 +20,18 @@ export function themeControlsHtml(settings: StGalSettings): string {
     const t = settings.theme;
     const options = SKINS.map((s) => `<option value="${s.id}" ${s.id === t.skin ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
     return `
-        <b>外观</b>
+        <b>字号与皮肤</b>
+        <div class="stgal-settings-row">
+            <span>文字大小</span>
+            <input type="range" min="0.8" max="1.6" step="0.05" data-stgal-theme="fontScale" value="${t.fontScale}">
+            <span data-stgal-theme-out="fontScale">${Math.round(t.fontScale * 100)}%</span>
+        </div>
         <div class="stgal-settings-row">
             <span>对话框皮肤</span>
             <select class="text_pole" data-stgal-theme="skin">${options}</select>
         </div>
         <div class="stgal-settings-row stgal-skin-desc" data-stgal-theme-out="skinDesc">${esc(getSkin(t.skin).desc)}</div>
+        <details><summary>字体、立绘高度与皮肤细节</summary>
         <div class="stgal-settings-row">
             <span>皮肤缩放</span>
             <input type="range" min="0.7" max="1.3" step="0.05" data-stgal-theme="skinScale" value="${t.skinScale}">
@@ -46,15 +52,11 @@ export function themeControlsHtml(settings: StGalSettings): string {
             <select class="text_pole" data-stgal-theme="textFont" title="含心里话与旁白">${fontOptions(t.textFont)}</select>
         </div>
         <div class="stgal-settings-row">
-            <span>文字大小</span>
-            <input type="range" min="0.8" max="1.6" step="0.05" data-stgal-theme="fontScale" value="${t.fontScale}">
-            <span data-stgal-theme-out="fontScale">${Math.round(t.fontScale * 100)}%</span>
-        </div>
-        <div class="stgal-settings-row">
             <span>立绘高度</span>
             <input type="range" min="50" max="95" step="1" data-stgal-theme="spriteHeight" value="${t.spriteHeight}">
             <span data-stgal-theme-out="spriteHeight">${t.spriteHeight}%</span>
         </div>
+        </details>
         <details>
             <summary>自定义 CSS（作用于 #stgal-root 内，排在皮肤之后）</summary>
             <textarea class="text_pole textarea_compact" rows="6" data-stgal-theme="customCss" placeholder="#stgal-root .igs-dialog .igs-speaker { letter-spacing: 0; }">${esc(t.customCss)}</textarea>

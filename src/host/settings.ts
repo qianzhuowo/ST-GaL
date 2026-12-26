@@ -20,7 +20,11 @@ import { defaultSoundSettings, normalizeSoundSettings, type SoundSettings } from
 
 export const SETTINGS_KEY = 'stgal';
 
+import { frameMap, normalizeEdges, normalizePlayer, type FrameEdges, type PlayerFrame } from '@/stage/framing';
+
 export interface ReaderSettings {
+    frames: Record<string, PlayerFrame>;
+    edges: FrameEdges;
     window: WindowMode;
     /** 纵向阅读每次出几页（1 = 旧版「连续播放」关） */
     perTap: number;
@@ -205,6 +209,8 @@ function normalizeReader(raw: unknown): ReaderSettings {
         edge: normalizeLogChoice('edge', src.edge),
         emotion: normalizeLogChoice('emotion', src.emotion),
         adjust: normalizeAdjustMap(src.adjust),
+        frames: frameMap(src.frames, normalizePlayer),
+        edges: normalizeEdges(src.edges),
     };
 }
 
