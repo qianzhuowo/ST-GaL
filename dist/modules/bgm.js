@@ -2,7 +2,7 @@ import { n as e } from "./registry.js";
 import { r as t } from "./settings.js";
 import { n } from "./directive-tags.js";
 import { t as r } from "./bgm-hook.js";
-import { _ as i, f as a, i as o } from "./store.js";
+import { i, p as a, y as o } from "./store.js";
 // src/modules/bgm/player.ts
 var s = 800, c = class {
 	options;
@@ -200,7 +200,7 @@ async function N(e) {
 			continue;
 		}
 		let e = p(r.name);
-		await i({
+		await o({
 			id: `bgm-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
 			name: e,
 			keywords: [],
@@ -213,13 +213,13 @@ async function N(e) {
 }
 async function P(e, t) {
 	let n = C.find((t) => t.id === e);
-	n && (await i({
+	n && (await o({
 		...n,
 		keywords: f(t)
 	}), w = "", await M());
 }
 async function F(e) {
-	S?.playingId === e && S.play(null, null), await o(e), w = "", await M();
+	S?.playingId === e && S.play(null, null), await i(e), w = "", await M();
 }
 var I = {
 	id: "bgm",

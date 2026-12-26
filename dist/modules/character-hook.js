@@ -1,4 +1,4 @@
-import { v as e } from "./reactivity.esm-bundler.js";
+import { y as e } from "./reactivity.esm-bundler.js";
 // src/state/character-hook.ts
 var t = e(null);
 function n(e) {

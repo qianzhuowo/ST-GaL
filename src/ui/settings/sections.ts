@@ -252,7 +252,7 @@ export function packControlsHtml(): string {
             <button type="button" class="menu_button" data-stgal="studio">立绘工坊</button>
         </div>
         <input type="file" accept=".zip,application/zip" data-stgal="file" hidden>
-        <small>图包按角色卡名匹配：打开同名角色卡的聊天即可使用。立绘工坊画好的立绘也写进图包。</small>
+        <small>图包按角色卡名匹配：打开同名角色卡的聊天即可使用。立绘工坊支持本地导入、修整透明背景和生成差分。</small>
         <hr>
         <b>默认背景</b>
         <div class="stgal-settings-actions">
@@ -333,8 +333,7 @@ export function bindPackControls(root: HTMLElement, host: Host, settings: StGalS
         void syncPrompt(host, settings);
     });
     void renderPacks();
-    // 立绘工坊等写入图包后刷新列表（注入的刷新由 main.ts 的全局监听负责，浮层关着也照常）
-    const onChanged = () => void renderPacks();
+    const onChanged = () => { void renderPacks(); void syncPrompt(host, settings); };
     window.addEventListener('stgal:packs-changed', onChanged);
     return () => window.removeEventListener('stgal:packs-changed', onChanged);
 }

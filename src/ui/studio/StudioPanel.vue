@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // 立绘工坊：角色 DNA → 试画底图（定种子）→ 批量表情差分 → 审阅（保留/重画）→ 写入当前角色卡图包。
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import type { Host } from '@/host/context';
 import { saveSettings, type StGalSettings } from '@/host/settings';
+import LocalSprites from './LocalSprites.vue';
 import { activeCardNames } from '@/assets/library';
 import { upsertPackSprites } from '@/assets/store';
 import { activeChannel } from '@/draw/runtime';
@@ -30,6 +31,8 @@ interface Cell {
 const BASE_MOOD = '平和';
 
 const cardName = activeCardNames(props.host)[0] ?? '';
+const local = ref(true);
+const workspace = ref<InstanceType<typeof LocalSprites>>();
 const studio = props.settings.studio;
 const selected = ref(studio.dna[0]?.name ?? '');
 const form = reactive<SpriteDna>(structuredClone(studio.dna[0] ?? defaultDna('')));
@@ -164,7 +167,6 @@ async function commit(): Promise<void> {
     try {
         const sprites = kept.value.map(([mood, c]) => ({ mood, blob: c.blob! }));
         await upsertPackSprites(cardName, form.name.trim(), sprites);
-        window.dispatchEvent(new CustomEvent('stgal:packs-changed', { detail: { cardName } }));
         message.value = `已写入「${cardName}」图包：${form.name} 的 ${sprites.length} 张表情（${sprites.map((s) => s.mood).join('、')}）`;
     } catch (error) {
         message.value = `写入失败：${(error as Error)?.message ?? error}`;
@@ -177,7 +179,7 @@ watch(moods, () => {
     studio.moods = [...moods.value];
     saveSettings(props.host);
 });
-onMounted(() => void refreshChannel());
+watch(local, value => { if (!value) void refreshChannel(); });
 onBeforeUnmount(() => {
     abort?.abort();
     resetCells();
@@ -189,10 +191,15 @@ onBeforeUnmount(() => {
         <header class="stgal-studio-head">
             <b>立绘工坊</b>
             <span class="stgal-studio-card">写入角色卡：{{ cardName || '（未打开角色聊天）' }}</span>
-            <button type="button" class="stgal-studio-close" title="关闭" @click="emit('close')">✕</button>
+            <button type="button" class="stgal-studio-close" title="关闭" @click="workspace?.canLeave() !== false && emit('close')">✕</button>
         </header>
 
-        <section class="stgal-studio-form">
+        <nav class="stgal-studio-row" aria-label="立绘来源">
+            <button type="button" :aria-pressed="local" :disabled="busy" @click="local = true">本地素材</button>
+            <button type="button" :aria-pressed="!local" @click="workspace?.canLeave() !== false && (local = false)">生成差分</button>
+        </nav>
+        <LocalSprites v-if="local" ref="workspace" :card="cardName" :reader="settings.reader" />
+        <section v-show="!local" class="stgal-studio-form">
             <div class="stgal-studio-row">
                 <label>已存角色</label>
                 <select :value="selected" data-stgal-studio-field="pick" @change="pick(($event.target as HTMLSelectElement).value)">
@@ -253,7 +260,7 @@ onBeforeUnmount(() => {
             <div v-if="message" class="stgal-studio-message" data-stgal-studio-message>{{ message }}</div>
         </section>
 
-        <section class="stgal-studio-grid">
+        <section v-show="!local" class="stgal-studio-grid">
             <div
                 v-for="m in moods"
                 :key="m"

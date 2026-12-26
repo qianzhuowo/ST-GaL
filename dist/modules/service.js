@@ -1,14 +1,14 @@
-import { m as e, p as t } from "./reactivity.esm-bundler.js";
-import { a as n, i as r, r as i, t as a } from "./nai.js";
-import { a as o, m as s, t as c } from "./store.js";
+import { h as e, m as t } from "./reactivity.esm-bundler.js";
+import { _ as n, h as r, v as i, y as a } from "./framing.js";
+import { g as o, o as s, t as c } from "./store.js";
 import { n as l, r as u, s as d, t as f } from "./chat-state.js";
 // src/draw/service.ts
 async function p(e, t) {
 	if (t !== "auto") {
 		let n = e.find((e) => e.id === t);
-		if (!n) throw new r("unavailable", `未知的出图通道：${t}`);
-		let i = await n.status();
-		if (!i.ok) throw new r("unavailable", `${n.label}不可用：${i.reason ?? "未知原因"}`);
+		if (!n) throw new i("unavailable", `未知的出图通道：${t}`);
+		let r = await n.status();
+		if (!r.ok) throw new i("unavailable", `${n.label}不可用：${r.reason ?? "未知原因"}`);
 		return n;
 	}
 	let n = [];
@@ -17,33 +17,33 @@ async function p(e, t) {
 		if (e.ok) return t;
 		n.push(`${t.label}：${e.reason ?? "不可用"}`);
 	}
-	throw new r("unavailable", `没有可用的出图通道（${n.join("；")}）`);
+	throw new i("unavailable", `没有可用的出图通道（${n.join("；")}）`);
 }
 function m(e, t) {
-	let i = Promise.resolve(), a = 0;
+	let n = Promise.resolve(), r = 0;
 	function o(o) {
-		a++;
+		r++;
 		let s = async () => {
-			if (o.signal?.aborted) throw new r("aborted", "已取消");
-			let i = await p(e, t());
-			if (o.baseImage && !i.img2img) throw new r("unavailable", `${i.label}不支持图生图`);
-			let a = o.seed ?? n();
+			if (o.signal?.aborted) throw new i("aborted", "已取消");
+			let n = await p(e, t());
+			if (o.baseImage && !n.img2img) throw new i("unavailable", `${n.label}不支持图生图`);
+			let r = o.seed ?? a();
 			return {
-				blob: await i.generate({
+				blob: await n.generate({
 					...o,
-					seed: a
+					seed: r
 				}),
-				seed: a,
-				channel: i.id
+				seed: r,
+				channel: n.id
 			};
-		}, c = i.then(s, s);
-		return i = c.catch(() => void 0).finally(() => {
-			a--;
+		}, c = n.then(s, s);
+		return n = c.catch(() => void 0).finally(() => {
+			r--;
 		}), c;
 	}
 	return {
 		generate: o,
-		pending: () => a
+		pending: () => r
 	};
 }
 // src/draw/xiaobaix.ts
@@ -80,7 +80,7 @@ function _() {
 		},
 		async generate(e) {
 			let t = h();
-			if (!t) throw new r("unavailable", "未安装或未启用小白X");
+			if (!t) throw new i("unavailable", "未安装或未启用小白X");
 			let n = {
 				prompt: e.prompt,
 				params: {
@@ -91,13 +91,13 @@ function _() {
 			};
 			e.negativePrompt !== void 0 && (n.negativePrompt = e.negativePrompt), e.characterPrompts?.length && (n.characterPrompts = e.characterPrompts), e.signal && (n.signal = e.signal);
 			try {
-				let { images: e } = await t.generate(n), i = e?.[0];
-				if (!(i instanceof Blob)) throw new r("invalid_result", "小白X 没有返回图片");
-				return i;
+				let { images: e } = await t.generate(n), r = e?.[0];
+				if (!(r instanceof Blob)) throw new i("invalid_result", "小白X 没有返回图片");
+				return r;
 			} catch (e) {
-				if (e instanceof r) throw e;
+				if (e instanceof i) throw e;
 				let t = e;
-				throw new r(g[t.code ?? ""] ?? "provider", `小白X：${t.message ?? String(e)}`);
+				throw new i(g[t.code ?? ""] ?? "provider", `小白X：${t.message ?? String(e)}`);
 			}
 		}
 	};
@@ -144,7 +144,7 @@ function S(e, t) {
 }
 function C(e) {
 	return async (t, n) => {
-		let i = await fetch(`${v}/forward`, {
+		let r = await fetch(`${v}/forward`, {
 			method: "POST",
 			headers: y(e),
 			body: JSON.stringify({
@@ -154,9 +154,9 @@ function C(e) {
 				bodyText: n.body
 			}),
 			signal: n.signal
-		}), a = i.headers.get("x-stgal-error");
-		if (a) throw new r("network", `stgal-server：${decodeURIComponent(a)}`);
-		return i;
+		}), a = r.headers.get("x-stgal-error");
+		if (a) throw new i("network", `stgal-server：${decodeURIComponent(a)}`);
+		return r;
 	};
 }
 async function w(e, t) {
@@ -171,8 +171,8 @@ async function w(e, t) {
 // src/draw/runtime.ts
 var T = [], E = null, D = null;
 function O(e, t) {
-	let n = C(e), r = a(() => t.draw.nai, (e, t) => (D ? n : i)(e, t), (e) => D && !S(D, e.endpoint) ? `${k(e.endpoint)} 未加入 stgal-server 转发白名单` : null, () => e.kind === "sillytavern" ? "可改用「小白X」通道，或安装 stgal-server 插件转发。" : "酒馆里可改用「小白X」通道。");
-	return T = [_(), r], E = m(T, () => t.draw.channel), A(e), E;
+	let i = C(e), a = r(() => t.draw.nai, (e, t) => (D ? i : n)(e, t), (e) => D && !S(D, e.endpoint) ? `${k(e.endpoint)} 未加入 stgal-server 转发白名单` : null, () => e.kind === "sillytavern" ? "可改用「小白X」通道，或安装 stgal-server 插件转发。" : "酒馆里可改用「小白X」通道。");
+	return T = [_(), a], E = m(T, () => t.draw.channel), A(e), E;
 }
 function k(e) {
 	try {
@@ -212,7 +212,7 @@ async function I(e, t, n, r = {}) {
 	let i = await F(t, n), a = {
 		width: n.width ?? t.draw.width,
 		height: n.height ?? t.draw.height
-	}, o = e.ctx(), c = r.chatScoped === !1 ? "" : String(o.getCurrentChatId?.() ?? o.chatId ?? ""), l = {
+	}, s = e.ctx(), c = r.chatScoped === !1 ? "" : String(s.getCurrentChatId?.() ?? s.chatId ?? ""), l = {
 		id: `gen-${Date.now().toString(36)}-${i.seed.toString(36)}`,
 		blob: i.blob,
 		prompt: n.prompt,
@@ -224,7 +224,7 @@ async function I(e, t, n, r = {}) {
 		chatId: c,
 		createdAt: Date.now()
 	};
-	return await s(l), l;
+	return await o(l), l;
 }
 // src/cg/prompt-writer.ts
 var L = "You write image-generation prompts for anime-style illustrations (NovelAI / Danbooru tags). Output ONE line of comma-separated English tags only: subject count (e.g. 1girl, 2girls), characters' appearance and expressions, action and pose, camera framing, location, time of day, lighting, weather. No sentences, no explanations, no quotes, no markdown. Do not invent characters not present. At most 60 tags.";
@@ -262,7 +262,7 @@ async function B(e, t) {
 // src/cg/service.ts
 var V = t(/* @__PURE__ */ new Map()), H = e(0), U = /* @__PURE__ */ new Map(), W = /* @__PURE__ */ new Set(), G = (e) => `${f(e.floor, e.swipeId)}#${e.slot}`;
 function K(e) {
-	return H.value, U.get(e) || (W.has(e) || (W.add(e), o(e).then((t) => {
+	return H.value, U.get(e) || (W.has(e) || (W.add(e), s(e).then((t) => {
 		t && U.set(e, URL.createObjectURL(t.blob)), W.delete(e), H.value++;
 	})), null);
 }

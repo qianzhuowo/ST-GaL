@@ -1410,8 +1410,8 @@
 #stgal-root .stgal-nvl-sprite[data-igs-tier="called"]:not(.stgal-nvl-sprite-has-img) { opacity: 0.8; }
 
 /* 同一取景窗承载图像与淡出残影。动作独立使用 transform，局部模糊只采样边缘。 */
-#stgal-root .stgal-frame-viewport { position: relative; width: 100%; height: 100%; }
-#stgal-root :is(.stgal-frame-viewport, .stgal-nvl-sprite-has-img, .stgal-adv-sprite-has-img:not([data-stgal-live2d])) {
+:is(#stgal-root, #stgal-studio-root) .stgal-frame-viewport { position: relative; width: 100%; height: 100%; }
+:is(#stgal-root, #stgal-studio-root) :is(.stgal-frame-viewport, .stgal-nvl-sprite-has-img, .stgal-adv-sprite-has-img:not([data-stgal-live2d])) {
     container-type: size;
     overflow: hidden;
     --frame-horizontal: linear-gradient(to right, transparent, black var(--frame-side), black calc(100% - var(--frame-side)), transparent);
@@ -1419,7 +1419,7 @@
     mask-image: var(--frame-horizontal), var(--frame-vertical);
     mask-composite: intersect;
 }
-#stgal-root :is(.stgal-frame-viewport, .stgal-nvl-sprite-has-img, .stgal-adv-sprite-has-img:not([data-stgal-live2d]))::after {
+:is(#stgal-root, #stgal-studio-root) :is(.stgal-frame-viewport, .stgal-nvl-sprite-has-img, .stgal-adv-sprite-has-img:not([data-stgal-live2d]))::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -1428,7 +1428,7 @@
     mask-image: linear-gradient(black, black), var(--frame-horizontal), var(--frame-vertical);
     mask-composite: subtract, intersect;
 }
-#stgal-root :is(.stgal-frame-viewport, .stgal-nvl-sprite-has-img, .stgal-adv-sprite-has-img) :is(.stgal-framed-image, .stgal-sprite-img, .stgal-sprite-ghost) {
+:is(#stgal-root, #stgal-studio-root) :is(.stgal-frame-viewport, .stgal-nvl-sprite-has-img, .stgal-adv-sprite-has-img) :is(.stgal-framed-image, .stgal-sprite-img, .stgal-sprite-ghost) {
     position: absolute;
     inset: var(--frame-top, auto) auto 0 var(--frame-left);
     margin: 0;

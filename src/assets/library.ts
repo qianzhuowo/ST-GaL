@@ -53,6 +53,16 @@ export interface AssetLibraryOptions {
     defaults?: () => WorldviewId | null;
 }
 
+export function spriteBase(slots: Record<string, string>) {
+    return slots['默认'] || Object.values(slots).find(Boolean);
+}
+
+export function spriteFraming(library: PackLibrary | undefined, character: string, outfit: string, slot: string, ref: string, base?: string) {
+    const frames = library?.frames;
+    const override = frames?.[outfitKey(character, outfit, slot)];
+    return { author: override ?? frames?.[outfitKey(character, outfit)], base: override ? ref : base || ref };
+}
+
 export function createAssetLibrary(options: AssetLibraryOptions = {}) {
     const packs = ref<StoredPack[]>([]);
     /** 图片读取完成后自增，供 computed 依赖 */
@@ -131,7 +141,7 @@ export function createAssetLibrary(options: AssetLibraryOptions = {}) {
     function spriteGroup(pack: StoredPack, character: string, outfit: string) {
         const slots = outfit ? pack.library.characterOutfits[character]?.[outfit]?.moods : pack.library.characters[character];
         if (!slots) return null;
-        const base = slots['默认'] || Object.values(slots).find(Boolean);
+        const base = spriteBase(slots);
         if (!base) return null;
         const key = outfitKey(character, outfit);
         return { pack, key, character, outfit, slots, base, id: playerKey(pack.characterName, key) };
@@ -158,9 +168,8 @@ export function createAssetLibrary(options: AssetLibraryOptions = {}) {
             if (hit.ref) {
                 const group = spriteGroup(pack, hit.character, hit.outfit);
                 const image = urlOf(pack, hit.ref);
-                const override = pack.library.frames?.[outfitKey(hit.character, hit.outfit, hit.slot)];
-                const baseUrl = !override && group && group.base !== hit.ref ? urlOf(pack, group.base).url : image.url;
-                const author = override ?? (group && pack.library.frames?.[group.key]) ?? undefined;
+                const { author, base } = spriteFraming(pack.library, hit.character, hit.outfit, hit.slot, hit.ref, group?.base);
+                const baseUrl = base === hit.ref ? image.url : urlOf(pack, base).url;
                 return { ...image, group, baseUrl, author };
             }
         }

@@ -255,7 +255,9 @@ function onVisibility(): void {
     if (document.visibilityState === 'hidden') store.flushProgress();
 }
 
+const packsChanged = () => void store.refresh();
 onMounted(() => {
+    window.addEventListener('stgal:packs-changed', packsChanged);
     void store.refresh();
     unsubscribe = subscribeChatUpdates(props.host, () => void store.refresh());
     // 选项表（ACU，可选）：生成后异步填表，不走聊天事件；没装插件时什么都不做
@@ -268,6 +270,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+    window.removeEventListener('stgal:packs-changed', packsChanged);
     // 演出关了，浮层也不再开着（下次打开演出不自动弹设置）
     if (settingsOverlay.value.open) closeSettingsOverlay();
     playback.dispose();

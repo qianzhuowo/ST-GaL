@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import { frameStyle, type AuthorFrame, type PlayerFrame, type FrameEdges, type Region } from '@/stage/framing';
-import { prefersReducedMotion } from '@/ui/sprite-stage';
-import { spriteProbe } from '@/ui/sprite-probe';
+import FramePreview, { type PreviewMode } from './FramePreview.vue';
+import { computed, ref, watch } from 'vue';
+import { type AuthorFrame, type PlayerFrame, type FrameEdges, type Region } from '@/stage/framing';
 
 const props = defineProps<{
     url: string;
@@ -14,42 +13,18 @@ const props = defineProps<{
 
 const shots = { auto: '自动', full: '全身', cowboy: '大腿以上', upper: '上半身', bust: '胸像', close: '特写', custom: '自定义' };
 const regions = { head: '头部', upper: '上半身', start: '起镜区' };
-const modes = { adv: 'ADV', nvl: '电脑 NVL', compact: '手机 NVL（横 / 竖）', head: '头部', start: '起镜特写' };
 const fields = { x: '左距', y: '顶距', w: '宽度', h: '高度' };
 const adjustments = { x: '水平', y: '垂直', zoom: '缩放' };
 const edgeModes = { raw: '原边', fade: '渐隐', blur: '模糊' };
 const edgeFields = { bottom: '底部', side: '两侧' };
 const pane = ref<'author' | 'player'>('author');
 const area = ref<keyof typeof regions>('head');
-const preview = ref<HTMLImageElement>();
-let motion: Animation | undefined;
-function cancelMotion() { motion?.cancel(); motion = undefined; }
-onBeforeUnmount(cancelMotion);
-function playCamera() {
-    cancelMotion();
-    const img = preview.value;
-    const probe = spriteProbe(props.baseUrl);
-    if (!img || !probe || prefersReducedMotion() || !img.animate) { mode.value = 'head'; return; }
-    // 用同一取景窗计算两个端点；只对内图做相对变换，结束后回到原构图。
-    const viewport = img.parentElement!;
-    const original = img.getBoundingClientRect();
-    if (!original.height) return;
-    const initial = viewport.style.cssText;
-    const frames = (['start', 'head'] as const).map(target => {
-        for (const [k, v] of Object.entries(frameStyle(probe, props.author, props.player, props.edges, target))) viewport.style.setProperty(k, v);
-        const rect = img.getBoundingClientRect();
-        viewport.style.cssText = initial;
-        return { transform: `translate(${rect.left - original.left}px, ${rect.top - original.top}px) scale(${rect.height / original.height})`, transformOrigin: '0 0' };
-    });
-    motion = img.animate([...frames, { transform: 'none', transformOrigin: '0 0' }], { duration: 2300, easing: 'ease-in-out' });
-}
-const mode = ref<keyof typeof modes>('adv');
+const mode = ref<PreviewMode>('adv');
 const layout = ref<'adv' | 'nvl'>('adv');
 const adjustment = computed(() => props.player[layout.value]);
 const region = computed(() => props.author[area.value]);
 const failed = ref(false);
 
-watch([mode, () => props.url, () => props.author, () => props.player], cancelMotion, { deep: true });
 watch(mode, value => {
     if (value === 'adv') layout.value = 'adv';
     if (value === 'nvl' || value === 'compact') layout.value = 'nvl';
@@ -152,20 +127,7 @@ function setField(field: keyof Region, event: Event) {
             </section>
 
             <section aria-label="预览与玩家调节">
-                <label class="row"><strong>个人预览</strong>
-                    <select v-model="mode">
-                        <option v-for="(name, key) in modes" :key="key" :value="key">{{ name }}</option>
-                    </select>
-                </label>
-                <div class="well">
-                    <div v-if="url && baseUrl" class="slot" :class="mode">
-                        <div class="stgal-frame-viewport" :style="frameStyle(spriteProbe(baseUrl), author, player, edges, mode)">
-                            <img ref="preview" class="stgal-framed-image" :src="url" :alt="`${modes[mode]}取景预览`" draggable="false">
-                        </div>
-                    </div>
-                    <span v-else>暂无预览</span>
-                </div>
-                <button type="button" @click="playCamera">预览运镜 · 起镜 → 头部</button>
+                <FramePreview v-model="mode" v-bind="props" />
                 <div class="choices" role="group" aria-label="玩家调节布局">
                     <button type="button" :aria-pressed="layout === 'adv'" @click="editLayout('adv')">ADV 调节</button>
                     <button type="button" :aria-pressed="layout === 'nvl'" @click="editLayout('nvl')">NVL 调节</button>
@@ -247,11 +209,7 @@ input[type="range"] { width: 100%; min-width: 0; min-height: 32px; cursor: point
 .surface { position: relative; max-width: 100%; cursor: crosshair; touch-action: none; user-select: none; overflow: hidden; }
 .surface img { display: block; max-width: 100%; max-height: var(--well-height); width: auto; height: auto; pointer-events: none; }
 .outline { position: absolute; box-sizing: border-box; border: 2px solid white; box-shadow: inset 0 0 0 1px #111, 0 0 0 800px #09121c66; pointer-events: none; }
-.slot { position: relative; height: 100%; max-width: 100%; aspect-ratio: 3 / 4; overflow: hidden; background: #80808026; }
-.slot.nvl { aspect-ratio: 2 / 3; }
-.slot.compact { aspect-ratio: 4 / 5; }
-.slot.head, .slot.start { width: min(100%, var(--well-height)); height: auto; aspect-ratio: 1; }
-.slot.start { aspect-ratio: 4 / 3; }
+
 @media (pointer: coarse) { button, select, .slider { min-height: 42px; } }
 @container (max-width: 320px) { section { padding: 7px; } button, select { padding-inline: 6px; } }
 </style>

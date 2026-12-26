@@ -2,15 +2,60 @@
 // 不进 extension_settings：图包动辄几十 MB，settings.json 只放小配置。
 //   packs  : characterName -> StoredPack（库结构 + 组，无像素）
 //   images : `${characterName}\u0000${imageId}` -> Blob
-import type { CharacterCardPack, PackLibrary } from '@/assets/card-pack';
+import { GEN_PREFIX, packImageIdOf, type CharacterCardPack, type PackLibrary } from '@/assets/card-pack';
 import type { LabelGroup } from '@/assets/mood-groups';
 
 const DB_NAME = 'stgal-assets';
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 
 import type { AuthorFrame } from '@/stage/framing';
 
+export interface MaskStroke {
+    restore: boolean;
+    radius: number;
+    points: [number, number][];
+}
+export interface SpriteEdit {
+    source: Blob;
+    cutout: boolean;
+    strokes: MaskStroke[];
+    expectedRef: string | null;
+}
+export type DraftKey = [card: string, character: string, outfit: string, mood: string];
+export type SpriteDraft = SpriteEdit & { revision: number };
+
+export async function draftKeys(card: string): Promise<DraftKey[]> {
+    const db = await openDb();
+    const range = IDBKeyRange.bound([card], [card, []]);
+    return await request(db.transaction('spriteDrafts').objectStore('spriteDrafts').getAllKeys(range)) as DraftKey[];
+}
+
+export async function readDraft(key: DraftKey): Promise<SpriteDraft | undefined> {
+    const db = await openDb();
+    return request(db.transaction('spriteDrafts').objectStore('spriteDrafts').get(key));
+}
+
+async function checkDraft(tx: IDBTransaction, key: DraftKey, revision: number) {
+    const store = tx.objectStore('spriteDrafts');
+    const current: SpriteDraft | undefined = await request(store.get(key));
+    if ((current?.revision ?? 0) !== revision) throw new Error('此差分已有其他草稿，请先恢复或另存');
+    return store;
+}
+
+export async function writeDraft(key: DraftKey, revision: number, edit: SpriteEdit | null) {
+    const db = await openDb();
+    const tx = db.transaction('spriteDrafts', 'readwrite');
+    const store = await checkDraft(tx, key, revision);
+    const next = Math.max(Date.now(), revision + 1);
+    if (edit) store.put({ ...edit, revision: next }, key);
+    else store.delete(key);
+    await done(tx);
+    return next;
+}
+
 export interface StoredPack {
+    /** 以成品 ID 关联只读源图与可重放遮罩。Blob 留在 images，不随素材清单读入。 */
+    edits?: Record<string, { sourceId: string; cutout: boolean; strokes: MaskStroke[] }>;
     characterName: string;
     library: PackLibrary;
     moodGroups: LabelGroup[];
@@ -39,10 +84,15 @@ function openDb(): Promise<IDBDatabase> {
             }
             // v3：场景 BGM 曲目（可选模块 3）
             if (!db.objectStoreNames.contains('audio')) db.createObjectStore('audio', { keyPath: 'id' });
+            // 草稿与已发布素材分开；预览和演出不读取草稿。
+            if (!db.objectStoreNames.contains('spriteDrafts')) db.createObjectStore('spriteDrafts');
             // v4：Live2D 模型包（可选模块 7）
             if (!db.objectStoreNames.contains('live2d')) db.createObjectStore('live2d', { keyPath: 'id' });
         };
-        req.onsuccess = () => resolve(req.result);
+        req.onsuccess = () => {
+            req.result.onversionchange = () => { req.result.close(); dbPromise = null; };
+            resolve(req.result);
+        };
         req.onerror = () => {
             dbPromise = null;
             reject(req.error);
@@ -147,16 +197,17 @@ export const STUDIO_ID_PREFIX = 'studio-';
 
 /**
  * 把一组表情立绘合并进角色卡的图包（没有则新建）。
- * 同槽已有工坊图→替换并删旧图；同槽是作者原图→仍替换引用，但原图像素保留（可删包重导恢复）。
+ * 只回收明确登记且不再引用的工坊成品与源图；未登记的旧图和作者图保留像素。
  * 单一事务，失败不留半包。
  */
 export async function upsertPackSprites(
     cardName: string,
     character: string,
-    sprites: ReadonlyArray<{ mood: string; blob: Blob }>,
+    sprites: ReadonlyArray<{ mood: string; blob: Blob; edit?: SpriteEdit; draftRevision?: number }>,
+    outfit = '',
 ): Promise<StoredPack> {
     const db = await openDb();
-    const tx = db.transaction(['packs', 'images'], 'readwrite');
+    const tx = db.transaction(['packs', 'images', 'spriteDrafts'], 'readwrite');
     const packs = tx.objectStore('packs');
     const images = tx.objectStore('images');
     const existing = ((await request(packs.get(cardName))) as StoredPack | undefined) ?? null;
@@ -171,28 +222,61 @@ export async function upsertPackSprites(
         bytes: 0,
         importedAt: Date.now(),
     };
-    const slots = { ...(pack.library.characters[character] ?? {}) };
-    const ids = new Set(pack.imageIds);
-    const stamp = Date.now().toString(36);
-    for (const [i, sprite] of sprites.entries()) {
-        const old = slots[sprite.mood];
-        const oldId = old?.startsWith('igs-gen:') ? old.slice('igs-gen:'.length) : null;
-        if (oldId?.startsWith(STUDIO_ID_PREFIX)) {
-            images.delete(imageKey(cardName, oldId));
-            ids.delete(oldId);
+    const outfits = pack.library.characterOutfits[character];
+    const slots = { ...(outfit ? outfits?.[outfit]?.moods : pack.library.characters[character]) };
+    for (const { mood, edit } of sprites) {
+        if (edit && (Object.hasOwn(slots, mood) ? slots[mood] : null) !== edit.expectedRef) {
+            throw new Error('目标差分已变动，请重新载入后再保存');
         }
-        // 新 id 带时间戳：避免阅读器里按 id 缓存的旧 URL 继续显示旧图
-        const id = `${STUDIO_ID_PREFIX}${stamp}-${i}`;
-        images.put(sprite.blob, imageKey(cardName, id));
-        ids.add(id);
-        slots[sprite.mood] = `igs-gen:${id}`;
-        pack.bytes += sprite.blob.size;
     }
-    pack.library = { ...pack.library, characters: { ...pack.library.characters, [character]: slots } };
+    const drafts = sprites.flatMap(({ mood, draftRevision }) => draftRevision ? [{
+        key: [cardName, character, outfit, mood] as DraftKey, revision: draftRevision,
+    }] : []);
+    for (const { key, revision } of drafts) await checkDraft(tx, key, revision);
+    const ids = new Set(pack.imageIds);
+    const stamp = Array.from(crypto.getRandomValues(new Uint32Array(3)), value => value.toString(36)).join('-');
+    function put(id: string, blob: Blob) {
+        images.put(blob, imageKey(cardName, id));
+        ids.add(id);
+        pack.bytes += blob.size;
+    }
+    // 仅清理由工坊自己登记的派生图；不能根据作者提供的 id 前缀判断所有权。
+    const retired: string[] = [];
+    for (const [i, sprite] of sprites.entries()) {
+        const old = packImageIdOf(slots[sprite.mood] ?? '');
+        if (old && pack.edits?.[old]) retired.push(old);
+        const id = `${STUDIO_ID_PREFIX}${stamp}-${i}`;
+        const edit = sprite.edit;
+        const sourceId = edit && edit.source !== sprite.blob ? `${id}-source` : id;
+        if (edit && sourceId !== id) put(sourceId, edit.source);
+        (pack.edits ??= {})[id] = { sourceId, cutout: edit?.cutout ?? false, strokes: edit?.strokes ?? [] };
+        put(id, sprite.blob);
+        Object.defineProperty(slots, sprite.mood, { value: GEN_PREFIX + id, enumerable: true, configurable: true, writable: true });
+    }
+    if (outfit) {
+        pack.library.characterOutfits = { ...pack.library.characterOutfits, [character]: {
+            ...outfits, [outfit]: { ...outfits?.[outfit], moods: slots },
+        } };
+    } else pack.library.characters = { ...pack.library.characters, [character]: slots };
+    const references = JSON.stringify(pack.library);
+    for (const id of retired) {
+        if (references.includes(GEN_PREFIX + id)) continue;
+        const sourceId = pack.edits![id]!.sourceId;
+        delete pack.edits![id];
+        for (const key of new Set([id, sourceId])) {
+            if (references.includes(GEN_PREFIX + key)) continue;
+            const blob: Blob | undefined = await request(images.get(imageKey(cardName, key)));
+            if (blob) pack.bytes -= blob.size;
+            images.delete(imageKey(cardName, key));
+            ids.delete(key);
+        }
+    }
     pack.imageIds = [...ids];
     pack.importedAt = Date.now();
     packs.put(pack);
+    for (const { key } of drafts) tx.objectStore('spriteDrafts').delete(key);
     await done(tx);
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('stgal:packs-changed', { detail: { cardName } }));
     return pack;
 }
 
