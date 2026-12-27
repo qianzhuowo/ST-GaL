@@ -1,5 +1,5 @@
 // 素材匹配（纯函数）。规则移植自 qzGaLSystem scene/asset-match.js 与 scene-directives.js：
-// 立绘：服装内（精确→情绪组→同向回退→平和→任一）→ 原装（精确→情绪组→同向回退→默认→平和→任一）。
+// 立绘：服装内（精确→情绪组→同向回退→默认→平和→任一）→ 原装（精确→情绪组→同向回退→默认→平和→任一）。
 // 只在同一角色内找图，绝不跨角色借图。
 // 背景：场景名精确 → 别名(words) → 「默认」；再按 时段（名 / 时段组 / 同档）→ 天气 分层。
 import type { ImageRef, PackLibrary, SceneEntry, SceneTimeEntry } from '@/assets/card-pack';
@@ -37,12 +37,11 @@ function lookupSlot(
     record: Record<string, ImageRef> | undefined,
     mood: string,
     groups: readonly LabelGroup[],
-    allowDefault: boolean,
 ): { ref: ImageRef; slot: string; quality: MatchQuality } | null {
     if (!record) return null;
     const hit = matchMoodSlot(record, mood, groups);
     if (hit) return { ...hit, ref: record[hit.slot]! };
-    if (allowDefault && record['默认']) return { ref: record['默认'], slot: '默认', quality: 'default' };
+    if (record['默认']) return { ref: record['默认'], slot: '默认', quality: 'default' };
     if (record['平和']) return { ref: record['平和'], slot: '平和', quality: 'calm' };
     const any = Object.keys(record).find((k) => record[k]);
     return any ? { ref: record[any]!, slot: any, quality: 'any' } : null;
@@ -62,11 +61,11 @@ export function resolveSprite(
     const outfitName = String(outfit ?? '').trim();
     if (outfitName) {
         const entry = library.characterOutfits[key]?.[outfitName];
-        // 换了衣服优先在这套里找（不取「默认」：默认是原装那套）
-        const hit = lookupSlot(entry?.moods, mood, groups.moodGroups, false);
+        // 换了衣服优先在这套里找，本造型默认图不会跨造型使用
+        const hit = lookupSlot(entry?.moods, mood, groups.moodGroups);
         if (hit) return { ...hit, character: key, outfit: outfitName };
     }
-    const hit = lookupSlot(library.characters[key], mood, groups.moodGroups, true);
+    const hit = lookupSlot(library.characters[key], mood, groups.moodGroups);
     return hit ? { ...hit, character: key, outfit: '' } : miss;
 }
 

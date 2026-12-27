@@ -18,6 +18,7 @@ export interface MaskStroke {
 export interface SpriteEdit {
     source: Blob;
     cutout: boolean;
+    tolerance?: number;
     strokes: MaskStroke[];
     expectedRef: string | null;
 }
@@ -55,7 +56,7 @@ export async function writeDraft(key: DraftKey, revision: number, edit: SpriteEd
 
 export interface StoredPack {
     /** 以成品 ID 关联只读源图与可重放遮罩。Blob 留在 images，不随素材清单读入。 */
-    edits?: Record<string, { sourceId: string; cutout: boolean; strokes: MaskStroke[] }>;
+    edits?: Record<string, { sourceId: string; cutout: boolean; tolerance?: number; strokes: MaskStroke[] }>;
     characterName: string;
     library: PackLibrary;
     moodGroups: LabelGroup[];
@@ -161,6 +162,7 @@ export async function saveAuthorFrame(pack: StoredPack, key: string, previous: A
     await done(tx);
     if (next) (pack.library.frames ??= {})[key] = next;
     else delete pack.library.frames?.[key];
+    notifyPack(pack.characterName);
 }
 
 export async function getPack(characterName: string): Promise<StoredPack | null> {
@@ -205,6 +207,7 @@ export async function upsertPackSprites(
     character: string,
     sprites: ReadonlyArray<{ mood: string; blob: Blob; edit?: SpriteEdit; draftRevision?: number }>,
     outfit = '',
+    defaultImage?: { ref: string; previous?: string },
 ): Promise<StoredPack> {
     const db = await openDb();
     const tx = db.transaction(['packs', 'images', 'spriteDrafts'], 'readwrite');
@@ -242,6 +245,12 @@ export async function upsertPackSprites(
     }
     // 仅清理由工坊自己登记的派生图；不能根据作者提供的 id 前缀判断所有权。
     const retired: string[] = [];
+    if (defaultImage) {
+        if (slots['默认'] !== defaultImage.previous || !Object.values(slots).includes(defaultImage.ref)) throw new Error('差分已变化，请重载');
+        const old = packImageIdOf(slots['默认'] ?? '');
+        if (old && pack.edits?.[old]) retired.push(old);
+        slots['默认'] = defaultImage.ref;
+    }
     for (const [i, sprite] of sprites.entries()) {
         const old = packImageIdOf(slots[sprite.mood] ?? '');
         if (old && pack.edits?.[old]) retired.push(old);
@@ -249,7 +258,7 @@ export async function upsertPackSprites(
         const edit = sprite.edit;
         const sourceId = edit && edit.source !== sprite.blob ? `${id}-source` : id;
         if (edit && sourceId !== id) put(sourceId, edit.source);
-        (pack.edits ??= {})[id] = { sourceId, cutout: edit?.cutout ?? false, strokes: edit?.strokes ?? [] };
+        (pack.edits ??= {})[id] = { sourceId, cutout: edit?.cutout ?? false, tolerance: edit?.tolerance, strokes: edit?.strokes ?? [] };
         put(id, sprite.blob);
         Object.defineProperty(slots, sprite.mood, { value: GEN_PREFIX + id, enumerable: true, configurable: true, writable: true });
     }
@@ -276,8 +285,12 @@ export async function upsertPackSprites(
     packs.put(pack);
     for (const { key } of drafts) tx.objectStore('spriteDrafts').delete(key);
     await done(tx);
-    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('stgal:packs-changed', { detail: { cardName } }));
+    notifyPack(cardName);
     return pack;
+}
+
+function notifyPack(cardName: string) {
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('stgal:packs-changed', { detail: { cardName } }));
 }
 
 /** 生成图记录：像素 + 复现所需的全部参数（一致性重绘靠 prompt+seed+尺寸） */

@@ -176,7 +176,7 @@ async function T(e) {
 async function E(e, t, n, r) {
 	let i = (await x()).transaction("packs", "readwrite"), a = i.objectStore("packs"), o = await C(a.get(e.characterName));
 	if (!o || o.importedAt !== e.importedAt || JSON.stringify(o.library.frames?.[t]) !== JSON.stringify(n)) throw Error("图包或取景已更新，请重载后再编辑");
-	r ? (o.library.frames ??= {})[t] = r : delete o.library.frames?.[t], a.put(o), await S(i), r ? (e.library.frames ??= {})[t] = r : delete e.library.frames?.[t];
+	r ? (o.library.frames ??= {})[t] = r : delete o.library.frames?.[t], a.put(o), await S(i), r ? (e.library.frames ??= {})[t] = r : delete e.library.frames?.[t], N(e.characterName);
 }
 async function D(e) {
 	return await C((await x()).transaction("packs", "readonly").objectStore("packs").get(e)) ?? null;
@@ -195,12 +195,12 @@ async function A(e, t) {
 	return await C((await x()).transaction("images", "readonly").objectStore("images").get(w(e, t))) ?? null;
 }
 var j = "studio-";
-async function M(e, t, n, r = "") {
-	let i = (await x()).transaction([
+async function M(e, t, n, r = "", i) {
+	let o = (await x()).transaction([
 		"packs",
 		"images",
 		"spriteDrafts"
-	], "readwrite"), o = i.objectStore("packs"), s = i.objectStore("images"), c = await C(o.get(e)) ?? null ?? {
+	], "readwrite"), s = o.objectStore("packs"), c = o.objectStore("images"), l = await C(s.get(e)) ?? null ?? {
 		characterName: e,
 		library: {
 			characters: {},
@@ -215,9 +215,9 @@ async function M(e, t, n, r = "") {
 		imageIds: [],
 		bytes: 0,
 		importedAt: Date.now()
-	}, l = c.library.characterOutfits[t], u = { ...r ? l?.[r]?.moods : c.library.characters[t] };
-	for (let { mood: e, edit: t } of n) if (t && (Object.hasOwn(u, e) ? u[e] : null) !== t.expectedRef) throw Error("目标差分已变动，请重新载入后再保存");
-	let d = n.flatMap(({ mood: n, draftRevision: i }) => i ? [{
+	}, u = l.library.characterOutfits[t], d = { ...r ? u?.[r]?.moods : l.library.characters[t] };
+	for (let { mood: e, edit: t } of n) if (t && (Object.hasOwn(d, e) ? d[e] : null) !== t.expectedRef) throw Error("目标差分已变动，请重新载入后再保存");
+	let f = n.flatMap(({ mood: n, draftRevision: i }) => i ? [{
 		key: [
 			e,
 			t,
@@ -226,63 +226,72 @@ async function M(e, t, n, r = "") {
 		],
 		revision: i
 	}] : []);
-	for (let { key: e, revision: t } of d) await v(i, e, t);
-	let f = new Set(c.imageIds), m = Array.from(crypto.getRandomValues(/* @__PURE__ */ new Uint32Array(3)), (e) => e.toString(36)).join("-");
-	function h(t, n) {
-		s.put(n, w(e, t)), f.add(t), c.bytes += n.size;
+	for (let { key: e, revision: t } of f) await v(o, e, t);
+	let m = new Set(l.imageIds), h = Array.from(crypto.getRandomValues(/* @__PURE__ */ new Uint32Array(3)), (e) => e.toString(36)).join("-");
+	function g(t, n) {
+		c.put(n, w(e, t)), m.add(t), l.bytes += n.size;
 	}
-	let g = [];
+	let _ = [];
+	if (i) {
+		if (d.默认 !== i.previous || !Object.values(d).includes(i.ref)) throw Error("差分已变化，请重载");
+		let e = p(d.默认 ?? "");
+		e && l.edits?.[e] && _.push(e), d.默认 = i.ref;
+	}
 	for (let [e, t] of n.entries()) {
-		let n = p(u[t.mood] ?? "");
-		n && c.edits?.[n] && g.push(n);
-		let r = `${j}${m}-${e}`, i = t.edit, o = i && i.source !== t.blob ? `${r}-source` : r;
-		i && o !== r && h(o, i.source), (c.edits ??= {})[r] = {
+		let n = p(d[t.mood] ?? "");
+		n && l.edits?.[n] && _.push(n);
+		let r = `${j}${h}-${e}`, i = t.edit, o = i && i.source !== t.blob ? `${r}-source` : r;
+		i && o !== r && g(o, i.source), (l.edits ??= {})[r] = {
 			sourceId: o,
 			cutout: i?.cutout ?? !1,
+			tolerance: i?.tolerance,
 			strokes: i?.strokes ?? []
-		}, h(r, t.blob), Object.defineProperty(u, t.mood, {
+		}, g(r, t.blob), Object.defineProperty(d, t.mood, {
 			value: a + r,
 			enumerable: !0,
 			configurable: !0,
 			writable: !0
 		});
 	}
-	r ? c.library.characterOutfits = {
-		...c.library.characterOutfits,
+	r ? l.library.characterOutfits = {
+		...l.library.characterOutfits,
 		[t]: {
-			...l,
+			...u,
 			[r]: {
-				...l?.[r],
-				moods: u
+				...u?.[r],
+				moods: d
 			}
 		}
-	} : c.library.characters = {
-		...c.library.characters,
-		[t]: u
+	} : l.library.characters = {
+		...l.library.characters,
+		[t]: d
 	};
-	let _ = JSON.stringify(c.library);
-	for (let t of g) {
-		if (_.includes("igs-gen:" + t)) continue;
-		let n = c.edits[t].sourceId;
-		delete c.edits[t];
+	let y = JSON.stringify(l.library);
+	for (let t of _) {
+		if (y.includes("igs-gen:" + t)) continue;
+		let n = l.edits[t].sourceId;
+		delete l.edits[t];
 		for (let r of /* @__PURE__ */ new Set([t, n])) {
-			if (_.includes("igs-gen:" + r)) continue;
-			let t = await C(s.get(w(e, r)));
-			t && (c.bytes -= t.size), s.delete(w(e, r)), f.delete(r);
+			if (y.includes("igs-gen:" + r)) continue;
+			let t = await C(c.get(w(e, r)));
+			t && (l.bytes -= t.size), c.delete(w(e, r)), m.delete(r);
 		}
 	}
-	c.imageIds = [...f], c.importedAt = Date.now(), o.put(c);
-	for (let { key: e } of d) i.objectStore("spriteDrafts").delete(e);
-	return await S(i), typeof window < "u" && window.dispatchEvent(new CustomEvent("stgal:packs-changed", { detail: { cardName: e } })), c;
+	l.imageIds = [...m], l.importedAt = Date.now(), s.put(l);
+	for (let { key: e } of f) o.objectStore("spriteDrafts").delete(e);
+	return await S(o), N(e), l;
 }
-async function N(e) {
+function N(e) {
+	typeof window < "u" && window.dispatchEvent(new CustomEvent("stgal:packs-changed", { detail: { cardName: e } }));
+}
+async function P(e) {
 	let t = (await x()).transaction("generated", "readwrite");
 	t.objectStore("generated").put(e), await S(t);
 }
-async function P(e) {
+async function F(e) {
 	return await C((await x()).transaction("generated", "readonly").objectStore("generated").get(e)) ?? null;
 }
-async function F(e) {
+async function I(e) {
 	let t = (await x()).transaction("generated", "readonly").objectStore("generated").index("chatId"), n = [];
 	return await new Promise((r, i) => {
 		let a = t.openCursor(IDBKeyRange.only(e));
@@ -297,33 +306,33 @@ async function F(e) {
 		}, a.onerror = () => i(a.error);
 	}), n;
 }
-async function I(e) {
+async function L(e) {
 	let t = (await x()).transaction("generated", "readwrite");
 	t.objectStore("generated").delete(e), await S(t);
 }
-async function L(e) {
+async function R(e) {
 	let t = (await x()).transaction("audio", "readwrite");
 	t.objectStore("audio").put(e), await S(t);
 }
-async function R() {
+async function z() {
 	return (await C((await x()).transaction("audio", "readonly").objectStore("audio").getAll())).sort((e, t) => e.createdAt - t.createdAt);
 }
-async function z(e) {
+async function B(e) {
 	let t = (await x()).transaction("audio", "readwrite");
 	t.objectStore("audio").delete(e), await S(t);
 }
-async function B(e) {
+async function V(e) {
 	let t = (await x()).transaction("live2d", "readwrite");
 	t.objectStore("live2d").put(e), await S(t);
 }
-async function V(e) {
+async function H(e) {
 	return await C((await x()).transaction("live2d", "readonly").objectStore("live2d").get(e)) ?? null;
 }
-async function H() {
+async function U() {
 	return (await C((await x()).transaction("live2d", "readonly").objectStore("live2d").getAll())).map(({ files: e, ...t }) => t).sort((e, t) => e.importedAt - t.importedAt);
 }
-async function U(e) {
+async function W(e) {
 	let t = (await x()).transaction("live2d", "readwrite");
 	t.objectStore("live2d").delete(e), await S(t);
 }
-export { p as C, a as S, B as _, g as a, M as b, V as c, H as d, O as f, N as g, E as h, z as i, D as l, _ as m, U as n, P as o, R as p, k as r, A as s, I as t, F as u, T as v, f as w, y as x, L as y };
+export { i as C, f as E, a as S, p as T, V as _, g as a, M as b, H as c, U as d, O as f, P as g, E as h, B as i, D as l, _ as m, W as n, F as o, z as p, k as r, A as s, L as t, I as u, T as v, s as w, y as x, R as y };

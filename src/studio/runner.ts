@@ -23,7 +23,7 @@ export interface SpriteBase {
 
 /** 底图与当前 DNA 是否匹配：外观、种子、尺寸任一改动都要重画底图 */
 export function dnaKey(dna: SpriteDna): string {
-    return `${dna.width}x${dna.height}|${dna.seed}|${dna.appearance.trim()}|${dna.negativePrompt.trim()}`;
+    return JSON.stringify([dna.name, dna.outfit, dna.width, dna.height, dna.seed, dna.appearance.trim(), dna.clothing, dna.negativePrompt.trim()]);
 }
 
 export async function drawSprite(

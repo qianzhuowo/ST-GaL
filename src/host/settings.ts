@@ -229,7 +229,7 @@ function normalizeStudio(raw: unknown): StGalSettings['studio'] {
     const dna: SpriteDna[] = [];
     for (const item of Array.isArray(src.dna) ? src.dna : []) {
         const d = normalizeDna(item);
-        if (d && !dna.some((x) => x.name === d.name)) dna.push(d);
+        if (d && !dna.some((x) => x.name === d.name && x.outfit === d.outfit)) dna.push(d);
     }
     const moods = Array.isArray(src.moods) ? src.moods.filter((m): m is string => typeof m === 'string' && MOOD_LABELS.includes(m)) : [...DEFAULT_MOODS];
     const tol = Math.round(Number(src.tolerance));

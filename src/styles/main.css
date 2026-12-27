@@ -45,7 +45,8 @@
 }
 
 /* ===== 阅读器遮罩与舞台壳 ===== */
-#stgal-root .stgal-overlay {
+#stgal-root .stgal-overlay,
+.stgal-studio-overlay {
     position: fixed;
     /* 尺寸写死视口，不靠 inset 拉伸：宿主（或其他扩展）给 html 加了 transform 时，fixed 会相对高度为 0 的 html 定位，
        inset:0 得到的是 0 高度，窄屏舞台会被推出上边（旧版 #igs-overlay 同样写死 100vw / 100dvh） */
@@ -54,6 +55,8 @@
     width: 100vw;
     height: 100vh;
     height: 100dvh;
+}
+#stgal-root .stgal-overlay {
     box-sizing: border-box;
     z-index: 4000;
     display: flex;
@@ -1496,12 +1499,31 @@
 #stgal-root .stgal-cg-regenerate:hover { opacity: 1; }
 
 /* ===== 立绘工坊 ===== */
-.stgal-studio-overlay { position: fixed; inset: 0; z-index: 10050; background: rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; }
-.stgal-studio { width: min(1100px, 96vw); height: min(860px, 94vh); display: flex; flex-direction: column; gap: 10px; padding: 14px; box-sizing: border-box;
-    background: var(--SmartThemeBlurTintColor, #1e1f24); color: var(--SmartThemeBodyColor, #eee); border: 1px solid var(--SmartThemeBorderColor, #444); border-radius: 12px; overflow: hidden; }
-.stgal-studio-head { display: flex; align-items: center; gap: 12px; }
-.stgal-studio-card { opacity: 0.7; font-size: 0.9em; flex: 1; }
-.stgal-studio-close { background: none; border: none; color: inherit; font-size: 1.2em; cursor: pointer; }
+.stgal-studio-overlay { z-index: 10050; background: rgba(0, 0, 0, 0.6); display: flex; align-items: center; justify-content: center; }
+#stgal-studio-root { color-scheme:dark; --studio-line:#41434b; --studio-accent:#f2cf95; --studio-panel:#25272f; --studio-muted:#bcbfc9; }
+.stgal-studio { width:min(1320px,96vw); height:min(930px,94dvh); display:flex; flex-direction:column; gap:14px; padding:18px; box-sizing:border-box;
+    background:#191b22; color:#f2f0ec; font:14px/1.45 system-ui,sans-serif; text-shadow:none; border:1px solid var(--studio-line); border-radius:16px; overflow:hidden; box-shadow:0 18px 70px #0006; }
+.stgal-studio *, .stgal-studio *::before,.stgal-studio *::after {box-sizing:border-box}
+.stgal-studio-head {display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;border-bottom:1px solid var(--studio-line);padding-bottom:12px}
+.stgal-studio-head b {font-size:18px;letter-spacing:.07em}
+.stgal-studio-head b::before {content:'◇';color:var(--studio-accent);margin-right:8px}
+.stgal-studio-card {color:var(--studio-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stgal-studio-head nav {display:flex;gap:4px;padding:3px;border-radius:10px;background:#101117}
+.stgal-studio-head nav button {flex:1;white-space:nowrap;background:none;border-color:transparent}
+.stgal-studio-head nav button[aria-pressed=true],.stgal-studio .primary {background:var(--studio-accent);color:#271d11;border-color:transparent;font-weight:600}
+.stgal-studio button.stgal-studio-close {background:none;border-color:transparent;font-size:18px}
+#stgal-studio-root .stgal-studio :is(button,select,input:not([type=checkbox],[type=range]),textarea) {font-family:inherit;min-height:36px;max-width:100%;box-shadow:none;text-shadow:none}
+#stgal-studio-root .stgal-studio :is(input:not([type=checkbox],[type=range]),textarea,select) {color:#f4f1ec;background:#17191f;border:1px solid var(--studio-line);border-radius:7px;padding:6px 9px}
+.stgal-studio :is(input,button,select,summary,textarea):focus-visible {outline:2px solid var(--studio-accent);outline-offset:-2px}
+.stgal-studio input {accent-color:var(--studio-accent)}
+.stgal-studio summary {cursor:pointer;color:var(--studio-accent)}
+.stgal-studio button:not(:disabled):hover {border-color:var(--studio-accent);filter:brightness(1.1)}
+@media(max-width:760px), (max-height:500px) {
+    .stgal-studio {width:100vw;height:100dvh;border:0;border-radius:0;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}
+    .stgal-studio-head{gap:4px 10px;padding-bottom:5px}
+    #stgal-studio-root .stgal-studio button {min-height:40px;padding:5px 8px}
+}
+@media(max-width:760px){.stgal-studio-head{grid-template-columns:auto minmax(0,1fr) auto}.stgal-studio-head nav{grid-area:2/1/3/-1}.stgal-studio-head b{font-size:16px}}
 .stgal-studio-form { display: flex; flex-direction: column; gap: 6px; }
 .stgal-studio-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .stgal-studio-row-top { align-items: flex-start; }
@@ -1511,7 +1533,7 @@
 .stgal-studio input.stgal-studio-seed { width: 120px; }
 .stgal-studio-moods { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.9em; }
 .stgal-studio-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.stgal-studio button { cursor: pointer; border-radius: 6px; border: 1px solid var(--SmartThemeBorderColor, #555); background: rgba(255,255,255,.08); color: inherit; padding: 5px 12px; }
+.stgal-studio button { cursor: pointer; border-radius: 6px; border:1px solid var(--studio-line); background:#30333e; color:inherit; padding:6px 10px; font:inherit; }
 .stgal-studio button:disabled { opacity: 0.45; cursor: default; }
 .stgal-studio-message { padding: 6px 10px; border-radius: 6px; background: rgba(80, 160, 90, 0.25); }
 .stgal-studio-grid { flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; align-content: start; }

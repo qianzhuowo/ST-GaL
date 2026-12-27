@@ -10,6 +10,9 @@ node_modules/
 !/dist/modules/*.js
 /dist/modules/*.test.js
 /dist/modules/*.spec.js
+/dist/modules/*.bench.js
+/dist/modules/*.local.js
+/dist/modules/*.debug.js
 
 # 本机配置（账号、路径、端口；模板见 scripts/local.config.example.json）
 scripts/local.config.json
@@ -111,4 +114,26 @@ blob-report/
 /scripts/.test-*
 /scripts/.scratch-*
 /tests/**/*.manual.local.*
-/dist/modules/*.bench.js
+
+# 隔离宿主、WebView2 用户目录与本地验收输出
+/st-qa/
+/tt-qa/
+*.WebView2/
+/playwright/.profiles/
+/screenshots/
+/traces/
+/test-results-*/
+/tests/.scratch/
+/scripts/.qa-*
+/*.zip
+/*.webm
+
+# 工具环境与缓存
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.yarn/unplugged/
+.yarn/install-state.gz
+.eslintcache
+.stylelintcache

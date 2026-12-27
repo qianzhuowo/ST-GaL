@@ -4343,6 +4343,7 @@ var jf = {
 function If(e, t) {
 	let n = [
 		...Ff(e.appearance),
+		...Ff(e.clothing ?? ""),
 		...Ff(jf[t] ?? t),
 		...Ff(Pf)
 	];
@@ -4354,6 +4355,8 @@ function Lf(e, t) {
 function Rf(e = "") {
 	return {
 		name: e,
+		outfit: "",
+		clothing: "",
 		appearance: "1girl, ",
 		negativePrompt: "lowres, bad anatomy, bad hands, text, watermark, multiple views, cropped",
 		seed: Math.floor(Math.random() * 0xffffffff),
@@ -4373,6 +4376,8 @@ function zf(e) {
 	};
 	return {
 		name: n,
+		outfit: typeof t.outfit == "string" ? t.outfit.trim() : "",
+		clothing: typeof t.clothing == "string" ? t.clothing.trim().slice(0, 2e3) : "",
 		appearance: typeof t.appearance == "string" ? t.appearance.slice(0, 4e3) : r.appearance,
 		negativePrompt: typeof t.negativePrompt == "string" ? t.negativePrompt.slice(0, 2e3) : r.negativePrompt,
 		seed: i(t.seed, r.seed, 0, 0xffffffff),
@@ -7869,7 +7874,7 @@ function I1(e) {
 	let t = e && typeof e == "object" ? e : {}, n = [];
 	for (let e of Array.isArray(t.dna) ? t.dna : []) {
 		let t = zf(e);
-		t && !n.some((e) => e.name === t.name) && n.push(t);
+		t && !n.some((e) => e.name === t.name && e.outfit === t.outfit) && n.push(t);
 	}
 	let r = Array.isArray(t.moods) ? t.moods.filter((e) => typeof e == "string" && Mf.includes(e)) : [...Nf], i = Math.round(Number(t.tolerance)), a = Math.round(Number(t.strength) * 100) / 100;
 	return {
@@ -7929,4 +7934,4 @@ function H1(e) {
 function U1(e) {
 	e.ctx().saveSettingsDebounced();
 }
-export { Qg as $, Gp as $t, N_ as A, Wf as An, Xm as At, C_ as B, Ef as Bn, _h as Bt, J_ as C, Sp as Cn, Mh as Ct, E_ as D, Xf as Dn, ch as Dt, K_ as E, bp as En, lh as Et, c_ as F, If as Fn, hh as Ft, $g as G, Xd as Gn, dm as Gt, b_ as H, Af as Hn, dh as Ht, g_ as I, Rf as In, mh as It, a_ as J, me as Jn, mm as Jt, t_ as K, ef as Kn, fm as Kt, d_ as L, zf as Ln, xh as Lt, M_ as M, Qf as Mn, th as Mt, k_ as N, qf as Nn, ph as Nt, D_ as O, Uf as On, qm as Ot, y_ as P, Mf as Pn, $m as Pt, Gg as Q, Xp as Qt, T_ as R, Lf as Rn, Sh as Rt, W_ as S, Cp as Sn, ng as St, G_ as T, dp as Tn, rg as Tt, w_ as U, bf as Un, rh as Ut, v_ as V, kf as Vn, ih as Vt, e_ as W, af as Wn, sh as Wt, zg as X, Kp as Xt, s_ as Y, xe as Yn, hm as Yt, Ug as Z, Hp as Zt, c1 as _, xp as _n, Tg as _t, D1 as a, sm as an, Vg as at, F_ as b, Ep as bn, Ch as bt, _1 as c, Bp as cn, og as ct, f1 as d, Pp as dn, Sg as dt, nm as en, Zg as et, b1 as f, Ip as fn, Cg as ft, i1 as g, wp as gn, bg as gt, u1 as h, $f as hn, hg as ht, O1 as i, tm as in, Hg as it, j_ as j, Jf as jn, Zm as jt, O_ as k, Gf as kn, Jm as kt, y1 as l, Fp as ln, sg as lt, s1 as m, tp as mn, vg as mt, N1 as n, Zp as nn, qg as nt, k1 as o, am as on, ig as ot, m1 as p, ep as pn, _g as pt, r_ as q, he as qn, Km as qt, U1 as r, im as rn, Kg as rt, g1 as s, Dp as sn, ag as st, M1 as t, um as tn, Wg as tt, v1 as u, Np as un, mg as ut, d1 as v, fp as vn, Eg as vt, X_ as w, yp as wn, $h as wt, z_ as x, Tp as xn, wh as xt, L_ as y, vp as yn, xg as yt, u_ as z, pf as zn, bh as zt };
+export { Qg as $, Gp as $t, N_ as A, Wf as An, Xm as At, C_ as B, pf as Bn, _h as Bt, J_ as C, Sp as Cn, Mh as Ct, E_ as D, Xf as Dn, ch as Dt, K_ as E, bp as En, lh as Et, c_ as F, Mf as Fn, hh as Ft, $g as G, af as Gn, dm as Gt, b_ as H, kf as Hn, dh as Ht, g_ as I, If as In, mh as It, a_ as J, he as Jn, mm as Jt, t_ as K, Xd as Kn, fm as Kt, d_ as L, Rf as Ln, xh as Lt, M_ as M, Qf as Mn, th as Mt, k_ as N, qf as Nn, ph as Nt, D_ as O, Uf as On, qm as Ot, y_ as P, Nf as Pn, $m as Pt, Gg as Q, Xp as Qt, T_ as R, zf as Rn, Sh as Rt, W_ as S, Cp as Sn, ng as St, G_ as T, dp as Tn, rg as Tt, w_ as U, Af as Un, rh as Ut, v_ as V, Ef as Vn, ih as Vt, e_ as W, bf as Wn, sh as Wt, zg as X, xe as Xn, Kp as Xt, s_ as Y, me as Yn, hm as Yt, Ug as Z, Hp as Zt, c1 as _, xp as _n, Tg as _t, D1 as a, sm as an, Vg as at, F_ as b, Ep as bn, Ch as bt, _1 as c, Bp as cn, og as ct, f1 as d, Pp as dn, Sg as dt, nm as en, Zg as et, b1 as f, Ip as fn, Cg as ft, i1 as g, wp as gn, bg as gt, u1 as h, $f as hn, hg as ht, O1 as i, tm as in, Hg as it, j_ as j, Jf as jn, Zm as jt, O_ as k, Gf as kn, Jm as kt, y1 as l, Fp as ln, sg as lt, s1 as m, tp as mn, vg as mt, N1 as n, Zp as nn, qg as nt, k1 as o, am as on, ig as ot, m1 as p, ep as pn, _g as pt, r_ as q, ef as qn, Km as qt, U1 as r, im as rn, Kg as rt, g1 as s, Dp as sn, ag as st, M1 as t, um as tn, Wg as tt, v1 as u, Np as un, mg as ut, d1 as v, fp as vn, Eg as vt, X_ as w, yp as wn, $h as wt, z_ as x, Tp as xn, wh as xt, L_ as y, vp as yn, xg as yt, u_ as z, Lf as zn, bh as zt };

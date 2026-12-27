@@ -7,6 +7,8 @@ export interface SpriteDna {
     name: string;
     /** 固定外观标签：发色/瞳色/发型/服装/体型等 */
     appearance: string;
+    outfit?: string;
+    clothing?: string;
     negativePrompt: string;
     seed: number;
     width: number;
@@ -53,7 +55,7 @@ const COMPOSITION = 'solo, standing, cowboy shot, looking at viewer, simple back
 const splitTags = (s: string) => s.split(/[,，\n]/).map((t) => t.trim()).filter(Boolean);
 
 export function buildSpritePrompt(dna: SpriteDna, mood: string): string {
-    const tags = [...splitTags(dna.appearance), ...splitTags(MOOD_TAGS[mood] ?? mood), ...splitTags(COMPOSITION)];
+    const tags = [...splitTags(dna.appearance), ...splitTags(dna.clothing ?? ''), ...splitTags(MOOD_TAGS[mood] ?? mood), ...splitTags(COMPOSITION)];
     return [...new Set(tags)].join(', ');
 }
 
@@ -65,6 +67,7 @@ export function variantSeed(base: number, attempt: number): number {
 export function defaultDna(name = ''): SpriteDna {
     return {
         name,
+        outfit: '', clothing: '',
         appearance: '1girl, ',
         negativePrompt: 'lowres, bad anatomy, bad hands, text, watermark, multiple views, cropped',
         seed: Math.floor(Math.random() * 4294967295),
@@ -88,6 +91,8 @@ export function normalizeDna(raw: unknown): SpriteDna | null {
     };
     return {
         name,
+        outfit: typeof src.outfit === 'string' ? src.outfit.trim() : '',
+        clothing: typeof src.clothing === 'string' ? src.clothing.trim().slice(0, 2000) : '',
         appearance: typeof src.appearance === 'string' ? src.appearance.slice(0, 4000) : base.appearance,
         negativePrompt: typeof src.negativePrompt === 'string' ? src.negativePrompt.slice(0, 2000) : base.negativePrompt,
         seed: int(src.seed, base.seed, 0, 4294967295),

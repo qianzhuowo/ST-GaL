@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue';
 import { type AuthorFrame, type PlayerFrame, type FrameEdges, type Region } from '@/stage/framing';
 
 const props = defineProps<{
+    authorOnly?: boolean;
     url: string;
     baseUrl: string;
     author: AuthorFrame;
@@ -84,7 +85,7 @@ function setField(field: keyof Region, event: Event) {
     <div class="editor">
         <div class="choices pane-picker" role="group" aria-label="取景工作区">
             <button type="button" :aria-pressed="pane === 'author'" @click="pane = 'author'">作者框选</button>
-            <button type="button" :aria-pressed="pane === 'player'" @click="pane = 'player'">预览与校准</button>
+            <button type="button" :aria-pressed="pane === 'player'" @click="pane = 'player'">{{ authorOnly ? '预览' : '预览与校准' }}</button>
         </div>
         <div class="pair workspace" :data-pane="pane">
             <section aria-label="作者取景">
@@ -128,6 +129,7 @@ function setField(field: keyof Region, event: Event) {
 
             <section aria-label="预览与玩家调节">
                 <FramePreview v-model="mode" v-bind="props" />
+                <template v-if="!authorOnly">
                 <div class="choices" role="group" aria-label="玩家调节布局">
                     <button type="button" :aria-pressed="layout === 'adv'" @click="editLayout('adv')">ADV 调节</button>
                     <button type="button" :aria-pressed="layout === 'nvl'" @click="editLayout('nvl')">NVL 调节</button>
@@ -142,9 +144,10 @@ function setField(field: keyof Region, event: Event) {
                     <label><input v-model="adjustment.fixed" type="checkbox"> 固定并覆盖自动取景</label>
                     <button type="button" @click="Object.assign(adjustment, { x: 0, y: 0, zoom: 100, fixed: false })">还原 {{ layout.toUpperCase() }}</button>
                 </div>
+                </template>
             </section>
         </div>
-        <section aria-label="边缘处理">
+        <section v-if="!authorOnly" aria-label="边缘处理">
             <div class="row">
                 <label><strong>全局柔边</strong>
                     <select v-model="edges.mode">
