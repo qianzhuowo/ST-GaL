@@ -33,20 +33,41 @@
 #stgal-root [data-home]:where(:not([data-home=european])) button:is(:hover,:focus-visible,:active) { background:color-mix(in srgb,currentColor 16%,transparent); }
 [data-home]::before,[data-home]::after { pointer-events:none; position:absolute; font:600 clamp(10px,1cqw,16px) monospace; letter-spacing:.18em; z-index:1; }
 
-/* 机能：网格底、斜切主图、横贯两栏的网点票签。 */
-[data-home=tactical] {
-    --layout:'art . menu .' minmax(230px,1fr) / 54% 6% 35% 5%;
-    --paper:linear-gradient(#ffffff0b 1px,transparent 1px) 0 0/36px 36px,linear-gradient(90deg,#ffffff0b 1px,transparent 1px) 0 0/36px 36px,#161513;
+/* 机能：票签承载真实标题；签名与轨迹不参与文字测量。 */
+.stgal-home button i { display:none; }
+:is([data-home=tactical],[data-home^=magazine],[data-home=orbit]) button i {
+    display:block; float:right; font:700 clamp(10px,1cqw,16px)/2 monospace; letter-spacing:.19em; opacity:.72;
 }
-[data-home=tactical]::before { content:'ST-GaL   //   MAIN MENU'; top:6%; right:5%; color:var(--accent); }
-[data-home=tactical]::after { content:''; right:5%; bottom:6%; width:12%; height:3%; background:repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 3px,#fff 3px 6px,transparent 6px 8px); }
+#stgal-root .stgal-home[data-home=tactical] {
+    --layout:'art . menu .' minmax(245px,1fr) / 52% 7% 36% 5%;
+    --accent:color-mix(in srgb,var(--cover,#ffab28) 18%,#ffc449);
+    --paper:linear-gradient(#ffffff0a 1px,transparent 1px) 0 0/4cqw 4cqw,linear-gradient(90deg,#ffffff0a 1px,transparent 1px) 0 0/4cqw 4cqw,radial-gradient(ellipse at bottom right,var(--glow),transparent 80%),#171512;
+}
+[data-home=tactical]::before { content:'ST—GaL   /   VISUAL NOVEL     +     MAIN MENU'; top:6%; right:5%; color:var(--accent); }
+[data-home=tactical]::after { content:'PROLOGUE   /   01'; right:5%; bottom:5%; padding-left:12cqw; background:repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 3px,#fff 3px 6px,transparent 6px 8px) left/10cqw 100% no-repeat; }
 [data-home=tactical] .stgal-home-art { clip-path:polygon(0 0,100% 0,78% 100%,0 100%); }
-#stgal-root .stgal-home[data-home=tactical] h1 {
-    grid-area:art; align-self:end; margin:0 -4% 6cqh 0; padding:3cqh 6cqw 3cqh 4cqw;
-    color:#101319; background:radial-gradient(#1112 1px,transparent 1.6px) 0 0/6px 6px,var(--accent);
-    clip-path:polygon(0 0,100% 0,96% 100%,0 100%); max-block-size:calc(3.7em + 6cqh);
+[data-home=tactical] .stgal-home-print { mask-image:linear-gradient(100deg,#000 80%,transparent 80.2%),radial-gradient(#000 1px,transparent 1.5px); mask-size:100% 100%,4px 4px; }
+[data-home=tactical] .stgal-home-art::after { content:''; position:absolute; inset:0; border:1px solid transparent; background:var(--accent); clip-path:polygon(94% 0,94.5% 0,72.5% 100%,72% 100%); }
+.flight { position:absolute; right:0; bottom:10%; width:56%; height:42%; color:var(--accent); opacity:.68; pointer-events:none; }
+.ticket { position:relative; grid-area:art; align-self:end; margin:0 -9% 7cqh 0; padding:3cqh 6cqw 3cqh 4cqw; isolation:isolate; color:#181411; }
+.ticket::before,.ticket::after { content:''; position:absolute; inset:0; z-index:-1; background:var(--accent); clip-path:polygon(0 0,100% 0,95% 100%,0 100%); }
+.ticket::after { background:radial-gradient(#23160788 23%,transparent 28%) 0 0/8px 8px; mask:linear-gradient(105deg,transparent 48%,#000 95%); }
+.signature { position:absolute; bottom:86%; width:83%; left:9%; color:white; transform:rotate(-5deg); pointer-events:none; filter:drop-shadow(0 2px 3px #24190566); }
+.imprint { font:700 clamp(9px,1cqw,16px) monospace; letter-spacing:.22em; margin-bottom:1cqh; }
+#stgal-root .ticket h1[title] { --headline:500 min(5.6cqw,8cqh)/1.08 'Microsoft YaHei',sans-serif; text-wrap:balance; }
+.ticket h1 span { display:inline-block; }
+.ticket h1 span:nth-child(3n) { font-size:.73em; }
+.ticket h1 span:first-child,.ticket h1 span:last-child { font-size:1.26em; font-weight:800; transform:rotate(-6deg); }
+#stgal-root .stgal-home[data-home=tactical] button { font-size:clamp(18px,min(2.35cqw,5cqh),40px); padding-block:1.7cqh; }
+#stgal-root .stgal-home[data-home=tactical] button:first-child { color:var(--accent); font-weight:700; }
+@media (prefers-reduced-motion:no-preference) {
+    .signature path { stroke-dasharray:1; animation:sign-in 1.25s ease-out; }
+    .flight circle { animation:beacon 2s alternate infinite; }
+    :is([data-home=tactical],[data-home^=magazine],[data-home=orbit]) button { transition:padding-left .22s,background-color .22s; }
+    #stgal-root .stgal-home:is([data-home=tactical],[data-home^=magazine],[data-home=orbit]) button:is(:hover,:focus-visible) { padding-left:1em; }
 }
-[data-home=tactical] h1::before { content:'Story / Prologue'; display:block; font:italic 600 .52em Georgia,serif; letter-spacing:.04em; margin-bottom:.35em; }
+@keyframes sign-in { from { stroke-dashoffset:1; } }
+@keyframes beacon { to { opacity:.28; } }
 
 /* 双刊共用版心，左栏菜单，底边通栏标题。 */
 [data-home^=magazine] {
@@ -54,9 +75,30 @@
     box-sizing:border-box; padding:3cqh 3cqw; column-gap:3cqw; row-gap:2cqh;
 }
 #stgal-root [data-home=magazine].stgal-home { --paper:#f3ede3; --type:#28221d; --accent:color-mix(in srgb,var(--cover,#ad6c22) 80%,#111); }
-[data-home^=magazine]::before { position:relative; grid-area:brand; content:'GaL'; align-self:start; font:900 min(16cqw,24cqh)/.84 Georgia,serif; letter-spacing:-.11em; color:var(--accent); }
+[data-home^=magazine] .folio { grid-area:brand; display:flex; justify-content:space-between; align-items:center; color:var(--accent); }
+.folio strong { position:relative; font:900 min(18cqw,26cqh)/.85 Georgia,serif; }
+.folio em { position:absolute; inset:45% -4% auto 8%; background:var(--accent); color:var(--paper,#11141c); text-align:center; font:900 .098em/1.25 Georgia,serif; letter-spacing:.19em; }
+.folio div { font:700 clamp(9px,.93cqw,16px)/1.6 monospace; text-align:right; letter-spacing:.08em; }
+.folio b { display:block; border-top:1px solid; margin-top:.6em; padding-top:.6em; }
+[data-home^=magazine] nav::before { content:'CONTENTS     /     目 次'; white-space:pre; font:700 11px monospace; letter-spacing:.2em; border-bottom:2px solid; padding-bottom:.8em; }
+#stgal-root .stgal-home[data-home^=magazine] button:first-child { color:var(--accent); font-weight:bold; font-size:clamp(18px,2.25cqw,36px); }
+[data-home^=magazine] button::before { content:none; }
+[data-home^=magazine] .stgal-home-art::before { content:''; position:absolute; z-index:1; inset:auto 1em 1em auto; width:76px; height:20px; background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 3px,#111 3px 4px,#fff 4px 7px); border:5px solid white; }
 [data-home^=magazine] .stgal-home-art::after { content:'ST-GaL    /    ISSUE 01     +     VISUAL NOVEL'; position:absolute; right:0; top:0; padding:12px 6px; writing-mode:vertical-rl; background:var(--paper,#11141c); color:var(--type); font:10px monospace; letter-spacing:.16em; }
-[data-home^=magazine] h1 { border-top:2px solid; padding-top:.15em; }
+#stgal-root .stgal-home[data-home^=magazine] h1 { border-top:2px solid; padding-top:.15em; color:var(--accent); }
+[data-home^=magazine] .stgal-home-art .stgal-home-print img { object-position:50% 25%; }
+@container stgal-stage (orientation:landscape) and (min-height:540px) {
+    [data-home=tactical] nav { align-self:start; margin-top:16cqh; }
+    #stgal-root .stgal-home[data-home=tactical] button { padding-block:1.25cqh; font-size:min(2.3cqw,3.8cqh); }
+    .ticket { grid-column:1/-1; margin:0 0 12cqh 31%; padding:3cqh 4cqw 3cqh 7cqw; }
+    .ticket::before,.ticket::after { clip-path:polygon(5% 0,100% 0,100% 100%,0 100%); }
+    .signature { width:min(62cqw,91cqh); left:-27cqw; bottom:85%; transform:rotate(-2deg); }
+    #stgal-root .ticket h1[title] { --headline:500 min(5.8cqw,8cqh)/1.08 sans-serif; max-block-size:1.55em; }
+    #stgal-root .ticket h1[title].long { font-size:min(2.3cqw,3.6cqh); max-block-size:3.4em; }
+    [data-home^=magazine] .folio { grid-column:1; }
+    [data-home^=magazine] nav::after { content:'Nº 01    /    THE OPENING ISSUE'; color:var(--accent); margin-top:4cqh; font:700 11px monospace; letter-spacing:.16em; }
+    [data-home^=magazine] .stgal-home-art .stgal-home-print img { transform:scale(1.16); transform-origin:50% 33%; }
+}
 
 /* 全幅画刊和文艺共用底部菜单。 */
 [data-home=poster],[data-home=literary] {
@@ -68,7 +110,18 @@
 :is([data-home=poster],[data-home=literary]) nav { display:flex; justify-content:center; flex-wrap:wrap; gap:1cqw; }
 #stgal-root .stgal-home:is([data-home=poster],[data-home=literary]) button { border:0; text-align:center; padding-inline:1.6em; }
 .stgal-home:is([data-home=poster],[data-home=literary]) button::before { content:none; }
-[data-home=poster]::before { content:'ST—GaL'; top:3%; inset-inline:0; font:900 min(17cqw,18cqh)/1 Georgia,serif; letter-spacing:-.05em; }
+[data-home=poster]::before { content:'G A L'; top:2%; inset-inline:0; font:900 min(24cqw,17cqh)/1 Georgia,serif; letter-spacing:-.06em; }
+[data-home=poster] h1::before { content:'ST—GaL     /     STORIES BETWEEN THE LINES'; display:block; font:700 clamp(9px,1cqw,15px)/2 monospace; letter-spacing:.2em; }
+[data-home=poster] nav::after { content:'EDITION  01    ────     VISUAL NOVEL SERIES'; position:absolute; top:calc(100% + 2cqh); font:10px monospace; letter-spacing:.18em; }
+[data-home=literary] h1::before { content:'序 章'; display:block; inline-size:max-content; font:400 .45em/1.4 SimSun,serif; padding:.35em; margin:0 0 1em auto; border:1px solid; }
+#stgal-root .stgal-home[data-home=literary] button:first-child { font:500 clamp(18px,2cqw,38px) Georgia,SimSun,serif; }
+.stgal-home[data-home=literary] button:first-child::after { content:'　⟶'; position:static; color:var(--accent); border:none; background:none; }
+[data-home=literary] button { text-shadow:0 1px 5px #000; }
+[data-home=poster] .stgal-home-art .stgal-home-print img { object-position:50% 33%; }
+[data-home=literary] .stgal-home-art .stgal-home-print img { object-position:50% 36%; }
+[data-home=european]::after { content:''; inset:2cqh 1.5cqw; border:1px solid color-mix(in srgb,var(--gold) 46%,transparent); outline:1px solid var(--glow); outline-offset:4px; }
+[data-home=european] .stgal-home-page::after { content:'✧    ───    ❦    ───    ✧'; display:block; color:var(--gold); margin-top:2cqh; letter-spacing:.22em; }
+
 [data-home=poster]::after { content:'01     /     THE STORY BEGINS     +     VISUAL NOVEL'; writing-mode:vertical-rl; left:0; top:0; bottom:0; background:var(--accent); color:#111; padding:.5em; }
 #stgal-root .stgal-home[data-home=poster] button:first-child { background:var(--accent); color:#10121a; font-weight:800; }
 #stgal-root .stgal-home[data-home=literary] { --headline:400 clamp(18px,4.4cqh,48px)/1.45 SimSun,serif; --tracking:.18em; font-family:SimSun,serif; }
@@ -90,19 +143,34 @@
     [data-home=orbit] .stgal-home-art::after { animation:orbit-scan 24s linear infinite; }
 }
 @keyframes orbit-scan { to { transform:rotate(360deg); } }
+[data-home=orbit] .stgal-home-art::before { content:''; position:absolute; inset:2%; border-radius:50%; background:repeating-conic-gradient(var(--accent) 0 .3deg,transparent .3deg 3deg); mask:radial-gradient(closest-side,transparent 96%,black 96%); }
 [data-home=orbit] nav { gap:6px; }
+[data-home=orbit] h1::before { content:'◈    SIGNAL LOCKED   /   01'; display:block; color:var(--accent); font:600 clamp(10px,1cqw,15px)/2.5 monospace; letter-spacing:.18em; }
+[data-home=orbit]::after { content:'＋    NAV  /  ONLINE    ━━━   ▰ ▰ ▰'; bottom:2%; right:6%; color:var(--accent); }
+
 #stgal-root .stgal-home[data-home=orbit] button { background:#173544; border-left:3px solid var(--accent); clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%); }
 #stgal-root .stgal-home[data-home=orbit] button:is(:first-child,:hover,:focus-visible) { color:#041824; background:var(--accent); }
 [data-home=orbit] button:is(:first-child,:hover,:focus-visible)::before { color:inherit; }
 
 @container stgal-stage (orientation:portrait) {
-    [data-home=tactical] { --layout:'art art art' minmax(32cqh,1fr) 'title title title' auto '. menu .' auto '. . .' 6cqh / 6% 88% 6%; --headline:800 7.5cqw/1.2 sans-serif; }
+    #stgal-root .stgal-home[data-home=tactical] { --layout:'art art art' minmax(31cqh,1fr) 'title title title' auto '. menu .' auto '. . .' 6cqh / 6% 88% 6%; }
     [data-home=tactical] .stgal-home-art { clip-path:none; }
+    [data-home=tactical] .stgal-home-print { mask:none; }
+    [data-home=tactical] .stgal-home-art::after { display:none; }
     [data-home=tactical]::before { top:2%; color:white; text-shadow:0 1px 4px black; }
-    [data-home=tactical]::after { bottom:2%; height:2%; width:22%; }
-    #stgal-root .stgal-home[data-home=tactical] h1 { grid-area:title; margin:-4cqh 0 2cqh; clip-path:none; transform:skewY(-4deg); }
+    [data-home=tactical]::after { bottom:2%; }
+    .flight { bottom:26%; width:100%; }
+    .ticket h1:not(.long) { max-inline-size:6.5em; }
+    .ticket { grid-area:title; margin:-3cqh 0 3cqh; transform:skewY(-5deg); padding-inline:7cqw; }
+    .ticket::before,.ticket::after { clip-path:none; }
+    .signature { width:86%; bottom:90%; transform:none; }
+    #stgal-root .ticket h1[title] { --headline:500 10.8cqw/1.1 sans-serif; }
+    #stgal-root .stgal-home[data-home=tactical] button { font-size:clamp(17px,5cqw,28px); padding-block:1.1cqh; }
+    :is([data-home^=magazine],[data-home=orbit]) button:not(:first-child) i { display:none; }
     [data-home^=magazine] { --layout:'brand .' 11cqh '. art' minmax(25cqh,1fr) 'title title' auto 'menu menu' auto / 14% 1fr; --headline:800 8cqw/1.2 sans-serif; }
-    [data-home^=magazine]::before { font-size:11cqh; }
+    [data-home^=magazine] .folio { grid-column:1/-1; }
+    .folio strong { font-size:12cqh; }
+    [data-home^=magazine] nav::before { display:none; }
     [data-home^=magazine]::after { content:'01 / SPRING'; writing-mode:vertical-rl; top:20%; left:7%; }
     [data-home^=magazine] nav,[data-home=orbit] nav { grid-template-columns:1fr 1fr; }
     [data-home^=magazine] button:first-child,[data-home=orbit] button:first-child { grid-column:1/-1; }
@@ -111,11 +179,14 @@
     :is([data-home=poster],[data-home=literary]) nav { display:grid; grid-template-columns:1fr 1fr; justify-self:stretch; }
     :is([data-home=poster],[data-home=literary]) button:first-child { grid-column:1/-1; }
     [data-home=poster]::after { padding:.2em; }
+    [data-home=literary] h1::before { margin:0 auto 1em; }
     [data-home=orbit] { --layout:'. . .' 9cqh '. art .' minmax(44cqh,1fr) '. title .' auto '. menu .' auto '. . .' 5cqh / 6% 88% 6%; --headline:800 8cqw/1.2 sans-serif; row-gap:2cqh; }
     [data-home=orbit] .stgal-home-art { width:min(80cqw,42cqh); }
     [data-home=orbit]::before { top:4%; }
 }
 @container stgal-stage (max-height:460px) {
+    .signature { width:60%; bottom:83%; }
+    .folio b,[data-home^=magazine] nav::before,[data-home=orbit] h1::before,[data-home=european] .stgal-home-page::after { display:none; }
     [data-home=tactical]::before { top:2%; }
     [data-home=tactical]::after { bottom:2%; }
     #stgal-root [data-home]:where(:not([data-home=european])) h1.long { max-block-size:calc(2.5em + 6cqh); }

@@ -54,14 +54,32 @@ function sampleCover(event: Event) {
         </div>
         <div class="stgal-home-page">
             <small v-if="variant === 'european'">✦　 ST-GaL　 /　 VISUAL NOVEL</small>
-            <h1 :title="title" :class="{ long: title.length > 12 }">{{ title }}</h1>
+            <div v-if="variant.startsWith('magazine')" class="folio" aria-hidden="true">
+                <strong>G<em>ST · GaL</em></strong>
+                <div>VISUAL NOVEL<br>COLLECTION　/　01<br><b>創 刊 号</b></div>
+            </div>
+            <template v-if="variant === 'tactical'">
+                <svg class="flight" aria-hidden="true" viewBox="0 0 1000 400" preserveAspectRatio="none" fill="none" stroke="currentColor">
+                    <path d="M0 24 C440 -60 650 420 1000 335"/>
+                    <circle cx="811" cy="321" r="5" fill="currentColor"/>
+                </svg>
+                <div class="ticket">
+                    <!-- 手绘 Story Line 字标，独立于设备字体。 -->
+                    <svg class="signature" aria-hidden="true" viewBox="0 0 438 84" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path pathLength="1" d="M80 23C112 -9 14 10 25 28C32 39 91 36 67 54C42 73 -22 59 29 46L95 33M105 8Q58 88 111 41M73 32L132 24M131 34C126 20 99 52 115 55C129 58 140 24 126 34Q127 48 151 36L142 54Q163 21 169 32Q163 45 180 34Q158 75 204 32C184 88 156 87 170 69L235 35M235 45C286 13 289 -7 269 9Q255 20 238 58Q263 45 298 60M307 29Q282 75 325 31L316 54Q353 10 339 41Q330 65 362 36C378 13 389 34 359 40Q350 68 429 24M313 16L315 13M238 70Q298 55 405 62"/>
+                    </svg>
+                    <div class="imprint" aria-hidden="true">ST—GaL　 /　 STORY FILE　＋　01</div>
+                    <h1 :title="title" :class="{ long: title.length > 9 }"><template v-if="/^[\u3400-\u9fff]{2,9}$/.test(title)"><span v-for="(char,i) in title" :key="i">{{ char }}</span></template><template v-else>{{ title }}</template></h1>
+                </div>
+            </template>
+            <h1 v-else :title="title" :class="{ long: title.length > 12 }">{{ title }}</h1>
             <nav aria-label="故事菜单">
-                <button type="button" @click="store.indexJump('first')">开始游戏</button>
+                <button type="button" @click="store.indexJump('first')">开始游戏<i aria-hidden="true">START</i></button>
                 <button v-if="store.home.value === 'menu'" type="button" @click="store.continueReading()">
-                    继续阅读 <small v-if="store.position.value">第 {{ store.resumeOffer.value?.floor ?? store.position.value.floor }} 楼</small>
+                    继续阅读<i aria-hidden="true">RESUME</i> <small v-if="store.position.value">第 {{ store.resumeOffer.value?.floor ?? store.position.value.floor }} 楼</small>
                 </button>
-                <button type="button" @click="store.openIndex('saves')">读取存档</button>
-                <button type="button" @click="openSettingsOverlay()">游戏设置</button>
+                <button type="button" @click="store.openIndex('saves')">读取存档<i aria-hidden="true">LOAD</i></button>
+                <button type="button" @click="openSettingsOverlay()">游戏设置<i aria-hidden="true">CONFIG</i></button>
             </nav>
         </div>
     </section>
@@ -119,7 +137,7 @@ function sampleCover(event: Event) {
     transform-origin:left; scale:0 1;
 }
 .stgal-home button:first-child::after { scale:1; border-block:1px solid var(--ink); }
-.stgal-home button:first-child::before { content:'◆'; }
+.stgal-home[data-home=european] button:first-child::before { content:'◆'; }
 .stgal-home button:is(:hover,:focus-visible,:active)::after { scale:1; background-color:var(--glow); }
 #stgal-root .stgal-home button:focus-visible { outline:2px solid currentColor; }
 @media (prefers-reduced-motion:no-preference) {
