@@ -29,6 +29,7 @@ export interface ReaderSettings {
     /** 纵向阅读每次出几页（1 = 旧版「连续播放」关） */
     perTap: number;
     /** 窄屏自动纵向（旧版 logReader.on）：舞台宽 ≤ 640 时用纵向，宽了回到用户选的布局 */
+    autoHome: boolean;
     autoLog: boolean;
     /** 纵向底纱高度（占画面高 %）与浓度（不透明度 %），取 LOG_PERCENTS */
     veil: number;
@@ -197,6 +198,7 @@ function normalizeReader(raw: unknown): ReaderSettings {
     return {
         window: normalizeWindowMode(src.window),
         perTap: normalizePerTap(src.perTap),
+        autoHome: src.autoHome !== false,
         autoLog: src.autoLog === true,
         veil: normalizePercent(src.veil, VEIL_DEFAULT),
         density: normalizePercent(src.density, DENSITY_DEFAULT),

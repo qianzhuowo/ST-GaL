@@ -146,3 +146,10 @@ __pycache__/
 /playwright/.sessions/
 /dist/modules/*.mock.js
 /dist/modules/*.stories.js
+
+# 浏览器隔离验收与本地 Vite 产物
+/tests/.playwright/
+/tests/videos/
+/playwright/.user-data/
+/dist/modules/*.fixture.js
+/dist/modules/*.e2e.js

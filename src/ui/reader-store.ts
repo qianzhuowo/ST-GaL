@@ -170,6 +170,11 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     const savesVersion = ref(0);
     /** 打开演出后的自动定位不算「读到」：用户第一次翻页 / 选了续读提示 / 提示收起后才开始记。
      *  记录是显式的（go / 跟随新内容 / 收起提示时调 noteCursor），不 watch 游标：打开、重建脚本时的定位不会被误记 */
+    const home = ref<'opening' | 'menu' | ''>('');
+    function continueReading(): void {
+        if (resumeOffer.value) acceptResume();
+        else home.value = '';
+    }
     let armed = false;
     let openedChat: string | null = null;
 
@@ -200,7 +205,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     const hasNextTurn = computed(() => turnTarget(1) >= 0);
 
     function noteCursor(): void {
-        if (!armed) return;
+        if (!armed || home.value) return;
         const pos = positionAt(steps.value, cursor.value, floorTextOf, streamingFloor(host), pagesByFloor.value);
         if (!pos) return;
         progress.note({ ...pos, streaming: pos.floor === streamingFloor(host) });
@@ -336,6 +341,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     /** 把游标放到某个可见步（日志点选、续读、跳楼都走这里）；forward = 顺着往下读（只有 next 传 true） */
     function go(index: number, forward = false): void {
         if (index < 0 || index >= steps.value.length) return;
+        home.value = '';
         arm();
         resumeOffer.value = null;
         // 用户导航：Esc 收起的选项下次回到最后一页时重新显示；高亮清掉
@@ -467,6 +473,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
         }
         spokenSides.length = prefix;
         if (chatChanged) {
+            home.value = '';
             chatEpoch.value++;
             // 打开演出或演出中切了聊天：换到这个聊天的进度，自动定位到最新，再决定要不要提示续读
             openedChat = chatId;
@@ -491,11 +498,15 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
                 return;
             }
             placeOnOpen();
+            if (settings.reader.autoHome && !progress.last() && position.value?.floor === 0 && !generating.value) {
+                home.value = 'opening';
+            }
             return;
         }
         steps.value = built;
         const last = lastVisibleIndex(built);
         const latestVisible = built[last];
+        if (!latestVisible) home.value = '';
         if (follow.value && latestVisible && (!before || latestVisible.floor > before.floor)) {
             go(floorEdge(pagesByFloor.value, latestVisible.floor, 'first'), true);
             return;
@@ -901,7 +912,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     }
 
     return {
-        steps, cursor, layout, chosenLayout, autoLog, stageSize, follow, arrival,
+        home, continueReading, steps, cursor, layout, chosenLayout, autoLog, stageSize, follow, arrival,
         current, scene, cast, castCapacity, nvlCast, nvlStacked, visibleSteps, nvlSide, chatEpoch, atEnd, atStart,
         position, cardStatus, atFloorStart, atFloorEnd, hasPrevTurn, hasNextTurn,
         assets, worldview, looks, spriteImage, spriteUrl, avatarImage, backgroundUrl, grade, cgView, generateCgAt,

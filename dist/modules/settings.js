@@ -7850,6 +7850,7 @@ function P1(e) {
 	return {
 		window: l_(n.window),
 		perTap: P_(n.perTap),
+		autoHome: n.autoHome !== !1,
 		autoLog: n.autoLog === !0,
 		veil: I_(n.veil, 85),
 		density: I_(n.density, 100),

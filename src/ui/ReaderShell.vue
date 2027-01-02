@@ -24,6 +24,8 @@ import SettingsOverlay from '@/ui/settings/SettingsOverlay.vue';
 import { closeSettingsOverlay, readerVersion, settingsOverlay, toolbarVersion } from '@/ui/settings/state';
 import { READER_ICONS } from '@/ui/toolbar/icons';
 import ToolbarItem from '@/ui/toolbar/ToolbarItem.vue';
+import GameHome from './GameHome.vue';
+import { homeArtwork } from '@/assets/library';
 import ResumeToast from '@/ui/ResumeToast.vue';
 import ReaderNotice from '@/ui/ReaderNotice.vue';
 import IndexPanel from '@/ui/index/IndexPanel.vue';
@@ -49,6 +51,8 @@ const store = createReaderStore(props.host, props.settings);
 
 // 可选模块 2：状态栏。开启时才加载组件（独立 chunk），设置在打开演出时读取
 const HudBar = defineAsyncComponent(() => import('@/modules/hud/HudBar.vue'));
+const { home } = store;
+const artwork = computed(() => (void store.chatEpoch.value, homeArtwork(props.host)));
 const showHud = props.settings.modules.hud === true;
 const hud = ref<{ dismiss(): boolean } | null>(null);
 const cast = computed(() => store.cast.value);
@@ -114,7 +118,7 @@ const playback = createPlayback({
     host: props.host,
     store,
     dialogHidden,
-    overlayOpen: () => store.indexTab.value !== '' || settingsOverlay.value.open || galleryOpen(),
+    overlayOpen: () => !!home.value || store.indexTab.value !== '' || settingsOverlay.value.open || galleryOpen(),
     pageActive: () => document.visibilityState !== 'hidden',
 });
 const titleCard: TitleCard = createTitleCard({
@@ -226,6 +230,14 @@ function onKeydown(event: KeyboardEvent): void {
         if (action === 'close') { event.preventDefault(); store.closeIndex(); }
         return;
     }
+    if (home.value) {
+        if (action === 'close') {
+            event.preventDefault();
+            if (home.value === 'menu') home.value = '';
+            else emit('close');
+        }
+        return;
+    }
     if (action === 'close' && hud.value?.dismiss()) { event.preventDefault(); return; }
     // 选项（P6）：数字键直接选、↑↓ 高亮（焦点进按钮，回车由按钮自己点）、Esc 先收起选项；没有选项时这些键不归演出
     if (CHOICE_ACTIONS.has(action)) {
@@ -311,15 +323,19 @@ onBeforeUnmount(() => {
                 <span v-if="playLabel" class="stgal-play-badge" role="status" aria-live="polite">{{ playLabel }}</span>
                 <!-- 右上工具栏：可收起区 + 固定区 + 常驻收起钮与关闭钮（旧版 #igs-ctrl-bar） -->
                 <div id="igs-ctrl-bar" class="igs-ctrl-bar igs-toolbar" role="toolbar" aria-label="阅读器工具栏">
-                    <div v-show="!collapsed" id="igs-bar-btns">
+                    <button v-if="!home && store.position.value" type="button" class="igs-icon-btn" data-act="home" title="游戏主页" aria-label="游戏主页" @click="home = 'menu'">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9"/></svg>
+                    </button>
+                    <div v-show="!collapsed && !home" id="igs-bar-btns">
                         <ToolbarItem v-for="item in placement.top" :id="item.id" :key="item.id" :ctx="ctx" :group-start="item.groupStart" />
                     </div>
-                    <div id="igs-bar-pinned">
+                    <div v-show="!home" id="igs-bar-pinned">
                         <ToolbarItem v-for="item in placement.pinned" :id="item.id" :key="item.id" :ctx="ctx" :group-start="item.groupStart" />
                     </div>
                     <button
                         type="button"
                         class="igs-icon-btn"
+                        v-if="!home"
                         data-act="toggle-bar"
                         :title="collapsed ? '展开工具栏' : '收起工具栏'"
                         :aria-label="collapsed ? '展开工具栏' : '收起工具栏'"
@@ -331,16 +347,19 @@ onBeforeUnmount(() => {
                 </div>
             </header>
             <main class="stgal-stage-body">
-                <div class="igs-click-layer" aria-hidden="true"></div>
-                <!-- 选项出现时压掉状态栏（旧版 igs-hud-suppressed，reader-host.js:2340-2353） -->
-                <HudBar v-if="showHud || statsView || store.cardStatus.value || hasDialog"
-                    ref="hud"
-                    :show-people="showHud" :card="store.cardStatus.value" :scene="store.scene.value" :cast="cast" :suppressed="showChoices" />
-                <component :is="layoutComponent" :store="store" />
-                <!-- 选项（P6）：ADV 在对话框上方、NVL 与纵向在舞台底部；藏起对话框时不显示 -->
-                <ChoiceBubbles v-if="showChoices" :store="store" :settings="settings" :data-stgal-choice-layout="store.layout.value" />
-                <TitleCardView :title="titleCard" />
-                <ResumeToast :store="store" />
+                <GameHome v-if="home" :key="store.chatEpoch.value" :store="store" v-bind="artwork" :inert="!!store.indexTab.value || settingsOverlay.open" />
+                <template v-else>
+                    <div class="igs-click-layer" aria-hidden="true"></div>
+                    <!-- 选项出现时压掉状态栏（旧版 igs-hud-suppressed，reader-host.js:2340-2353） -->
+                    <HudBar v-if="showHud || statsView || store.cardStatus.value || hasDialog"
+                        ref="hud"
+                        :show-people="showHud" :card="store.cardStatus.value" :scene="store.scene.value" :cast="cast" :suppressed="showChoices" />
+                    <component :is="layoutComponent" :store="store" />
+                    <!-- 选项（P6）：ADV 在对话框上方、NVL 与纵向在舞台底部；藏起对话框时不显示 -->
+                    <ChoiceBubbles v-if="showChoices" :store="store" :settings="settings" :data-stgal-choice-layout="store.layout.value" />
+                    <TitleCardView :title="titleCard" />
+                    <ResumeToast :store="store" />
+                </template>
                 <ReaderNotice :store="store" />
                 <IndexPanel v-if="store.indexTab.value" :store="store" />
                 <SettingsOverlay v-if="settingsOverlay.open" :host="host" :settings="settings" :store="store" @close="closeSettings" />

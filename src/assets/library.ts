@@ -15,12 +15,27 @@ import type { SceneState } from '@/stage/script';
 
 interface HostCard { name?: string; avatar?: string; data?: { extensions?: Record<string, any> } }
 
+function currentGroup(host: Host) {
+    const { groups, groupId } = host.ctx();
+    return Array.isArray(groups) ? groups.find(g => String(g?.id) === String(groupId)) : undefined;
+}
+
+/** ST 与 TT 共用的角色卡原图路由。群聊没有唯一代表卡。 */
+export function homeArtwork(host: Host) {
+    if (host.ctx().groupId != null) return { title: String(currentGroup(host)?.name || '群聊'), cover: '' };
+    const card = activeCards(host)[0];
+    const file = card?.avatar;
+    const cover = file && file !== 'none' && !/[\\/]/.test(file) && !/^\.{1,2}$/.test(file)
+        ? `/characters/${encodeURIComponent(file)}` : '';
+    return { title: card?.name || 'ST-GaL', cover };
+}
+
 /** 当前聊天关联的角色卡：单聊取当前角色，群聊取全部成员（按成员顺序）；没有角色卡对象时只有名字（name2） */
 function activeCards(host: Host): HostCard[] {
     const ctx = host.ctx() as Record<string, any>;
     const characters: HostCard[] = Array.isArray(ctx.characters) ? ctx.characters : [];
-    if (ctx.groupId != null && Array.isArray(ctx.groups)) {
-        const group = ctx.groups.find((g: { id?: unknown }) => g?.id === ctx.groupId);
+    if (ctx.groupId != null) {
+        const group = currentGroup(host);
         const members: string[] = Array.isArray(group?.members) ? group.members : [];
         return members.map((avatar) => characters.find((c) => c.avatar === avatar)).filter((c): c is HostCard => Boolean(c?.name));
     }

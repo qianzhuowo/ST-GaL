@@ -66,6 +66,7 @@ export function readerControlsHtml(settings: StGalSettings): string {
             <span>演出窗口</span>
             ${selectHtml('data-stgal-reader', 'window', WINDOW_MODES, r.window)}
         </div>
+        <label class="checkbox_label"><input type="checkbox" data-stgal-reader="autoHome" ${r.autoHome ? 'checked' : ''}><span>首次从开场进入时显示游戏主页</span></label>
         <label class="checkbox_label"><input type="checkbox" data-stgal-reader="autoLog" ${r.autoLog ? 'checked' : ''}><span>窄屏自动纵向（画面宽 ≤ 640 时用纵向阅读，变宽后回到上面选的布局）</span></label>
         <details><summary>纵向阅读 · 翻页、头像与底纱</summary>
         <div class="stgal-settings-row">
