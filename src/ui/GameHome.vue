@@ -62,6 +62,17 @@ function sampleCover(event: Event) {
             </svg>
         </div>
         <div class="stgal-home-page">
+            <svg v-if="variant === 'orbit'" class="orbit-mark" aria-hidden="true" viewBox="0 0 278 60" fill="none" stroke="currentColor">
+                <path opacity=".86" stroke-width="3.4" d="M18 10H8a3.7 3.7 0 0 0 0 7.4h5a3.7 3.7 0 0 1 0 7.4H3M3 32H18M10.5 32V49"/>
+                <g transform="translate(33 0) skewX(-13)">
+                    <path stroke-width="5.4" d="M43 7H24a21 21 0 0 0 0 42H43V31H24 M56 19H83V49H63a7.5 7.5 0 0 1 0-15H83 M97 7V49H142"/>
+                    <path stroke-width="1.6" d="M141 49H245"/>
+                </g>
+                <path stroke-width="1.5" d="M141 7Q153 0 150 9L145 16"/>
+                <path class="arc" stroke-width="1.5"/>
+                <path class="arc star" pathLength="100" stroke-linecap="round" stroke-width="7" stroke-dasharray=".1 110"/>
+                <text x="171" y="39" fill="currentColor" stroke="none">ORBIT</text>
+            </svg>
             <small v-if="variant === 'european'">✦　 ST-GaL　 /　 VISUAL NOVEL</small>
             <div v-if="variant.startsWith('magazine')" class="folio" aria-hidden="true">
                 <strong>G<em>ST · GaL</em></strong>

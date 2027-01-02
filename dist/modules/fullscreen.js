@@ -1,4 +1,4 @@
-import { E as e } from "./runtime-dom.esm-bundler.js";
+import { D as e } from "./runtime-dom.esm-bundler.js";
 import { h as t } from "./reactivity.esm-bundler.js";
 // src/ui/window/orientation.ts
 var n = {
