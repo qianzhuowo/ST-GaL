@@ -15,7 +15,8 @@ export function castCapacity(width: number, height: number): CastCapacity {
 }
 
 /** 一次扫描生成各步的席位。返回的历史席位不再被后续发言修改。 */
-export function castTimeline(events: readonly StageEvent[], capacity: number | 'nvl'): string[][] {
+export function castTimeline(events: readonly StageEvent[], capacity: number | 'nvl',
+    namedActors?: (text: string) => string[]): string[][] {
     const limit = capacity === 'nvl' ? 2 : Math.max(1, Math.min(3, Math.floor(Number(capacity)) || 1));
     const order = new Map<string, number>();
     let location = '';
@@ -30,6 +31,11 @@ export function castTimeline(events: readonly StageEvent[], capacity: number | '
                 seats = [];
                 location = place;
             }
+        } else if (event.kind === 'narration' && !seats.length && namedActors) {
+            // 空镜里被点名的人先入场，不虚构发言、表情或台词。
+            seats = namedActors(event.text).slice(0, limit);
+            recent = [...seats];
+            seats.forEach((actor, i) => order.set(actor, i));
         } else if ((event.kind === 'say' || event.kind === 'thought') && event.character) {
             const actor = event.character;
 

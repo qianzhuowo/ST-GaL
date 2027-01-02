@@ -40,7 +40,17 @@ function directiveRe(names: string): RegExp {
 
 /** 把文本按 igs 指令切成事件序列；非指令文本成为旁白 */
 export function parseEvents(text: string): StageEvent[] {
-    const source = String(text ?? '');
+    return parseContent(text).events;
+}
+
+function parseContent(text: string): Pick<FloorScript, 'events' | 'cardStatus'> {
+    let cardStatus: string | undefined;
+    // 不跨过下一处起始标签配对，避免未闭合的块吞掉后续正文。
+    const source = String(text ?? '').replace(/<status\s*>((?:(?!<status\s*>)[\s\S])*?)<\/status\s*>/gi, (_, raw: string) => {
+        const value = raw.trim().replace(/^```(?:[\w+-]*[ \t]*\r?\n)?([\s\S]*?)```$/, '$1').trim();
+        if (value) cardStatus = value;
+        return '';
+    });
     const events: StageEvent[] = [];
     const names = [...DIRECTIVE_NAMES, ...enabledDirectives, ...strippedDirectives].join('|');
     const re = directiveRe(names);
@@ -99,12 +109,12 @@ export function parseEvents(text: string): StageEvent[] {
         }
     }
     pushNarration(events, source.slice(cursor));
-    return events;
+    return { events, cardStatus };
 }
 
 /** 解析一个楼层 */
 export function parseFloor(floor: number, name: string, isUser: boolean, text: string): FloorScript {
-    return { floor, speaker: String(name ?? ''), isUser: Boolean(isUser), events: parseEvents(text) };
+    return { floor, speaker: String(name ?? ''), isUser: Boolean(isUser), ...parseContent(text) };
 }
 
 function splitFields(body: string): string[] {

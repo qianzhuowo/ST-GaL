@@ -16,5 +16,9 @@ export const DIALOG_BASE_CSS = [
     `${ROOT} .igs-dialog[data-igs-has-speaker="1"] .igs-speaker{display:block;}`,
     `${ROOT} .igs-dialog .igs-text{white-space:pre-wrap;word-break:break-word;}`,
     `${ROOT} .igs-dialog .igs-controls{position:absolute;right:14px;bottom:6px;z-index:3;display:flex;gap:6px;}`,
+    `@container stgal-stage (min-height:460px){${ROOT} .igs-dialog{--stgal-dialog-extra:3.6em;}}`,
+    `@container stgal-stage (min-width:960px) and (min-height:600px){
+        ${ROOT} .igs-dialog{width:min(1240px,94cqw);font-size:calc(clamp(20px,1.6cqw,26px) * var(--stgal-font-scale,1));--igs-skin-scale:calc(1.2 * var(--stgal-skin-scale,1));}
+    }`,
     `@container stgal-stage (max-width:640px){${ROOT} .igs-dialog{font-size:calc(15px * var(--stgal-font-scale,1));line-height:1.68;bottom:8px;width:calc(100% - 16px);}}`,
 ].join('\n');

@@ -137,3 +137,12 @@ __pycache__/
 .yarn/install-state.gz
 .eslintcache
 .stylelintcache
+
+# 本地发布预检和浏览器验收
+*.release.index
+*.release.index.lock
+/tests/.profiles/
+/tests/output/
+/playwright/.sessions/
+/dist/modules/*.mock.js
+/dist/modules/*.stories.js

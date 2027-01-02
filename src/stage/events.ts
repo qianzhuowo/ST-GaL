@@ -82,5 +82,7 @@ export interface FloorScript {
     /** 发言者（楼层 name 字段） */
     speaker: string;
     isUser: boolean;
+    /** 本楼最后一份完整、非空的角色卡状态，不生成演出步。 */
+    cardStatus?: string;
     events: StageEvent[];
 }

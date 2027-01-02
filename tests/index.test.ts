@@ -123,6 +123,26 @@ const text = (store: ReturnType<typeof createReaderStore>) => (store.current.val
 describe('store 目录', () => {
     afterEach(() => localStorage.clear());
 
+    it('状态不进目录或回想；跳回时只看本楼及之前的状态，刷新后不残留', async () => {
+        const chat = [ai(['开头']), { ...ai([]), mes: '<status>旧</status>' }, user('嗯'),
+            { ...ai([]), mes: '<status>```\n新\n```</status>正文' }];
+        const { host } = makeHost(chat);
+        const store = createReaderStore(host, defaultSettings());
+        await store.refresh();
+        expect(store.cardStatus.value).toEqual({ floor: 3, text: '新' });
+        expect(store.floorSummary(3).text).toBe('正文');
+        expect(store.recallLines(3).map(l => l.text)).toEqual(['正文']);
+        expect(store.indexFloors.value.map(f => f.floor)).toEqual([0, 2, 3]);
+        store.go(store.floorStart(2));
+        expect(store.cardStatus.value).toEqual({ floor: 1, text: '旧' });
+        store.go(store.floorStart(0));
+        expect(store.cardStatus.value).toBeNull();
+        store.jumpToEnd();
+        chat[3]!.mes = '正文';
+        await store.refresh();
+        expect(store.cardStatus.value).toEqual({ floor: 1, text: '旧' });
+    });
+
     it('目录楼层：地点沿用到下一个场景；摘要按需算并缓存；回想与 ADV 同一份分页', async () => {
         const { host } = makeHost(fixture());
         const store = createReaderStore(host, defaultSettings(), hostReadingProgress(host));

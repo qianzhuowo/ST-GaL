@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { statsView } from '@/state/stats-hook';
 // 阅读器主壳：右上工具栏（按钮注册表 + 分配规则，见 src/ui/toolbar/）+ 当前布局。
 // 一份 store（脚本+游标+站位）驱动三种布局，切换互不丢状态。
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
@@ -49,6 +50,7 @@ const store = createReaderStore(props.host, props.settings);
 // 可选模块 2：状态栏。开启时才加载组件（独立 chunk），设置在打开演出时读取
 const HudBar = defineAsyncComponent(() => import('@/modules/hud/HudBar.vue'));
 const showHud = props.settings.modules.hud === true;
+const hud = ref<{ dismiss(): boolean } | null>(null);
 const cast = computed(() => store.cast.value);
 
 // 可选模块 3：场景 BGM。游标或脚本变化时通知播放器（模块未开启时 controller 为 null）
@@ -224,6 +226,7 @@ function onKeydown(event: KeyboardEvent): void {
         if (action === 'close') { event.preventDefault(); store.closeIndex(); }
         return;
     }
+    if (action === 'close' && hud.value?.dismiss()) { event.preventDefault(); return; }
     // 选项（P6）：数字键直接选、↑↓ 高亮（焦点进按钮，回车由按钮自己点）、Esc 先收起选项；没有选项时这些键不归演出
     if (CHOICE_ACTIONS.has(action)) {
         if (!showChoices.value) return;
@@ -330,7 +333,9 @@ onBeforeUnmount(() => {
             <main class="stgal-stage-body">
                 <div class="igs-click-layer" aria-hidden="true"></div>
                 <!-- 选项出现时压掉状态栏（旧版 igs-hud-suppressed，reader-host.js:2340-2353） -->
-                <HudBar v-if="showHud" :scene="store.scene.value" :cast="cast" :suppressed="showChoices" />
+                <HudBar v-if="showHud || statsView || store.cardStatus.value || hasDialog"
+                    ref="hud"
+                    :show-people="showHud" :card="store.cardStatus.value" :scene="store.scene.value" :cast="cast" :suppressed="showChoices" />
                 <component :is="layoutComponent" :store="store" />
                 <!-- 选项（P6）：ADV 在对话框上方、NVL 与纵向在舞台底部；藏起对话框时不显示 -->
                 <ChoiceBubbles v-if="showChoices" :store="store" :settings="settings" :data-stgal-choice-layout="store.layout.value" />

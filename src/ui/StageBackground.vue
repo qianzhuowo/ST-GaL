@@ -67,11 +67,24 @@ async function play(token: number, url: string | null): Promise<void> {
     bg.value = finishGhost(bg.value, token);
 }
 
+const intertitle = computed(() => {
+    const { store } = props;
+    if (store.layout.value === 'log' || store.current.value?.event.kind !== 'narration' || ctx.dialogHidden.value) return null;
+    const cast = props.variant === 'nvl' ? store.nvlCast : store.cast;
+    if (cast.value.length || store.backgroundUrl.value) return null;
+    const { location, time, weather } = store.scene.value;
+    return { title: location || '旁白', caption: [time, weather].filter(Boolean).join(' · ') };
+});
 const urlCss = (url: string) => `url("${url.replace(/"/g, '%22')}")`;
 </script>
 
 <template>
     <div class="stgal-bg-layer" :class="`stgal-${variant}-bg-layer`" aria-hidden="true">
+        <div v-if="intertitle" class="stgal-intertitle">
+            <span>✦</span>
+            <strong>{{ intertitle.title }}</strong>
+            <small v-if="intertitle.caption">{{ intertitle.caption }}</small>
+        </div>
         <div v-if="bg.url" class="stgal-bg-img" :class="`stgal-${variant}-bg`" :data-stgal-grade="gradeAttrs(store.grade.value)['data-stgal-grade']" :style="{ backgroundImage: urlCss(bg.url), ...gradeAttrs(store.grade.value).style }"></div>
         <div
             v-if="bg.ghost"

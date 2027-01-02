@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// ADV 布局：背景场景条 + 立绘席位（P7：最多 3 人，中心见 stage/slots.ts seatCenters）+ 底部对话框。
+// ADV 布局：背景 + 立绘席位（P7：最多 3 人，中心见 stage/slots.ts seatCenters）+ 底部对话框。
 // 立绘呈现（亮度、呼吸、入退场、情绪动作、贴脚）走 ui/sprite-stage.ts，背景与转场走 ui/StageBackground.vue，都与 NVL 共用。
 import { computed, inject, ref, watch } from 'vue';
 import { showsDialog, type ReaderStore } from '@/ui/reader-store';
@@ -36,7 +36,6 @@ function onStageClick(): void {
 }
 
 const current = computed(() => props.store.current.value);
-const scene = computed(() => props.store.scene.value);
 
 const speakerName = computed(() => {
     const step = current.value;
@@ -71,11 +70,6 @@ watch([dialogEl, skinId], ([el], _old, onCleanup) => {
     onCleanup(() => { watcher.stop(); observer?.disconnect(); });
 }, { flush: 'post' });
 
-function sceneLabel(): string {
-    const s = scene.value;
-    return [s.location, s.time, s.weather].filter(Boolean).join(' · ');
-}
-
 // Live2D（可选模块 7）：只给最近一个说话的角色用（他和别人一样占一席、参与排位），其余席位照旧静态立绘；加载失败的角色本次阅读退回静态立绘
 const failed = ref<ReadonlySet<string>>(new Set());
 const lastSpeaker = ref<string | null>(null);
@@ -100,7 +94,6 @@ function onLive2dFail(character: string, message: string): void {
 <template>
     <div ref="rootEl" class="stgal-adv" v-bind="stage.rootAttrs.value" @click="onStageClick">
         <StageBackground :store="store" variant="adv" />
-        <div v-if="sceneLabel()" class="stgal-adv-scene">{{ sceneLabel() }}</div>
 
         <TransitionGroup tag="div" class="stgal-adv-cast" :data-stgal-cast-count="seats.length" :css="false" move-class="stgal-cast-move" @enter="stage.onEnter" @leave="stage.onLeave">
             <div

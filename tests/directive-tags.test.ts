@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { parseEvents, registerStrippedDirective } from '@/parse/directive-tags';
+import { parseEvents, parseFloor, registerStrippedDirective } from '@/parse/directive-tags';
+
+describe('楼层状态块', () => {
+    it('只取最后一份非空状态，去掉围栏，内部指令不参与演出', () => {
+        const text = '前<status>旧</status><status>```yaml\r\nHP: 8\r\n[igs-img:1]\r\n```</status><status> </status>后';
+        const script = parseFloor(1, '角色', false, text);
+        expect(script.cardStatus).toBe('HP: 8\r\n[igs-img:1]');
+        expect(script.events).toEqual([{ kind: 'narration', text: '前后' }]);
+        expect(parseEvents(text)).toEqual(script.events);
+    });
+
+    it('不把未闭合块到下一个完整块之间的正文当作状态', () => {
+        const partial = '开头<status>保留正文';
+        expect(parseEvents(partial)).toEqual([{ kind: 'narration', text: partial }]);
+        const script = parseFloor(2, '', false, partial + '<status>新</status>');
+        expect(script.events).toEqual(parseEvents(partial));
+        expect(script.cardStatus).toBe('新');
+    });
+});
 
 describe('parseEvents', () => {
     it('解析场景指令', () => {

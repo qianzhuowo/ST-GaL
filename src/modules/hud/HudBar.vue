@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// 可选模块 2：状态栏。只读：场景来自 [igs-scene]，好感与心情来自「角色状态」模块（未开启时只显示场景）。
-// 由阅读器在设置开启时按需加载（独立 chunk）；样式在 styles/main.css 的 .stgal-hud 段。
+// 场景和卡片状态属于阅读内容；角色和数值由可选模块提供。
 import { computed, ref } from 'vue';
 import type { SceneState } from '@/stage/script';
 import { stateChars } from '@/state/character-hook';
@@ -9,19 +8,30 @@ import { statsView } from '@/state/stats-hook';
 
 const props = defineProps<{
     scene: SceneState;
+    showPeople: boolean;
+    card: { floor: number; text: string } | null;
     /** 当前在场角色（台上的人，从左到右） */
     cast: readonly string[];
     /** 选项显示中：压掉状态栏（不可见、不接事件，旧版 igs-hud-suppressed） */
     suppressed?: boolean;
 }>();
 
-// 窄屏默认收起，只显示一个图标
-const collapsed = ref(typeof matchMedia === 'function' && matchMedia('(max-width: 600px)').matches);
+const expanded = ref(false);
+function dismiss() {
+    if (!expanded.value) return false;
+    expanded.value = false;
+    return true;
+}
+defineExpose({ dismiss });
 
+const rows = computed(() => props.card?.text.split(/\r?\n/).map(line => {
+    const pair = /^([^:：]{1,24})[:：]\s*(.+)$/.exec(line.trim());
+    return pair ? { label: pair[1], value: pair[2] } : { label: '', value: line };
+}));
 const sceneParts = computed(() => [props.scene.location, props.scene.time, props.scene.weather].filter(Boolean));
 const people = computed(() => {
     const chars = stateChars.value;
-    if (!chars) return [];
+    if (!props.showPeople || !chars) return [];
     return [...new Set(props.cast)]
         .filter((name) => chars[name])
         .map((name) => {
@@ -39,16 +49,26 @@ const stats = computed(() => {
         pointsName: v.points?.name ?? '',
     };
 });
-const empty = computed(() => !sceneParts.value.length && !people.value.length && !stats.value);
+const details = computed(() => !!(props.card || people.value.length || stats.value));
 </script>
 
 <template>
-    <div v-if="!empty" class="stgal-hud" :class="{ 'stgal-hud-collapsed': collapsed, 'stgal-hud-suppressed': suppressed }" data-stgal-hud :data-stgal-hud-suppressed="suppressed || undefined" :aria-hidden="suppressed || undefined">
-        <button type="button" class="stgal-hud-toggle" :title="collapsed ? '展开状态栏' : '收起状态栏'" data-stgal-hud-toggle @click="collapsed = !collapsed">
-            {{ collapsed ? 'ⓘ' : '−' }}
-        </button>
-        <template v-if="!collapsed">
+    <div v-if="sceneParts.length || details" class="stgal-hud" :class="{ 'stgal-hud-suppressed': suppressed }"
+        data-stgal-hud :data-stgal-hud-suppressed="suppressed || undefined" :aria-hidden="suppressed || undefined"
+        @wheel.stop @click.stop>
+        <component :is="details ? 'button' : 'div'" class="stgal-hud-toggle" :type="details ? 'button' : undefined"
+            :data-stgal-hud-toggle="details || undefined" :aria-expanded="details ? expanded : undefined"
+            @click="expanded = details && !expanded">
             <span v-if="sceneParts.length" class="stgal-hud-scene" data-stgal-hud-scene>{{ sceneParts.join(' · ') }}</span>
+            <b v-if="details">状态 <span>{{ expanded ? '−' : '＋' }}</span></b>
+        </component>
+        <div v-if="details && expanded" :key="card?.floor" class="stgal-hud-body" tabindex="0">
+            <section v-if="card" class="stgal-hud-card">
+                <small>角色卡 · #{{ card.floor }}</small>
+                <div v-for="(row, i) in rows" :key="i" class="stgal-hud-row">
+                    <b v-if="row.label">{{ row.label }}</b><span>{{ row.value }}</span>
+                </div>
+            </section>
             <span v-for="p in people" :key="p.name" class="stgal-hud-person" :data-stgal-hud-person="p.name">
                 <b>{{ p.name }}</b>
                 <span class="stgal-hud-favor" :title="`好感 ${p.favor}（${p.label}）`">
@@ -56,7 +76,7 @@ const empty = computed(() => !sceneParts.value.length && !people.value.length &&
                 </span>
                 <small>{{ p.favor }} {{ p.label }}<template v-if="p.mood"> · {{ p.mood }}</template></small>
             </span>
-            <template v-if="stats">
+            <section v-if="stats" class="stgal-hud-stats">
                 <span v-for="b in stats.bars" :key="b.name" class="stgal-hud-person" :data-stgal-hud-stat="b.name">
                     <b>{{ b.name }}</b>
                     <span class="stgal-hud-favor" :title="`${b.name} ${b.value}/${b.max}`">
@@ -66,7 +86,7 @@ const empty = computed(() => !sceneParts.value.length && !people.value.length &&
                 </span>
                 <span class="stgal-hud-person" data-stgal-hud-money><b>金钱</b><small>{{ stats.money }}</small></span>
                 <span v-if="stats.points" class="stgal-hud-person" data-stgal-hud-points><b>{{ stats.pointsName }}</b><small>{{ stats.points }}</small></span>
-            </template>
-        </template>
+            </section>
+        </div>
     </div>
 </template>

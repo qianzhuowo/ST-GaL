@@ -57,7 +57,7 @@ ${stage} .igs-toolbar button:focus-visible { outline: 2px solid var(--euro-brass
 // 通栏纸面贴合舞台左右与底边。几何按原图 0.7 缩放：275→192，两道线在 y≈76/168。
 // 中央饰纹（连同穿过它的线段）原样居中不动，两侧细线向外延伸、在两端渐隐；细线不得穿过饰纹。
 const TOP_LINE = 76;
-const BOTTOM_LINE = 168;
+const BOTTOM_INSET = 24;
 // 饰纹按作者中段切片重描为矢量：中心菱形镂空 + 内芯，两侧 C 形卷草、叶片与波浪尾；线稿下垫 1px 暗影。
 // 上饰纹的线在 y=12、花纹朝上；下饰纹整体上下翻转，线在 y=6。
 const ORNAMENT = { width: 220, height: 18, topLine: 12, bottomLine: 6 };
@@ -76,16 +76,16 @@ function ornament(flip: boolean): string {
     const turn = flip ? `matrix(1 0 0 -1 0 ${height + 0.5})` : 'translate(0 .5)';
     return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><g transform="${turn}" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" stroke-opacity=".45" stroke-width="1.6" transform="translate(0 .8)">${art('fill="#000" fill-opacity=".45" stroke="none"')}</g><g stroke="#956c32" stroke-opacity=".82">${art('fill="#956c32" fill-opacity=".82" stroke="none"')}</g><path d="M0 12H32M188 12H220" stroke="#956c32" stroke-opacity=".5" stroke-linecap="butt"/></g></svg>`);
 }
-function lines(y: number) {
+function lines(y: number, edge: string) {
     const side = `calc(50% - ${ORNAMENT.width / 2}px) 1px`;
     return {
         image: `linear-gradient(90deg,rgba(255,255,255,0) 15px,${LINE} 100px),linear-gradient(270deg,rgba(255,255,255,0) 15px,${LINE} 100px)`,
-        position: `left ${y}px,right ${y}px`,
+        position: `left 0 ${edge} ${y}px,right 0 ${edge} ${y}px`,
         size: `${side},${side}`,
     };
 }
-const TOP = lines(TOP_LINE);
-const BOTTOM = lines(BOTTOM_LINE);
+const TOP = lines(TOP_LINE, 'top');
+const BOTTOM = lines(BOTTOM_INSET, 'bottom');
 const ORNAMENT_SIZE = `${ORNAMENT.width}px ${ORNAMENT.height}px`;
 
 const dialogCss = buildDialogFrameCss(ID, {
@@ -93,7 +93,7 @@ const dialogCss = buildDialogFrameCss(ID, {
     text: { top: 88, speakerTop: 88, right: 72, bottom: 30, left: 72 },
     rise: 0,
     flush: true,
-    frameCss: `background-color:transparent;background-image:${ornament(false)},${ornament(true)},${TOP.image},${BOTTOM.image},${BAND};background-position:center ${TOP_LINE - ORNAMENT.topLine}px,center ${BOTTOM_LINE - ORNAMENT.bottomLine}px,${TOP.position},${BOTTOM.position},0 0;background-size:${ORNAMENT_SIZE},${ORNAMENT_SIZE},${TOP.size},${BOTTOM.size},100% 100%;background-repeat:no-repeat;${NO_CHROME}`,
+    frameCss: `background-color:transparent;background-image:${ornament(false)},${ornament(true)},${TOP.image},${BOTTOM.image},${BAND};background-position:center ${TOP_LINE - ORNAMENT.topLine}px,center bottom ${BOTTOM_INSET + ORNAMENT.bottomLine - ORNAMENT.height}px,${TOP.position},${BOTTOM.position},0 0;background-size:${ORNAMENT_SIZE},${ORNAMENT_SIZE},${TOP.size},${BOTTOM.size},100% 100%;background-repeat:no-repeat;${NO_CHROME}`,
     speakerCss: `left:56px;top:${TOP_LINE - 36}px;${NAME_TEXT}max-width:calc(100% - 112px);height:32px;line-height:32px;padding:0;background:none;border:0;font-size:22px;font-weight:400;letter-spacing:.06em;text-shadow:none;`,
     textCss: `letter-spacing:.06em;text-shadow:none;`,
 });

@@ -96,10 +96,11 @@ export interface FrameOptions {
 export function buildDialogFrameCss(skin: string, opts: FrameOptions): string {
     const { height, text, rise, frameCss, speakerCss, textCss = '', flush = false, autoHeight = true, mobilePlate = 0.82 } = opts;
     const scope = dialogScope(skin);
+    const fullHeight = `calc(${sp(height)} + var(--stgal-dialog-extra, 0px))`;
     const maxH = flush ? '100%' : 'calc(100% - 28px)';
     const padding = (top: number) => `padding:${sp(top)} ${sp(text.right)} ${sp(text.bottom)} ${sp(text.left)};`;
     return [
-        `${scope}{box-sizing:border-box;height:min(${sp(height)},${maxH});min-height:min(${sp(height)},${maxH});max-height:${maxH};display:flex;flex-direction:column;overflow:visible;${padding(text.top)}${scalePx(frameCss)}}`,
+        `${scope}{box-sizing:border-box;height:min(${fullHeight},${maxH});min-height:min(${fullHeight},${maxH});max-height:${maxH};display:flex;flex-direction:column;overflow:visible;${padding(text.top)}${scalePx(frameCss)}}`,
         `${scope}[data-igs-has-speaker="1"]{${padding(text.speakerTop)}}`,
         `${scope} .igs-speaker,${scope} .igs-controls{flex-shrink:0;}`,
         `${scope} .igs-text{min-height:0;margin:0;overflow-y:auto;flex:1 1 auto;text-shadow:none;${textCss}}`,
@@ -107,7 +108,7 @@ export function buildDialogFrameCss(skin: string, opts: FrameOptions): string {
         `${scope} .igs-speaker{position:absolute;z-index:2;box-sizing:border-box;font-synthesis:none;${scalePx(speakerCss)}}`,
         `${rootScope(skin)}{--igs-skin-plate-rise:${sp(rise)};}`,
         // 高度自适应：字少压矮到六成，字多不超过原高度、超出照旧滚动。
-        ...(autoHeight ? [`${scope}[data-igs-auto-h]{height:auto;min-height:min(${sp(Math.round(height * 0.6))},${maxH});max-height:min(${sp(height)},${maxH});}`] : []),
+        ...(autoHeight ? [`${scope}[data-igs-auto-h]{height:auto;min-height:min(${sp(Math.round(height * 0.6))},${maxH});max-height:min(${fullHeight},${maxH});}`] : []),
         // 手机窄屏名牌整体缩小（zoom 连同位置偏移一起缩，贴边关系不变）；自带窄屏几何的主题传 1。
         ...(mobilePlate !== 1 ? [`@container stgal-stage (max-width:640px){${scope} .igs-speaker{zoom:${mobilePlate};}}`] : []),
         ...(flush ? [`${scope}{left:0;right:0;bottom:0;width:auto;margin:0;transform:none;}`] : []),

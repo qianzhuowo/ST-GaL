@@ -19,19 +19,25 @@ var o = "[\\[［【]", s = "[:：]", c = `${o}\\s*igs\\s*-?\\s*`;
 function l(e) {
 	return RegExp(`${c}(${e})\\s*${s}([^\\]］】\\n]*)[\\]］】]?`, "gi");
 }
-function u(r) {
-	let i = String(r ?? ""), a = [], o = l([
+function u(e) {
+	return d(e).events;
+}
+function d(r) {
+	let i, a = String(r ?? "").replace(/<status\s*>((?:(?!<status\s*>)[\s\S])*?)<\/status\s*>/gi, (e, t) => {
+		let n = t.trim().replace(/^```(?:[\w+-]*[ \t]*\r?\n)?([\s\S]*?)```$/, "$1").trim();
+		return n && (i = n), "";
+	}), o = [], s = l([
 		...e,
 		...n,
 		...t
-	].join("|")), s = 0, c;
-	for (; c = o.exec(i);) {
-		h(a, i.slice(s, c.index)), s = o.lastIndex;
-		let e = (c[1] ?? "").toLowerCase(), n = (c[2] ?? "").trim();
+	].join("|")), c = 0, u;
+	for (; u = s.exec(a);) {
+		g(o, a.slice(c, u.index)), c = s.lastIndex;
+		let e = (u[1] ?? "").toLowerCase(), n = (u[2] ?? "").trim();
 		if (!t.has(e)) switch (e) {
 			case "scene": {
-				let [e = "", t = "", r = ""] = f(n);
-				a.push({
+				let [e = "", t = "", r = ""] = p(n);
+				o.push({
 					kind: "scene",
 					location: e,
 					time: t,
@@ -41,30 +47,30 @@ function u(r) {
 			}
 			case "char":
 			case "thought": {
-				let t = m(n);
-				t ? a.push({
+				let t = h(n);
+				t ? o.push({
 					kind: e === "char" ? "say" : "thought",
 					...t
-				}) : h(a, n);
+				}) : g(o, n);
 				break;
 			}
 			case "img":
-				n && a.push({
+				n && o.push({
 					kind: "image",
 					ref: n
 				});
 				break;
 			case "choice": {
-				let e = p(f(n));
-				e.length && a.push({
+				let e = m(p(n));
+				e.length && o.push({
 					kind: "choice",
 					options: e
 				});
 				break;
 			}
 			case "item": {
-				let [e = "", t = "", ...r] = f(n), i = Number.parseInt(t.replace(/[^\d-]/g, ""), 10);
-				e && a.push({
+				let [e = "", t = "", ...r] = p(n), i = Number.parseInt(t.replace(/[^\d-]/g, ""), 10);
+				e && o.push({
 					kind: "item",
 					name: e,
 					count: Number.isFinite(i) && i > 0 ? i : 1,
@@ -73,14 +79,14 @@ function u(r) {
 				break;
 			}
 			case "bgm":
-				n && a.push({
+				n && o.push({
 					kind: "bgm",
 					track: n
 				});
 				break;
 			case "challenge": {
-				let [e = "", t = "", r = ""] = f(n);
-				e && a.push({
+				let [e = "", t = "", r = ""] = p(n);
+				e && o.push({
 					kind: "challenge",
 					event: e.slice(0, 40),
 					domain: t.slice(0, 20),
@@ -88,26 +94,29 @@ function u(r) {
 				});
 				break;
 			}
-			case "mahjong": a.push({
+			case "mahjong": o.push({
 				kind: "mahjong",
-				opponents: f(n).filter(Boolean).slice(0, 3).map((e) => e.slice(0, 20))
+				opponents: p(n).filter(Boolean).slice(0, 3).map((e) => e.slice(0, 20))
 			});
 		}
 	}
-	return h(a, i.slice(s)), a;
+	return g(o, a.slice(c)), {
+		events: o,
+		cardStatus: i
+	};
 }
-function d(e, t, n, r) {
+function f(e, t, n, r) {
 	return {
 		floor: e,
 		speaker: String(t ?? ""),
 		isUser: !!n,
-		events: u(r)
+		...d(r)
 	};
 }
-function f(e) {
+function p(e) {
 	return e.split(/[|｜]/).map((e) => e.trim());
 }
-function p(e) {
+function m(e) {
 	let t = [], n = /* @__PURE__ */ new Set();
 	for (let r of e) {
 		let e = r.replace(/^\s*(?:[（(]\d{1,2}[）)]|\d{1,2}[.、)．]|(?:选项|选择)\s*\d{0,2}\s*[:：]|[-*•])\s*/, "").replace(/\s+/g, " ").trim();
@@ -117,8 +126,8 @@ function p(e) {
 	}
 	return t;
 }
-function m(e) {
-	let t = f(e);
+function h(e) {
+	let t = p(e);
 	if (t.length < 3) return null;
 	let n = t[0] ?? "", r = t[1] ?? "";
 	return n ? t.length === 3 ? {
@@ -133,11 +142,11 @@ function m(e) {
 		text: t.slice(3).join("｜")
 	} : null;
 }
-function h(e, t) {
+function g(e, t) {
 	let n = t.replace(/\s+/g, " ").trim();
 	n && e.push({
 		kind: "narration",
 		text: n
 	});
 }
-export { i as a, d as i, r as n, a as o, u as r, p as t };
+export { i as a, f as i, r as n, a as o, u as r, m as t };

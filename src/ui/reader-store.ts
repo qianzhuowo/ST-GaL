@@ -9,6 +9,7 @@ import { buildScript, EMPTY_SCENE, isVisibleStep, lastVisibleIndex, nextVisibleI
 import { resolveGrade, type GradePlan } from '@/stage/scene-grade';
 import { castCapacity as capacityOf, castTimeline, seatCenters, seatSide, type SeatSide, type CastCapacity } from '@/stage/slots';
 import type { StageEvent } from '@/stage/events';
+import { isCalled } from '@/stage/sprite-direction';
 import { activeCardNames, cardWorldviews, createAssetLibrary } from '@/assets/library';
 import { resolveWorldview } from '@/stage/worldview';
 import { cgContextAt } from '@/cg/context';
@@ -126,6 +127,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     const steps = shallowRef<Step[]>([]);
     /** 楼号 → 楼的原始正文（算楼文本哈希）；tt 没取到的楼不在表里 */
     let floorTexts = new Map<number, string>();
+    const statuses = shallowRef<{ floor: number; text: string }[]>([]);
     /** 楼号 → 发送日期（本地 YYYY-MM-DD）；目录按日期分组用 */
     let floorDays = new Map<number, string>();
     const floorTextOf = (floor: number) => floorTexts.get(floor);
@@ -175,6 +177,16 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     const pagesByFloor = computed(() => floorPages(steps.value));
     /** 当前位置：楼号 + 楼内第几页（可见步） + 本楼页数 */
     const position = computed(() => positionAt(steps.value, cursor.value, floorTextOf, -1, pagesByFloor.value));
+    const cardStatus = computed(() => {
+        const pos = position.value;
+        if (!pos) return null;
+        const list = statuses.value;
+        for (let i = list.length - 1; i >= 0; i--) {
+            const status = list[i]!;
+            if (status.floor <= pos.floor) return status;
+        }
+        return null;
+    });
     /** 「轮」只算 AI 楼（同旧版 getAdjacentMessage 排除用户楼）；用户楼照常用上一页 / 下一页翻到 */
     const userFloors = computed(() => new Set(steps.value.filter((s) => s.isUser).map((s) => s.floor)));
     const turnTarget = (delta: -1 | 1) => {
@@ -205,9 +217,14 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
 
     const castCapacity = computed<CastCapacity>(() => capacityOf(stageSize.value.width, stageSize.value.height));
     const events = computed(() => steps.value.map((s) => s.event));
-    const timeline = computed(() => castTimeline(events.value, castCapacity.value));
+    const namedActors = computed(() => {
+        const names = new Set(assets.spriteGroups().map(group => group.character));
+        const actors = [...names].map(name => ({ name, labels: [name, ...assets.aliasesOf(name)] }));
+        return (text: string) => actors.filter(a => isCalled(text, a.labels)).map(a => a.name);
+    });
+    const timeline = computed(() => castTimeline(events.value, castCapacity.value, namedActors.value));
     const cast = computed(() => timeline.value[cursor.value] ?? []);
-    const nvlTimeline = computed(() => castTimeline(events.value, 'nvl'));
+    const nvlTimeline = computed(() => castTimeline(events.value, 'nvl', namedActors.value));
     const nvlCast = computed(() => nvlTimeline.value[cursor.value] ?? []);
     const nvlStacked = computed(() => {
         const { width, height } = stageSize.value;
@@ -431,6 +448,8 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
                 for (const e of script.events) if (e.kind === 'say' || e.kind === 'thought') e.character = assets.canonicalName(e.character);
                 return script;
             });
+        // 纯状态楼没有可见步，仍可被后续楼层回看。
+        statuses.value = scripts.flatMap(({ floor, cardStatus }) => cardStatus ? [{ floor, text: cardStatus }] : []);
         const built = buildScript(scripts);
         let prefix = 0;
         if (!chatChanged) {
@@ -884,7 +903,7 @@ export function createReaderStore(host: Host, settings: StGalSettings, progress:
     return {
         steps, cursor, layout, chosenLayout, autoLog, stageSize, follow, arrival,
         current, scene, cast, castCapacity, nvlCast, nvlStacked, visibleSteps, nvlSide, chatEpoch, atEnd, atStart,
-        position, atFloorStart, atFloorEnd, hasPrevTurn, hasNextTurn,
+        position, cardStatus, atFloorStart, atFloorEnd, hasPrevTurn, hasNextTurn,
         assets, worldview, looks, spriteImage, spriteUrl, avatarImage, backgroundUrl, grade, cgView, generateCgAt,
         go, next, nextTarget, prev, prevTurn, nextTurn, firstPage, lastPage, jumpToEnd, setLayout, refresh,
         progress, readVersion, resumeOffer, acceptResume, dismissResume, flushProgress, isStepRead,

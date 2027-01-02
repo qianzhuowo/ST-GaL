@@ -518,27 +518,37 @@
     user-select: none;
 }
 
-#stgal-root .stgal-adv-scene {
-    position: absolute;
-    top: 10px;
-    left: 12px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: var(--stgal-chip);
-    font-size: 0.8em;
-    opacity: 0.9;
+
+#stgal-root .stgal-intertitle {
+    position: absolute; inset: 12% 10% 32%;
+    display: grid; place-content: center; justify-items: center; gap: 1em;
+    text-align: center; color: var(--stgal-fg); pointer-events: none;
+    background: radial-gradient(ellipse, var(--stgal-hover-soft), transparent 68%);
 }
+#stgal-root .stgal-intertitle strong {
+    font: 400 clamp(24px, 3.4cqw, 56px)/1.5 var(--stgal-text-font, serif);
+    letter-spacing: .16em; text-indent: .16em; overflow-wrap: anywhere;
+}
+#stgal-root .stgal-intertitle small { color: inherit; letter-spacing: .12em; }
+#stgal-root .stgal-intertitle span { display: flex; align-items: center; gap: 1em; opacity: .65; }
+#stgal-root .stgal-intertitle span::before, #stgal-root .stgal-intertitle span::after {
+    content: ''; width: 9cqw; height: 1px; background: currentColor;
+}
+#stgal-root .stgal-nvl-bg-layer .stgal-intertitle { inset: 10% 10% 62%; }
 
 #stgal-root .stgal-adv-cast {
     flex: 1;
     position: relative;
 }
 
+@container stgal-stage (min-width: 960px) {
+    #stgal-root .stgal-adv-cast { --seat-spread: .72; }
+}
 #stgal-root .stgal-adv-sprite {
     position: absolute;
     bottom: 0;
     /* P7：席位中心 --stgal-seat-x（占舞台宽的百分比，见 stage/slots.ts seatCenters）。用 left 定位、不占 transform（入退场、走位、动作要用） */
-    left: calc(var(--stgal-seat-x, 50) * 1% - 16%);
+    left: calc(34% + (var(--stgal-seat-x, 50) - 50) * var(--seat-spread, 1) * 1%);
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -1373,9 +1383,7 @@
 
 #stgal-root .stgal-nvl { position: relative; }
 #stgal-root .stgal-nvl-stream,
-#stgal-root .stgal-adv-cast,
-#stgal-root .stgal-adv-scene { position: relative; z-index: 1; }
-#stgal-root .stgal-adv-scene { position: absolute; z-index: 2; }
+#stgal-root .stgal-adv-cast { position: relative; z-index: 1; }
 /* NVL 立绘层在背景之上、正文流之下（同为 z 1，正文流在 DOM 里后画） */
 #stgal-root .stgal-nvl-cast { z-index: 1; }
 
@@ -1449,7 +1457,8 @@
 /* 呼吸：说话人 4.6s；陲衬按名字错开周期与延迟。原点在脚底，只作用在图上（席位本身的入退场位移不受影响） */
 @keyframes igs-sd-breathe {
     0%, 100% { transform: scale(1, 1); }
-    50% { transform: scale(1.004, 1.011); }
+    /* 静止取景是吸气上限，呼气向脚部锚点收缩。 */
+    50% { transform: scale(.997, .991); }
 }
 #stgal-root [data-igs-sprite-breathe] [data-igs-tier="speaker"] .stgal-sprite-img {
     animation: igs-sd-breathe 4.6s ease-in-out infinite;
@@ -1549,40 +1558,51 @@
 /* ===== 可选模块：状态栏（modules/hud/HudBar.vue） ===== */
 #stgal-root .stgal-hud {
     position: absolute;
-    top: 8px;
-    left: 8px;
-    right: 8px;
+    left: 12px;
     z-index: 5;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 14px;
-    padding: 6px 10px;
-    border-radius: 8px;
-    background: rgba(0, 0, 0, 0.45);
+    max-width: calc(100% - 24px);
+    border: 1px solid var(--stgal-line);
+    border-radius: 12px;
+    background: var(--stgal-bar);
     color: var(--stgal-fg);
-    font-size: 0.85em;
+    font-size: 14px;
     pointer-events: auto;
-    backdrop-filter: blur(4px);
+    backdrop-filter: blur(12px);
 }
-
-#stgal-root .stgal-hud-collapsed {
-    right: auto;
-    padding: 2px 4px;
+#stgal-root .stgal-hud-toggle {
+    display: flex; align-items: center; gap: 14px;
+    width: max-content; max-width: 100%; min-height: 38px; padding: 6px 12px;
+    background: transparent; color: inherit; border: none; font: inherit;
 }
+#stgal-root button.stgal-hud-toggle { cursor: pointer; }
+#stgal-root .stgal-hud-toggle b { flex: none; }
+#stgal-root .stgal-hud-toggle b span { display: inline-block; width: 1em; text-align: center; }
+#stgal-root .stgal-hud-stats { display: grid; gap: 8px; width: 100%; }
+#stgal-root .stgal-hud-stats:not(:first-child) { border-top: 1px solid var(--stgal-line); padding-top: 8px; }
+#stgal-root .stgal-hud-stats .stgal-hud-person {
+    display: grid; grid-template-columns: 5em 1fr auto; width: 100%; font-variant-numeric: tabular-nums;
+}
+#stgal-root .stgal-hud-stats .stgal-hud-person small { grid-column: 3; text-align: right; min-width: 5em; }
+#stgal-root .stgal-hud-stats .stgal-hud-person .stgal-hud-favor { width: 100%; }
+#stgal-root .stgal-hud-scene { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#stgal-root .stgal-hud-body {
+    position: absolute; top: 100%; left: 0;
+    display: flex; flex-wrap: wrap; gap: 8px 14px;
+    box-sizing: border-box; width: min(380px, 100cqw - 28px);
+    max-height: min(56cqh, 100cqh - var(--stgal-bar-inset) - 68px);
+    overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere;
+    border-top: 1px solid var(--stgal-line); padding: 12px; line-height: 1.6;
+    background: var(--stgal-bar); border-radius: 0 0 12px 12px; color: var(--stgal-fg);
+}
+#stgal-root .stgal-hud-body small { color: inherit; font-size: .92em; }
+#stgal-root .stgal-hud-card { width: 100%; }
+#stgal-root .stgal-hud-row { display: flex; gap: 12px; white-space: pre-wrap; padding: 3px 0; }
+#stgal-root .stgal-hud-row b { flex: none; max-width: 35%; opacity: .78; }
 
 /* 选项出现时压掉状态栏（旧版 igs-hud-suppressed：original-reader-source.js:182、map-panel-style.js:28）：不可见、不接事件 */
 #stgal-root .stgal-hud.stgal-hud-suppressed { opacity: 0; visibility: hidden; pointer-events: none; }
 
-#stgal-root .stgal-hud-toggle {
-    border: none;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-    font-size: 1em;
-    line-height: 1;
-    padding: 2px 4px;
-}
+
 
 #stgal-root .stgal-hud-person {
     display: inline-flex;
@@ -3017,7 +3037,6 @@
 #stgal-root .stgal-stage[data-igs-bar-plate="solid"] .stgal-stage-bar {
     background: color-mix(in srgb, var(--igs-bar-plate, var(--stgal-bar)) 88%, transparent);
 }
-#stgal-root .stgal-adv-scene { top: calc(10px + var(--stgal-bar-inset)); }
 #stgal-root .stgal-hud { top: calc(8px + var(--stgal-bar-inset)); }
 #stgal-root .stgal-resume { top: calc(10px + var(--stgal-bar-inset)); }
 #stgal-root .stgal-notice { top: calc(52px + var(--stgal-bar-inset)); }
