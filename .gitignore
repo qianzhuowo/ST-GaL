@@ -153,3 +153,5 @@ __pycache__/
 /playwright/.user-data/
 /dist/modules/*.fixture.js
 /dist/modules/*.e2e.js
+/tests/visual-output/
+/tests/visual-diffs/
