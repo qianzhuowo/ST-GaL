@@ -35,7 +35,7 @@
 
 /* 机能：票签承载真实标题；签名与轨迹不参与文字测量。 */
 .stgal-home button i { display:none; }
-:is([data-home=tactical],[data-home^=magazine],[data-home=orbit]) button i {
+:is([data-home=tactical],[data-home^=magazine]) button i {
     display:block; float:right; font:700 clamp(10px,1cqw,16px)/2 monospace; letter-spacing:.19em; opacity:.72;
 }
 #stgal-root .stgal-home[data-home=tactical] {
@@ -63,8 +63,8 @@
 @media (prefers-reduced-motion:no-preference) {
     .signature path { stroke-dasharray:1; animation:sign-in 1.25s ease-out; }
     .flight circle { animation:beacon 2s alternate infinite; }
-    :is([data-home=tactical],[data-home^=magazine],[data-home=orbit]) button { transition:padding-left .22s,background-color .22s; }
-    #stgal-root .stgal-home:is([data-home=tactical],[data-home^=magazine],[data-home=orbit]) button:is(:hover,:focus-visible) { padding-left:1em; }
+    :is([data-home=tactical],[data-home^=magazine]) button { transition:padding-left .22s,background-color .22s; }
+    #stgal-root .stgal-home:is([data-home=tactical],[data-home^=magazine]) button:is(:hover,:focus-visible) { padding-left:1em; }
 }
 @keyframes sign-in { from { stroke-dashoffset:1; } }
 @keyframes beacon { to { opacity:.28; } }
@@ -129,28 +129,44 @@
 #stgal-root .stgal-home[data-home=literary] h1 { grid-area:1/2/3/3; justify-self:end; writing-mode:vertical-rl; max-height:66cqh; text-shadow:0 1px 6px #000; border-right:1px solid; padding-right:.5em; }
 [data-home=literary] nav { justify-self:start; }
 
-/* 轨道：左侧终端、右侧圆形舷窗与独立扫描环。 */
-[data-home=orbit] {
-    --layout:'. . art' 15% '. title art' auto '. menu art' minmax(195px,1fr) '. . art' 7% / 6% 39% 55%;
-    --paper:radial-gradient(#b3efff28 1px,transparent 1px) 0 0/20px 20px,radial-gradient(circle at 73% 50%,#17404c,#050f1c 65%);
+/* 轨道：图像向菜单扩散，亮度集中在当前指令。 */
+#stgal-root .stgal-home[data-home=orbit] {
+    --layout:'. . .' 1fr '. title .' auto '. menu .' auto '. . .' 1fr / 9% 44% 47%;
+    --headline:300 clamp(24px,4.35cqw,82px)/1.35 'Microsoft YaHei Light','Microsoft YaHei',sans-serif;
+    --tracking:.12em;
+    --accent:color-mix(in srgb,var(--cover,#3895db) 15%,#99eaff);
+    --paper:radial-gradient(ellipse at 75% 36%,#40739e,transparent 57%),linear-gradient(120deg,#06111e,#112a40 65%,#06121f);
+    row-gap:5cqh;
 }
-#stgal-root .stgal-home[data-home=orbit] { --accent:color-mix(in srgb,var(--cover,#46afdd) 28%,#85ffed); }
-[data-home=orbit]::before { content:'◉   ORBIT    /    ST-GaL   +   01'; top:6%; left:6%; color:var(--accent); }
-[data-home=orbit] .stgal-home-art { align-self:center; justify-self:center; width:min(49cqw,78cqh); aspect-ratio:1; border-radius:50%; outline:1px solid var(--accent); outline-offset:1cqw; }
-[data-home=orbit] .stgal-home-print { inset:5%; width:90%; height:90%; border-radius:50%; overflow:hidden; }
-[data-home=orbit] .stgal-home-art::after { content:''; position:absolute; inset:0; border-radius:50%; background:conic-gradient(var(--accent) 14%,transparent 14% 42%,var(--accent) 42% 46%,transparent 46% 66%,var(--accent) 66% 84%,transparent 84%); mask:radial-gradient(closest-side,transparent 98%,black 98%); }
+#stgal-root [data-home=orbit] .stgal-home-art {
+    grid-area:1/1/-1/-1; margin-left:31%;
+    mask:linear-gradient(100deg,transparent 15%,#0002 31%,black 53%),radial-gradient(ellipse 53% 71% at 53% 42%,black 22%,#0002);
+    mask-composite:intersect;
+}
+[data-home=orbit] .stgal-home-print { filter:saturate(.72); transform:scale(1.09); }
+[data-home=orbit] .stgal-home-art .stgal-home-print img { object-position:48% 23%; }
+[data-home=orbit] h1::before {
+    content:'◇   O R B I T     /     ST–GaL'; display:block; white-space:pre; margin-bottom:1.5em;
+    color:var(--accent); font:500 clamp(11px,1cqw,16px) monospace; letter-spacing:.16em;
+}
+#stgal-root .stgal-home[data-home=orbit] nav { width:min(100%,340px); }
+#stgal-root .stgal-home[data-home=orbit] nav button {
+    border:none; background:none; color:#b8ccdf; padding:.55em .8em; letter-spacing:.19em; font-weight:300;
+    min-height:46px; transition:none;
+}
+#stgal-root .stgal-home[data-home=orbit] nav button::before {
+    content:''; position:absolute; left:0; top:22%; height:56%; width:2px; background:var(--accent);
+    opacity:var(--lit,0); box-shadow:0 0 10px #63cfff;
+}
+#stgal-root .stgal-home[data-home=orbit] button i { display:block; float:right; line-height:2; font-weight:400; font-size:clamp(10px,.85cqw,15px); }
+#stgal-root .stgal-home[data-home=orbit] nav:not(:has(:hover,:focus-visible)) button:first-child,
+#stgal-root .stgal-home[data-home=orbit] nav button:is(:hover,:focus-visible,:active) {
+    background:linear-gradient(95deg,#55bcff22,transparent); color:white; text-shadow:0 0 14px #73ceff99;
+    padding-left:1.35em; outline:none; --lit:1;
+}
 @media (prefers-reduced-motion:no-preference) {
-    [data-home=orbit] .stgal-home-art::after { animation:orbit-scan 24s linear infinite; }
+    #stgal-root .stgal-home[data-home=orbit] nav button { transition:padding-left .24s,color .24s; }
 }
-@keyframes orbit-scan { to { transform:rotate(360deg); } }
-[data-home=orbit] .stgal-home-art::before { content:''; position:absolute; inset:2%; border-radius:50%; background:repeating-conic-gradient(var(--accent) 0 .3deg,transparent .3deg 3deg); mask:radial-gradient(closest-side,transparent 96%,black 96%); }
-[data-home=orbit] nav { gap:6px; }
-[data-home=orbit] h1::before { content:'◈    SIGNAL LOCKED   /   01'; display:block; color:var(--accent); font:600 clamp(10px,1cqw,15px)/2.5 monospace; letter-spacing:.18em; }
-[data-home=orbit]::after { content:'＋    NAV  /  ONLINE    ━━━   ▰ ▰ ▰'; bottom:2%; right:6%; color:var(--accent); }
-
-#stgal-root .stgal-home[data-home=orbit] button { background:#173544; border-left:3px solid var(--accent); clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%); }
-#stgal-root .stgal-home[data-home=orbit] button:is(:first-child,:hover,:focus-visible) { color:#041824; background:var(--accent); }
-[data-home=orbit] button:is(:first-child,:hover,:focus-visible)::before { color:inherit; }
 
 @container stgal-stage (orientation:portrait) {
     #stgal-root .stgal-home[data-home=tactical] { --layout:'art art art' minmax(31cqh,1fr) 'title title title' auto '. menu .' auto '. . .' 6cqh / 6% 88% 6%; }
@@ -166,27 +182,33 @@
     .signature { width:86%; bottom:90%; transform:none; }
     #stgal-root .ticket h1[title] { --headline:500 10.8cqw/1.1 sans-serif; }
     #stgal-root .stgal-home[data-home=tactical] button { font-size:clamp(17px,5cqw,28px); padding-block:1.1cqh; }
-    :is([data-home^=magazine],[data-home=orbit]) button:not(:first-child) i { display:none; }
+    :is([data-home^=magazine]) button:not(:first-child) i { display:none; }
     [data-home^=magazine] { --layout:'brand .' 11cqh '. art' minmax(25cqh,1fr) 'title title' auto 'menu menu' auto / 14% 1fr; --headline:800 8cqw/1.2 sans-serif; }
     [data-home^=magazine] .folio { grid-column:1/-1; }
     .folio strong { font-size:12cqh; }
     [data-home^=magazine] nav::before { display:none; }
     [data-home^=magazine]::after { content:'01 / SPRING'; writing-mode:vertical-rl; top:20%; left:7%; }
-    [data-home^=magazine] nav,[data-home=orbit] nav { grid-template-columns:1fr 1fr; }
-    [data-home^=magazine] button:first-child,[data-home=orbit] button:first-child { grid-column:1/-1; }
+    [data-home^=magazine] nav { grid-template-columns:1fr 1fr; }
+    [data-home^=magazine] button:first-child { grid-column:1/-1; }
     #stgal-root .stgal-home[data-home=literary] { --headline:400 7cqw/1.4 SimSun,serif; }
     #stgal-root .stgal-home[data-home=literary] h1 { grid-area:title; justify-self:center; writing-mode:horizontal-tb; border:0; padding:0; }
     :is([data-home=poster],[data-home=literary]) nav { display:grid; grid-template-columns:1fr 1fr; justify-self:stretch; }
     :is([data-home=poster],[data-home=literary]) button:first-child { grid-column:1/-1; }
     [data-home=poster]::after { padding:.2em; }
     [data-home=literary] h1::before { margin:0 auto 1em; }
-    [data-home=orbit] { --layout:'. . .' 9cqh '. art .' minmax(44cqh,1fr) '. title .' auto '. menu .' auto '. . .' 5cqh / 6% 88% 6%; --headline:800 8cqw/1.2 sans-serif; row-gap:2cqh; }
-    [data-home=orbit] .stgal-home-art { width:min(80cqw,42cqh); }
-    [data-home=orbit]::before { top:4%; }
+    #stgal-root .stgal-home[data-home=orbit] {
+        --layout:'. . .' minmax(32cqh,1fr) '. title .' auto '. menu .' auto '. . .' 4cqh / 9% 82% 9%;
+        --headline:300 8.5cqw/1.3 'Microsoft YaHei Light',sans-serif;
+        row-gap:2cqh;
+    }
+    #stgal-root [data-home=orbit] .stgal-home-art {
+        margin:0 0 34cqh; mask:radial-gradient(ellipse 75% 62% at 50% 36%,black 23%,transparent);
+    }
+    [data-home=orbit] h1::before { margin-bottom:.75em; }
 }
 @container stgal-stage (max-height:460px) {
     .signature { width:60%; bottom:83%; }
-    .folio b,[data-home^=magazine] nav::before,[data-home=orbit] h1::before,[data-home=european] .stgal-home-page::after { display:none; }
+    .folio b,[data-home^=magazine] nav::before,[data-home=european] .stgal-home-page::after { display:none; }
     [data-home=tactical]::before { top:2%; }
     [data-home=tactical]::after { bottom:2%; }
     #stgal-root [data-home]:where(:not([data-home=european])) h1.long { max-block-size:calc(2.5em + 6cqh); }

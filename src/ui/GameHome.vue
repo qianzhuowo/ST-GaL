@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import OrbitField from './OrbitField.vue';
 import { ref } from 'vue';
 import type { HomeStyle } from '@/host/settings';
 import type { ReaderStore } from './reader-store';
@@ -39,6 +40,7 @@ function sampleCover(event: Event) {
 
 <template>
     <section class="stgal-home" :data-home="variant" :style="{ '--cover': tint }" aria-label="游戏主页" @click.stop @wheel.stop>
+        <OrbitField v-if="variant === 'orbit'" />
         <div class="stgal-home-art" aria-hidden="true">
             <template v-if="cover && !failed">
                 <img v-if="variant === 'european'" class="stgal-home-wash" :src="cover" alt="">

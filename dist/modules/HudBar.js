@@ -1,4 +1,4 @@
-import { A as e, O as t, P as n, d as r, f as i, g as a, h as o, j as s, l as c, m as l, p as u, u as d, y as f } from "./runtime-dom.esm-bundler.js";
+import { F as e, M as t, d as n, f as r, g as i, h as a, j as o, k as s, l as c, m as l, p as u, u as d, y as f } from "./runtime-dom.esm-bundler.js";
 import { h as p, it as m, nt as h, ot as g } from "./reactivity.esm-bundler.js";
 import { n as _ } from "./character-hook.js";
 import { a as v } from "./model.js";
@@ -36,7 +36,7 @@ var b = ["data-stgal-hud-suppressed", "aria-hidden"], x = {
 			return P.value ? (P.value = !1, !0) : !1;
 		}
 		M({ dismiss: F });
-		let I = r(() => N.card?.text.split(/\r?\n/).map((e) => {
+		let I = n(() => N.card?.text.split(/\r?\n/).map((e) => {
 			let t = /^([^:：]{1,24})[:：]\s*(.+)$/.exec(e.trim());
 			return t ? {
 				label: t[1],
@@ -45,11 +45,11 @@ var b = ["data-stgal-hud-suppressed", "aria-hidden"], x = {
 				label: "",
 				value: e
 			};
-		})), L = r(() => [
+		})), L = n(() => [
 			N.scene.location,
 			N.scene.time,
 			N.scene.weather
-		].filter(Boolean)), R = r(() => {
+		].filter(Boolean)), R = n(() => {
 			let e = _.value;
 			return !N.showPeople || !e ? [] : [...new Set(N.cast)].filter((t) => e[t]).map((t) => {
 				let n = e[t];
@@ -61,7 +61,7 @@ var b = ["data-stgal-hud-suppressed", "aria-hidden"], x = {
 					width: `${(n.favor + 100) / 2}%`
 				};
 			});
-		}), z = r(() => {
+		}), z = n(() => {
 			let e = y.value;
 			return e ? {
 				bars: e.bars.map((e) => ({
@@ -72,8 +72,8 @@ var b = ["data-stgal-hud-suppressed", "aria-hidden"], x = {
 				points: e.points ? `${e.points.value}` : "",
 				pointsName: e.points?.name ?? ""
 			} : null;
-		}), B = r(() => !!(N.card || R.value.length || z.value));
-		return (r, p) => L.value.length || B.value ? (t(), o("div", {
+		}), B = n(() => !!(N.card || R.value.length || z.value));
+		return (n, p) => L.value.length || B.value ? (s(), a("div", {
 			key: 0,
 			class: h(["stgal-hud", { "stgal-hud-suppressed": f.suppressed }]),
 			"data-stgal-hud": "",
@@ -81,61 +81,61 @@ var b = ["data-stgal-hud-suppressed", "aria-hidden"], x = {
 			"aria-hidden": f.suppressed || void 0,
 			onWheel: p[1] ||= c(() => {}, ["stop"]),
 			onClick: p[2] ||= c(() => {}, ["stop"])
-		}, [(t(), u(s(B.value ? "button" : "div"), {
+		}, [(s(), u(t(B.value ? "button" : "div"), {
 			class: "stgal-hud-toggle",
 			type: B.value ? "button" : void 0,
 			"data-stgal-hud-toggle": B.value || void 0,
 			"aria-expanded": B.value ? P.value : void 0,
 			onClick: p[0] ||= (e) => P.value = B.value && !P.value
 		}, {
-			default: n(() => [L.value.length ? (t(), o("span", x, g(L.value.join(" · ")), 1)) : l("", !0), B.value ? (t(), o("b", S, [p[3] ||= a("状态 ", -1), i("span", null, g(P.value ? "−" : "＋"), 1)])) : l("", !0)]),
+			default: e(() => [L.value.length ? (s(), a("span", x, g(L.value.join(" · ")), 1)) : l("", !0), B.value ? (s(), a("b", S, [p[3] ||= i("状态 ", -1), r("span", null, g(P.value ? "−" : "＋"), 1)])) : l("", !0)]),
 			_: 1
 		}, 8, [
 			"type",
 			"data-stgal-hud-toggle",
 			"aria-expanded"
-		])), B.value && P.value ? (t(), o("div", {
+		])), B.value && P.value ? (s(), a("div", {
 			key: f.card?.floor,
 			class: "stgal-hud-body",
 			tabindex: "0"
 		}, [
-			f.card ? (t(), o("section", C, [i("small", null, "角色卡 · #" + g(f.card.floor), 1), (t(!0), o(d, null, e(I.value, (e, n) => (t(), o("div", {
-				key: n,
+			f.card ? (s(), a("section", C, [r("small", null, "角色卡 · #" + g(f.card.floor), 1), (s(!0), a(d, null, o(I.value, (e, t) => (s(), a("div", {
+				key: t,
 				class: "stgal-hud-row"
-			}, [e.label ? (t(), o("b", w, g(e.label), 1)) : l("", !0), i("span", null, g(e.value), 1)]))), 128))])) : l("", !0),
-			(t(!0), o(d, null, e(R.value, (e) => (t(), o("span", {
+			}, [e.label ? (s(), a("b", w, g(e.label), 1)) : l("", !0), r("span", null, g(e.value), 1)]))), 128))])) : l("", !0),
+			(s(!0), a(d, null, o(R.value, (e) => (s(), a("span", {
 				key: e.name,
 				class: "stgal-hud-person",
 				"data-stgal-hud-person": e.name
 			}, [
-				i("b", null, g(e.name), 1),
-				i("span", {
+				r("b", null, g(e.name), 1),
+				r("span", {
 					class: "stgal-hud-favor",
 					title: `好感 ${e.favor}（${e.label}）`
-				}, [i("span", {
+				}, [r("span", {
 					class: "stgal-hud-favor-fill",
 					style: m({ width: e.width })
 				}, null, 4)], 8, E),
-				i("small", null, [a(g(e.favor) + " " + g(e.label), 1), e.mood ? (t(), o(d, { key: 0 }, [a(" · " + g(e.mood), 1)], 64)) : l("", !0)])
+				r("small", null, [i(g(e.favor) + " " + g(e.label), 1), e.mood ? (s(), a(d, { key: 0 }, [i(" · " + g(e.mood), 1)], 64)) : l("", !0)])
 			], 8, T))), 128)),
-			z.value ? (t(), o("section", D, [
-				(t(!0), o(d, null, e(z.value.bars, (e) => (t(), o("span", {
+			z.value ? (s(), a("section", D, [
+				(s(!0), a(d, null, o(z.value.bars, (e) => (s(), a("span", {
 					key: e.name,
 					class: "stgal-hud-person",
 					"data-stgal-hud-stat": e.name
 				}, [
-					i("b", null, g(e.name), 1),
-					i("span", {
+					r("b", null, g(e.name), 1),
+					r("span", {
 						class: "stgal-hud-favor",
 						title: `${e.name} ${e.value}/${e.max}`
-					}, [i("span", {
+					}, [r("span", {
 						class: "stgal-hud-favor-fill",
 						style: m({ width: e.width })
 					}, null, 4)], 8, k),
-					i("small", null, g(e.value) + "/" + g(e.max), 1)
+					r("small", null, g(e.value) + "/" + g(e.max), 1)
 				], 8, O))), 128)),
-				i("span", A, [p[4] ||= i("b", null, "金钱", -1), i("small", null, g(z.value.money), 1)]),
-				z.value.points ? (t(), o("span", j, [i("b", null, g(z.value.pointsName), 1), i("small", null, g(z.value.points), 1)])) : l("", !0)
+				r("span", A, [p[4] ||= r("b", null, "金钱", -1), r("small", null, g(z.value.money), 1)]),
+				z.value.points ? (s(), a("span", j, [r("b", null, g(z.value.pointsName), 1), r("small", null, g(z.value.points), 1)])) : l("", !0)
 			])) : l("", !0)
 		])) : l("", !0)], 42, b)) : l("", !0);
 	}
