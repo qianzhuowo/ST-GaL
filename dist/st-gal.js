@@ -8644,48 +8644,53 @@ var Dm = ["data-tab"], Om = { class: "stgal-ix-bar" }, km = { class: "stgal-ix-t
 	}
 }), zm = /*#__PURE__*/ Rl(/* @__PURE__ */ Z({
 	__name: "OrbitField",
+	props: { tint: {} },
 	setup(e) {
-		let t = I(), n;
+		let t = e, n = I(), r;
 		return kn(() => {
-			let e = t.value, r = e.getContext("2d");
-			if (!r) return;
-			let i = matchMedia("(prefers-reduced-motion: reduce)"), a = 0, o = 0, s = 0, c = 0, l = Array.from({ length: 96 }, (e, t) => ({
+			let e = n.value, i = e.getContext("2d");
+			if (!i) return;
+			let a = matchMedia("(prefers-reduced-motion: reduce)"), o = getComputedStyle(e).color;
+			B(() => t.tint, () => {
+				o = getComputedStyle(e).color, a.matches && f(0);
+			}, { flush: "post" });
+			let s = 0, c = 0, l = 0, u = 0, d = Array.from({ length: 96 }, (e, t) => ({
 				x: t * 73 % 97 / 97,
 				y: t * t * 17 % 199 / 199,
 				phase: t * 2.39
-			})), u = (e) => {
-				let t = o >= a ? 30 : 42;
-				r.clearRect(0, 0, a, o), r.fillStyle = r.strokeStyle = "#99e8ff", r.font = "10px monospace", r.textAlign = "center", r.globalAlpha = .075, r.beginPath();
-				for (let e = .5; e < a; e += t) r.moveTo(e, 0), r.lineTo(e, o);
-				for (let e = .5; e < o; e += t) r.moveTo(0, e), r.lineTo(a, e);
-				r.stroke();
-				for (let n of l) {
-					let i = Math.floor(a * n.x / t) * t + .5, s = Math.floor(o * n.y / t) * t + .5, c = (.5 + .5 * Math.sin(e * 1.4 + n.phase)) ** 4;
-					r.globalAlpha = c * .07, r.fillRect(i, s, t, t), r.globalAlpha = .09 + c * .48, r.fillRect(i - 1, s - 1, 2, 2), c > .1 && r.fillText(Math.floor(e + n.phase * 17).toString(16).slice(-2).toUpperCase(), i + t / 2, s + t / 2 + 3);
+			})), f = (e) => {
+				let t = c >= s ? 30 : 42;
+				i.clearRect(0, 0, s, c), i.fillStyle = i.strokeStyle = o, i.font = "10px monospace", i.textAlign = "center", i.globalAlpha = .075, i.beginPath();
+				for (let e = .5; e < s; e += t) i.moveTo(e, 0), i.lineTo(e, c);
+				for (let e = .5; e < c; e += t) i.moveTo(0, e), i.lineTo(s, e);
+				i.stroke();
+				for (let n of d) {
+					let r = Math.floor(s * n.x / t) * t + .5, a = Math.floor(c * n.y / t) * t + .5, o = (.5 + .5 * Math.sin(e * 1.4 + n.phase)) ** 4;
+					i.globalAlpha = o * .07, i.fillRect(r, a, t, t), i.globalAlpha = .09 + o * .48, i.fillRect(r - 1, a - 1, 2, 2), o > .1 && i.fillText(Math.floor(e + n.phase * 17).toString(16).slice(-2).toUpperCase(), r + t / 2, a + t / 2 + 3);
 				}
-				for (let n = 1; n * t < o; n += 2) {
-					let i = (n * 137 + e * (45 + n % 5 * 12)) % (a + 120);
-					for (let e = 0; e < 16; e++) r.globalAlpha = .7 * (1 - e / 16) ** 2, r.fillRect(i - e * 7, n * t, e ? 5 : 3, e ? 1 : 2);
+				for (let n = 1; n * t < c; n += 2) {
+					let r = (n * 137 + e * (45 + n % 5 * 12)) % (s + 120);
+					for (let e = 0; e < 16; e++) i.globalAlpha = .7 * (1 - e / 16) ** 2, i.fillRect(r - e * 7, n * t, e ? 5 : 3, e ? 1 : 2);
 				}
 			};
-			function d(e) {
-				e - c >= 40 && (u(e / 1e3), c = e), s = requestAnimationFrame(d);
+			function p(e) {
+				e - u >= 40 && (f(e / 1e3), u = e), l = requestAnimationFrame(p);
 			}
-			let f = () => {
-				if (cancelAnimationFrame(s), a = e.clientWidth, o = e.clientHeight, !a || !o || document.hidden) return;
-				let t = Math.min(devicePixelRatio, 1.5, 2048 / Math.max(a, o));
-				e.width = Math.round(a * t), e.height = Math.round(o * t), r.setTransform(t, 0, 0, t, 0, 0), u(0), i.matches || (s = requestAnimationFrame(d));
-			}, p = new ResizeObserver(f);
-			p.observe(e), i.addEventListener("change", f), document.addEventListener("visibilitychange", f), n = () => {
-				cancelAnimationFrame(s), p.disconnect(), i.removeEventListener("change", f), document.removeEventListener("visibilitychange", f);
+			let m = () => {
+				if (cancelAnimationFrame(l), s = e.clientWidth, c = e.clientHeight, !s || !c || document.hidden) return;
+				let t = Math.min(devicePixelRatio, 1.5, 2048 / Math.max(s, c));
+				e.width = Math.round(s * t), e.height = Math.round(c * t), i.setTransform(t, 0, 0, t, 0, 0), f(0), a.matches || (l = requestAnimationFrame(p));
+			}, h = new ResizeObserver(m);
+			h.observe(e), a.addEventListener("change", m), document.addEventListener("visibilitychange", m), r = () => {
+				cancelAnimationFrame(l), h.disconnect(), a.removeEventListener("change", m), document.removeEventListener("visibilitychange", m);
 			};
-		}), Pn(() => n?.()), (e, n) => (K(), W("canvas", {
+		}), Pn(() => r?.()), (e, t) => (K(), W("canvas", {
 			ref_key: "field",
-			ref: t,
+			ref: n,
 			"aria-hidden": "true"
 		}, null, 512));
 	}
-}), [["__scopeId", "data-v-c827729a"]]), Bm = ["data-home"], Vm = {
+}), [["__scopeId", "data-v-027a7cae"]]), Bm = ["data-home"], Vm = {
 	class: "stgal-home-art",
 	"aria-hidden": "true"
 }, Hm = ["src"], Um = { class: "stgal-home-print" }, Wm = ["src"], Gm = {
@@ -8722,25 +8727,34 @@ var Dm = ["data-tab"], Om = { class: "stgal-ix-bar" }, km = { class: "stgal-ix-t
 				if (e instanceof DOMException && e.name === "SecurityError") return;
 				throw e;
 			}
-			let a = Array(24).fill(0);
+			let a = Array(24).fill(0), o = 0, s = 0, c = 0, l = 0;
 			for (let e = 0; e < i.length; e += 4) {
-				let t = i[e], n = i[e + 1], r = i[e + 2], o = Math.max(t, n, r) - Math.min(t, n, r);
-				if (i[e + 3] < 160 || o < 25) continue;
-				let s = Math.atan2(Math.sqrt(3) * (n - r), 2 * t - n - r), c = (Math.round(s * 12 / Math.PI) + 24) % 24;
-				a[c] = a[c] + o;
+				let t = i[e], n = i[e + 1], r = i[e + 2], u = Math.max(t, n, r) - Math.min(t, n, r);
+				if (i[e + 3] < 160 || (o += t, s += n, c += r, l++, u < 25)) continue;
+				let d = Math.atan2(Math.sqrt(3) * (n - r), 2 * t - n - r), f = (Math.round(d * 12 / Math.PI) + 24) % 24;
+				a[f] = a[f] + u;
 			}
-			let o = Math.max(...a);
-			o >= 1024 && (n.value = `hsl(${a.indexOf(o) * 15} 48% 48%)`);
+			let u = Math.max(...a);
+			l && (n.value = {
+				ambient: `rgb(${o / l} ${s / l} ${c / l})`,
+				accent: u >= 1024 ? `hsl(${a.indexOf(u) * 15} 48% 48%)` : void 0
+			});
 		}
 		return (i, a) => (K(), W("section", {
 			class: "stgal-home",
 			"data-home": e.variant,
-			style: sn({ "--cover": n.value }),
+			style: sn({
+				"--cover": n.value?.accent,
+				"--ambient": n.value?.ambient
+			}),
 			"aria-label": "游戏主页",
 			onClick: a[5] ||= q(() => {}, ["stop"]),
 			onWheel: a[6] ||= q(() => {}, ["stop"])
 		}, [
-			e.variant === "orbit" ? (K(), Y(zm, { key: 0 })) : J("", !0),
+			e.variant === "orbit" ? (K(), Y(zm, {
+				key: 0,
+				tint: n.value?.accent
+			}, null, 8, ["tint"])) : J("", !0),
 			H("div", Vm, [e.cover && !t.value ? (K(), W(X, { key: 0 }, [e.variant === "european" ? (K(), W("img", {
 				key: 0,
 				class: "stgal-home-wash",
@@ -8852,7 +8866,7 @@ var Dm = ["data-tab"], Om = { class: "stgal-ix-bar" }, km = { class: "stgal-ix-t
 			])
 		], 44, Bm));
 	}
-}), [["__scopeId", "data-v-c1b22485"]]), nh = { class: "stgal-resume-label" }, rh = 8e3, ih = /* @__PURE__ */ Z({
+}), [["__scopeId", "data-v-7da31b1e"]]), nh = { class: "stgal-resume-label" }, rh = 8e3, ih = /* @__PURE__ */ Z({
 	__name: "ResumeToast",
 	props: { store: {} },
 	setup(e) {

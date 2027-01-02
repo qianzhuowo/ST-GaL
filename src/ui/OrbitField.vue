@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref, watch } from 'vue';
 
+const props = defineProps<{ tint?: string }>();
 const field = ref<HTMLCanvasElement>();
 let dispose: () => void;
 
@@ -9,6 +10,11 @@ onMounted(() => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let ink = getComputedStyle(canvas).color;
+    watch(() => props.tint, () => {
+        ink = getComputedStyle(canvas).color;
+        if (reduced.matches) draw(0);
+    }, { flush: 'post' });
     let w = 0, h = 0, frame = 0, last = 0;
     const cells = Array.from({ length: 96 }, (_, i) => ({
         x: (i * 73 % 97) / 97, y: (i * i * 17 % 199) / 199, phase: i * 2.39,
@@ -18,7 +24,7 @@ onMounted(() => {
         const portrait = h >= w;
         const step = portrait ? 30 : 42;
         ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = ctx.strokeStyle = '#99e8ff';
+        ctx.fillStyle = ctx.strokeStyle = ink;
         ctx.font = '10px monospace';
         ctx.textAlign = 'center';
         ctx.globalAlpha = .075;
@@ -82,6 +88,7 @@ onUnmounted(() => dispose?.());
 
 <style scoped>
 canvas {
+    color:var(--accent);
     position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
     mask:radial-gradient(ellipse 24% 38% at 67% 38%,transparent 55%,black),linear-gradient(90deg,#000a, #0004 18% 27%,black 43%);
     mask-composite:intersect;

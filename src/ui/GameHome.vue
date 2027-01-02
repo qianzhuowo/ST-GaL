@@ -7,11 +7,11 @@ import { openSettingsOverlay } from './settings/state';
 
 defineProps<{ variant: HomeStyle; store: ReaderStore; title: string; cover: string }>();
 const failed = ref(false);
-const tint = ref<string>();
+const palette = ref<{ accent?: string; ambient: string }>();
 
 // 按色相聚合，避免互补色平均成灰。只决定装饰色，字色仍由主题决定。
 function sampleCover(event: Event) {
-    tint.value = undefined;
+    palette.value = undefined;
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 32;
     const ctx = canvas.getContext('2d');
@@ -25,27 +25,34 @@ function sampleCover(event: Event) {
         throw error;
     }
     const weights = Array<number>(24).fill(0);
+    let red = 0, green = 0, blue = 0, count = 0;
     for (let i = 0; i < pixels.length; i += 4) {
         const r = pixels[i]!, g = pixels[i + 1]!, b = pixels[i + 2]!;
         const chroma = Math.max(r, g, b) - Math.min(r, g, b);
-        if (pixels[i + 3]! < 160 || chroma < 25) continue;
+        if (pixels[i + 3]! < 160) continue;
+        // 环境色保留中性色的面积，强调色单独按色相投票。
+        red += r; green += g; blue += b; count++;
+        if (chroma < 25) continue;
         const angle = Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b);
         const bin = (Math.round(angle * 12 / Math.PI) + 24) % 24;
         weights[bin] = weights[bin]! + chroma;
     }
     const peak = Math.max(...weights);
-    if (peak >= 1024) tint.value = `hsl(${weights.indexOf(peak) * 15} 48% 48%)`;
+    if (count) palette.value = {
+        ambient: `rgb(${red / count} ${green / count} ${blue / count})`,
+        accent: peak >= 1024 ? `hsl(${weights.indexOf(peak) * 15} 48% 48%)` : undefined,
+    };
 }
 </script>
 
 <template>
-    <section class="stgal-home" :data-home="variant" :style="{ '--cover': tint }" aria-label="游戏主页" @click.stop @wheel.stop>
-        <OrbitField v-if="variant === 'orbit'" />
+    <section class="stgal-home" :data-home="variant" :style="{ '--cover': palette?.accent, '--ambient': palette?.ambient }" aria-label="游戏主页" @click.stop @wheel.stop>
+        <OrbitField v-if="variant === 'orbit'" :tint="palette?.accent" />
         <div class="stgal-home-art" aria-hidden="true">
             <template v-if="cover && !failed">
                 <img v-if="variant === 'european'" class="stgal-home-wash" :src="cover" alt="">
                 <div class="stgal-home-print">
-                    <img :src="cover" alt="" @load="sampleCover" @error="failed = true; tint = undefined">
+                    <img :src="cover" alt="" @load="sampleCover" @error="failed = true; palette = undefined">
                 </div>
             </template>
             <svg v-else viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.6">
