@@ -155,3 +155,5 @@ __pycache__/
 /dist/modules/*.e2e.js
 /tests/visual-output/
 /tests/visual-diffs/
+# 参考渲染、同卡对比拼图仅供本地验收
+/tests/visual-comparisons/
