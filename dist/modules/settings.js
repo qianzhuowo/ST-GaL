@@ -7756,8 +7756,16 @@ function k1(e, t, n) {
 	return r.enabled ? e.volume * r.volume : 0;
 }
 // src/host/settings.ts
-var A1 = "stgal";
-function j1() {
+var A1 = "stgal", j1 = {
+	european: "典雅欧式",
+	tactical: "经典机能",
+	magazine: "时尚画报 · 浅",
+	"magazine-dark": "时尚画报 · 暗",
+	poster: "先锋画刊",
+	literary: "日系文艺",
+	orbit: "科幻机能 · 轨道"
+};
+function M1() {
 	return {
 		version: 1,
 		enabled: !0,
@@ -7768,7 +7776,7 @@ function j1() {
 		worldview: e_,
 		defaultBackgrounds: !1,
 		layout: "adv",
-		reader: P1({ window: "pc" }),
+		reader: F1({ window: "pc" }),
 		modules: {},
 		prompt: {
 			enabled: !0,
@@ -7790,7 +7798,7 @@ function j1() {
 			auto: !1,
 			width: 1216,
 			height: 832,
-			negativePrompt: L1
+			negativePrompt: R1
 		},
 		studio: {
 			dna: [],
@@ -7809,12 +7817,12 @@ function j1() {
 		live2d: Np(null)
 	};
 }
-function M1(e) {
-	let t = e.ctx().extensionSettings, n = N1(t.stgal ?? {});
+function N1(e) {
+	let t = e.ctx().extensionSettings, n = P1(t.stgal ?? {});
 	return t[A1] = n, n;
 }
-function N1(e) {
-	let t = j1();
+function P1(e) {
+	let t = M1();
 	if (!e || typeof e != "object") return t;
 	let n = e.entry && typeof e.entry == "object" ? e.entry : {};
 	return {
@@ -7827,30 +7835,31 @@ function N1(e) {
 		worldview: r_(e.worldview),
 		defaultBackgrounds: e.defaultBackgrounds === !0,
 		layout: e.layout === "nvl" || e.layout === "log" ? e.layout : "adv",
-		reader: P1(e.reader),
+		reader: F1(e.reader),
 		modules: e.modules && typeof e.modules == "object" ? { ...e.modules } : {},
-		prompt: H1(e.prompt),
+		prompt: U1(e.prompt),
 		theme: bf(e.theme),
 		toolbar: tm(e.toolbar),
 		sprite: ih(e.sprite),
 		scene: _g(e.scene),
 		sound: D1(e.sound),
 		choices: Hg(e.choices),
-		draw: V1(e.draw),
-		cg: R1(e.cg),
-		studio: I1(e.studio),
-		bgm: F1(e.bgm),
+		draw: H1(e.draw),
+		cg: z1(e.cg),
+		studio: L1(e.studio),
+		bgm: I1(e.bgm),
 		stats: up(e.stats),
 		shop: Uf(e.shop),
 		live2d: Np(e.live2d)
 	};
 }
-function P1(e) {
+function F1(e) {
 	let n = e && typeof e == "object" ? e : {};
 	return {
 		window: l_(n.window),
 		perTap: P_(n.perTap),
 		autoHome: n.autoHome !== !1,
+		homeStyle: Object.keys(j1).find((e) => e === n.homeStyle) ?? "european",
 		autoLog: n.autoLog === !0,
 		veil: I_(n.veil, 85),
 		density: I_(n.density, 100),
@@ -7867,7 +7876,7 @@ function P1(e) {
 		edges: t(n.edges)
 	};
 }
-function F1(e) {
+function I1(e) {
 	let t = e && typeof e == "object" ? e : {}, n = Math.round(Number(t.volume) * 100) / 100;
 	return {
 		volume: Number.isFinite(n) && n >= 0 && n <= 1 ? n : .6,
@@ -7875,7 +7884,7 @@ function F1(e) {
 		foregroundOnly: t.foregroundOnly !== !1
 	};
 }
-function I1(e) {
+function L1(e) {
 	let t = e && typeof e == "object" ? e : {}, n = [];
 	for (let e of Array.isArray(t.dna) ? t.dna : []) {
 		let t = zf(e);
@@ -7890,34 +7899,34 @@ function I1(e) {
 		strength: Number.isFinite(a) && a >= .1 && a <= .9 ? a : .5
 	};
 }
-var L1 = "lowres, bad anatomy, bad hands, text, watermark, signature";
-function R1(e) {
+var R1 = "lowres, bad anatomy, bad hands, text, watermark, signature";
+function z1(e) {
 	let t = e && typeof e == "object" ? e : {};
 	return {
 		auto: t.auto === !0,
-		width: B1(t.width, 1216),
-		height: B1(t.height, 832),
-		negativePrompt: typeof t.negativePrompt == "string" ? t.negativePrompt.slice(0, 2e3) : L1
+		width: V1(t.width, 1216),
+		height: V1(t.height, 832),
+		negativePrompt: typeof t.negativePrompt == "string" ? t.negativePrompt.slice(0, 2e3) : R1
 	};
 }
-var z1 = [
+var B1 = [
 	"auto",
 	"xiaobaix",
 	"nai"
 ];
-function B1(e, t) {
+function V1(e, t) {
 	let n = Math.round(Number(e) / 64) * 64;
 	return Number.isFinite(n) && n >= 256 && n <= 2048 ? n : t;
 }
-function V1(e) {
+function H1(e) {
 	let t = e && typeof e == "object" ? e : {}, n = t.nai && typeof t.nai == "object" ? t.nai : {}, i = r(), a = (e, t) => typeof e == "string" && e.trim() ? e.trim() : t, o = (e, t, n, r) => {
 		let i = Number(e);
 		return Number.isFinite(i) && i >= n && i <= r ? i : t;
 	};
 	return {
-		channel: z1.includes(t.channel) ? t.channel : "auto",
-		width: B1(t.width, 832),
-		height: B1(t.height, 1216),
+		channel: B1.includes(t.channel) ? t.channel : "auto",
+		width: V1(t.width, 832),
+		height: V1(t.height, 1216),
 		nai: {
 			endpoint: a(n.endpoint, i.endpoint).replace(/\/+$/, ""),
 			key: typeof n.key == "string" ? n.key.trim() : "",
@@ -7929,14 +7938,14 @@ function V1(e) {
 		}
 	};
 }
-function H1(e) {
+function U1(e) {
 	let t = e && typeof e == "object" ? e : {}, n = Number(t.depth);
 	return {
 		enabled: t.enabled !== !1,
 		depth: Number.isInteger(n) && n >= 0 && n <= 100 ? n : 1
 	};
 }
-function U1(e) {
+function W1(e) {
 	e.ctx().saveSettingsDebounced();
 }
-export { Qg as $, Xp as $t, N_ as A, Gf as An, Xm as At, C_ as B, Lf as Bn, oh as Bt, J_ as C, Cp as Cn, Mh as Ct, E_ as D, bp as Dn, ch as Dt, K_ as E, dp as En, lh as Et, c_ as F, Nf as Fn, hh as Ft, $g as G, bf as Gn, sh as Gt, b_ as H, Ef as Hn, ih as Ht, g_ as I, Mf as In, mh as It, a_ as J, ef as Jn, Km as Jt, t_ as K, af as Kn, dm as Kt, d_ as L, If as Ln, xh as Lt, M_ as M, Jf as Mn, th as Mt, k_ as N, Qf as Nn, ph as Nt, D_ as O, Xf as On, qm as Ot, y_ as P, qf as Pn, $m as Pt, Gg as Q, Hp as Qt, T_ as R, Rf as Rn, Sh as Rt, W_ as S, Tp as Sn, ng as St, G_ as T, yp as Tn, rg as Tt, w_ as U, kf as Un, dh as Ut, v_ as V, pf as Vn, _h as Vt, e_ as W, Af as Wn, rh as Wt, zg as X, me as Xn, hm as Xt, s_ as Y, he as Yn, mm as Yt, Ug as Z, xe as Zn, Kp as Zt, c1 as _, wp as _n, Tg as _t, D1 as a, tm as an, Vg as at, F_ as b, vp as bn, Ch as bt, _1 as c, Dp as cn, og as ct, f1 as d, Np as dn, Sg as dt, Gp as en, Zg as et, b1 as f, Pp as fn, Cg as ft, i1 as g, $f as gn, bg as gt, u1 as h, tp as hn, hg as ht, O1 as i, im as in, Hg as it, j_ as j, Wf as jn, Zm as jt, O_ as k, Uf as kn, Jm as kt, y1 as l, Bp as ln, sg as lt, s1 as m, ep as mn, vg as mt, N1 as n, um as nn, qg as nt, k1 as o, sm as on, ig as ot, m1 as p, Ip as pn, _g as pt, r_ as q, Xd as qn, fm as qt, U1 as r, Zp as rn, Kg as rt, g1 as s, am as sn, ag as st, M1 as t, nm as tn, Wg as tt, v1 as u, Fp as un, mg as ut, d1 as v, xp as vn, Eg as vt, X_ as w, Sp as wn, $h as wt, z_ as x, Ep as xn, wh as xt, L_ as y, fp as yn, xg as yt, u_ as z, zf as zn, bh as zt };
+export { Gg as $, Hp as $t, O_ as A, Uf as An, Jm as At, u_ as B, zf as Bn, bh as Bt, W_ as C, Tp as Cn, ng as Ct, K_ as D, dp as Dn, lh as Dt, G_ as E, yp as En, rg as Et, y_ as F, qf as Fn, $m as Ft, e_ as G, Af as Gn, rh as Gt, v_ as H, pf as Hn, _h as Ht, c_ as I, Nf as In, hh as It, r_ as J, Xd as Jn, fm as Jt, $g as K, bf as Kn, sh as Kt, g_ as L, Mf as Ln, mh as Lt, j_ as M, Wf as Mn, Zm as Mt, M_ as N, Jf as Nn, th as Nt, E_ as O, bp as On, ch as Ot, k_ as P, Qf as Pn, ph as Pt, Ug as Q, xe as Qn, Kp as Qt, d_ as R, If as Rn, xh as Rt, z_ as S, Ep as Sn, wh as St, X_ as T, Sp as Tn, $h as Tt, b_ as U, Ef as Un, ih as Ut, C_ as V, Lf as Vn, oh as Vt, w_ as W, kf as Wn, dh as Wt, s_ as X, he as Xn, mm as Xt, a_ as Y, ef as Yn, Km as Yt, zg as Z, me as Zn, hm as Zt, i1 as _, $f as _n, bg as _t, O1 as a, im as an, Hg as at, L_ as b, fp as bn, xg as bt, g1 as c, am as cn, ag as ct, v1 as d, Fp as dn, mg as dt, Xp as en, Qg as et, f1 as f, Np as fn, Sg as ft, u1 as g, tp as gn, hg as gt, s1 as h, ep as hn, vg as ht, W1 as i, Zp as in, Kg as it, N_ as j, Gf as jn, Xm as jt, D_ as k, Xf as kn, qm as kt, _1 as l, Dp as ln, og as lt, m1 as m, Ip as mn, _g as mt, N1 as n, nm as nn, Wg as nt, D1 as o, tm as on, Vg as ot, b1 as p, Pp as pn, Cg as pt, t_ as q, af as qn, dm as qt, P1 as r, um as rn, qg as rt, k1 as s, sm as sn, ig as st, j1 as t, Gp as tn, Zg as tt, y1 as u, Bp as un, sg as ut, c1 as v, wp as vn, Tg as vt, J_ as w, Cp as wn, Mh as wt, F_ as x, vp as xn, Ch as xt, d1 as y, xp as yn, Eg as yt, T_ as z, Rf as zn, Sh as zt };

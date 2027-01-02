@@ -75,6 +75,7 @@ watch(() => store.worldview.value, (id) => applyWorldviewSkin(id), { immediate: 
 // 演出窗口（P8 / P14，五种见 ui/window/model.ts 的 WINDOW_MODES）：浮窗拖顶栏移动、拖四角改大小（floating.ts）；
 // 停靠量酒馆输入区、楼层内嵌把根节点挂进楼里（placement.ts）。内嵌挂不上（没有 AI 楼）时按网页全屏显示。
 // 原生全屏是另一件事（window/fullscreen.ts）：哪种窗口都能进，全屏时舞台铺满屏幕，浮窗的位置大小不动
+const homeStyle = computed(() => (void readerVersion.value, props.settings.reader.homeStyle));
 const windowMode = computed(() => (void readerVersion.value, props.settings.reader.window));
 const floating = computed(() => isFloating(windowMode.value));
 const win = useFloatingWindow(windowMode);
@@ -347,7 +348,7 @@ onBeforeUnmount(() => {
                 </div>
             </header>
             <main class="stgal-stage-body">
-                <GameHome v-if="home" :key="store.chatEpoch.value" :store="store" v-bind="artwork" :inert="!!store.indexTab.value || settingsOverlay.open" />
+                <GameHome v-if="home" :variant="homeStyle" :key="store.chatEpoch.value" :store="store" v-bind="artwork" :inert="!!store.indexTab.value || settingsOverlay.open" />
                 <template v-else>
                     <div class="igs-click-layer" aria-hidden="true"></div>
                     <!-- 选项出现时压掉状态栏（旧版 igs-hud-suppressed，reader-host.js:2340-2353） -->

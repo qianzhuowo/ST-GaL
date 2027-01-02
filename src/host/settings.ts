@@ -22,6 +22,12 @@ export const SETTINGS_KEY = 'stgal';
 
 import { frameMap, normalizeEdges, normalizePlayer, type FrameEdges, type PlayerFrame } from '@/stage/framing';
 
+export const HOME_STYLES = {
+    european: '典雅欧式', tactical: '经典机能', magazine: '时尚画报 · 浅', 'magazine-dark': '时尚画报 · 暗',
+    poster: '先锋画刊', literary: '日系文艺', orbit: '科幻机能 · 轨道',
+} as const;
+export type HomeStyle = keyof typeof HOME_STYLES;
+
 export interface ReaderSettings {
     frames: Record<string, PlayerFrame>;
     edges: FrameEdges;
@@ -30,6 +36,7 @@ export interface ReaderSettings {
     perTap: number;
     /** 窄屏自动纵向（旧版 logReader.on）：舞台宽 ≤ 640 时用纵向，宽了回到用户选的布局 */
     autoHome: boolean;
+    homeStyle: HomeStyle;
     autoLog: boolean;
     /** 纵向底纱高度（占画面高 %）与浓度（不透明度 %），取 LOG_PERCENTS */
     veil: number;
@@ -199,6 +206,7 @@ function normalizeReader(raw: unknown): ReaderSettings {
         window: normalizeWindowMode(src.window),
         perTap: normalizePerTap(src.perTap),
         autoHome: src.autoHome !== false,
+        homeStyle: (Object.keys(HOME_STYLES) as HomeStyle[]).find(id => id === src.homeStyle) ?? 'european',
         autoLog: src.autoLog === true,
         veil: normalizePercent(src.veil, VEIL_DEFAULT),
         density: normalizePercent(src.density, DENSITY_DEFAULT),

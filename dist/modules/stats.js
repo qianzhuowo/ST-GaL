@@ -1,7 +1,7 @@
 import { n as e } from "./registry.js";
 import { n as t } from "./chat.js";
 import { t as n } from "./events.js";
-import { An as r, Cn as i, Dn as a, En as o, Mn as s, Nn as c, On as l, Pn as u, Sn as d, Tn as f, _n as p, bn as m, gn as h, hn as g, jn as _, kn as v, mn as y, r as b, vn as x, wn as S, xn as C, yn as w } from "./settings.js";
+import { An as r, Cn as i, Dn as a, En as o, Fn as s, Mn as c, Nn as l, On as u, Pn as d, Sn as f, Tn as p, _n as m, bn as h, gn as g, hn as _, i as v, jn as y, kn as b, vn as x, wn as S, xn as C, yn as w } from "./settings.js";
 import { a as T, o as E, r as D } from "./directive-tags.js";
 import { r as O, s as k } from "./chat-state.js";
 import { n as A, t as j } from "./stats-hook.js";
@@ -10,7 +10,7 @@ var M = [
 	"stat",
 	"money",
 	"use"
-], N = 1, P = 0, F = null, I = null, L = [], R = m(), z = null, B = "", V = (e) => String(e.ctx().getCurrentChatId?.() ?? ""), H = () => F?.settings.modules.items === !0, U = () => F?.settings.modules.shop === !0 ? F.settings.shop : null, W = !1;
+], N = 1, P = 0, F = null, I = null, L = [], R = C(), z = null, B = "", V = (e) => String(e.ctx().getCurrentChatId?.() ?? ""), H = () => F?.settings.modules.items === !0, U = () => F?.settings.modules.shop === !0 ? F.settings.shop : null, W = !1;
 function G() {
 	let e = !!(F && U());
 	e !== W && (e ? T("points") : E("points"), W = e);
@@ -23,7 +23,7 @@ var K = (e) => e.replace(/[&<>"]/g, (e) => ({
 })[e]);
 function q(e, t) {
 	let n = e.ctx();
-	typeof n.setExtensionPrompt == "function" && n.setExtensionPrompt(h, t, N, F?.settings.prompt.depth ?? 1, !1, P);
+	typeof n.setExtensionPrompt == "function" && n.setExtensionPrompt(m, t, N, F?.settings.prompt.depth ?? 1, !1, P);
 }
 function J() {
 	return e("stats");
@@ -31,7 +31,7 @@ function J() {
 function Y(e) {
 	if (!F) return;
 	let t = F.settings.stats, n = U();
-	G(), z = S(L, R, t, n), A.value = Object.freeze({
+	G(), z = p(L, R, t, n), A.value = Object.freeze({
 		bars: z.bars.map((e) => ({
 			name: e.name,
 			value: e.value,
@@ -48,12 +48,12 @@ function Y(e) {
 			held: e.held,
 			note: e.note
 		}))
-	}), q(e, C(z, t, L.length - 1, H(), n)), $(e);
+	}), q(e, f(z, t, L.length - 1, H(), n)), $(e);
 }
 async function X(e) {
 	if (!F) return;
 	let n = V(e);
-	if (B = n, !n) L = [], R = m();
+	if (B = n, !n) L = [], R = C();
 	else {
 		let r = await t(e);
 		if (!F || V(e) !== n) return;
@@ -64,7 +64,7 @@ async function X(e) {
 			text: e.text,
 			missing: e.missing,
 			gains: i ? D(e.text).filter((e) => e.kind === "item") : []
-		})), R = f(O(e).modules.stats), a(R, L.length) && Z(e, n);
+		})), R = o(O(e).modules.stats), u(R, L.length) && Z(e, n);
 	}
 	Y(e);
 }
@@ -77,12 +77,12 @@ async function Z(e, t) {
 async function Q(e, t) {
 	if (!F || !B || !L.length) return;
 	let n = L[L.length - 1];
-	x(R, n.index, n.swipeId, t), Y(e), await Z(e, B);
+	w(R, n.index, n.swipeId, t), Y(e), await Z(e, B);
 }
 function $(e) {
 	let t = J();
 	if (!t || !F || !z) return;
-	let n = F.settings.stats, r = p(L, R), i = z.bars.map((e) => `
+	let n = F.settings.stats, r = x(L, R), i = z.bars.map((e) => `
         <tr data-stgal-stats-bar="${K(e.name)}">
             <td>${K(e.name)}</td>
             <td><input type="number" class="text_pole" data-stgal-stats-set="${K(e.id)}" min="0" max="${e.max}" value="${e.value}"></td>
@@ -96,7 +96,7 @@ function $(e) {
 	t.innerHTML = `
         <div class="stgal-stats-panel">
             <label>数值条（名称:上限:初始值，逗号分隔，最多 6 条）
-                <input type="text" class="text_pole" data-stgal-stats-config="bars" value="${K(w(n.bars))}">
+                <input type="text" class="text_pole" data-stgal-stats-config="bars" value="${K(h(n.bars))}">
             </label>
             <div class="stgal-settings-actions">
                 <label>货币名 <input type="text" class="text_pole" data-stgal-stats-config="currency" value="${K(n.currency)}"></label>
@@ -104,7 +104,7 @@ function $(e) {
             </div>
             ${B ? `<table class="stgal-state-table"><tbody>${i}
                 <tr data-stgal-stats-bar="金钱"><td>金钱</td>
-                    <td><input type="number" class="text_pole" data-stgal-stats-set="${y}" min="0" value="${z.money}"></td>
+                    <td><input type="number" class="text_pole" data-stgal-stats-set="${_}" min="0" value="${z.money}"></td>
                     <td><small>${K(n.currency)}</small></td></tr>
             </tbody></table>
             ${o}
@@ -119,13 +119,13 @@ function $(e) {
 function ee() {
 	let e = U();
 	if (!e || !z || !F) return "";
-	let t = F.settings.stats, n = i(z), r = e.pity ? `（保底：已连续 ${n} 次未出「${K(e.pool[e.pool.length - 1].name)}」，第 ${e.pity} 次必出）` : "", a = e.items.map((e) => `
+	let t = F.settings.stats, n = S(z), r = e.pity ? `（保底：已连续 ${n} 次未出「${K(e.pool[e.pool.length - 1].name)}」，第 ${e.pity} 次必出）` : "", a = e.items.map((e) => `
         <tr data-stgal-shop-item="${K(e.name)}">
             <td>${K(e.name)}</td><td>${e.price}</td><td><small>${K(e.note)}</small></td>
             <td><button type="button" class="menu_button" data-stgal-shop-buy="${K(e.name)}" ${z.points >= e.price ? "" : "disabled"}>购买</button></td>
         </tr>`).join(""), o = z.log.slice(-8).reverse().map((n) => `
         <li data-stgal-stats-log="${n.status}" class="${n.status === "ok" ? "" : "stgal-stats-log-gray"}">
-            第 ${n.floor + 1} 楼：${K(d(n.op, t, e))}${n.status === "off" ? "（该楼已换回复）" : n.status === "skipped" ? "（已不成立）" : ""}
+            第 ${n.floor + 1} 楼：${K(i(n.op, t, e))}${n.status === "off" ? "（该楼已换回复）" : n.status === "skipped" ? "（已不成立）" : ""}
         </li>`).join("");
 	return `
         <div class="stgal-shop" data-stgal-shop>
@@ -147,8 +147,8 @@ function ee() {
             ${o ? `<ul class="stgal-stats-log">${o}</ul>` : ""}
             <details>
                 <summary>商城与奖池设置</summary>
-                <label>商品（一行一个：名称:价格:说明）<textarea class="text_pole" rows="3" data-stgal-shop-config="items">${K(u(e.items))}</textarea></label>
-                <label>奖池（一行一档：档名:权重:奖品，最后一档为最高档）<textarea class="text_pole" rows="5" data-stgal-shop-config="pool">${K(s(e.pool))}</textarea></label>
+                <label>商品（一行一个：名称:价格:说明）<textarea class="text_pole" rows="3" data-stgal-shop-config="items">${K(s(e.items))}</textarea></label>
+                <label>奖池（一行一档：档名:权重:奖品，最后一档为最高档）<textarea class="text_pole" rows="5" data-stgal-shop-config="pool">${K(l(e.pool))}</textarea></label>
                 <div class="stgal-settings-actions">
                     <label>积分名 <input type="text" class="text_pole" data-stgal-shop-config="pointsName" value="${K(e.pointsName)}"></label>
                     <label>每抽 <input type="number" class="text_pole" min="1" data-stgal-shop-config="drawCost" value="${e.drawCost}"></label>
@@ -161,7 +161,7 @@ function ee() {
 function te(e, t) {
 	let n = U();
 	if (!n || !F) return;
-	let a = F.settings;
+	let i = F.settings;
 	e.querySelectorAll("[data-stgal-shop-buy]").forEach((e) => e.addEventListener("click", () => {
 		let r = n.items.find((t) => t.name === e.dataset.stgalShopBuy);
 		r && z && z.points >= r.price && Q(t, {
@@ -171,7 +171,7 @@ function te(e, t) {
 		});
 	})), e.querySelector("[data-stgal-shop=\"draw\"]")?.addEventListener("click", () => {
 		if (!z || z.points < n.drawCost) return;
-		let e = l(), r = c(e, n.pool, i(z), n.pity);
+		let e = b(), r = d(e, n.pool, S(z), n.pity);
 		Q(t, {
 			kind: "draw",
 			seed: e,
@@ -186,32 +186,32 @@ function te(e, t) {
 			rate: n.rate
 		});
 	});
-	let o = (n, r) => {
+	let a = (n, a) => {
 		e.querySelector(`[data-stgal-shop-config="${n}"]`)?.addEventListener("change", (e) => {
-			r(e.target.value), a.shop = v(a.shop), b(t), Y(t);
+			a(e.target.value), i.shop = r(i.shop), v(t), Y(t);
 		});
 	};
-	o("items", (e) => {
-		a.shop.items = _(e);
-	}), o("pool", (e) => {
-		a.shop.pool = r(e, a.shop.pool);
-	}), o("pointsName", (e) => {
-		a.shop.pointsName = e;
-	}), o("drawCost", (e) => {
-		a.shop.drawCost = Number(e);
-	}), o("pity", (e) => {
-		a.shop.pity = Number(e);
-	}), o("rate", (e) => {
-		a.shop.rate = Number(e);
+	a("items", (e) => {
+		i.shop.items = c(e);
+	}), a("pool", (e) => {
+		i.shop.pool = y(e, i.shop.pool);
+	}), a("pointsName", (e) => {
+		i.shop.pointsName = e;
+	}), a("drawCost", (e) => {
+		i.shop.drawCost = Number(e);
+	}), a("pity", (e) => {
+		i.shop.pity = Number(e);
+	}), a("rate", (e) => {
+		i.shop.rate = Number(e);
 	});
 }
 function ne(e, t) {
 	te(e, t);
 	let n = F.settings, r = () => {
-		b(t), Y(t);
+		v(t), Y(t);
 	};
 	e.querySelector("[data-stgal-stats-config=\"bars\"]")?.addEventListener("change", (e) => {
-		n.stats.bars = o(e.target.value), r();
+		n.stats.bars = a(e.target.value), r();
 	}), e.querySelector("[data-stgal-stats-config=\"currency\"]")?.addEventListener("change", (e) => {
 		n.stats.currency = e.target.value.trim().slice(0, 8) || "元", r();
 	}), e.querySelector("[data-stgal-stats-config=\"initialMoney\"]")?.addEventListener("change", (e) => {
@@ -237,7 +237,7 @@ function ne(e, t) {
 			count: 1
 		});
 	})), e.querySelector("[data-stgal-stats=\"undo-manual\"]")?.addEventListener("click", () => {
-		B && (R = m(), Y(t), Z(t, B));
+		B && (R = C(), Y(t), Z(t, B));
 	});
 }
 var re = {
@@ -256,7 +256,7 @@ var re = {
 		for (let e of M) E(e);
 		W && E("points"), W = !1, j.value = null, A.value = null, F && q(F.host, "");
 		let e = J();
-		e && (e.innerHTML = ""), F = null, L = [], R = m(), z = null, B = "";
+		e && (e.innerHTML = ""), F = null, L = [], R = C(), z = null, B = "";
 	}
 };
 export { re as default };

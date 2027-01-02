@@ -1,5 +1,5 @@
 import { n as e } from "./registry.js";
-import { r as t } from "./settings.js";
+import { i as t } from "./settings.js";
 import { n } from "./directive-tags.js";
 import { t as r } from "./bgm-hook.js";
 import { i, p as a, y as o } from "./store.js";

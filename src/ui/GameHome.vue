@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import type { HomeStyle } from '@/host/settings';
 import type { ReaderStore } from './reader-store';
 import { openSettingsOverlay } from './settings/state';
 
-defineProps<{ store: ReaderStore; title: string; cover: string }>();
+defineProps<{ variant: HomeStyle; store: ReaderStore; title: string; cover: string }>();
 const failed = ref(false);
 const tint = ref<string>();
 
@@ -37,10 +38,10 @@ function sampleCover(event: Event) {
 </script>
 
 <template>
-    <section class="stgal-home" :style="{ '--cover': tint }" aria-label="游戏主页" @click.stop @wheel.stop>
+    <section class="stgal-home" :data-home="variant" :style="{ '--cover': tint }" aria-label="游戏主页" @click.stop @wheel.stop>
         <div class="stgal-home-art" aria-hidden="true">
             <template v-if="cover && !failed">
-                <img class="stgal-home-wash" :src="cover" alt="">
+                <img v-if="variant === 'european'" class="stgal-home-wash" :src="cover" alt="">
                 <div class="stgal-home-print">
                     <img :src="cover" alt="" @load="sampleCover" @error="failed = true; tint = undefined">
                 </div>
@@ -52,8 +53,8 @@ function sampleCover(event: Event) {
             </svg>
         </div>
         <div class="stgal-home-page">
-            <small>✦　 ST-GaL　 /　 VISUAL NOVEL</small>
-            <h1 :class="{ long: title.length > 12 }">{{ title }}</h1>
+            <small v-if="variant === 'european'">✦　 ST-GaL　 /　 VISUAL NOVEL</small>
+            <h1 :title="title" :class="{ long: title.length > 12 }">{{ title }}</h1>
             <nav aria-label="故事菜单">
                 <button type="button" @click="store.indexJump('first')">开始游戏</button>
                 <button v-if="store.home.value === 'menu'" type="button" @click="store.continueReading()">
@@ -140,3 +141,5 @@ function sampleCover(event: Event) {
     .stgal-home nav { width:100%; }
 }
 </style>
+
+<style scoped src="./home-layouts.css"></style>

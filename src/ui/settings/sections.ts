@@ -1,7 +1,7 @@
 // 设置浮层里用 HTML 片段写的分区：提示词注入深度、角色图包（导入 / 删除 / 立绘工坊）、导入导出设置。
 // 从扩展面板搬过来（L6），控件的 data-stgal 属性不变；外观、播放、出图三个分区仍在各自的 *-panel.ts。
 import type { Host } from '@/host/context';
-import { normalizeSettings, saveSettings, type StGalSettings } from '@/host/settings';
+import { HOME_STYLES, normalizeSettings, saveSettings, type StGalSettings } from '@/host/settings';
 import { parseCharacterCardPack } from '@/assets/card-pack';
 import { deletePack, listPacks, savePack } from '@/assets/store';
 import { DEFAULT_BACKGROUNDS } from '@/assets/default-backgrounds';
@@ -67,6 +67,10 @@ export function readerControlsHtml(settings: StGalSettings): string {
             ${selectHtml('data-stgal-reader', 'window', WINDOW_MODES, r.window)}
         </div>
         <label class="checkbox_label"><input type="checkbox" data-stgal-reader="autoHome" ${r.autoHome ? 'checked' : ''}><span>首次从开场进入时显示游戏主页</span></label>
+        <label class="stgal-settings-row">
+            <span>游戏主页风格</span>
+            ${selectHtml('data-stgal-reader', 'homeStyle', Object.entries(HOME_STYLES), r.homeStyle)}
+        </label>
         <label class="checkbox_label"><input type="checkbox" data-stgal-reader="autoLog" ${r.autoLog ? 'checked' : ''}><span>窄屏自动纵向（画面宽 ≤ 640 时用纵向阅读，变宽后回到上面选的布局）</span></label>
         <details><summary>纵向阅读 · 翻页、头像与底纱</summary>
         <div class="stgal-settings-row">
