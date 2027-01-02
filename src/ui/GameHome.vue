@@ -1,16 +1,25 @@
 <script setup lang="ts">
 import OrbitField from './OrbitField.vue';
-import { ref } from 'vue';
+import MoonScene from './MoonScene.vue';
+import { ref, shallowRef, watch } from 'vue';
 import type { HomeStyle } from '@/host/settings';
 import type { ReaderStore } from './reader-store';
 import { openSettingsOverlay } from './settings/state';
 
-defineProps<{ variant: HomeStyle; store: ReaderStore; title: string; cover: string }>();
+const props = defineProps<{ variant: HomeStyle; store: ReaderStore; title: string; cover: string }>();
+const image = shallowRef<HTMLImageElement>();
+const transparent = ref(false);
+watch(() => props.cover, () => {
+    failed.value = false;
+    image.value = palette.value = undefined;
+});
 const failed = ref(false);
 const palette = ref<{ accent?: string; ambient: string }>();
 
 // 按色相聚合，避免互补色平均成灰。只决定装饰色，字色仍由主题决定。
 function sampleCover(event: Event) {
+    image.value = event.target as HTMLImageElement;
+    transparent.value = false;
     palette.value = undefined;
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 32;
@@ -37,6 +46,7 @@ function sampleCover(event: Event) {
         const bin = (Math.round(angle * 12 / Math.PI) + 24) % 24;
         weights[bin] = weights[bin]! + chroma;
     }
+    transparent.value = count < 900;
     const peak = Math.max(...weights);
     if (count) palette.value = {
         ambient: `rgb(${red / count} ${green / count} ${blue / count})`,
@@ -47,12 +57,13 @@ function sampleCover(event: Event) {
 
 <template>
     <section class="stgal-home" :data-home="variant" :style="{ '--cover': palette?.accent, '--ambient': palette?.ambient }" aria-label="游戏主页" @click.stop @wheel.stop>
+        <MoonScene v-if="variant === 'moon'" :image="image" :transparent="transparent" />
         <OrbitField v-if="variant === 'orbit'" :tint="palette?.accent" />
         <div class="stgal-home-art" aria-hidden="true">
             <template v-if="cover && !failed">
                 <img v-if="variant === 'european'" class="stgal-home-wash" :src="cover" alt="">
                 <div class="stgal-home-print">
-                    <img :src="cover" alt="" @load="sampleCover" @error="failed = true; palette = undefined">
+                    <img :src="cover" alt="" @load="sampleCover" @error="failed = true; image = undefined; palette = undefined">
                 </div>
             </template>
             <svg v-else viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.6">
@@ -93,6 +104,7 @@ function sampleCover(event: Event) {
                 </div>
             </template>
             <h1 v-else :title="title" :class="{ long: title.length > 12 }">{{ title }}</h1>
+            <svg v-if="variant === 'moon'" aria-hidden="true" class="moon-seal" viewBox='0 0 60 60'><g filter='url(#stgal-moon-ink)'><rect x='2' y='2' width='56' height='56' rx='6' fill='#ae3522'/><path fill='none' stroke='#fff1cf' stroke-width='3' d='M6 6H54V54H6ZM27 12H12V18H26V25H11M32 18V12H49V18M40 12V26M25 37V32H12V48H25V41H18M32 32V48H49V41M40 31V41H45V32'/></g></svg>
             <nav aria-label="故事菜单">
                 <button type="button" @click="store.indexJump('first')">开始游戏<i aria-hidden="true">START</i></button>
                 <button v-if="store.home.value === 'menu'" type="button" @click="store.continueReading()">

@@ -7763,7 +7763,8 @@ var A1 = "stgal", j1 = {
 	"magazine-dark": "时尚画报 · 暗",
 	poster: "先锋画刊",
 	literary: "日系文艺",
-	orbit: "科幻机能 · 轨道"
+	orbit: "科幻机能 · 轨道",
+	moon: "古风水墨 · 月笺"
 };
 function M1() {
 	return {

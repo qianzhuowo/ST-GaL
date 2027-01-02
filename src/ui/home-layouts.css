@@ -245,3 +245,48 @@
     [data-home=tactical]::after { bottom:2%; }
     #stgal-root [data-home]:where(:not([data-home=european])) h1.long { max-block-size:calc(2.5em + 6cqh); }
 }
+
+/* 月笺：山水在底，题名与菜单仍使用主页的公共节点。 */
+#stgal-root .stgal-home[data-home=moon] {
+    --layout:'art menu title' 100% / 59% 20% 21%;
+    --paper:radial-gradient(ellipse at 62% 30%,#fffdf3,#efe7d2 76%,#d6c8a9);
+    --type:#192f30;
+    --accent:color-mix(in srgb,#192828,var(--cover,#356161) 22%);
+}
+[data-home=moon] .stgal-home-art { background:none; opacity:.32; }
+[data-home=moon] .stgal-home-print { display:none; }
+[data-home=moon] .moon-seal { grid-area:title; justify-self:center; align-self:start; width:6cqmin; margin-top:13cqh; transform:rotate(-4deg); }
+#stgal-root .stgal-home[data-home=moon] h1 {
+    writing-mode:vertical-rl; align-self:start; justify-self:center; margin-top:21cqh;
+    max-height:64cqh; max-width:95%; font:normal min(9.6cqmin,8cqw)/1.1 STXingkai,KaiTi,'Kaiti SC',serif;
+    letter-spacing:.06em; text-wrap:balance;
+}
+#stgal-root .stgal-home[data-home=moon] h1.long { font-size:6.2cqmin; }
+#stgal-root .stgal-home[data-home=moon] nav { gap:1cqh; margin-top:8cqh; }
+#stgal-root .stgal-home[data-home=moon] button {
+    font:normal clamp(15px,min(3.8cqh,2.45cqw),42px)/1.1 KaiTi,'Kaiti SC',serif;
+    text-align:center; letter-spacing:.16em; padding:.45em 0; min-height:max(44px,2.35em); border:0;
+    background:transparent; color:var(--type); text-shadow:none;
+}
+#stgal-root [data-home=moon] button small { display:block; font:12px/1.1 KaiTi,serif; }
+#stgal-root [data-home=moon] button::before {
+    content:''; position:absolute; inset:0; margin:0; z-index:-1; opacity:0;
+    background:radial-gradient(circle at 11% 50%,#c4492b 2%,transparent 2.5%),var(--accent);
+    clip-path:polygon(4% 26%,27% 9%,94% 13%,80% 20%,98% 26%,90% 36%,97% 42%,84% 49%,97% 54%,80% 60%,92% 67%,74% 71%,93% 76%,8% 91%,12% 84%,3% 78%,7% 65%,2% 51%,8% 39%);
+    filter:url(#stgal-moon-ink);
+}
+#stgal-root .stgal-home[data-home=moon] nav:not(:has(:hover,:focus-visible)) button:first-child,
+#stgal-root .stgal-home[data-home=moon] nav button:is(:hover,:focus-visible,:active) { color:ivory; }
+#stgal-root [data-home=moon] nav:not(:has(:hover,:focus-visible)) button:first-child::before,
+#stgal-root [data-home=moon] nav button:is(:hover,:focus-visible,:active)::before { opacity:1; }
+@media (prefers-reduced-motion:no-preference) {
+    #stgal-root [data-home=moon] button::before { transition:opacity .2s; }
+}
+@container stgal-stage (orientation:portrait) {
+    #stgal-root .stgal-home[data-home=moon] { --layout:'art art' 52% 'menu title' minmax(210px,1fr) / 65% 35%; }
+    #stgal-root .stgal-home[data-home=moon] nav { margin:0 0 4cqh 6cqw; }
+    #stgal-root .stgal-home[data-home=moon] button { font-size:min(5.4cqw,3.1cqh); }
+    [data-home=moon] .moon-seal { margin-top:1cqh; width:8cqw; }
+    #stgal-root .stgal-home[data-home=moon] h1 { margin-top:10cqw; max-height:34cqh; font-size:min(11cqw,5cqh); }
+    #stgal-root .stgal-home[data-home=moon] h1.long { font-size:min(7.5cqw,3.7cqh); }
+}

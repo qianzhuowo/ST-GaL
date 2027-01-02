@@ -25,6 +25,7 @@ import { frameMap, normalizeEdges, normalizePlayer, type FrameEdges, type Player
 export const HOME_STYLES = {
     european: '典雅欧式', tactical: '经典机能', magazine: '时尚画报 · 浅', 'magazine-dark': '时尚画报 · 暗',
     poster: '先锋画刊', literary: '日系文艺', orbit: '科幻机能 · 轨道',
+    moon: '古风水墨 · 月笺',
 } as const;
 export type HomeStyle = keyof typeof HOME_STYLES;
 
